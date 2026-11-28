@@ -19,10 +19,8 @@ and the cluster's reports. How connections work in general is on the
 - A container's terminal, and its logs newest first, kept up as they grow
 - CPU and memory of nodes and pods, busiest first, from metrics-server
 - A search over names, and a kind's table exported as it is filtered
-- A port of the cluster as a tunnel, and a database behind it opened as a
-  connection
-- The cluster: version, nodes, pods by phase, events, metrics and its API
-  resources
+- A cluster's port as a tunnel, and a database behind it opened as a connection
+- The cluster: version, nodes, pods by phase, events, metrics, API resources
 
 ## What you can change
 

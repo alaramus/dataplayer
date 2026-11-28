@@ -6,6 +6,7 @@ export const grid: Messages["grid"] = {
   clear_all: "सब साफ़ करें",
   column: "कॉलम",
   no_rows: "कोई पंक्ति नहीं",
+  cost: { read: "पढ़ें" },
   read_failed: "पंक्तियाँ पढ़ी नहीं जा सकीं",
   copy_failed: "चयन कॉपी नहीं किया जा सका",
   loading_rows: "पंक्तियाँ लोड हो रही हैं",

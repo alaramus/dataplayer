@@ -6,6 +6,7 @@ export const grid: Messages["grid"] = {
   clear_all: "مسح الكل",
   column: "عمود",
   no_rows: "لا صفوف",
+  cost: { read: "اقرأ" },
   read_failed: "تعذّرت قراءة الصفوف",
   copy_failed: "تعذّر نسخ التحديد",
   loading_rows: "جارٍ تحميل الصفوف",

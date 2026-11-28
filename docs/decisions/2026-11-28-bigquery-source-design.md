@@ -111,10 +111,11 @@ and quoted with backticks, every value a named query parameter. That query
 goes through the cost guard (D484) like any other, and the grid says above
 the page what it read and cost.
 
-*To check*: whether `tabledata.list` serves materialized views and snapshots
-(it does not serve views); a table with `requirePartitionFilter` read by a
-query without a partition filter is refused by Google with 400 — the grid then
-says to filter on the partitioning column, named.
+*Checked* (2026-11-28): `tabledata.list` serves a table and a snapshot and
+refuses a view and a materialized view, which are therefore read by query. A
+table with `requirePartitionFilter` is listed by `tabledata.list` freely; a
+query of it without a partition filter is refused with 400 even as a dry run,
+so the adapter refuses it first and names the partitioning column.
 
 A page past 10,000 rows from the start is read by query only when the
 offset could not be reached by `startIndex`, which is never for a table; for a
@@ -169,9 +170,17 @@ free. The agent's tool runs the same guard; it never answers a cost question
 itself — a query above the threshold ends its turn with the question to the
 person (D136's rule for a change).
 
-*To check*: whether `maximumBytesBilled` applies under capacity (editions)
-pricing or is ignored there; what the emulator answers to a dry run (likely
-0 bytes) — the tests of the guard then use a stubbed answer.
+*Checked*: Google refuses a `maximumBytesBilled` below 10 MiB ("10485760 or
+higher required"), so the ceiling's least value is 10 MiB; the emulator's dry
+run runs the query and reports no bytes, so the guard's tests use stubbed
+answers. *Not checked*: whether `maximumBytesBilled` applies under capacity
+pricing — the project has no reservation, and buying one costs money.
+
+In the grid (slice 1) the question is not D66's dialog: a page is a read the
+grid makes by itself, so the page comes back without rows and with the
+question, shown as a banner over the grid whose **Read it** reads it again
+with the bytes accepted (`FetchRequest.spend_bytes`); another page, filter or
+order is asked again.
 
 ## The console (D485)
 
@@ -190,8 +199,9 @@ are `unknown` and run alone as the owner, confirmed (D383).
 Transactions: **Read** and **Auto-commit** only, as ClickHouse (D271). A run
 of several changing statements is one script job wrapped in `BEGIN
 TRANSACTION; … COMMIT TRANSACTION;`, so the run's promise — kept when it
-succeeds — holds; DDL cannot run in a transaction (*to check*), so a run
-holding DDL holds that statement alone. No manual transaction: BigQuery's
+succeeds — holds; DDL cannot run in a transaction (*checked*: "DDL
+statements are not supported in a transaction, except for those creating or
+droping temporary tables"), so a run holding DDL holds that statement alone. No manual transaction: BigQuery's
 sessions could hold one across jobs, which is a later decision.
 
 A run is `jobs.insert` with a job id made here (`dataplayer_<uuid>`), the
@@ -267,8 +277,8 @@ query.
 
 ## The test stand and what is not a lab (D489)
 
-`goccy/bigquery-emulator` (*to check*: the image and version that answer the
-REST paths above) runs under the `tools` profile with a project `test` and a
+`ghcr.io/goccy/bigquery-emulator:0.8.1` (*checked*: it answers the REST
+paths above, with gaps listed in the architecture file) runs under the `tools` profile with a project `test` and a
 dataset seeded from a YAML file kept in `backend/tests/adapters/`, its entry
 in `tests/utils/services.py`, skipped without it. The emulator's known gaps
 are written down as they are found; the cost guard and the refusals are tested
@@ -276,8 +286,8 @@ against stubbed answers recorded from the real API.
 
 Live checks are done by hand, not in CI: a scratch script and the browser
 against the owner's project with the service account already used for GKE,
-whose role needs BigQuery Job User and BigQuery Data Editor on a test dataset
-(`dataplayer_test`, made and dropped by the check). The public dataset
+which was given BigQuery Job User, Data Editor and Resource Viewer on the
+project on 2026-11-28 and made and dropped a test dataset (`dataplayer_test`). The public dataset
 `bigquery-public-data.samples` is read for the free paths.
 
 There is **no lab and no service template**: BigQuery is not a server that
@@ -287,8 +297,9 @@ would start here.
 ## The slices
 
 1. **Read only** (D480–D483): options, the account's token and its renewal,
-   the emulator way in, the check, the catalog with projects, datasets,
-   tables, routines and models, `tables.get` as relation model, summary and
+   the emulator way in, the check, the catalog with projects, datasets and
+   tables (routines and models moved to slice 3: no node kind fits them yet
+   and the emulator does not list routines), `tables.get` as relation model, summary and
    generated DDL, free pages by `tabledata.list`, values, a card and an icon
    (`bigquery.svg`); filters and order as a query **with the cost guard
    (D484)**, since that is the first query the type runs.

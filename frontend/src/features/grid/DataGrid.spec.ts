@@ -382,6 +382,32 @@ describe("the basic data grid", () => {
     expect(wrapper.findComponent(DataGrid).emitted("documents")).toHaveLength(1)
   })
 
+  it("asks before a page the source charges for, and reads it once accepted (D484)", async () => {
+    const fetchRows = vi.spyOn(ConnectorsService, "fetchRows").mockImplementation((options) => {
+      const accepted = options.body.spend_bytes === 3000
+      return Promise.resolve({
+        data: {
+          ...result(0, accepted ? 2 : 0),
+          cost: accepted
+            ? { bytes: 3000, note: "Read by a query that billed about 3.0 KB" }
+            : { bytes: 3000, question: "This page is a query that would read about 3.0 KB." },
+        },
+      }) as never
+    })
+    const wrapper = mountGrid()
+    await flushPromises()
+    expect(wrapper.get('[data-testid="grid-cost-question"]').text()).toContain("would read about 3.0 KB")
+    expect(fetchRows.mock.calls[0]![0].body.spend_bytes).toBeUndefined()
+
+    await wrapper.get('[data-testid="grid-cost-accept"]').trigger("click")
+    await flushPromises()
+    expect(fetchRows).toHaveBeenLastCalledWith(
+      expect.objectContaining({ body: expect.objectContaining({ spend_bytes: 3000 }) })
+    )
+    expect(wrapper.find('[data-testid="grid-cost-question"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="grid-cost-note"]').text()).toContain("billed about 3.0 KB")
+  })
+
   it("renders server columns and requests 100 rows by default", async () => {
     const fetchRows = mockPages()
     const wrapper = mountGrid()

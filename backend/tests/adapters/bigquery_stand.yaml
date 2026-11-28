@@ -1,0 +1,72 @@
+# The BigQuery emulator's seed (D489): project `test`, read by the adapter's tests.
+projects:
+  - id: test
+    datasets:
+      - id: shop
+        tables:
+          - id: orders
+            columns:
+              - name: id
+                type: INT64
+              - name: customer
+                type: STRING
+              - name: amount
+                type: NUMERIC
+              - name: rate
+                type: FLOAT64
+              - name: paid
+                type: BOOL
+              - name: day
+                type: DATE
+              - name: placed
+                type: TIMESTAMP
+              - name: tags
+                type: STRING
+                mode: REPEATED
+              - name: address
+                type: RECORD
+                fields:
+                  - name: city
+                    type: STRING
+                  - name: zip
+                    type: STRING
+            data:
+              - id: 1
+                customer: Ada
+                amount: "12.50"
+                rate: 0.5
+                paid: true
+                day: "2026-11-01"
+                placed: "2026-11-01T10:00:00Z"
+                tags: [new, gift]
+                address: {city: London, zip: N1}
+              - id: 2
+                customer: Brendan
+                amount: "7.25"
+                rate: 1.5
+                paid: false
+                day: "2026-11-02"
+                placed: "2026-11-02T11:30:00Z"
+                tags: []
+                address: {city: Dublin, zip: D02}
+              - id: 3
+                customer: Chiara
+                amount: "100"
+                rate: 2.25
+                paid: true
+                day: "2026-11-03"
+                placed: "2026-11-03T09:15:00Z"
+                tags: [bulk]
+                address: {city: Milan, zip: "20121"}
+          - id: customers
+            columns:
+              - name: name
+                type: STRING
+              - name: since
+                type: DATE
+            data:
+              - name: Ada
+                since: "2020-01-01"
+              - name: Brendan
+                since: "2021-06-15"
+      - id: empty

@@ -6,6 +6,7 @@ export const grid: Messages["grid"] = {
   clear_all: "全部清除",
   column: "列",
   no_rows: "没有行",
+  cost: { read: "读取" },
   read_failed: "无法读取行",
   copy_failed: "无法复制所选内容",
   loading_rows: "正在加载行",

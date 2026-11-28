@@ -250,6 +250,19 @@ services:
     ports:
       - "127.0.0.1:8124:8123"
 
+  # goccy's BigQuery emulator for the backend suite (D489): project `test`
+  # seeded from backend/tests/adapters/bigquery_stand.yaml, REST on
+  # http://bigquery:9050 from the backend and 127.0.0.1:9050 from this
+  # machine. It takes any request without credentials. Behind `tools`.
+  bigquery:
+    image: ghcr.io/goccy/bigquery-emulator:0.8.1
+    profiles: ["tools"]
+    command: ["--project=test", "--data-from-yaml=/stand/bigquery_stand.yaml"]
+    volumes:
+      - ./backend/tests/adapters/bigquery_stand.yaml:/stand/bigquery_stand.yaml:ro
+    ports:
+      - "127.0.0.1:9050:9050"
+
   # A MongoDB for the backend suite and for a person to point a MongoDB
   # connection at: user `root`, password `dataplayer`, authentication database
   # `admin`, host `mongodb` port 27017 from the backend, 127.0.0.1:27018 from

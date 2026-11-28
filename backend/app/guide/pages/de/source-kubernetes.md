@@ -18,14 +18,11 @@ funktionieren, steht auf der Seite [Verbindungen](connections.md).
 - Ein Objekt als YAML oder als JSON-Baum
 - Die Ereignisse eines Objekts und die Pods, die ein Workload auswählt
 - Ein Terminal in einem Container und seine Logs, neueste zuerst, die mitlaufen
-- CPU und Speicher von Knoten und Pods, die am stärksten ausgelasteten zuerst,
-  aus metrics-server
+- CPU und Speicher von Knoten und Pods, meistbelastete zuerst (metrics-server)
 - Eine Suche über Namen und eine Art als Tabelle exportiert, wie sie gefiltert
   ist
-- Ein Port des Clusters als Tunnel und eine Datenbank dahinter als Verbindung
-  geöffnet
-- Der Cluster: Version, Knoten, Pods nach Phase, Ereignisse, Metriken und
-  API-Ressourcen
+- Ein Cluster-Port als Tunnel, die Datenbank dahinter als Verbindung geöffnet
+- Cluster: Version, Knoten, Pods je Phase, Ereignisse, Metriken, API-Ressourcen
 
 ## Was Sie ändern können
 

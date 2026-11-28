@@ -35,6 +35,9 @@ class IssuedSecret:
     user: str | None = None
     # Temporary AWS credentials' third part (`CloudCredentials`).
     session_token: str | None = None
+    # The project a Google account belongs to, where it names one: what a
+    # BigQuery connection bills when it names none (D480).
+    project: str | None = None
 
     def __repr__(self) -> str:
         return "IssuedSecret(<hidden>)"

@@ -199,6 +199,7 @@ export const catalog = {
     schemas: "Schemas",
     databases: "Databases",
     keyspaces: "Keyspaces",
+    datasets: "Datasets",
     groups: "Groups",
     not_counted: "N/A",
     estimate: "~{n} rows | ~{n} rows",

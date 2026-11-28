@@ -76,6 +76,8 @@ _PROTOCOLS = {
     "mysql": _Protocol(3306, b"", (b"",)),
     # ClickHouse is spoken to over HTTP, and answers a ping without a password.
     "clickhouse": _Protocol(8123, b"GET /ping HTTP/1.0\r\n\r\n", (b"H",)),
+    # The BigQuery emulator answers its REST API without credentials (D489).
+    "http": _Protocol(80, b"GET /bigquery/v2/projects HTTP/1.0\r\n\r\n", (b"H",)),
     # MongoDB waits to be asked; its reply starts with its length.
     "mongodb": _Protocol(27017, _mongodb_hello(), (b"",)),
     # ZooKeeper answers `srvr` on its client port before any session, with
@@ -322,6 +324,15 @@ CLICKHOUSE = Server(
     ),
 )
 
+# The BigQuery emulator (`bigquery` in compose.override.yml), project `test`
+# seeded from tests/adapters/bigquery_stand.yaml (D489).
+BIGQUERY = Server(
+    name="BigQuery emulator",
+    variable="TEST_BIGQUERY_URL",
+    start="docker compose up -d bigquery",
+    read=lambda: os.environ.get("TEST_BIGQUERY_URL", "http://127.0.0.1:9050"),
+)
+
 # The development MongoDB (`mongodb` in compose.override.yml), signing in as
 # root (D283).
 MONGODB = Server(
@@ -499,6 +510,7 @@ SERVERS = (
     MYSQL,
     MARIADB,
     CLICKHOUSE,
+    BIGQUERY,
     MONGODB,
     ZOOKEEPER,
     KAFKA,

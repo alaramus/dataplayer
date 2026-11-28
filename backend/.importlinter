@@ -1165,3 +1165,21 @@ forbidden_modules =
     app.adapters.docker_api
     app.adapters.ssh
     app.adapters.cloud.gcp
+
+# BigQuery is spoken to over its REST API with the application's own HTTP
+# client and the account's token (D480): no client library, and google-auth
+# stays in the cloud package.
+[importlinter:contract:other-drivers-stay-out-of-bigquery]
+name = the bigquery adapter imports no other source's driver or package, nor google-auth
+type = forbidden
+source_modules =
+    app.adapters.bigquery
+forbidden_modules =
+    psycopg
+    asyncssh
+    docker
+    kubernetes
+    google
+    app.adapters.clickhouse
+    app.adapters.kubernetes
+    app.adapters.cloud.gcp

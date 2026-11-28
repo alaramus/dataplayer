@@ -1387,6 +1387,7 @@ export type {
   Outcome,
   OutsideLink,
   OwnKey,
+  PageCost,
   PairRequest,
   PairsBlock,
   PairSide,

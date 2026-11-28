@@ -201,6 +201,7 @@ export const catalog: Messages["catalog"] = {
     schemas: "स्कीमा",
     databases: "डेटाबेस",
     keyspaces: "कीस्पेस",
+    datasets: "डेटासेट",
     groups: "समूह",
     not_counted: "लागू नहीं",
     estimate: "~{n} पंक्तियाँ | ~{n} पंक्तियाँ",

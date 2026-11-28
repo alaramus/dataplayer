@@ -139,10 +139,10 @@ export interface ListNode {
   /** Framework hints supplied by a schema, independent of its filtered rows. */
   frameworks?: DetectedFramework[]
   /**
-   * What the source calls a schema, where it calls it a database (D229) or a
-   * keyspace (D341).
+   * What the source calls a schema, where it calls it a database (D229), a
+   * keyspace (D341) or a dataset (D481).
    */
-  term?: "database" | "keyspace"
+  term?: "database" | "keyspace" | "dataset"
   /** Which grouping this node came from, when several were listed at once. */
   group?: string
   /**
@@ -263,7 +263,15 @@ export function groupTitle(groups: ListNode[]): string {
   const kind = groups[0]?.kind
   const term = groups[0]?.term
   const title =
-    term === "database" ? "databases" : term === "keyspace" ? "keyspaces" : kind === undefined ? undefined : GROUP_TITLES[kind]
+    term === "database"
+      ? "databases"
+      : term === "keyspace"
+        ? "keyspaces"
+        : term === "dataset"
+          ? "datasets"
+          : kind === undefined
+            ? undefined
+            : GROUP_TITLES[kind]
   return t(`catalog.nodes.${title ?? "groups"}`)
 }
 
@@ -661,7 +669,7 @@ export function toListNodes(nodes: CatalogNode[], group?: string): ListNode[] {
       ...(node.kind === "schema" && node.frameworks?.length
         ? { frameworks: node.frameworks }
         : {}),
-      ...(node.kind === "schema" && (node.term === "database" || node.term === "keyspace") ? { term: node.term } : {}),
+      ...(node.kind === "schema" && node.term !== undefined && node.term !== "schema" ? { term: node.term } : {}),
       // Only a table knows roughly how many rows it holds. A file would have
       // to be read from end to end to answer, so the grid pages without a
       // total.

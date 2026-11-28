@@ -17,15 +17,11 @@ décrit à la page [Connexions](connections.md).
 - L'aperçu d'un objet : état, métadonnées, conditions et contenu
 - Un objet en YAML ou en arbre JSON
 - Les événements d'un objet et les pods qu'une charge ou un service choisit
-- Un terminal dans un conteneur, et ses journaux du plus récent au plus ancien,
-  tenus à jour
-- Le CPU et la mémoire des nœuds et des pods, les plus chargés d'abord, depuis
-  metrics-server
+- Un terminal dans un conteneur, et ses journaux récents d'abord, tenus à jour
+- CPU et mémoire des nœuds et des pods, les plus chargés d'abord (metrics-server)
 - Une recherche par nom, et le tableau d'un type exporté tel qu'il est filtré
-- Un port du cluster en tunnel, et une base de données derrière lui ouverte
-  comme connexion
-- Le cluster : version, nœuds, pods par phase, événements, métriques et
-  ressources d'API
+- Un port du cluster en tunnel, et la base derrière lui ouverte comme connexion
+- Cluster : version, nœuds, pods par phase, événements, métriques, ressources API
 
 ## Ce que vous pouvez modifier
 

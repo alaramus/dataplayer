@@ -48,8 +48,9 @@ class SchemaNode(BaseNode):
     kind: Literal["schema"] = "schema"
     # What the source calls it, where that is not a schema: a MySQL database
     # is a schema to everything else here (D229), and is named as a database;
-    # a Cassandra keyspace is named as a keyspace (D341).
-    term: Literal["schema", "database", "keyspace"] = "schema"
+    # a Cassandra keyspace is named as a keyspace (D341), a BigQuery dataset
+    # as a dataset (D481).
+    term: Literal["schema", "database", "keyspace", "dataset"] = "schema"
     is_system: bool = False
     frameworks: list[DetectedFramework] = Field(default_factory=list)
 

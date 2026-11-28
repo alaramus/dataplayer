@@ -230,6 +230,7 @@ jobs:
       TEST_MYSQL_URL: mysql://root:dataplayer@127.0.0.1:3307
       TEST_MARIADB_URL: mysql://root:dataplayer@127.0.0.1:3308
       TEST_CLICKHOUSE_URL: clickhouse://default:dataplayer@127.0.0.1:8124
+      TEST_BIGQUERY_URL: http://127.0.0.1:9050
       TEST_MONGODB_URL: mongodb://root:dataplayer@127.0.0.1:27018/?authSource=admin
       TEST_ZOOKEEPER_URL: zookeeper://127.0.0.1:2182
       TEST_KAFKA_URL: kafka://127.0.0.1:9094
@@ -281,6 +282,12 @@ jobs:
           docker run -d --privileged --name docker-tls --hostname docker-tls --network docker-stand \
             -e DOCKER_TLS_CERTDIR=/certs -e DOCKER_TLS_SAN=DNS:docker-tls,DNS:localhost,IP:127.0.0.1 \
             -v "$GITHUB_WORKSPACE/deploy/docker-tls/certs:/certs" -p 127.0.0.1:2376:2376 docker:29-dind
+      # goccy's BigQuery emulator for the BigQuery source (D489), seeded from
+      # the stand's YAML. Not a service: a service takes no command.
+      - run: |
+          docker run -d --name bigquery -p 127.0.0.1:9050:9050 \
+            -v "$GITHUB_WORKSPACE/backend/tests/adapters/bigquery_stand.yaml:/stand/bigquery_stand.yaml:ro" \
+            ghcr.io/goccy/bigquery-emulator:0.8.1 --project=test --data-from-yaml=/stand/bigquery_stand.yaml
       # A one-node k3s for the Kubernetes source (D463), as compose starts it:
       # privileged, its administrator's kubeconfig written into the checkout.
       - run: |

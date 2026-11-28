@@ -5,6 +5,7 @@ export const grid: Messages["grid"] = {
   clear_all: "Alle löschen",
   column: "Spalte",
   no_rows: "Keine Zeilen",
+  cost: { read: "Lesen" },
   read_failed: "Zeilen konnten nicht gelesen werden",
   copy_failed: "Auswahl konnte nicht kopiert werden",
   loading_rows: "Zeilen werden geladen",

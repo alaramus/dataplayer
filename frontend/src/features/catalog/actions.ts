@@ -127,8 +127,8 @@ export interface Grouping {
   label: string
   /** Whether the source considers it part of its own machinery. */
   system: boolean
-  /** What the source calls it, where it calls a schema a database (D229) or a keyspace (D341). */
-  term?: "database" | "keyspace"
+  /** What the source calls it, where it calls a schema a database (D229), a keyspace (D341) or a dataset (D481). */
+  term?: "database" | "keyspace" | "dataset"
 }
 
 /**

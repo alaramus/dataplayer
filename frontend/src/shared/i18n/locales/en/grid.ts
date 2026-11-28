@@ -4,6 +4,7 @@ export const grid = {
   clear_all: "Clear all",
   column: "Column",
   no_rows: "No rows",
+  cost: { read: "Read it" },
   read_failed: "Could not read the rows",
   copy_failed: "Could not copy the selection",
   loading_rows: "Loading rows",

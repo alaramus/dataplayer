@@ -5489,6 +5489,10 @@ export type DocumentsRequest = {
    * Sort
    */
   sort?: Array<Sort>
+  /**
+   * Spend Bytes
+   */
+  spend_bytes?: number | null
 }
 
 /**
@@ -5545,6 +5549,10 @@ export type DownloadPageRequest = {
    * Sort
    */
   sort?: Array<Sort>
+  /**
+   * Spend Bytes
+   */
+  spend_bytes?: number | null
   /**
    * Title
    */
@@ -6394,6 +6402,10 @@ export type FetchRequest = {
    * Sort
    */
   sort?: Array<Sort>
+  /**
+   * Spend Bytes
+   */
+  spend_bytes?: number | null
 }
 
 /**
@@ -6481,6 +6493,7 @@ export type FetchResult = {
    * Picked Rows Actions
    */
   picked_rows_actions?: Array<PickedRowsAction>
+  cost?: PageCost | null
 }
 
 /**
@@ -11164,6 +11177,30 @@ export type OwnKey = {
 }
 
 /**
+ * PageCost
+ *
+ * What reading a page costs, where a source charges for it (D484).
+ *
+ * With a question, the page holds no rows: the person is asked first, and
+ * reads it again with `spend_bytes` set to `bytes`. Without one, `note` says
+ * what the read cost.
+ */
+export type PageCost = {
+  /**
+   * Bytes
+   */
+  bytes: number
+  /**
+   * Question
+   */
+  question?: string | null
+  /**
+   * Note
+   */
+  note?: string | null
+}
+
+/**
  * PairRequest
  *
  * A pair asked one way: the ticks of `source` into `destination` (D167).
@@ -14939,7 +14976,7 @@ export type SchemaNode = {
   /**
    * Term
    */
-  term?: "schema" | "database" | "keyspace"
+  term?: "schema" | "database" | "keyspace" | "dataset"
   /**
    * Is System
    */

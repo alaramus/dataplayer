@@ -18,12 +18,10 @@ en general está en la página [Conexiones](connections.md).
 - Un objeto como YAML o como árbol JSON
 - Los eventos de un objeto y los pods que elige una carga o un servicio
 - Una terminal en un contenedor, y sus registros lo más reciente primero, al día
-- La CPU y la memoria de nodos y pods, los más ocupados primero, desde
-  metrics-server
+- CPU y memoria de nodos y pods, los más ocupados primero, de metrics-server
 - Una búsqueda por nombre, y la tabla de un tipo exportada tal como está
   filtrada
-- Un puerto del clúster como túnel, y una base de datos detrás abierta como
-  conexión
+- Un puerto del clúster como túnel y la base de datos detrás abierta como conexión
 - El clúster: versión, nodos, pods por fase, eventos, métricas y recursos de API
 
 ## Qué puedes cambiar

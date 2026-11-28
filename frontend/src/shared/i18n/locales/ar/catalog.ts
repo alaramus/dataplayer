@@ -204,6 +204,7 @@ export const catalog: Messages["catalog"] = {
     schemas: "المخططات",
     databases: "قواعد البيانات",
     keyspaces: "فضاءات المفاتيح",
+    datasets: "مجموعات البيانات",
     groups: "المجموعات",
     not_counted: "لا ينطبق",
     estimate: "لا صفوف | نحو صف واحد | نحو صفين | نحو {n} صفوف | نحو {n} صفًا | نحو {n} صف",

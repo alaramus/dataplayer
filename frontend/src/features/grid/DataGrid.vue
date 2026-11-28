@@ -195,7 +195,17 @@ const queryState = ref<GridQueryState>({
 })
 const persistedQueryState = ref<GridQueryState>({ ...queryState.value })
 const queryAwaitingPersistence = ref<GridQueryState | null>(null)
-const request = computed(() => buildFetchRequest(props.nodeId, queryState.value))
+/**
+ * What the person agreed this read may bill, after the source asked (D484).
+ * Spent on the read it was given for: another page, filter or order is
+ * another query and is asked about again.
+ */
+const spendBytes = ref<number | null>(null)
+watch([() => props.nodeId, queryState], () => (spendBytes.value = null), { deep: true })
+const request = computed(() => ({
+  ...buildFetchRequest(props.nodeId, queryState.value),
+  ...(spendBytes.value === null ? {} : { spend_bytes: spendBytes.value }),
+}))
 const refreshNext = ref(false)
 /** One explicit reload is spent by one fetch: whichever asks for it first. */
 function takeRefresh() {
@@ -1611,6 +1621,31 @@ defineExpose({
 
     <template #before-grid>
       <AppBanner
+        v-if="!rowsQuery.isError.value && result?.cost?.question"
+        tone="warning"
+        class="data-grid__cost"
+        data-testid="grid-cost-question"
+      >
+        {{ result.cost.question }}
+        <template #action>
+          <AppButton
+            variant="primary"
+            size="sm"
+            :label="t('grid.cost.read')"
+            data-testid="grid-cost-accept"
+            @click="spendBytes = result.cost.bytes"
+          />
+        </template>
+      </AppBanner>
+      <AppBanner
+        v-else-if="!rowsQuery.isError.value && result?.cost?.note"
+        tone="info"
+        class="data-grid__cost"
+        data-testid="grid-cost-note"
+      >
+        {{ result.cost.note }}
+      </AppBanner>
+      <AppBanner
         v-if="!rowsQuery.isError.value && insertError"
         tone="error"
         class="data-grid__insert-error"
@@ -1872,7 +1907,8 @@ defineExpose({
   border-block-end-color: var(--dp-text-faint);
 }
 
-.data-grid__insert-error {
+.data-grid__insert-error,
+.data-grid__cost {
   margin: var(--dp-space-2) var(--dp-space-3);
 }
 </style>

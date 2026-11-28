@@ -5,6 +5,7 @@ export const grid: Messages["grid"] = {
   clear_all: "Очистить всё",
   column: "Столбец",
   no_rows: "Нет строк",
+  cost: { read: "Прочитать" },
   read_failed: "Не удалось прочитать строки",
   copy_failed: "Не удалось скопировать выделенное",
   loading_rows: "Загрузка строк",

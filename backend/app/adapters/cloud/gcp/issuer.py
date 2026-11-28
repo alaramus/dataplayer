@@ -8,6 +8,7 @@ from the exception's class and the HTTP status, never from Google's text.
 
 import base64
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -46,7 +47,8 @@ class GcpIssuer:
             if isinstance(request, CloudSqlToken):
                 return _token(_credentials(settings, SQL_LOGIN))
             if isinstance(request, GoogleAccessToken):
-                return _token(_credentials(settings, CLOUD_PLATFORM))
+                issued = _token(_credentials(settings, CLOUD_PLATFORM))
+                return replace(issued, project=_own_project(settings))
             if isinstance(request, StoredSecret):
                 return _stored(settings, request)
         except (RefreshError, DefaultCredentialsError, TransportError, requests.RequestException) as failure:
@@ -133,6 +135,13 @@ def _project(settings: GcpSettings) -> str:
     if not project:
         raise AdapterError("config", say("This account names no project to look in"))
     return project
+
+
+def _own_project(settings: GcpSettings) -> str | None:
+    try:
+        return _project(settings)
+    except AdapterError:
+        return None
 
 
 def _token(credentials: Credentials) -> IssuedSecret:

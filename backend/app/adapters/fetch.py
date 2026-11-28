@@ -86,6 +86,9 @@ class FetchRequest(BaseModel):
     offset: int = Field(default=0, ge=0)
     filters: list[Filter] = Field(default_factory=list)
     sort: list[Sort] = Field(default_factory=list)
+    # What a person agreed this read may bill, after a source that charges by
+    # the byte asked (D484). Nothing for every other source.
+    spend_bytes: int | None = Field(default=None, ge=0)
 
 
 class DownloadPageRequest(FetchRequest):
@@ -133,6 +136,21 @@ class FetchReference(BaseModel):
     name: str
     columns: list[str] = Field(min_length=1)
     target_title: str
+
+
+class PageCost(BaseModel):
+    """What reading a page costs, where a source charges for it (D484).
+
+    With a question, the page holds no rows: the person is asked first, and
+    reads it again with `spend_bytes` set to `bytes`. Without one, `note` says
+    what the read cost.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    bytes: int = Field(ge=0)
+    question: str | None = None
+    note: str | None = None
 
 
 class FetchResult(BaseModel):
@@ -186,6 +204,8 @@ class FetchResult(BaseModel):
     # What this relation offers to do, after a review, to rows somebody picks
     # (D209). Filled by the route the same way.
     picked_rows_actions: list[PickedRowsAction] = Field(default_factory=list)
+    # What this page cost to read, or the question to ask before reading it.
+    cost: PageCost | None = None
 
 
 def as_read_only(result: FetchResult, reason: str) -> FetchResult:

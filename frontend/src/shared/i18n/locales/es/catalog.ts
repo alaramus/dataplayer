@@ -201,6 +201,7 @@ export const catalog: Messages["catalog"] = {
     schemas: "Esquemas",
     databases: "Bases de datos",
     keyspaces: "Keyspaces",
+    datasets: "Conjuntos de datos",
     groups: "Grupos",
     not_counted: "N/D",
     estimate: "~{n} filas | ~{n} filas",
