@@ -95,6 +95,16 @@ describe("AppSelect", () => {
     expect(chosen.text()).toContain("Files")
   })
 
+  it("says what it wants inside a toolbar field of several while none is ticked", () => {
+    const props = { options: LABELLED, compact: true, multiple: true, label: "Schemas", labelHidden: true, placeholder: "Schemas" }
+    const empty = mountSelect({ ...props, modelValue: [] })
+    expect(empty.find(".app-select__placeholder").text()).toBe("Schemas")
+    expect(empty.find(".app-select__inline-label").exists()).toBe(false)
+    const chosen = mountSelect({ ...props, modelValue: ["file"] })
+    expect(chosen.find(".app-select__placeholder").exists()).toBe(false)
+    expect(chosen.find(".app-select__summary").text()).toBe("Files")
+  })
+
   it("shows the label of the selected labelled option", () => {
     expect(mountSelect({ modelValue: "file", options: LABELLED }).text()).toContain("Files")
   })

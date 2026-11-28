@@ -112,7 +112,11 @@ const props = withDefaults(
      * among other controls rather than alone in a bar.
      */
     framed?: boolean
-    /** What a single field says while it holds nothing, "Choose a model". */
+    /**
+     * What the field says while it holds nothing, "Choose a model". Inside the
+     * box, so a narrow one cuts it short rather than squeezing the box empty
+     * beside a label wrapped onto two lines.
+     */
     placeholder?: string
   }>(),
   {
@@ -277,6 +281,11 @@ const summary = computed(() => {
         {{ summary }}
         <AppTooltip v-if="chosen.length > 1">{{ chosen.join(", ") }}</AppTooltip>
       </span>
+      <span
+        v-else-if="placeholder"
+        key="placeholder"
+        class="app-select__placeholder"
+      >{{ placeholder }}</span>
     </template>
     <template
       v-else-if="single?.stateIcon || single?.tone"

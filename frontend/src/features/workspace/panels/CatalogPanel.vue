@@ -1055,10 +1055,9 @@ async function afterAction(outcome: ActionOutcome) {
              the level's own nodes give it: a path for a directory, a set of
              groupings for a database. Which of the two shows follows from the
              nodes, never from the type of the source. -->
-        <!-- Named only while nothing is picked. A chosen schema is a chip
-             saying its own name, and the word above it is both a repetition
-             and a second line in a bar that has one — Quasar floats a label
-             out of the field exactly when the field is filled. -->
+        <!-- Named inside the field while nothing is picked, never beside it:
+             a narrow column wrapped the name onto two lines and squeezed the
+             field to an empty box. A chosen schema says its own name. -->
         <!-- The id is on a plain wrapper rather than on the field: Quasar
              forwards it onto the field's own input, which for several choices
              in a toolbar is an empty native element the summary replaces — out
@@ -1072,8 +1071,9 @@ async function afterAction(outcome: ActionOutcome) {
             class="catalog-panel__groups-field"
             :model-value="oneGroupOnly ? treeRoot : level.selectedGroups.value"
             :options="groupOptions"
-            :label="level.selectedGroups.value.length ? undefined : groupsLabel"
-            :aria-label="groupsLabel"
+            :label="groupsLabel"
+            :placeholder="groupsLabel"
+            label-hidden
             :summary-noun="groupsLabel"
             :multiple="!oneGroupOnly"
             compact
