@@ -3,7 +3,7 @@ import type { Component } from "vue"
 
 import type { ConnectorDraft, ConnectorPublic } from "@/client"
 import ConnectorWindowView from "@/features/connectors/ConnectorWindow.vue"
-import { adapterIcon } from "@/features/connectors/adapters"
+import { adapterIcon, connectorIcon } from "@/features/connectors/adapters"
 import { t } from "@/shared/i18n"
 import type { OpenWindow } from "@/shared/windows"
 
@@ -69,7 +69,13 @@ export function connectorWindow(options: {
     id: options.id,
     look: {
       title: options.connector ? options.connector.name : t("connectors.new_connection"),
-      icon: options.card ? adapterIcon(options.card.key) : type ? adapterIcon(type) : undefined,
+      icon: options.connector
+        ? connectorIcon(options.connector)
+        : options.card
+          ? adapterIcon(options.card.key)
+          : type
+            ? adapterIcon(type)
+            : undefined,
     },
     size: CONNECTOR_WINDOW_SIZE,
     sizing: "stable",

@@ -670,6 +670,7 @@ function openCatalog(connector: ConnectorPublic) {
       connectorId: connector.id,
       connectorName: connector.name,
       adapterType: connector.adapter_type,
+      ...(connector.face ? { face: connector.face } : {}),
     })
     return
   }

@@ -77,7 +77,7 @@ class BigqueryAccount(BaseModel):
         le=MAX_CEILING,
         title=N_("Cost ceiling, bytes"),
         description=N_("Google refuses a query that would bill more; 10 GB unless changed"),
-        json_schema_extra=layout(row="cost"),
+        json_schema_extra=layout(),
     )
     question_bytes: int = Field(
         default=DEFAULT_QUESTION,
@@ -85,7 +85,7 @@ class BigqueryAccount(BaseModel):
         le=MAX_CEILING,
         title=N_("Ask above, bytes"),
         description=N_("A query estimated above this is asked about first"),
-        json_schema_extra=layout(row="cost"),
+        json_schema_extra=layout(),
     )
     price_per_tib: float = Field(
         default=DEFAULT_PRICE,
@@ -93,7 +93,7 @@ class BigqueryAccount(BaseModel):
         le=1000,
         title=N_("Price per TiB"),
         description=N_("Only to say what a query costs; 0 on capacity pricing says bytes alone"),
-        json_schema_extra=layout(row="price"),
+        json_schema_extra=layout(),
     )
     location: str = Field(
         default="",
@@ -101,7 +101,7 @@ class BigqueryAccount(BaseModel):
         title=N_("Default location"),
         description=N_("For a query that names no table; empty: US"),
         max_length=40,
-        json_schema_extra=layout(row="price"),
+        json_schema_extra=layout(),
     )
 
     @field_validator("project")

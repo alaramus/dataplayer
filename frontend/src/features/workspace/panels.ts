@@ -274,6 +274,8 @@ export const panelSchema = z.discriminatedUnion("kind", [
     connectorId: z.string(),
     connectorName: z.string(),
     adapterType: z.string(),
+    // A Gmail mailbox wears Gmail's logo (D373).
+    face: z.string().optional(),
   }),
   // The Search tab (D205). Nothing but its id: the words are handed to it when
   // it is opened and never written into a layout or a tab group, so a tab
@@ -708,7 +710,7 @@ function baseLookOf(panel: Panel): PanelLook {
     case "mail":
       return {
         title: panel.connectorName,
-        icon: adapterIcon(panel.adapterType),
+        icon: adapterIcon(panel.face ?? panel.adapterType),
         reloadTooltip: t("mail.reread"),
       }
     case "search":
