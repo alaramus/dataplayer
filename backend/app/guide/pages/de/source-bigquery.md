@@ -13,10 +13,11 @@ funktionieren, steht auf der Seite [Verbindungen](connections.md).
 - Gefilterte und sortierte Seiten, per Abfrage mit vorher genannten Kosten
 - Spalten, Partitionierung, Clustering, Größe und Zeilenzahl einer Tabelle
 - Die DDL einer Tabelle, erzeugt aus den Angaben von BigQuery
+- GoogleSQL in einer Konsole, jeder Lauf vorher bepreist; Explain als Schätzung
 
 ## Was Sie ändern können
 
-- Noch nichts: Zeilen werden nicht im Raster geändert, die Konsole kommt später
+- Daten und Struktur, per GoogleSQL in der Konsole, Kosten vorher genannt
 
 ## Verbinden
 
@@ -73,9 +74,29 @@ Rechner: eine Adresse und ein Projekt, kein Konto. Er nimmt jede Anfrage an.
   `Z`. Structs und Arrays erscheinen als JSON, Bytes als Base64.
 - Structs, Arrays, JSON und Geografie lassen sich nicht sortieren oder filtern.
 
+## Die Konsole
+
+- **Lesen** führt nur Lesevorgänge aus; **Auto-Commit** auch Änderungen. Eine
+  manuelle Transaktion gibt es nicht.
+- Jeder Lauf wird zuerst kostenlos von BigQuery geschätzt. Über der Obergrenze
+  wird er abgelehnt; über der Nachfrageschwelle fragt Ausführen einmal, mit
+  Bytes und Preis, zusammen mit allem anderen, was es fragt.
+- Mehrere Anweisungen, die Zeilen ändern, laufen als ein Skript in einer
+  Transaktion: Scheitert eine, wird alles rückgängig gemacht, und die
+  Anweisungen davor sagen es. Eine Strukturänderung läuft allein.
+- Ein Parameter wird `@name` geschrieben und kommt als Text an: wandeln Sie
+  ihn um, wo ein anderer Typ nötig ist, `CAST(@id AS INT64)`.
+- Die Zeile jeder Anweisung nennt ihren Job, die Abrechnung und die Slot-Zeit
+  oder dass BigQuery aus dem Cache antwortete. **Stopp** bricht den Job ab.
+- Hier nicht ausgeführt: Legacy SQL, `EXPORT DATA`, `LOAD DATA`, externe
+  Tabellen, Verbindungen, `GRANT` und `REVOKE`, Kapazität und Reservierungen,
+  Skriptvariablen, Prozeduren und von Hand geschriebenes `BEGIN`, `COMMIT`
+  oder `ROLLBACK`.
+- **Explain** zeigt die Schätzung von BigQuery vor einem Lauf: Art der
+  Anweisung, Bytes, Preis, Spalten und gelesene Tabellen.
+
 ## Was BigQuery hier noch nicht hat
 
-- Die SQL-Konsole, mit den Kosten jeder Anweisung vor dem Start
 - Datasets, Tabellen und Spalten aus dem Katalog anlegen, umbenennen, löschen
 - Routinen und Modelle in einem Dataset
 - Jobs, Datasets und Standorte als Berichte; Suche; alle Zeilen herunterladen

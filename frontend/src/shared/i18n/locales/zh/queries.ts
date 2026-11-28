@@ -198,6 +198,8 @@ export const queries: Messages["queries"] = {
     manual_note: "你可以在提交前回滚已打开的事务。",
     auto_note: "自动提交会在运行成功后应用更改。",
     run_it: "运行",
+    cost_title: "费用",
+    estimate_failed: "无法估算费用",
     open_transaction_failed: "无法打开事务",
     not_run: "此查询未运行",
     plan_failed: "无法为此语句制定计划",

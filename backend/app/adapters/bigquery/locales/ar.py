@@ -3,7 +3,6 @@
 MESSAGES: dict[str, str] = {
     # The source and its connection form.
     "BigQuery": "BigQuery",
-    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, and read a table's rows a page at a time: free when unfiltered, and a query whose cost is said before it runs otherwise.": "Google BigQuery عبر واجهة REST، بتسجيل الدخول بحساب Google Cloud. تصفّح المشاريع ومجموعات البيانات والجداول، واقرأ صفوف جدول صفحةً صفحة: مجانًا دون تصفية، وإلا فباستعلام تُذكر تكلفته قبل تشغيله.",
     "Sign in with one of your Google Cloud accounts. Its IAM roles decide what it may do: BigQuery Data Viewer to read and Job User to query. Every query's cost is said before it runs, and the connection's ceiling is one Google itself enforces.": "سجّل الدخول بأحد حساباتك في Google Cloud. أدوار IAM الخاصة به تحدد ما يمكنه فعله: BigQuery Data Viewer للقراءة وJob User للاستعلام. تُذكر تكلفة كل استعلام قبل تشغيله، والحد الأقصى للاتصال تفرضه Google نفسها.",
     "A Google Cloud account": "حساب Google Cloud",
     "The BigQuery emulator": "محاكي BigQuery",
@@ -51,4 +50,23 @@ MESSAGES: dict[str, str] = {
     "Read by a query that billed {cost}": "قُرئ باستعلام فُوتر بـ {cost}",
     "Read by a query; BigQuery answered from its cache, at no cost": "قُرئ باستعلام؛ أجاب BigQuery من ذاكرته المؤقتة دون تكلفة",
     'This table is read only with a filter on "{column}", its partitioning column': "لا يُقرأ هذا الجدول إلا مع تصفية على \"{column}\"، عمود التقسيم فيه",
+    # The console (D485).
+    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, read a table's rows a page at a time and run GoogleSQL in a console, every query's cost said before it runs.": 'Google BigQuery عبر واجهة REST، بتسجيل الدخول بحساب Google Cloud. تصفّح المشاريع ومجموعات البيانات والجداول، واقرأ صفوف جدول صفحةً صفحة، وشغّل GoogleSQL في وحدة التحكم؛ تُذكر تكلفة كل استعلام قبل تشغيله.',
+    'This reaches outside the warehouse and is not run from the console': 'هذا يتجاوز المستودع ولا يُشغَّل من وحدة التحكم',
+    'Capacity, reservations and assignments are not managed from the console': 'لا تُدار السعة والحجوزات والتعيينات من وحدة التحكم',
+    'Each statement runs as a job of its own, so a script variable would not reach the next; use a parameter instead': 'كل عبارة تعمل كمهمة مستقلة، فلن يصل متغير البرنامج النصي إلى التالية؛ استخدم معاملًا بدلًا من ذلك',
+    'Procedures are not made from the console': 'لا تُنشأ الإجراءات من وحدة التحكم',
+    'Legacy SQL is not run here; write GoogleSQL': 'لا يُشغَّل Legacy SQL هنا؛ اكتب GoogleSQL',
+    'BigQuery cannot change structure inside a transaction, so this statement cannot share a run; run it on its own': 'لا يغيّر BigQuery البنية داخل معاملة، لذا لا يمكن لهذه العبارة مشاركة تشغيل؛ شغّلها وحدها',
+    'BigQuery says this is a {kind}, which a read does not run': 'يقول BigQuery إن هذا {kind}، والقراءة لا تشغّله',
+    'This run would read {cost}.': 'سيقرأ هذا التشغيل {cost}.',
+    'Run it again and accept the cost.': 'شغّله مرة أخرى واقبل التكلفة.',
+    'Job {job}; BigQuery answered from its cache, at no cost': 'المهمة {job}؛ أجاب BigQuery من ذاكرته المؤقتة دون تكلفة',
+    'Job {job}; billed {cost}, slot time {slots} ms': 'المهمة {job}؛ فُوتر {cost}، وقت الفتحات {slots} ms',
+    'Undone: the run failed and its transaction was rolled back': 'أُلغي: فشل التشغيل وتراجعت معاملته',
+    'nothing': 'لا شيء',
+    'Bytes processed': 'البايتات المعالجة',
+    'Would bill': 'سيُفوتر',
+    'Columns': 'الأعمدة',
+    'Read {table}': 'قراءة {table}',
 }

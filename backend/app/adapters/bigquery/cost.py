@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from app.adapters.bigquery.options import BigqueryAccount, BigqueryConnection
 from app.adapters.protocol import AdapterError
-from app.core.translation import say
+from app.core.translation import N_, say
 
 MIB = 1024**2
 TIB = 1024**4
@@ -38,6 +38,8 @@ def size_text(size: int) -> str:
 
 def cost_text(options: BigqueryConnection, size: int) -> str:
     """"about 3.2 GB, ≈ 0.02 USD at 6.25 USD per TiB", or bytes alone."""
+    if size == 0:
+        return say("nothing")
     price = options.price_per_tib if isinstance(options, BigqueryAccount) else 0.0
     if price <= 0:
         return say("about {size}", size=size_text(size))
@@ -60,7 +62,13 @@ class Judgement:
     question: str | None
 
 
-def judge(options: BigqueryConnection, bytes_billed: int, accepted: int | None) -> Judgement:
+PAGE_QUESTION = N_("This page is a query that would read {cost}.")
+RUN_QUESTION = N_("This run would read {cost}.")
+
+
+def judge(
+    options: BigqueryConnection, bytes_billed: int, accepted: int | None, asking: str = PAGE_QUESTION
+) -> Judgement:
     """Refuse above the ceiling; ask above the threshold unless accepted (D484)."""
     if not isinstance(options, BigqueryAccount):
         return Judgement(bytes_billed=bytes_billed, question=None)
@@ -76,6 +84,6 @@ def judge(options: BigqueryConnection, bytes_billed: int, accepted: int | None) 
     if bytes_billed > options.question_bytes and (accepted is None or bytes_billed > accepted):
         return Judgement(
             bytes_billed=bytes_billed,
-            question=say("This page is a query that would read {cost}.", cost=cost_text(options, bytes_billed)),
+            question=say(asking, cost=cost_text(options, bytes_billed)),
         )
     return Judgement(bytes_billed=bytes_billed, question=None)

@@ -3,7 +3,6 @@
 MESSAGES: dict[str, str] = {
     # The source and its connection form.
     "BigQuery": "BigQuery",
-    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, and read a table's rows a page at a time: free when unfiltered, and a query whose cost is said before it runs otherwise.": "Google BigQuery mediante su API REST, con una cuenta de Google Cloud. Explore proyectos, conjuntos de datos y tablas, y lea las filas de una tabla página a página: gratis sin filtro y, si no, con una consulta cuyo coste se indica antes de ejecutarla.",
     "Sign in with one of your Google Cloud accounts. Its IAM roles decide what it may do: BigQuery Data Viewer to read and Job User to query. Every query's cost is said before it runs, and the connection's ceiling is one Google itself enforces.": "Inicie sesión con una de sus cuentas de Google Cloud. Sus roles de IAM deciden qué puede hacer: BigQuery Data Viewer para leer y Job User para consultar. El coste de cada consulta se indica antes de ejecutarla, y el límite de la conexión lo hace cumplir el propio Google.",
     "A Google Cloud account": "Una cuenta de Google Cloud",
     "The BigQuery emulator": "El emulador de BigQuery",
@@ -51,4 +50,23 @@ MESSAGES: dict[str, str] = {
     "Read by a query that billed {cost}": "Leído por una consulta que facturó {cost}",
     "Read by a query; BigQuery answered from its cache, at no cost": "Leído por una consulta; BigQuery respondió desde su caché, sin coste",
     'This table is read only with a filter on "{column}", its partitioning column': "Esta tabla solo se lee con un filtro en «{column}», su columna de partición",
+    # The console (D485).
+    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, read a table's rows a page at a time and run GoogleSQL in a console, every query's cost said before it runs.": 'Google BigQuery mediante su API REST, con una cuenta de Google Cloud. Explore proyectos, conjuntos de datos y tablas, lea las filas de una tabla página a página y ejecute GoogleSQL en una consola; el coste de cada consulta se indica antes de ejecutarla.',
+    'This reaches outside the warehouse and is not run from the console': 'Esto sale del almacén y no se ejecuta desde la consola',
+    'Capacity, reservations and assignments are not managed from the console': 'La capacidad, las reservas y las asignaciones no se gestionan desde la consola',
+    'Each statement runs as a job of its own, so a script variable would not reach the next; use a parameter instead': 'Cada sentencia se ejecuta como un trabajo propio, así que una variable de script no llegaría a la siguiente; use un parámetro',
+    'Procedures are not made from the console': 'Los procedimientos no se crean desde la consola',
+    'Legacy SQL is not run here; write GoogleSQL': 'Legacy SQL no se ejecuta aquí; escriba GoogleSQL',
+    'BigQuery cannot change structure inside a transaction, so this statement cannot share a run; run it on its own': 'BigQuery no cambia la estructura dentro de una transacción, así que esta sentencia no puede compartir una ejecución; ejecútela sola',
+    'BigQuery says this is a {kind}, which a read does not run': 'BigQuery dice que esto es un {kind}, que una lectura no ejecuta',
+    'This run would read {cost}.': 'Esta ejecución leería {cost}.',
+    'Run it again and accept the cost.': 'Ejecútela de nuevo y acepte el coste.',
+    'Job {job}; BigQuery answered from its cache, at no cost': 'Trabajo {job}; BigQuery respondió desde su caché, sin coste',
+    'Job {job}; billed {cost}, slot time {slots} ms': 'Trabajo {job}; facturado {cost}, tiempo de slot {slots} ms',
+    'Undone: the run failed and its transaction was rolled back': 'Deshecho: la ejecución falló y su transacción se revirtió',
+    'nothing': 'nada',
+    'Bytes processed': 'Bytes procesados',
+    'Would bill': 'Se facturaría',
+    'Columns': 'Columnas',
+    'Read {table}': 'Leer {table}',
 }

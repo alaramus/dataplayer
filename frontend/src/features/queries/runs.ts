@@ -4,6 +4,7 @@ import type { MaybeRefOrGetter } from "vue"
 
 import { QueriesService } from "@/client"
 import type {
+  EstimateStart,
   DeleteEverything,
   DeleteOlderThan,
   DeleteSelected,
@@ -114,6 +115,23 @@ export function useRun(runId: MaybeRefOrGetter<string | null>) {
     }
   })
   return run
+}
+
+/**
+ * What a run would cost, asked of a source that charges by the byte before
+ * it starts (D484). A mutation because it is asked at Run, once, and its
+ * answer is not one to keep: the source prices the run again when it starts.
+ */
+export function useEstimateRun() {
+  return useMutation({
+    mutationFn: async (input: { connectorId: string; body: EstimateStart }) =>
+      (
+        await QueriesService.estimateQuery({
+          path: { connector_id: input.connectorId },
+          body: input.body,
+        })
+      ).data,
+  })
 }
 
 /**

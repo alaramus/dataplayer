@@ -55,6 +55,7 @@ import {
   useExplainQuery,
   useFormatQuery,
   useOpenTransaction,
+  useEstimateRun,
   useRehearseChange,
   useSchemaInvalidation,
   useTransaction,
@@ -131,6 +132,7 @@ const explaining = useExplainQuery()
 const openTransaction = useOpenTransaction()
 const endTransaction = useEndTransaction()
 const rehearse = useRehearseChange()
+const estimate = useEstimateRun()
 const forgetStale = useSchemaInvalidation()
 
 /** How long typing has to stop before a save is worth spending a revision on. */
@@ -615,6 +617,29 @@ async function go(target: RunTarget | null) {
     toast.error(t("queries.marks.unreadable"))
     return
   }
+  // What the run would cost, where the source charges by the byte (D484):
+  // refused here above its ceiling, and asked about in the one question below.
+  let spendBytes: number | null = null
+  let costQuestion = ""
+  if (profile.data.value?.supports_cost_estimate === true) {
+    try {
+      const cost = await estimate.mutateAsync({
+        connectorId: connector,
+        body: { text: target.text, parameters: bindingsOf(parameters.value) },
+      })
+      if (cost.refusal) {
+        toast.error(cost.refusal)
+        return
+      }
+      if (cost.question) {
+        costQuestion = cost.question
+        spendBytes = cost.bytes
+      }
+    } catch (cause) {
+      toast.error(messageOf(cause, t("queries.console.estimate_failed")))
+      return
+    }
+  }
   const mutating = statements.some((one) => one.changes)
   const risky = mutating && (statements.length > 1 || statements.some((one) => one.kind === "ddl" || one.risk === "high"))
   const policyConfirm = mutating && supportsWrites.value && (connection.value?.execution_policy ?? "confirm_writes") === "confirm_writes"
@@ -646,9 +671,17 @@ async function go(target: RunTarget | null) {
           : t("queries.console.auto_note")) +
         tried +
         untried +
-        unread,
+        unread +
+        (costQuestion ? `\n\n${costQuestion}` : ""),
       confirmLabel: t("queries.console.run_it"),
       danger: true,
+    })
+    if (!accepted) return
+  } else if (costQuestion) {
+    const accepted = await confirm({
+      title: t("queries.console.cost_title"),
+      message: costQuestion,
+      confirmLabel: t("queries.console.run_it"),
     })
     if (!accepted) return
   }
@@ -682,6 +715,7 @@ async function go(target: RunTarget | null) {
       transaction_id: mode === "manual" ? transactionId.value : null,
       confirm_write: policyConfirm,
       confirm_high_risk: risky,
+      spend_bytes: spendBytes,
       parameters: bindingsOf(parameters.value),
     })
     plan.value = null

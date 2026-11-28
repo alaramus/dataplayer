@@ -196,6 +196,11 @@ outside what the console owns (D383's rule): `EXPORT DATA`, `LOAD DATA`,
 `COMMIT` / `ROLLBACK` written by hand. `CALL` and an unclassified statement
 are `unknown` and run alone as the owner, confirmed (D383).
 
+*Checked* (2026-11-28, slice 2): a value travels as a STRING parameter and a
+NULL as a value left out — the console has no type language, so a statement
+casts; `DECLARE`/`SET` and procedures are refused too, since each statement is
+its own job and a procedure's body holds semicolons.
+
 Transactions: **Read** and **Auto-commit** only, as ClickHouse (D271). A run
 of several changing statements is one script job wrapped in `BEGIN
 TRANSACTION; … COMMIT TRANSACTION;`, so the run's promise — kept when it
@@ -211,6 +216,15 @@ page up to D64's ceiling; Stop is `jobs.cancel`. A DML statement's
 `numDmlAffectedRows` is its count. The run's line says the job id, bytes
 billed, slot time and whether the cache answered. Explain is the dry run's
 answer plus the finished job's `queryPlan` stages, read as rows.
+
+*Checked* in slice 2: a script's children are one job per statement, BEGIN
+and COMMIT included, and after a failure Google adds a ROLLBACK child and
+undoes the transaction; a failed or cancelled job answers `getQueryResults`
+with its error or 499; `jobs.cancel` ends a job `stopped`. Corrected in
+slice 2: Explain shows the dry run only — the `queryPlan` stages need a
+finished, paid job. The console's cost question is asked at Run through a
+route of its own (`estimate`) and folded into D66's confirmation; the run
+carries the accepted bytes and is priced again.
 
 ## Structure and catalog actions (D486)
 

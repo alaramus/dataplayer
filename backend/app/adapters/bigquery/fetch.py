@@ -154,8 +154,7 @@ class BigqueryFetch:
             update_reason=reason,
             insert_reason=reason,
             delete_reason=reason,
-            # No console yet: a page offers none.
-            page_commands=[command for command in PAGE_COMMANDS if command != "query"],
+            page_commands=list(PAGE_COMMANDS),
             cost=cost,
         )
 

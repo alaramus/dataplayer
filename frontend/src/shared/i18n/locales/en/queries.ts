@@ -198,6 +198,8 @@ export const queries = {
     manual_note: "You can roll back the open transaction before committing it.",
     auto_note: "Auto-commit applies the change when the run succeeds.",
     run_it: "Run it",
+    cost_title: "What it costs",
+    estimate_failed: "The cost could not be estimated",
     open_transaction_failed: "Could not open a transaction",
     not_run: "This query was not run",
     plan_failed: "This statement could not be planned",

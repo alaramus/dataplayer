@@ -2,12 +2,13 @@
 
 What a BigQuery source is, how it signs in with a Google Cloud account and
 reaches the REST API, what its catalog shows, how its values and pages cross to
-the grid, what a page costs and how the person is asked, and the test stand.
+the grid, what a page or a run costs and how the person is asked, the
+console, and the test stand.
 The contract every source type follows is in [contract.md](contract.md);
 signing in with a cloud account is in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `bigquery` adapter.
 
-Decisions here: D480, D481, D482, D483, D484, D489.
+Decisions here: D480, D481, D482, D483, D484, D485, D489.
 
 ## D480. One type over REST, signed in with a Google Cloud account
 
@@ -47,7 +48,8 @@ Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
 
 The catalog's first level is the billing project and each of the more
 projects, as directories. Inside a project are its datasets
-(`datasets.list`, `all=true`), schema nodes whose `term` is `dataset`, so the
+(`datasets.list`; hidden ones, a query's anonymous results among them, are
+left out), schema nodes whose `term` is `dataset`, so the
 picker above the list says Datasets. Inside a dataset are its tables
 (`tables.list`): a table, a snapshot, a clone and an external table are
 `table` nodes, a view and a materialized view `view` nodes. Each level is cut
@@ -125,8 +127,63 @@ answered.
 The question is a banner over the grid rather than D66's dialog: a page is a
 read the grid makes by itself, and a dialog would open on every page turn.
 
+In the console the question is D66's own. A source that charges by the byte
+implements `SupportsCostEstimate` (`app/adapters/query.py`), which the
+profile says as `supports_cost_estimate`; at Run the console asks
+`POST /queries/connectors/{id}/estimate` for a `QueryCost` — the bytes, a
+refusal above the ceiling, or a question above the threshold — and folds the
+question into the one confirmation Run already asks. The run carries the
+accepted bytes as `RunStart.spend_bytes`, part of the run's fingerprint, and
+the source prices it again: a run above what was accepted fails at its first
+statement with `dp_cost` and nothing is billed.
+
 *Not checked*: whether `maximumBytesBilled` applies under capacity pricing;
 the project has no reservation, and buying one to find out costs money.
+
+Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
+
+## D485. The console: GoogleSQL as jobs, several changes as one script
+
+GoogleSQL only, `useLegacySql: false`, classed by sqlglot's `bigquery`
+dialect (`statements.py`). A parameter is `@name` (`parameter_syntax:
+named_at`); `@@name` is a system variable. Every value travels as a STRING
+parameter and NULL as a value left out (*checked*), so a statement casts where
+it needs another type: the console has no type language (D62).
+
+Refused by their leading words: `EXPORT DATA`, `LOAD DATA`, external tables,
+connections, `GRANT`/`REVOKE`, capacity, reservations and assignments,
+`BEGIN`/`COMMIT`/`ROLLBACK` written by hand, `DECLARE`/`SET` (each statement
+is its own job, so a variable would not reach the next), procedures (whose
+bodies hold semicolons the splitter cannot see past) and a statement after a
+`#legacySQL` comment. `CALL` and what the parser cannot read are `unknown` and
+run alone as the owner (D383).
+
+Read and Auto-commit only. A read admits only reads, and each statement's dry
+run must answer `SELECT`; BigQuery has no read-only transaction to hold one
+to. In Auto-commit a run of several statements that change rows is one script
+job, `BEGIN TRANSACTION; … COMMIT TRANSACTION;`; its children are the jobs of
+its statements in order, read for each statement's type, count and rows. When
+one fails Google rolls the transaction back (*checked*) and adds a ROLLBACK
+child of its own, which is not read as a statement; those before it say they
+were undone. DDL is refused inside a transaction (*checked*), so a structure
+change or an unclassified statement runs alone. Any other run is a job per
+statement.
+
+A job has an id made here (`dataplayer_<hex>`), the location its dry run
+reported, `maximumBytesBilled`, and the label `dataplayer=console` (the grid's
+are `grid`). It is waited for on Google's side (`getQueryResults` with
+`timeoutMs`), and a failed or cancelled job answers that wait with its own
+error or 499, so the job's status decides. Stop is `jobs.cancel`; the job
+ends `stopped`. Each statement's line names the job, what it billed and its
+slot time, or that the cache answered. Results are read page by page up to
+D64's ceilings; a DML statement's count is `numDmlAffectedRows`. A structure
+change names the dataset or table it touched (D66).
+
+Explain is the dry run: the statement's type, the bytes processed and billed,
+the price, the location, the result's columns and the tables it reads.
+**Known deviation**: the spec's `queryPlan` stages exist only for a finished
+job, and reading them would mean paying for a run; they are not shown. No
+editor metadata is offered yet.
 
 Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
 
@@ -144,6 +201,8 @@ what it asked for); `tabledata.list` serves a view; a dry run runs the query
 and reports no bytes; `maximumBytesBilled` is ignored; a NUMERIC parameter
 compared with a NUMERIC column is refused; errors are `jobInternalError`
 rather than `invalidQuery`; `routines.list` answers 500; a YAML seed loses
-`mode: REPEATED`; `datasets.get` names no location.
+`mode: REPEATED`; `datasets.get` names no location; a dry run names no
+statement type (a read then rests on the classifier alone); every job leaves
+a dataset named after it holding its result; script children are not listed.
 
 Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)

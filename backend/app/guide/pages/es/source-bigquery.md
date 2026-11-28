@@ -13,10 +13,11 @@ en general está en la página [Conexiones](connections.md).
 - Páginas filtradas y ordenadas, leídas por una consulta de coste previo
 - Columnas, partición, clustering, tamaño y número de filas de una tabla
 - El DDL de una tabla, generado a partir de lo que BigQuery dice de ella
+- GoogleSQL en una consola, cada ejecución con su coste; Explain como estimación
 
 ## Qué puedes cambiar
 
-- Nada aún: las filas no se editan en la cuadrícula; la consola llegará después
+- Datos y estructura, con GoogleSQL en la consola, el coste dicho antes
 
 ## Conexión
 
@@ -73,9 +74,29 @@ máquina: una dirección y un proyecto, sin cuenta. Acepta cualquier solicitud.
   bytes, en base64.
 - Estructuras, arrays, JSON y geografía no se pueden ordenar ni filtrar.
 
+## La consola
+
+- **Lectura** solo ejecuta lecturas; **Confirmación automática** ejecuta
+  también cambios. No hay transacción manual.
+- BigQuery estima antes cada ejecución, gratis. Por encima del límite se
+  rechaza; por encima del umbral de pregunta, Ejecutar pregunta una vez, con
+  los bytes y el precio, junto con lo demás que pregunte.
+- Varias sentencias que cambian filas se ejecutan como un script en una
+  transacción: si una falla, todo se deshace y las sentencias anteriores lo
+  indican. Un cambio de estructura se ejecuta solo.
+- Un parámetro se escribe `@name` y llega como texto: conviértalo donde la
+  sentencia necesite otro tipo, `CAST(@id AS INT64)`.
+- La línea de cada sentencia nombra su trabajo, lo facturado y su tiempo de
+  slot, o que BigQuery respondió desde su caché. **Detener** cancela el
+  trabajo.
+- Aquí no se ejecutan: Legacy SQL, `EXPORT DATA`, `LOAD DATA`, tablas
+  externas, conexiones, `GRANT` y `REVOKE`, capacidad y reservas, variables
+  de script, procedimientos, ni `BEGIN`, `COMMIT` o `ROLLBACK` escritos a mano.
+- **Explain** muestra la estimación de BigQuery antes de ejecutar: tipo,
+  bytes, precio, columnas y tablas que lee.
+
 ## Qué no tiene BigQuery aquí todavía
 
-- La consola SQL, con el coste de cada sentencia antes de ejecutarla
 - Crear, renombrar y eliminar conjuntos de datos, tablas y columnas
 - Rutinas y modelos de un conjunto de datos
 - Trabajos, conjuntos de datos y ubicaciones como informes; búsqueda; descarga

@@ -93,6 +93,7 @@ def fingerprint(body: RunStart) -> str:
         str(body.range_end),
         body.text,
         *(f"{one.name}={one.value}" for one in body.parameters),
+        str(body.spend_bytes),
     ]
     return hashlib.sha256(SEPARATOR.join(parts).encode()).hexdigest()
 

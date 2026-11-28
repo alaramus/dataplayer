@@ -3,7 +3,6 @@
 MESSAGES: dict[str, str] = {
     # The source and its connection form.
     "BigQuery": "BigQuery",
-    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, and read a table's rows a page at a time: free when unfiltered, and a query whose cost is said before it runs otherwise.": "通过 REST API 访问 Google BigQuery，使用 Google Cloud 账号登录。浏览项目、数据集和表，并逐页读取表的行：不加筛选时免费，否则通过查询读取，运行前会说明其费用。",
     "Sign in with one of your Google Cloud accounts. Its IAM roles decide what it may do: BigQuery Data Viewer to read and Job User to query. Every query's cost is said before it runs, and the connection's ceiling is one Google itself enforces.": "使用您的某个 Google Cloud 账号登录。它能做什么由其 IAM 角色决定：读取需要 BigQuery Data Viewer，查询需要 Job User。每个查询运行前都会说明费用，连接的上限由 Google 本身强制执行。",
     "A Google Cloud account": "Google Cloud 账号",
     "The BigQuery emulator": "BigQuery 模拟器",
@@ -51,4 +50,23 @@ MESSAGES: dict[str, str] = {
     "Read by a query that billed {cost}": "由查询读取，计费{cost}",
     "Read by a query; BigQuery answered from its cache, at no cost": "由查询读取；BigQuery 从缓存作答，不收费",
     'This table is read only with a filter on "{column}", its partitioning column': "此表只能在对其分区列“{column}”加筛选时读取",
+    # The console (D485).
+    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, read a table's rows a page at a time and run GoogleSQL in a console, every query's cost said before it runs.": '通过 REST API 访问 Google BigQuery，使用 Google Cloud 账号登录。浏览项目、数据集和表，逐页读取表的行，并在控制台中运行 GoogleSQL；每个查询运行前都会说明费用。',
+    'This reaches outside the warehouse and is not run from the console': '这超出了数据仓库的范围，不在控制台中运行',
+    'Capacity, reservations and assignments are not managed from the console': '容量、预留和分配不在控制台中管理',
+    'Each statement runs as a job of its own, so a script variable would not reach the next; use a parameter instead': '每条语句作为单独的作业运行，脚本变量无法传到下一条；请改用参数',
+    'Procedures are not made from the console': '不在控制台中创建过程',
+    'Legacy SQL is not run here; write GoogleSQL': '此处不运行 Legacy SQL；请使用 GoogleSQL',
+    'BigQuery cannot change structure inside a transaction, so this statement cannot share a run; run it on its own': 'BigQuery 不能在事务中更改结构，因此该语句不能与其他语句一起运行；请单独运行',
+    'BigQuery says this is a {kind}, which a read does not run': 'BigQuery 称这是 {kind}，读取不会运行它',
+    'This run would read {cost}.': '此次运行将读取{cost}。',
+    'Run it again and accept the cost.': '请再次运行并接受费用。',
+    'Job {job}; BigQuery answered from its cache, at no cost': '作业 {job}；BigQuery 从缓存作答，不收费',
+    'Job {job}; billed {cost}, slot time {slots} ms': '作业 {job}；计费{cost}，槽时间 {slots} 毫秒',
+    'Undone: the run failed and its transaction was rolled back': '已撤销：运行失败，其事务已回滚',
+    'nothing': '无',
+    'Bytes processed': '处理的字节数',
+    'Would bill': '将计费',
+    'Columns': '列',
+    'Read {table}': '读取 {table}',
 }

@@ -3,7 +3,6 @@
 MESSAGES: dict[str, str] = {
     # The source and its connection form.
     "BigQuery": "BigQuery",
-    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, and read a table's rows a page at a time: free when unfiltered, and a query whose cost is said before it runs otherwise.": "Google BigQuery через REST API, вход аккаунтом Google Cloud. Просматривайте проекты, наборы данных и таблицы и читайте строки таблицы постранично: без фильтра бесплатно, иначе запросом, цена которого называется до запуска.",
     "Sign in with one of your Google Cloud accounts. Its IAM roles decide what it may do: BigQuery Data Viewer to read and Job User to query. Every query's cost is said before it runs, and the connection's ceiling is one Google itself enforces.": "Войдите одним из своих аккаунтов Google Cloud. Что он может, решают его роли IAM: BigQuery Data Viewer для чтения, Job User для запросов. Цена каждого запроса называется до запуска, а потолок подключения соблюдает сам Google.",
     "A Google Cloud account": "Аккаунт Google Cloud",
     "The BigQuery emulator": "Эмулятор BigQuery",
@@ -51,4 +50,23 @@ MESSAGES: dict[str, str] = {
     "Read by a query that billed {cost}": "Прочитано запросом, оплачено {cost}",
     "Read by a query; BigQuery answered from its cache, at no cost": "Прочитано запросом; BigQuery ответил из кэша, бесплатно",
     'This table is read only with a filter on "{column}", its partitioning column': "Эту таблицу читают только с фильтром по «{column}», её столбцу секционирования",
+    # The console (D485).
+    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, read a table's rows a page at a time and run GoogleSQL in a console, every query's cost said before it runs.": 'Google BigQuery через REST API, вход аккаунтом Google Cloud. Просматривайте проекты, наборы данных и таблицы, читайте строки таблицы постранично и выполняйте GoogleSQL в консоли; цена каждого запроса называется до запуска.',
+    'This reaches outside the warehouse and is not run from the console': 'Это выходит за пределы хранилища и не выполняется из консоли',
+    'Capacity, reservations and assignments are not managed from the console': 'Мощности, резервирования и назначения не управляются из консоли',
+    'Each statement runs as a job of its own, so a script variable would not reach the next; use a parameter instead': 'Каждая инструкция выполняется отдельным заданием, и переменная скрипта не дойдёт до следующей; используйте параметр',
+    'Procedures are not made from the console': 'Процедуры не создаются из консоли',
+    'Legacy SQL is not run here; write GoogleSQL': 'Legacy SQL здесь не выполняется; пишите на GoogleSQL',
+    'BigQuery cannot change structure inside a transaction, so this statement cannot share a run; run it on its own': 'BigQuery не меняет структуру внутри транзакции, поэтому эта инструкция не может идти вместе с другими; выполните её отдельно',
+    'BigQuery says this is a {kind}, which a read does not run': 'BigQuery называет это {kind}, а чтение такого не выполняет',
+    'This run would read {cost}.': 'Этот запуск прочитает {cost}.',
+    'Run it again and accept the cost.': 'Запустите снова и согласитесь с ценой.',
+    'Job {job}; BigQuery answered from its cache, at no cost': 'Задание {job}; BigQuery ответил из кэша, бесплатно',
+    'Job {job}; billed {cost}, slot time {slots} ms': 'Задание {job}; оплачено {cost}, время слотов {slots} мс',
+    'Undone: the run failed and its transaction was rolled back': 'Отменено: запуск не удался, и его транзакция откатана',
+    'nothing': 'ничего',
+    'Bytes processed': 'Обработано байт',
+    'Would bill': 'Будет оплачено',
+    'Columns': 'Столбцы',
+    'Read {table}': 'Чтение {table}',
 }

@@ -219,6 +219,9 @@ class RunStart(BaseModel):
     confirm_high_risk: bool = False
     # A fresh acknowledgement for a write under the owner's confirm policy.
     confirm_write: bool = False
+    # The bytes the person agreed this run may bill, after a source that
+    # charges by the byte asked (D484).
+    spend_bytes: int | None = PydanticField(default=None, ge=0)
     scope: ExecutionScope = "statement"
     parameters: list[RunParameter] = PydanticField(default_factory=list)
     timeout_seconds: int | None = PydanticField(default=None, ge=1)
@@ -309,6 +312,15 @@ class ExplainStart(BaseModel):
     document_id: uuid.UUID | None = None
     parameters: list[RunParameter] = PydanticField(default_factory=list)
     timeout_seconds: int | None = PydanticField(default=None, ge=1)
+
+
+class EstimateStart(BaseModel):
+    """What a console sends to have a run priced before it starts (D484)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    text: str = PydanticField(max_length=MAX_TEXT_BYTES)
+    parameters: list[RunParameter] = PydanticField(default_factory=list)
 
 
 class FormatRequest(BaseModel):

@@ -319,7 +319,7 @@ async def test_an_unfiltered_page_is_read_without_a_query() -> None:
     assert page.rows[0][0] == "9223372036854775807"
     assert jobs == [] and page.cost is None
     assert not page.update_supported and "console" in (page.update_reason or "")
-    assert "query" not in page.page_commands
+    assert "query" in page.page_commands
 
 
 async def test_a_filtered_page_is_a_parameterised_query_carrying_the_ceiling() -> None:
@@ -421,7 +421,8 @@ async def test_the_emulator_is_checked_and_browsed(emulator: BigqueryAdapter) ->
     assert (await emulator.check_connection()).ok
     assert [node.name for node in await emulator.list_children(None)] == ["test"]
     datasets = await emulator.list_children(project_id("test"))
-    assert [(node.name, node.kind) for node in datasets] == [("empty", "schema"), ("shop", "schema")]
+    # The emulator keeps every job's result in a dataset of its own (D489).
+    assert {(node.name, node.kind) for node in datasets} >= {("empty", "schema"), ("shop", "schema")}
     tables = await emulator.list_children(dataset_id("test", "shop"))
     assert [node.name for node in tables] == ["customers", "orders"]
     path = await emulator.path_to(table_id("test", "shop", "orders"))

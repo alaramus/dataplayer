@@ -132,6 +132,7 @@ export const problems: Record<ProblemCode, string> = {
   "queries.result_not_stored": "No se pudo guardar el resultado",
   "queries.no_editor_metadata": "Esta fuente no puede describirse para el editor",
   "queries.no_explain": "Esta fuente no genera el plan de la consulta",
+  "queries.no_estimate": "Esta fuente no calcula el coste de una consulta antes de ejecutarla",
   "queries.no_formatting": "Esta fuente no formatea SQL",
   "queries.no_generated_query": "Esta fuente no genera consultas para los nodos",
   "queries.transaction_already_open": "Ya hay una transacción abierta en este documento",

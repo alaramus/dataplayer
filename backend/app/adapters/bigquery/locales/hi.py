@@ -3,7 +3,6 @@
 MESSAGES: dict[str, str] = {
     # The source and its connection form.
     "BigQuery": "BigQuery",
-    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, and read a table's rows a page at a time: free when unfiltered, and a query whose cost is said before it runs otherwise.": "Google BigQuery उसके REST API से, Google Cloud खाते से साइन इन करके। प्रोजेक्ट, डेटासेट और टेबल देखें, और टेबल की पंक्तियाँ एक-एक पेज पढ़ें: बिना फ़िल्टर मुफ़्त, वरना एक क्वेरी से जिसकी लागत चलने से पहले बताई जाती है।",
     "Sign in with one of your Google Cloud accounts. Its IAM roles decide what it may do: BigQuery Data Viewer to read and Job User to query. Every query's cost is said before it runs, and the connection's ceiling is one Google itself enforces.": "अपने किसी Google Cloud खाते से साइन इन करें। वह क्या कर सकता है, यह उसकी IAM भूमिकाएँ तय करती हैं: पढ़ने के लिए BigQuery Data Viewer और क्वेरी के लिए Job User। हर क्वेरी की लागत चलने से पहले बताई जाती है, और कनेक्शन की सीमा Google स्वयं लागू करता है।",
     "A Google Cloud account": "एक Google Cloud खाता",
     "The BigQuery emulator": "BigQuery एमुलेटर",
@@ -51,4 +50,23 @@ MESSAGES: dict[str, str] = {
     "Read by a query that billed {cost}": "एक क्वेरी से पढ़ा गया जिसका बिल {cost} रहा",
     "Read by a query; BigQuery answered from its cache, at no cost": "एक क्वेरी से पढ़ा गया; BigQuery ने अपने कैश से मुफ़्त उत्तर दिया",
     'This table is read only with a filter on "{column}", its partitioning column': "यह टेबल केवल \"{column}\", इसके पार्टीशनिंग कॉलम, पर फ़िल्टर के साथ पढ़ी जाती है",
+    # The console (D485).
+    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, read a table's rows a page at a time and run GoogleSQL in a console, every query's cost said before it runs.": 'Google BigQuery उसके REST API से, Google Cloud खाते से साइन इन करके। प्रोजेक्ट, डेटासेट और टेबल देखें, टेबल की पंक्तियाँ एक-एक पेज पढ़ें और कंसोल में GoogleSQL चलाएँ; हर क्वेरी की लागत चलने से पहले बताई जाती है।',
+    'This reaches outside the warehouse and is not run from the console': 'यह वेयरहाउस से बाहर जाता है और कंसोल से नहीं चलाया जाता',
+    'Capacity, reservations and assignments are not managed from the console': 'क्षमता, आरक्षण और असाइनमेंट कंसोल से प्रबंधित नहीं होते',
+    'Each statement runs as a job of its own, so a script variable would not reach the next; use a parameter instead': 'हर कथन अपने अलग जॉब के रूप में चलता है, इसलिए स्क्रिप्ट वेरिएबल अगले तक नहीं पहुँचेगा; पैरामीटर का उपयोग करें',
+    'Procedures are not made from the console': 'प्रक्रियाएँ कंसोल से नहीं बनाई जातीं',
+    'Legacy SQL is not run here; write GoogleSQL': 'Legacy SQL यहाँ नहीं चलता; GoogleSQL लिखें',
+    'BigQuery cannot change structure inside a transaction, so this statement cannot share a run; run it on its own': 'BigQuery ट्रांज़ैक्शन के अंदर संरचना नहीं बदलता, इसलिए यह कथन किसी रन को साझा नहीं कर सकता; इसे अकेले चलाएँ',
+    'BigQuery says this is a {kind}, which a read does not run': 'BigQuery के अनुसार यह {kind} है, जिसे पढ़ना नहीं चलाता',
+    'This run would read {cost}.': 'यह रन {cost} पढ़ेगा।',
+    'Run it again and accept the cost.': 'इसे फिर चलाएँ और लागत स्वीकार करें।',
+    'Job {job}; BigQuery answered from its cache, at no cost': 'जॉब {job}; BigQuery ने अपने कैश से मुफ़्त उत्तर दिया',
+    'Job {job}; billed {cost}, slot time {slots} ms': 'जॉब {job}; बिल {cost}, स्लॉट समय {slots} ms',
+    'Undone: the run failed and its transaction was rolled back': 'पूर्ववत: रन विफल रहा और उसका ट्रांज़ैक्शन वापस लिया गया',
+    'nothing': 'कुछ नहीं',
+    'Bytes processed': 'संसाधित बाइट',
+    'Would bill': 'बिल होगा',
+    'Columns': 'कॉलम',
+    'Read {table}': '{table} पढ़ना',
 }

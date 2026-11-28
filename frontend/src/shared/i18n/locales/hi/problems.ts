@@ -132,6 +132,7 @@ export const problems: Record<ProblemCode, string> = {
   "queries.result_not_stored": "परिणाम सहेजा नहीं जा सका",
   "queries.no_editor_metadata": "यह स्रोत संपादक के लिए स्वयं का वर्णन नहीं कर सकता",
   "queries.no_explain": "यह स्रोत क्वेरी योजना नहीं बनाता",
+  "queries.no_estimate": "यह स्रोत क्वेरी चलने से पहले उसकी लागत नहीं बताता",
   "queries.no_formatting": "यह स्रोत SQL को फ़ॉर्मेट नहीं करता",
   "queries.no_generated_query": "यह स्रोत नोड्स के लिए क्वेरी नहीं बनाता",
   "queries.transaction_already_open": "इस दस्तावेज़ में पहले से एक ट्रांज़ैक्शन खुला है",

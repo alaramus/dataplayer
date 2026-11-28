@@ -200,6 +200,8 @@ export const queries: Messages["queries"] = {
     manual_note: "Vous pouvez annuler la transaction ouverte avant de la valider.",
     auto_note: "La validation automatique applique la modification lorsque l'exécution réussit.",
     run_it: "Exécuter",
+    cost_title: "Ce que cela coûte",
+    estimate_failed: "Le coût n'a pas pu être estimé",
     open_transaction_failed: "Une transaction n'a pas pu être ouverte",
     not_run: "Cette requête n'a pas été exécutée",
     plan_failed: "Cette instruction n'a pas pu être planifiée",

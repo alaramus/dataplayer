@@ -13,10 +13,11 @@ costs before it runs. How connections work in general is on the
 - Filtered and sorted pages, read by a query whose cost is said first
 - A table's columns, partitioning, clustering, size and row count
 - A table's DDL, generated from what BigQuery says about it
+- GoogleSQL in a console, each run priced first; Explain as BigQuery's estimate
 
 ## What you can change
 
-- Nothing yet: rows are not edited in the grid, and the console comes later
+- Data and structure, through GoogleSQL in the console, its cost said first
 
 ## Connecting
 
@@ -70,9 +71,28 @@ an address and a project, no account. It takes any request.
   Structs and arrays are shown as JSON; bytes as base64.
 - Structs, arrays, JSON and geography cannot be sorted or filtered.
 
+## The console
+
+- **Read** runs only reads; **Auto-commit** runs changes too. There is no
+  manual transaction.
+- Every run is priced first by BigQuery for free. Above the ceiling it is
+  refused; above the question threshold Run asks once, with the bytes and the
+  price, together with anything else it asks.
+- Several statements that change rows run as one script in one transaction:
+  if one fails, everything the run did is undone, and the statements before
+  it say so. A statement that changes structure runs on its own.
+- A parameter is written `@name` and arrives as text: cast it where the
+  statement needs another type, `CAST(@id AS INT64)`.
+- Each statement's line names its job, what it billed and its slot time, or
+  that BigQuery answered from its cache. **Stop** cancels the job.
+- Not run here: Legacy SQL, `EXPORT DATA`, `LOAD DATA`, external tables,
+  connections, `GRANT` and `REVOKE`, capacity and reservations, script
+  variables, procedures, and `BEGIN`, `COMMIT` or `ROLLBACK` written by hand.
+- **Explain** shows what BigQuery estimates before a run: the statement's
+  type, the bytes, the price, the columns and the tables it reads.
+
 ## What BigQuery does not have here yet
 
-- The SQL console, with each statement's cost said before it runs
 - Datasets, tables and columns made, renamed and dropped from the catalog
 - Routines and models in a dataset
 - Jobs, datasets and locations as reports; search; downloading every row

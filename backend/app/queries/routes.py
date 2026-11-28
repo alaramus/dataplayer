@@ -31,11 +31,14 @@ from app.adapters.query import (
     MaterialisedResult,
     ParameterValue,
     PreparedScript,
+    QueryCost,
+    QueryCostRequest,
     QueryMetadata,
     QueryMetadataRequest,
     QueryProfile,
     QueryRehearsal,
     QueryRequest,
+    SupportsCostEstimate,
     SupportsExplain,
     SupportsGeneratedQuery,
     SupportsQuery,
@@ -88,6 +91,7 @@ from app.queries.models import (
 from app.queries.results import QueryResults, ResultsDep
 from app.queries.runs import (
     TERMINAL,
+    EstimateStart,
     ExecutionRun,
     ExplainStart,
     FormatRequest,
@@ -414,6 +418,7 @@ async def read_profile(
             "supports_formatting": isinstance(source, SupportsQueryFormatting),
             "supports_generated_query": isinstance(source, SupportsGeneratedQuery),
             "supports_rehearsal": isinstance(source, SupportsRehearsal),
+            "supports_cost_estimate": isinstance(source, SupportsCostEstimate),
         }
     )
 
@@ -666,6 +671,7 @@ async def start_run(
             for parameter in body.parameters
         ],
         limits=bounds,
+        spend_bytes=body.spend_bytes,
     )
     if lease is not None:
         await sessions.mark_busy(lease.id, True)
@@ -1073,6 +1079,36 @@ async def explain_query(
         # The source read the statement and will not plan it: not a failure of
         # this application, and not a 500.
         raise HTTPException(status_code=422, detail=str(refusal)) from None
+
+
+@router.post("/connectors/{connector_id}/estimate", response_model=QueryCost)
+async def estimate_query(
+    session: SessionDep,
+    resources: ResourcesDep,
+    current_user: CurrentUser,
+    connector_id: uuid.UUID,
+    body: EstimateStart,
+) -> QueryCost:
+    """What a run of this text would cost, before it starts (D484).
+
+    Free on the source's side — a dry run — and nothing is recorded: the run
+    that follows carries the bytes the person accepted, and the source prices
+    it again rather than trusting this answer.
+    """
+    adapter = await adapter_for(
+        session, connector_id, current_user, resources, requires="read"
+    )
+    if not isinstance(adapter, SupportsCostEstimate):
+        raise Problem(501, "queries.no_estimate", error_kind="config")
+    return await adapter.estimate_query(
+        QueryCostRequest(
+            text=body.text,
+            parameters=[
+                ParameterValue(name=parameter.name, value=parameter.value)
+                for parameter in body.parameters
+            ],
+        )
+    )
 
 
 @router.post("/connectors/{connector_id}/format", response_model=FormattedQuery)

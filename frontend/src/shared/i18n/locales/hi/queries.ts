@@ -198,6 +198,8 @@ export const queries: Messages["queries"] = {
     manual_note: "कमिट करने से पहले आप खुले ट्रांज़ैक्शन को रोल बैक कर सकते हैं।",
     auto_note: "ऑटो-कमिट रन के सफल होने पर बदलाव लागू करता है।",
     run_it: "चलाएँ",
+    cost_title: "इसकी लागत",
+    estimate_failed: "लागत का अनुमान नहीं लगाया जा सका",
     open_transaction_failed: "ट्रांज़ैक्शन खोला नहीं जा सका",
     not_run: "यह क्वेरी नहीं चली",
     plan_failed: "इस कथन की योजना नहीं बनाई जा सकी",

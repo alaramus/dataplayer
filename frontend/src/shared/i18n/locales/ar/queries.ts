@@ -202,6 +202,8 @@ export const queries: Messages["queries"] = {
     manual_note: "يمكنك التراجع عن المعاملة المفتوحة قبل تثبيتها.",
     auto_note: "التثبيت التلقائي يطبّق التغيير عند نجاح التشغيل.",
     run_it: "تشغيله",
+    cost_title: "التكلفة",
+    estimate_failed: "تعذّر تقدير التكلفة",
     open_transaction_failed: "تعذّر فتح معاملة",
     not_run: "لم يتم تشغيل هذا الاستعلام",
     plan_failed: "تعذّر تخطيط هذه العبارة",

@@ -200,6 +200,8 @@ export const queries: Messages["queries"] = {
     manual_note: "Puedes revertir la transacción abierta antes de confirmarla.",
     auto_note: "La confirmación automática aplica el cambio cuando la ejecución tiene éxito.",
     run_it: "Ejecutarlo",
+    cost_title: "Lo que cuesta",
+    estimate_failed: "No se pudo estimar el coste",
     open_transaction_failed: "No se pudo abrir una transacción",
     not_run: "Esta consulta no se ejecutó",
     plan_failed: "No se pudo planificar esta sentencia",

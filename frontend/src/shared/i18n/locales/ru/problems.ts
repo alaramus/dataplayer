@@ -132,6 +132,7 @@ export const problems: Record<ProblemCode, string> = {
   "queries.result_not_stored": "Не удалось сохранить результат",
   "queries.no_editor_metadata": "Источник не может описать себя для редактора",
   "queries.no_explain": "Источник не строит планы запросов",
+  "queries.no_estimate": "Источник не называет цену запроса до запуска",
   "queries.no_formatting": "Источник не форматирует SQL",
   "queries.no_generated_query": "Источник не составляет запросы к своим узлам",
   "queries.transaction_already_open": "В документе уже открыта транзакция",

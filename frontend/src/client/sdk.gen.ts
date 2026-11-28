@@ -657,6 +657,9 @@ import type {
   queriesDownloadResultData,
   queriesDownloadResultErrors,
   queriesDownloadResultResponses,
+  queriesEstimateQueryData,
+  queriesEstimateQueryErrors,
+  queriesEstimateQueryResponses,
   queriesExplainQueryData,
   queriesExplainQueryErrors,
   queriesExplainQueryResponses,
@@ -6062,6 +6065,34 @@ export class QueriesService {
       responseType: "json",
       security: [{ scheme: "bearer", type: "http" }],
       url: "/api/v1/queries/connectors/{connector_id}/explain",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+
+  /**
+   * Estimate Query
+   *
+   * What a run of this text would cost, before it starts (D484).
+   *
+   * Free on the source's side — a dry run — and nothing is recorded: the run
+   * that follows carries the bytes the person accepted, and the source prices
+   * it again rather than trusting this answer.
+   */
+  public static estimateQuery<ThrowOnError extends boolean = true>(
+    options: Options<queriesEstimateQueryData, ThrowOnError>
+  ) {
+    return (options.client ?? client).post<
+      queriesEstimateQueryResponses,
+      queriesEstimateQueryErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/queries/connectors/{connector_id}/estimate",
       ...options,
       headers: {
         "Content-Type": "application/json",

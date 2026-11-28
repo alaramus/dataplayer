@@ -117,12 +117,36 @@ def refusal(status: int, body: Any) -> Exception:
     return AdapterError("unknown", say("BigQuery refused the request (HTTP {status})", status=status))
 
 
-def parameter_list(params: Mapping[str, tuple[str, str]]) -> list[dict[str, Any]]:
-    """Named query parameters: name → (BigQuery type, value as text)."""
+# A named parameter: its BigQuery type and its value as text, None for NULL.
+type Parameters = Mapping[str, tuple[str, str | None]]
+
+
+def parameter_list(params: Parameters) -> list[dict[str, Any]]:
+    """Named query parameters; a NULL is a value left out (checked)."""
     return [
-        {"name": name, "parameterType": {"type": type_}, "parameterValue": {"value": value}}
+        {
+            "name": name,
+            "parameterType": {"type": type_},
+            "parameterValue": {} if value is None else {"value": value},
+        }
         for name, (type_, value) in params.items()
     ]
+
+
+@dataclass(frozen=True)
+class Job:
+    """A job this source started, by its own id (D485)."""
+
+    id: str
+    location: str
+
+
+def job_error(body: Mapping[str, Any]) -> tuple[str, str] | None:
+    """A finished job's failure: Google's reason and message, or nothing."""
+    error = (body.get("status") or {}).get("errorResult")
+    if not isinstance(error, Mapping):
+        return None
+    return str(error.get("reason") or ""), str(error.get("message") or "")
 
 
 class BigquerySession:
@@ -252,7 +276,8 @@ class BigquerySession:
                 return listing
 
     async def datasets(self, project: str) -> Listing:
-        return await self._listed(f"/projects/{project}/datasets", "datasets", {"all": "true"})
+        # Hidden datasets — a query's anonymous results among them — stay hidden.
+        return await self._listed(f"/projects/{project}/datasets", "datasets")
 
     async def dataset(self, project: str, dataset: str) -> dict[str, Any] | None:
         try:
@@ -290,7 +315,7 @@ class BigquerySession:
         # never more than it asked for.
         return rows[:count], int(total) if total is not None else None
 
-    def _job(self, sql: str, params: Mapping[str, tuple[str, str]], location: str | None) -> dict[str, Any]:
+    def _job(self, sql: str, params: Parameters, location: str | None) -> dict[str, Any]:
         body: dict[str, Any] = {
             "query": sql,
             "useLegacySql": False,
@@ -304,9 +329,7 @@ class BigquerySession:
             body["queryParameters"] = parameter_list(params)
         return body
 
-    async def estimate(
-        self, sql: str, params: Mapping[str, tuple[str, str]], location: str | None = None
-    ) -> Estimate:
+    async def estimate(self, sql: str, params: Parameters, location: str | None = None) -> Estimate:
         """A dry run, which is free (D484)."""
         project = await self.billing_project()
         answer = await self.call(
@@ -321,7 +344,7 @@ class BigquerySession:
     async def query(
         self,
         sql: str,
-        params: Mapping[str, tuple[str, str]],
+        params: Parameters,
         *,
         rows: int,
         location: str | None = None,
@@ -371,6 +394,92 @@ class BigquerySession:
         if token:
             params["pageToken"] = token
         return await self.call("GET", f"/projects/{project}/queries/{job_id}", params=params)
+
+    # --- jobs the console runs (D485) ----------------------------------------
+
+    async def insert_job(
+        self, sql: str, params: Parameters, *, location: str | None, job_label: str, dry: bool = False
+    ) -> tuple[Job, dict[str, Any]]:
+        """`jobs.insert` with an id made here, so Stop can name it at once.
+
+        A real run carries the ceiling as `maximumBytesBilled` (D484).
+        """
+        project = await self.billing_project()
+        job = Job(id=f"dataplayer_{uuid.uuid4().hex}", location=location or self.location)
+        query: dict[str, Any] = {"query": sql, "useLegacySql": False}
+        if params:
+            query["parameterMode"] = "NAMED"
+            query["queryParameters"] = parameter_list(params)
+        if self.ceiling is not None and not dry:
+            query["maximumBytesBilled"] = str(self.ceiling)
+        answer = await self.call(
+            "POST",
+            f"/projects/{project}/jobs",
+            body={
+                "jobReference": {"projectId": project, "jobId": job.id, "location": job.location},
+                "configuration": {"dryRun": dry, "labels": {"dataplayer": job_label}, "query": query},
+            },
+        )
+        where = str((answer.get("jobReference") or {}).get("location") or job.location)
+        return Job(id=job.id, location=where), answer
+
+    async def job(self, job: Job) -> dict[str, Any]:
+        project = await self.billing_project()
+        return await self.call("GET", f"/projects/{project}/jobs/{job.id}", params={"location": job.location})
+
+    async def finished(self, job: Job, *, deadline: float) -> dict[str, Any] | None:
+        """The job once it is done, waiting on Google's side; None past the deadline."""
+        project = await self.billing_project()
+        while True:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                return None
+            try:
+                await self.call(
+                    "GET",
+                    f"/projects/{project}/queries/{job.id}",
+                    params={"location": job.location, "timeoutMs": int(min(left, WAIT_MS / 1000) * 1000), "maxResults": 0},
+                )
+            except AdapterError as failure:
+                # A failed job answers the wait with its own error, a cancelled
+                # one with 499; the job itself says what happened, below.
+                if failure.error_kind in ("network", "timeout"):
+                    raise
+            body = await self.job(job)
+            if (body.get("status") or {}).get("state") == "DONE":
+                return body
+
+    async def job_rows(
+        self, job_id: str, location: str, *, rows: int
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], bool]:
+        """A finished job's schema and up to `rows` rows, and whether more were left."""
+        project = await self.billing_project()
+        found: list[dict[str, Any]] = []
+        token: str | None = None
+        schema: list[dict[str, Any]] = []
+        while True:
+            answer = await self._results(project, job_id, location, rows + 1 - len(found), token)
+            schema = [one for one in (answer.get("schema") or {}).get("fields") or [] if isinstance(one, dict)]
+            found.extend(row for row in answer.get("rows") or [] if isinstance(row, dict))
+            token = str(answer.get("pageToken") or "") or None
+            if len(found) > rows or token is None:
+                return schema, found[:rows], len(found) > rows
+
+    async def cancel_job(self, job: Job) -> None:
+        project = await self.billing_project()
+        try:
+            await self.call("POST", f"/projects/{project}/jobs/{job.id}/cancel", params={"location": job.location})
+        except Gone:
+            return
+
+    async def children(self, parent: Job) -> list[dict[str, Any]]:
+        """A script's statements as the jobs it made, in the order they ran."""
+        project = await self.billing_project()
+        answer = await self.call(
+            "GET", f"/projects/{project}/jobs", params={"parentJobId": parent.id, "projection": "full", "maxResults": 1000}
+        )
+        jobs = [one for one in answer.get("jobs") or [] if isinstance(one, dict)]
+        return sorted(jobs, key=lambda one: int((one.get("statistics") or {}).get("creationTime") or 0))
 
     async def check(self) -> ConnectionCheckResult:
         """`projects.list` and a dry run of `SELECT 1`: the account may list

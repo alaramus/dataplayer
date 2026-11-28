@@ -132,6 +132,7 @@ export const problems: Record<ProblemDetail["code"], string> = {
   "queries.result_not_stored": "تعذّر تخزين النتيجة",
   "queries.no_editor_metadata": "هذا المصدر لا يمكنه وصف نفسه لمحرر",
   "queries.no_explain": "هذا المصدر لا يضع خطة للاستعلامات",
+  "queries.no_estimate": "هذا المصدر لا يقدّر تكلفة الاستعلامات قبل تشغيلها",
   "queries.no_formatting": "هذا المصدر لا ينسّق SQL",
   "queries.no_generated_query": "هذا المصدر لا يكتب استعلامات عن عقده",
   "queries.transaction_already_open": "هذا المستند لديه معاملة مفتوحة بالفعل",

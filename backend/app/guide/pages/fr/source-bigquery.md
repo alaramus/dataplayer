@@ -13,10 +13,11 @@ connexions est décrit à la page [Connexions](connections.md).
 - Pages filtrées et triées, lues par une requête au coût annoncé d'abord
 - Colonnes, partitionnement, clustering, taille et nombre de lignes
 - Le DDL d'une table, généré à partir de ce que BigQuery en dit
+- Du GoogleSQL en console, chaque exécution chiffrée ; Explain en estimation
 
 ## Ce que vous pouvez modifier
 
-- Rien pour l'instant : la grille ne modifie pas, la console viendra plus tard
+- Données et structure, en GoogleSQL dans la console, coût annoncé d'abord
 
 ## Connexion
 
@@ -77,9 +78,30 @@ requête.
   les octets en base64.
 - Structures, tableaux, JSON et géographie ne se trient ni ne se filtrent.
 
+## La console
+
+- **Lecture** n'exécute que des lectures ; **Validation automatique** exécute
+  aussi des modifications. Il n'y a pas de transaction manuelle.
+- Chaque exécution est d'abord estimée gratuitement par BigQuery. Au-delà du
+  plafond elle est refusée ; au-delà du seuil de question, Exécuter demande
+  une fois, avec les octets et le prix, en même temps que le reste.
+- Plusieurs instructions qui modifient des lignes s'exécutent en un script
+  dans une transaction : si l'une échoue, tout est annulé, et les instructions
+  précédentes le disent. Une modification de structure s'exécute seule.
+- Un paramètre s'écrit `@name` et arrive comme texte : convertissez-le là où
+  l'instruction a besoin d'un autre type, `CAST(@id AS INT64)`.
+- La ligne de chaque instruction nomme sa tâche, ce qu'elle a facturé et son
+  temps de slot, ou que BigQuery a répondu depuis son cache. **Arrêter**
+  annule la tâche.
+- Ne s'exécutent pas ici : Legacy SQL, `EXPORT DATA`, `LOAD DATA`, tables
+  externes, connexions, `GRANT` et `REVOKE`, capacité et réservations,
+  variables de script, procédures, et `BEGIN`, `COMMIT` ou `ROLLBACK` écrits à
+  la main.
+- **Explain** montre l'estimation de BigQuery avant une exécution : type,
+  octets, prix, colonnes et tables lues.
+
 ## Ce que BigQuery n'a pas encore ici
 
-- La console SQL, avec le coût de chaque instruction annoncé d'abord
 - Créer, renommer, supprimer jeux de données, tables et colonnes
 - Routines et modèles d'un jeu de données
 - Tâches, jeux de données et emplacements en rapports ; recherche ; export

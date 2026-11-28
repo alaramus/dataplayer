@@ -3,7 +3,6 @@
 MESSAGES: dict[str, str] = {
     # The source and its connection form.
     "BigQuery": "BigQuery",
-    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, and read a table's rows a page at a time: free when unfiltered, and a query whose cost is said before it runs otherwise.": "Google BigQuery über seine REST-API, angemeldet mit einem Google-Cloud-Konto. Projekte, Datasets und Tabellen durchsuchen und die Zeilen einer Tabelle seitenweise lesen: ungefiltert kostenlos, sonst als Abfrage, deren Kosten vor dem Start genannt werden.",
     "Sign in with one of your Google Cloud accounts. Its IAM roles decide what it may do: BigQuery Data Viewer to read and Job User to query. Every query's cost is said before it runs, and the connection's ceiling is one Google itself enforces.": "Melden Sie sich mit einem Ihrer Google-Cloud-Konten an. Seine IAM-Rollen bestimmen, was es darf: BigQuery Data Viewer zum Lesen und Job User für Abfragen. Die Kosten jeder Abfrage werden vor dem Start genannt, und die Obergrenze der Verbindung setzt Google selbst durch.",
     "A Google Cloud account": "Ein Google-Cloud-Konto",
     "The BigQuery emulator": "Der BigQuery-Emulator",
@@ -51,4 +50,23 @@ MESSAGES: dict[str, str] = {
     "Read by a query that billed {cost}": "Von einer Abfrage gelesen, abgerechnet: {cost}",
     "Read by a query; BigQuery answered from its cache, at no cost": "Von einer Abfrage gelesen; BigQuery antwortete kostenlos aus dem Cache",
     'This table is read only with a filter on "{column}", its partitioning column': "Diese Tabelle wird nur mit einem Filter auf „{column}“, ihrer Partitionierungsspalte, gelesen",
+    # The console (D485).
+    "Google BigQuery over its REST API, signed in to with a Google Cloud account. Browse projects, datasets and tables, read a table's rows a page at a time and run GoogleSQL in a console, every query's cost said before it runs.": 'Google BigQuery über seine REST-API, angemeldet mit einem Google-Cloud-Konto. Projekte, Datasets und Tabellen durchsuchen, die Zeilen einer Tabelle seitenweise lesen und GoogleSQL in einer Konsole ausführen; die Kosten jeder Abfrage werden vor dem Start genannt.',
+    'This reaches outside the warehouse and is not run from the console': 'Das reicht über das Warehouse hinaus und wird nicht aus der Konsole ausgeführt',
+    'Capacity, reservations and assignments are not managed from the console': 'Kapazität, Reservierungen und Zuweisungen werden nicht aus der Konsole verwaltet',
+    'Each statement runs as a job of its own, so a script variable would not reach the next; use a parameter instead': 'Jede Anweisung läuft als eigener Job, eine Skriptvariable erreicht die nächste also nicht; verwenden Sie einen Parameter',
+    'Procedures are not made from the console': 'Prozeduren werden nicht aus der Konsole angelegt',
+    'Legacy SQL is not run here; write GoogleSQL': 'Legacy SQL wird hier nicht ausgeführt; schreiben Sie GoogleSQL',
+    'BigQuery cannot change structure inside a transaction, so this statement cannot share a run; run it on its own': 'BigQuery ändert keine Struktur innerhalb einer Transaktion, daher kann diese Anweisung keinen Lauf teilen; führen Sie sie allein aus',
+    'BigQuery says this is a {kind}, which a read does not run': 'BigQuery nennt dies {kind}, was ein Lesen nicht ausführt',
+    'This run would read {cost}.': 'Dieser Lauf würde {cost} lesen.',
+    'Run it again and accept the cost.': 'Starten Sie ihn erneut und akzeptieren Sie die Kosten.',
+    'Job {job}; BigQuery answered from its cache, at no cost': 'Job {job}; BigQuery antwortete kostenlos aus dem Cache',
+    'Job {job}; billed {cost}, slot time {slots} ms': 'Job {job}; abgerechnet {cost}, Slot-Zeit {slots} ms',
+    'Undone: the run failed and its transaction was rolled back': 'Rückgängig gemacht: Der Lauf ist fehlgeschlagen und seine Transaktion wurde zurückgerollt',
+    'nothing': 'nichts',
+    'Bytes processed': 'Verarbeitete Bytes',
+    'Would bill': 'Würde abrechnen',
+    'Columns': 'Spalten',
+    'Read {table}': '{table} lesen',
 }

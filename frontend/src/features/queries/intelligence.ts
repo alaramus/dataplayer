@@ -45,6 +45,7 @@ export function parameterPrefix(
 ): string {
   if (syntax === "named_dollar") return "$"
   if (syntax === "named_braces") return "{"
+  if (syntax === "named_at") return "@"
   return ":"
 }
 

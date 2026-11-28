@@ -77,9 +77,10 @@ class QueryProfile(BaseModel):
     # colon outright. A parameter is a binding either way, never text put into
     # the statement, and the browser reads the spelling from here rather than
     # assuming one (D77). ClickHouse's own `{name:Type}` also names the type the
-    # server parses the value as (D270). MongoDB's shell syntax has none: a
-    # value is written into the call itself (D296).
-    parameter_syntax: Literal["named_colon", "named_dollar", "named_braces", "none"]
+    # server parses the value as (D270). BigQuery takes `@name` (D485).
+    # MongoDB's shell syntax has none: a value is written into the call itself
+    # (D296).
+    parameter_syntax: Literal["named_colon", "named_dollar", "named_braces", "named_at", "none"]
     # The language the editor highlights the text as. MongoDB is written in
     # the shell's syntax, which reads as JavaScript (D296).
     editor_language: Literal["sql", "javascript"] = "sql"
@@ -97,6 +98,8 @@ class QueryProfile(BaseModel):
     supports_formatting: bool = False
     supports_generated_query: bool = False
     supports_rehearsal: bool = False
+    # Whether a run's cost is estimated before it starts (D484).
+    supports_cost_estimate: bool = False
     default_timeout_seconds: int
     max_timeout_seconds: int
 
@@ -419,6 +422,9 @@ class QueryRequest(BaseModel):
     # Bindings by name. A statement is given only the ones it uses.
     parameters: list[ParameterValue] = Field(default_factory=list)
     limits: QueryLimits
+    # What the person agreed this run may bill, after a source that charges
+    # by the byte asked (D484). The source estimates again and refuses more.
+    spend_bytes: int | None = Field(default=None, ge=0)
 
 
 @runtime_checkable
@@ -625,6 +631,36 @@ class SupportsExplain(Protocol):
     """A source that will plan a statement without running it (D65)."""
 
     async def explain_query(self, request: ExplainRequest) -> ExplainResult: ...
+
+
+class QueryCostRequest(BaseModel):
+    """The text of a run and its bindings, to be priced before it starts."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    text: str
+    parameters: list[ParameterValue] = Field(default_factory=list)
+
+
+class QueryCost(BaseModel):
+    """What a run would cost, said before it starts (D484).
+
+    `refusal` says the run will not start at all; `question` is what the
+    person is asked, and the run then carries `bytes` as what they accepted.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    bytes: int = Field(ge=0)
+    question: str | None = None
+    refusal: str | None = None
+
+
+@runtime_checkable
+class SupportsCostEstimate(Protocol):
+    """A source that charges by the byte and prices a run first (D484)."""
+
+    async def estimate_query(self, request: QueryCostRequest) -> QueryCost: ...
 
 
 @runtime_checkable

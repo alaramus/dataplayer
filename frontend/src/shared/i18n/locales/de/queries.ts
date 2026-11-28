@@ -200,6 +200,8 @@ export const queries: Messages["queries"] = {
     manual_note: "Sie können die offene Transaktion vor dem Festschreiben zurücksetzen.",
     auto_note: "Die automatische Festschreibung wendet die Änderung an, wenn die Ausführung erfolgreich ist.",
     run_it: "Ausführen",
+    cost_title: "Was es kostet",
+    estimate_failed: "Die Kosten konnten nicht geschätzt werden",
     open_transaction_failed: "Es konnte keine Transaktion geöffnet werden",
     not_run: "Diese Abfrage wurde nicht ausgeführt",
     plan_failed: "Diese Anweisung konnte nicht geplant werden",

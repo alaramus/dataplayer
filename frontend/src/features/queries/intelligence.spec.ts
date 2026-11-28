@@ -223,6 +223,11 @@ describe("the spelling of a parameter", () => {
     expect(parameterPrefix("named_braces")).toBe("{")
   })
 
+  it("is the at sign BigQuery takes", () => {
+    expect(parameterPrefix("named_at")).toBe("@")
+    expect(parameterLabel("named_at", "id")).toBe("@id")
+  })
+
   it("is shown whole in the form that asks for it", () => {
     expect(parameterLabel("named_colon", "id")).toBe(":id")
     expect(parameterLabel("named_dollar", "id")).toBe("$id")

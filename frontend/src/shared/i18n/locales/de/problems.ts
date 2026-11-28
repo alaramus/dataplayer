@@ -132,6 +132,7 @@ export const problems: Record<ProblemCode, string> = {
   "queries.result_not_stored": "Das Ergebnis konnte nicht gespeichert werden",
   "queries.no_editor_metadata": "Die Quelle kann sich für den Editor nicht beschreiben",
   "queries.no_explain": "Die Quelle erstellt keine Abfragepläne",
+  "queries.no_estimate": "Die Quelle nennt die Kosten einer Abfrage nicht vor dem Start",
   "queries.no_formatting": "Die Quelle formatiert SQL nicht",
   "queries.no_generated_query": "Die Quelle erstellt keine Abfragen für ihre Knoten",
   "queries.transaction_already_open": "In dem Dokument ist bereits eine Transaktion geöffnet",

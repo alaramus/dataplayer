@@ -132,6 +132,7 @@ export const problems: Record<ProblemCode, string> = {
   "queries.result_not_stored": "Le résultat n'a pas pu être enregistré",
   "queries.no_editor_metadata": "Cette source ne peut pas se décrire pour l'éditeur",
   "queries.no_explain": "Cette source n'établit pas de plans de requête",
+  "queries.no_estimate": "Cette source n'estime pas le coût d'une requête avant son exécution",
   "queries.no_formatting": "Cette source ne formate pas le SQL",
   "queries.no_generated_query": "Cette source ne compose pas de requêtes pour ses nœuds",
   "queries.transaction_already_open": "Une transaction est déjà ouverte dans ce document",

@@ -5900,6 +5900,22 @@ export type EntryNode = {
 }
 
 /**
+ * EstimateStart
+ *
+ * What a console sends to have a run priced before it starts (D484).
+ */
+export type EstimateStart = {
+  /**
+   * Text
+   */
+  text: string
+  /**
+   * Parameters
+   */
+  parameters?: Array<RunParameter>
+}
+
+/**
  * ExchangeNode
  *
  * One RabbitMQ exchange: keeps nothing, routes to what is bound (D326).
@@ -12388,6 +12404,7 @@ export type ProblemDetail = {
     | "queries.result_not_stored"
     | "queries.no_editor_metadata"
     | "queries.no_explain"
+    | "queries.no_estimate"
     | "queries.no_formatting"
     | "queries.no_generated_query"
     | "queries.transaction_already_open"
@@ -12698,6 +12715,29 @@ export type PublishedPort = {
 }
 
 /**
+ * QueryCost
+ *
+ * What a run would cost, said before it starts (D484).
+ *
+ * `refusal` says the run will not start at all; `question` is what the
+ * person is asked, and the run then carries `bytes` as what they accepted.
+ */
+export type QueryCost = {
+  /**
+   * Bytes
+   */
+  bytes: number
+  /**
+   * Question
+   */
+  question?: string | null
+  /**
+   * Refusal
+   */
+  refusal?: string | null
+}
+
+/**
  * QueryDiagnostic
  *
  * Why a statement failed, reduced to what is safe to show.
@@ -13004,7 +13044,7 @@ export type QueryProfile = {
   /**
    * Parameter Syntax
    */
-  parameter_syntax: "named_colon" | "named_dollar" | "named_braces" | "none"
+  parameter_syntax: "named_colon" | "named_dollar" | "named_braces" | "named_at" | "none"
   /**
    * Editor Language
    */
@@ -13041,6 +13081,10 @@ export type QueryProfile = {
    * Supports Rehearsal
    */
   supports_rehearsal?: boolean
+  /**
+   * Supports Cost Estimate
+   */
+  supports_cost_estimate?: boolean
   /**
    * Default Timeout Seconds
    */
@@ -14754,6 +14798,10 @@ export type RunStart = {
    * Confirm Write
    */
   confirm_write?: boolean
+  /**
+   * Spend Bytes
+   */
+  spend_bytes?: number | null
   /**
    * Scope
    */
@@ -25574,6 +25622,37 @@ export type queriesExplainQueryResponses = {
 
 export type queriesExplainQueryResponse =
   queriesExplainQueryResponses[keyof queriesExplainQueryResponses]
+
+export type queriesEstimateQueryData = {
+  body: EstimateStart
+  path: {
+    /**
+     * Connector Id
+     */
+    connector_id: string
+  }
+  query?: never
+  url: "/api/v1/queries/connectors/{connector_id}/estimate"
+}
+
+export type queriesEstimateQueryErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type queriesEstimateQueryError = queriesEstimateQueryErrors[keyof queriesEstimateQueryErrors]
+
+export type queriesEstimateQueryResponses = {
+  /**
+   * Successful Response
+   */
+  200: QueryCost
+}
+
+export type queriesEstimateQueryResponse =
+  queriesEstimateQueryResponses[keyof queriesEstimateQueryResponses]
 
 export type queriesFormatQueryData = {
   body: FormatRequest

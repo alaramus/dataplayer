@@ -132,6 +132,7 @@ export const problems: Record<ProblemCode, string> = {
   "queries.result_not_stored": "无法保存结果",
   "queries.no_editor_metadata": "此数据源无法为编辑器描述自身",
   "queries.no_explain": "此数据源不生成查询计划",
+  "queries.no_estimate": "此数据源不在运行前估算查询费用",
   "queries.no_formatting": "此数据源不格式化 SQL",
   "queries.no_generated_query": "此数据源不为节点组成查询",
   "queries.transaction_already_open": "此文档中已有一个打开的事务",
