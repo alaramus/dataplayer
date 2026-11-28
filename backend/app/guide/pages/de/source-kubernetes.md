@@ -1,7 +1,8 @@
 # Kubernetes
 
 Ein Kubernetes-Cluster, erreicht über seinen API-Server: jeder Cluster — Ihr
-eigener, k3s, kind oder einer, den eine Cloud betreibt. Sie sehen seine
+eigener, k3s, kind, Google Kubernetes Engine oder einer, den eine andere Cloud
+betreibt. Sie sehen seine
 Namespaces und jede Objektart, die er bereitstellt, eigene eingeschlossen, als
 die Tabellen des Clusters selbst, was der Cluster über jedes Objekt sagt, die
 Logs eines Pods und die Berichte des Clusters. Wie Verbindungen allgemein
@@ -16,8 +17,15 @@ funktionieren, steht auf der Seite [Verbindungen](connections.md).
 - Die Übersicht eines Objekts: Zustand, Metadaten, Bedingungen, Inhalt
 - Ein Objekt als YAML oder als JSON-Baum
 - Die Ereignisse eines Objekts und die Pods, die ein Workload auswählt
-- Die Logs eines Containers, neueste zuerst
-- Der Cluster: Version, Knoten, Pods nach Phase, Ereignisse, API-Ressourcen
+- Ein Terminal in einem Container und seine Logs, neueste zuerst, die mitlaufen
+- CPU und Speicher von Knoten und Pods, die am stärksten ausgelasteten zuerst,
+  aus metrics-server
+- Eine Suche über Namen und eine Art als Tabelle exportiert, wie sie gefiltert
+  ist
+- Ein Port des Clusters als Tunnel und eine Datenbank dahinter als Verbindung
+  geöffnet
+- Der Cluster: Version, Knoten, Pods nach Phase, Ereignisse, Metriken und
+  API-Ressourcen
 
 ## Was Sie ändern können
 
@@ -42,9 +50,18 @@ funktionieren, steht auf der Seite [Verbindungen](connections.md).
 - **Ein Client-Zertifikat**: der API-Server, seine CA sowie ein
   **Client-Zertifikat** und ein **Client-Schlüssel**, die der Cluster annimmt.
   Der Schlüssel darf nicht verschlüsselt sein.
+- **Ein Google-Cloud-Konto (GKE)**: eines Ihrer Google-Cloud-Konten und ein
+  Cluster, den es sehen darf, aus der Liste gewählt oder als
+  `projects/PROJECT/locations/LOCATION/clusters/NAME` eingegeben. Die
+  **Adresse der Steuerungsebene** ist seine öffentliche, seine private über
+  einen **SSH-Tunnel** oder sein **DNS-Name**, wenn der Cluster Verkehr von
+  außerhalb Google Cloud annimmt. Adresse, CA und ein frisches Token werden in
+  jeder Sitzung von Google gelesen; die IAM-Rolle des Kontos, etwa Kubernetes
+  Engine Developer, entscheidet, was der Cluster ihm erlaubt.
 
-Lassen Sie **CA-Zertifikat** nur leer, wenn eine öffentliche Stelle das
-Zertifikat des Servers signiert hat. Lassen Sie **Namespace** leer, um jeden zu
+Lassen Sie **CA-Zertifikat** nur leer, wenn das Zertifikat des Servers, an dem
+Sie sich mit einem Token oder Client-Zertifikat anmelden, von einer
+öffentlichen Stelle signiert wurde. Lassen Sie **Namespace** leer, um jeden zu
 sehen, den Sie auflisten dürfen; nennen Sie einen, wenn Ihr Konto nur dort
 arbeiten darf.
 
@@ -53,10 +70,15 @@ Manche kubeconfigs werden abgelehnt, jede mit ihrem Grund:
 - eine, die sich anmeldet, indem sie ein Programm ausführt —
   `gke-gcloud-auth-plugin`, `aws`, `kubelogin` und ähnliche: DataPlayer führt
   auf seinem Server nichts aus;
+- eine, die sich über `gcloud` anmeldet, das dieser Server nicht ausführt:
+  melden Sie sich stattdessen mit einem Google-Cloud-Konto an und wählen Sie
+  den Cluster, den sie nennt;
 - eine, die Dateien nennt, statt deren Daten zu enthalten;
 - eine, die die Prüfung des Serverzertifikats abschaltet;
 - eine, die sich mit Benutzername und Passwort anmeldet, was Kubernetes
-  entfernt hat.
+  entfernt hat;
+- ein Schlüssel eines Google-Cloud-Dienstkontos, keine kubeconfig: fügen Sie
+  ihn als Google-Cloud-Konto hinzu.
 
 Wählen Sie einen **SSH-Tunnel** nur, wenn der API-Server nur aus einem anderen
 Netz erreichbar ist. Der Cluster muss Kubernetes 1.27 oder neuer ausführen.
@@ -106,6 +128,10 @@ Netz erreichbar ist. Der Cluster muss Kubernetes 1.27 oder neuer ausführen.
 - **Knoten**: Status, Rollen, Versionen, Adresse, Betriebssystem, Laufzeit,
   Kapazität, Zuteilbares und Taints jedes Knotens.
 - **Ereignisse**: was der Cluster zuletzt aufgezeichnet hat, neueste zuerst.
+- **GKE**, für eine GKE-Verbindung: Standort, Release-Kanal, Autopilot oder
+  Standard, Versionen der Steuerungsebene und der Knoten, Endpunkte, Workload
+  Identity und eine Zeile je Knotenpool — Maschinentyp, Knoten pro Zone oder
+  Autoscaling-Grenzen, Spot, Version und Status.
 - **API-Ressourcen**: jede Art, die der Cluster bereitstellt, mit Gruppe,
   Version, Geltungsbereich und Verben.
 
@@ -153,7 +179,4 @@ Objekte brauchen Strukturzugriff.
 
 ## Was Kubernetes hier noch nicht hat
 
-- Ein Terminal im Container, mitlaufende Logs
-- Metriken auf einem Dashboard, Suche, eine Datenbank im Cluster öffnen
-- Anmeldung an Google Kubernetes Engine mit einem Google-Cloud-Konto
 - Die Werte eines Secrets auf Anfrage

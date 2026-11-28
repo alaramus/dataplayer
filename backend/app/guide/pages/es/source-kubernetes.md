@@ -1,7 +1,8 @@
 # Kubernetes
 
 Un clúster de Kubernetes al que se llega por su servidor de API: cualquier
-clúster — el tuyo, k3s, kind o uno que gestiona una nube. Ves sus espacios de
+clúster — el tuyo, k3s, kind, Google Kubernetes Engine o uno que gestiona otra
+nube. Ves sus espacios de
 nombres y cada tipo de objeto que sirve, incluidos los personalizados, como
 las propias tablas del clúster, lo que el clúster dice de cada objeto, los
 registros de un pod y los informes del clúster. Cómo funcionan las conexiones
@@ -16,8 +17,14 @@ en general está en la página [Conexiones](connections.md).
 - El resumen de un objeto: estado, metadatos, condiciones y contenido
 - Un objeto como YAML o como árbol JSON
 - Los eventos de un objeto y los pods que elige una carga o un servicio
-- Los registros de un contenedor, lo más reciente primero
-- El clúster: versión, nodos, pods por fase, eventos y recursos de API
+- Una terminal en un contenedor, y sus registros lo más reciente primero, al día
+- La CPU y la memoria de nodos y pods, los más ocupados primero, desde
+  metrics-server
+- Una búsqueda por nombre, y la tabla de un tipo exportada tal como está
+  filtrada
+- Un puerto del clúster como túnel, y una base de datos detrás abierta como
+  conexión
+- El clúster: versión, nodos, pods por fase, eventos, métricas y recursos de API
 
 ## Qué puedes cambiar
 
@@ -42,18 +49,31 @@ en general está en la página [Conexiones](connections.md).
 - **Un certificado de cliente**: el servidor de API, su CA, y un
   **Certificado de cliente** y una **Clave de cliente** que el clúster
   acepte. La clave no debe estar cifrada.
+- **Una cuenta de Google Cloud (GKE)**: una de tus cuentas de Google Cloud y un
+  clúster que pueda ver, elegido de la lista o escrito como
+  `projects/PROJECT/locations/LOCATION/clusters/NAME`. La **Dirección del plano
+  de control** es su dirección pública, la privada a través de un **túnel SSH**,
+  o su **nombre DNS** cuando el clúster acepta tráfico desde fuera de Google
+  Cloud. Su dirección, su CA y un token nuevo se leen de Google en cada sesión;
+  el rol de IAM de la cuenta, Kubernetes Engine Developer por ejemplo, decide
+  qué le permite el clúster.
 
-Deja **Certificado de la CA** vacío solo para un servidor cuyo certificado
-firmó una autoridad pública. Deja **Espacio de nombres** vacío para ver todos
+Deja **Certificado de la CA** vacío solo para un servidor al que te conectas
+con un token o un certificado de cliente y cuyo certificado firmó una autoridad
+pública. Deja **Espacio de nombres** vacío para ver todos
 los que puedes listar; nombra uno si tu cuenta solo puede trabajar en él.
 
 Algunos kubeconfig se rechazan, cada uno con su motivo:
 
 - los que inician sesión ejecutando un programa — `gke-gcloud-auth-plugin`,
   `aws`, `kubelogin` y similares: DataPlayer no ejecuta nada en su servidor;
+- los que inician sesión mediante `gcloud`, que este servidor no ejecuta: inicia
+  sesión con una cuenta de Google Cloud y elige el clúster que nombra;
 - los que nombran archivos en lugar de contener sus datos;
 - los que desactivan la comprobación del certificado del servidor;
-- los que inician sesión con usuario y contraseña, que Kubernetes eliminó.
+- los que inician sesión con usuario y contraseña, que Kubernetes eliminó;
+- una clave de cuenta de servicio de Google Cloud, no un kubeconfig: añádela
+  como cuenta de Google Cloud.
 
 Elige un **Túnel SSH** solo si el servidor de API solo es accesible desde otra
 red. El clúster debe ejecutar Kubernetes 1.27 o posterior.
@@ -104,6 +124,10 @@ red. El clúster debe ejecutar Kubernetes 1.27 o posterior.
 - **Nodos**: el estado, los roles, las versiones, la dirección, el sistema, el
   entorno de contenedores, la capacidad, lo asignable y los taints de cada nodo.
 - **Eventos**: lo que el clúster registró últimamente, lo más reciente primero.
+- **GKE**, para una conexión GKE: su ubicación, canal de versiones, Autopilot o
+  Standard, versiones del plano de control y de los nodos, endpoints, Workload
+  Identity y una línea por grupo de nodos — tipo de máquina, nodos por zona o
+  límites de autoescalado, Spot, versión y estado.
 - **Recursos de API**: cada tipo que sirve el clúster, su grupo, versión,
   alcance y verbos.
 
@@ -147,7 +171,4 @@ acceso a la estructura.
 
 ## Lo que Kubernetes aún no tiene aquí
 
-- Una terminal en un contenedor, registros al día
-- Métricas en un panel, búsqueda, una base de datos del clúster abierta
-- Iniciar sesión en Google Kubernetes Engine con una cuenta de Google Cloud
 - Los valores de un secreto, mostrados a petición

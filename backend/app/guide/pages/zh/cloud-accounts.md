@@ -24,6 +24,7 @@
 - MongoDB：AWS IAM（MONGODB-AWS）、密钥存储。
 - Kafka：AWS IAM（MSK）。
 - S3：用 AWS 账号代替密钥。
+- Kubernetes：用 Google Cloud 账号（GKE）代替 kubeconfig。
 
 **密钥存储**按密钥所在位置为其命名：在 AWS 上用名称或 ARN；在 Google 上写成 `projects/P/secrets/S`，或在密钥文件所属项目中只写名称；在 Azure 上写成 `VAULT/NAME`；在 Vault 中写成 `MOUNT/PATH`。JSON 格式的密钥按 `password` 和 `username` 键读取，键名可以修改；其他任何密钥本身就是密码。
 

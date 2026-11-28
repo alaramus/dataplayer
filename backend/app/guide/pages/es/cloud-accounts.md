@@ -43,6 +43,7 @@ dice qué formas de iniciar sesión usan una cuenta:
 - MongoDB: AWS IAM (MONGODB-AWS), un almacén de secretos.
 - Kafka: AWS IAM (MSK).
 - S3: una cuenta de AWS en lugar de una clave.
+- Kubernetes: una cuenta de Google Cloud (GKE) en lugar de un kubeconfig.
 
 Un **Almacén de secretos** nombra el secreto donde se guarda: en AWS por su
 nombre o ARN; en Google como `projects/P/secrets/S`, o solo por su nombre en el

@@ -41,6 +41,7 @@ which of its ways of signing in take an account:
 - MongoDB: AWS IAM (MONGODB-AWS), a secret store.
 - Kafka: AWS IAM (MSK).
 - S3: an AWS account instead of a key.
+- Kubernetes: a Google Cloud account (GKE) instead of a kubeconfig.
 
 A **Secret store** names the secret where it is kept: on AWS by its name or
 ARN; on Google as `projects/P/secrets/S`, or by its name alone in the key

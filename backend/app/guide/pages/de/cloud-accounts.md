@@ -45,6 +45,7 @@ Seite jeder Quelle sagt, welche ihrer Anmeldearten ein Konto nehmen:
 - MongoDB: AWS IAM (MONGODB-AWS), ein Geheimnisspeicher.
 - Kafka: AWS IAM (MSK).
 - S3: ein AWS-Konto statt eines Schlüssels.
+- Kubernetes: ein Google-Cloud-Konto (GKE) statt einer kubeconfig.
 
 Ein **Geheimnisspeicher** nennt das Geheimnis dort, wo es liegt: bei AWS mit
 Name oder ARN; bei Google als `projects/P/secrets/S` oder nur mit dem Namen im

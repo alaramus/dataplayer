@@ -1,7 +1,8 @@
 # Kubernetes
 
 Un cluster Kubernetes, joint par son serveur d'API : n'importe quel cluster —
-le vôtre, k3s, kind ou celui d'un cloud. Vous voyez ses espaces de noms et
+le vôtre, k3s, kind, Google Kubernetes Engine ou celui d'un autre cloud. Vous
+voyez ses espaces de noms et
 chaque type d'objet qu'il sert, personnalisés compris, sous forme des tableaux
 du cluster lui-même, ce que le cluster dit de chaque objet, les journaux d'un
 pod et les rapports du cluster. Le fonctionnement général des connexions est
@@ -16,8 +17,15 @@ décrit à la page [Connexions](connections.md).
 - L'aperçu d'un objet : état, métadonnées, conditions et contenu
 - Un objet en YAML ou en arbre JSON
 - Les événements d'un objet et les pods qu'une charge ou un service choisit
-- Les journaux d'un conteneur, du plus récent au plus ancien
-- Le cluster : version, nœuds, pods par phase, événements, ressources d'API
+- Un terminal dans un conteneur, et ses journaux du plus récent au plus ancien,
+  tenus à jour
+- Le CPU et la mémoire des nœuds et des pods, les plus chargés d'abord, depuis
+  metrics-server
+- Une recherche par nom, et le tableau d'un type exporté tel qu'il est filtré
+- Un port du cluster en tunnel, et une base de données derrière lui ouverte
+  comme connexion
+- Le cluster : version, nœuds, pods par phase, événements, métriques et
+  ressources d'API
 
 ## Ce que vous pouvez modifier
 
@@ -42,9 +50,18 @@ décrit à la page [Connexions](connections.md).
 - **Un certificat client** : le serveur d'API, son AC, ainsi qu'un
   **Certificat client** et une **Clé client** que le cluster accepte. La clé
   ne doit pas être chiffrée.
+- **Un compte Google Cloud (GKE)** : l'un de vos comptes Google Cloud et un
+  cluster qu'il peut voir, choisi dans la liste ou saisi comme
+  `projects/PROJECT/locations/LOCATION/clusters/NAME`. L'**Adresse du plan de
+  contrôle** est son adresse publique, sa privée via un **tunnel SSH**, ou son
+  **nom DNS** lorsque le cluster accepte le trafic venant de l'extérieur de
+  Google Cloud. Son adresse, son AC et un jeton frais sont lus auprès de Google
+  à chaque session ; le rôle IAM du compte, Kubernetes Engine Developer par
+  exemple, décide de ce que le cluster lui permet.
 
-Laissez **Certificat de l'AC** vide seulement pour un serveur dont le
-certificat est signé par une autorité publique. Laissez **Espace de noms**
+Laissez **Certificat de l'AC** vide seulement pour un serveur auquel vous vous
+connectez par jeton ou certificat client et dont le certificat est signé par
+une autorité publique. Laissez **Espace de noms**
 vide pour voir tous ceux que vous pouvez lister ; nommez-en un si votre compte
 ne peut travailler que dans celui-ci.
 
@@ -52,10 +69,15 @@ Certains kubeconfig sont refusés, chacun avec sa raison :
 
 - ceux qui se connectent en exécutant un programme — `gke-gcloud-auth-plugin`,
   `aws`, `kubelogin` et autres : DataPlayer n'exécute rien sur son serveur ;
+- ceux qui se connectent via `gcloud`, que ce serveur n'exécute pas :
+  connectez-vous plutôt avec un compte Google Cloud et choisissez le cluster
+  qu'ils nomment ;
 - ceux qui nomment des fichiers au lieu d'en contenir les données ;
 - ceux qui désactivent la vérification du certificat du serveur ;
 - ceux qui se connectent par nom d'utilisateur et mot de passe, retirés de
-  Kubernetes.
+  Kubernetes ;
+- une clé de compte de service Google Cloud, et non un kubeconfig : ajoutez-la
+  comme compte Google Cloud.
 
 Ne choisissez un **Tunnel SSH** que si le serveur d'API n'est joignable que
 depuis un autre réseau. Le cluster doit exécuter Kubernetes 1.27 ou plus
@@ -110,6 +132,10 @@ récent.
   moteur, la capacité, ce qui est allouable et les taints de chaque nœud.
 - **Événements** : ce que le cluster a enregistré récemment, du plus récent
   au plus ancien.
+- **GKE**, pour une connexion GKE : son emplacement, son canal de publication,
+  Autopilot ou Standard, les versions du plan de contrôle et des nœuds, les
+  points d'accès, Workload Identity et une ligne par pool de nœuds — type de
+  machine, nœuds par zone ou bornes d'autoscaling, Spot, version et état.
 - **Ressources d'API** : chaque type que sert le cluster, son groupe, sa
   version, sa portée et ses verbes.
 
@@ -156,7 +182,4 @@ supprimer, vider et créer des objets demandent l'accès à la structure.
 
 ## Ce que Kubernetes n'a pas encore ici
 
-- Un terminal dans un conteneur, des journaux à jour
-- Les métriques sur un tableau de bord, la recherche, une base du cluster
-- La connexion à Google Kubernetes Engine avec un compte Google Cloud
 - Les valeurs d'un secret, montrées sur demande
