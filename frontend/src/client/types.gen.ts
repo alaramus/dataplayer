@@ -180,6 +180,8 @@ export type ActionInfo = {
     | "volume"
     | "network"
     | "k8s_object"
+    | "routine"
+    | "ml_model"
   >
   /**
    * Bulk
@@ -2015,6 +2017,8 @@ export type CardRow = {
     | "volume"
     | "network"
     | "k8s_object"
+    | "routine"
+    | "ml_model"
     | null
   /**
    * Trail
@@ -10014,6 +10018,46 @@ export type MetricsCatalog = {
 }
 
 /**
+ * MlModelNode
+ *
+ * A trained model kept in a warehouse, read as what it was made with (D486).
+ */
+export type MlModelNode = {
+  /**
+   * Id
+   */
+  id: string
+  /**
+   * Name
+   */
+  name: string
+  /**
+   * Has Children
+   */
+  has_children?: boolean
+  /**
+   * Representations
+   */
+  representations: Array<NodeRepresentation>
+  /**
+   * Describable
+   */
+  describable?: boolean
+  /**
+   * Summarizable
+   */
+  summarizable?: boolean
+  /**
+   * Kind
+   */
+  kind?: "ml_model"
+  /**
+   * Summary
+   */
+  summary?: string | null
+}
+
+/**
  * MomentValue
  *
  * An instant, drawn as the date and how long ago.
@@ -10365,6 +10409,12 @@ export type NodeMatch = {
     | ({
         kind: "k8s_object"
       } & KubeObjectNode)
+    | ({
+        kind: "routine"
+      } & RoutineNode)
+    | ({
+        kind: "ml_model"
+      } & MlModelNode)
   /**
    * Parent Id
    */
@@ -10544,6 +10594,8 @@ export type NodeSummary = {
     | "volume"
     | "network"
     | "k8s_object"
+    | "routine"
+    | "ml_model"
   /**
    * Representations
    */
@@ -10758,6 +10810,12 @@ export type NodeTarget = {
     | ({
         kind: "k8s_object"
       } & KubeObjectNode)
+    | ({
+        kind: "routine"
+      } & RoutineNode)
+    | ({
+        kind: "ml_model"
+      } & MlModelNode)
     | null
 }
 
@@ -13527,6 +13585,12 @@ export type ReferencedRows = {
     | ({
         kind: "k8s_object"
       } & KubeObjectNode)
+    | ({
+        kind: "routine"
+      } & RoutineNode)
+    | ({
+        kind: "ml_model"
+      } & MlModelNode)
   connector?: ReferenceConnection | null
   /**
    * Filters
@@ -13844,6 +13908,12 @@ export type RelationCreated = {
     | ({
         kind: "k8s_object"
       } & KubeObjectNode)
+    | ({
+        kind: "routine"
+      } & RoutineNode)
+    | ({
+        kind: "ml_model"
+      } & MlModelNode)
   /**
    * Inserted
    */
@@ -14355,6 +14425,8 @@ export type ResultRow = {
     | "volume"
     | "network"
     | "k8s_object"
+    | "routine"
+    | "ml_model"
 }
 
 /**
@@ -14430,6 +14502,50 @@ export type RevealedCredentials = {
    * Password
    */
   password: string | null
+}
+
+/**
+ * RoutineNode
+ *
+ * A function or procedure kept in a warehouse, read as its definition (D486).
+ *
+ * Not a view: nothing in it is read as rows, and a table function takes
+ * arguments a page could not give. Not a file either; it has no bytes. Its
+ * content is the statement that would make it again.
+ */
+export type RoutineNode = {
+  /**
+   * Id
+   */
+  id: string
+  /**
+   * Name
+   */
+  name: string
+  /**
+   * Has Children
+   */
+  has_children?: boolean
+  /**
+   * Representations
+   */
+  representations: Array<NodeRepresentation>
+  /**
+   * Describable
+   */
+  describable?: boolean
+  /**
+   * Summarizable
+   */
+  summarizable?: boolean
+  /**
+   * Kind
+   */
+  kind?: "routine"
+  /**
+   * Summary
+   */
+  summary?: string | null
 }
 
 /**
@@ -20310,6 +20426,12 @@ export type connectorsReadCatalogResponses = {
     | ({
         kind: "k8s_object"
       } & KubeObjectNode)
+    | ({
+        kind: "routine"
+      } & RoutineNode)
+    | ({
+        kind: "ml_model"
+      } & MlModelNode)
   >
 }
 
@@ -21698,6 +21820,12 @@ export type connectorsReadNodePathResponses = {
     | ({
         kind: "k8s_object"
       } & KubeObjectNode)
+    | ({
+        kind: "routine"
+      } & RoutineNode)
+    | ({
+        kind: "ml_model"
+      } & MlModelNode)
   >
 }
 

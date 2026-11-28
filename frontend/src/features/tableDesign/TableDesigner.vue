@@ -152,6 +152,13 @@ watch(types, (published) => {
   }
 }, { immediate: true })
 
+// An engine that keeps no key drops the key the draft was seeded with, as
+// choosing one does: where it is the source's first, as BigQuery's are
+// (D486), the window would otherwise open on a problem nobody made.
+watch(engine, (current) => {
+  if (current?.sorted === false) draft.primaryKey = []
+}, { immediate: true })
+
 const problems = computed(() => plan.value?.problems ?? [])
 const statements = computed(() => plan.value?.statements ?? [])
 const previousPreview = computed(

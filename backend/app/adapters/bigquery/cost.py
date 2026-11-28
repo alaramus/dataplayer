@@ -64,6 +64,8 @@ class Judgement:
 
 PAGE_QUESTION = N_("This page is a query that would read {cost}.")
 RUN_QUESTION = N_("This run would read {cost}.")
+# A download cannot stop to ask, so above the threshold it is refused.
+EXPORT_QUESTION = N_("Downloading every row is a query that would read {cost}; filter it more or run it in the console")
 
 
 def judge(

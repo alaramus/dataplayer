@@ -1,23 +1,28 @@
 """One table described from one `tables.get` (D481).
 
-The answer is the relation model, the summary and the DDL. Nothing here is
-changed yet: structure is a later slice, and the grid never edits a row.
+The answer is the relation model, the summary and the DDL. A table's columns
+are changed by `columns.py` (D486); the grid never edits a row.
 """
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from app.adapters.bigquery.catalog import DDL_REPRESENTATION, TABLE_REPRESENTATION
+from app.adapters.bigquery.definitions import model_ddl, routine_ddl
 from app.adapters.bigquery.ids import named
+from app.adapters.bigquery.representations import (
+    DDL_REPRESENTATION,
+    TABLE_REPRESENTATION,
+)
 from app.adapters.bigquery.session import BigquerySession
 from app.adapters.bigquery.types import base_type, column_type, quoted, sql_of
+from app.adapters.bigquery.vocabulary import BIGQUERY_COLUMN_TYPE_OPTIONS
 from app.adapters.content import ContentRequest, ContentResult, SqlContent
 from app.adapters.protocol import NodeNotFound
-from app.adapters.relation import Column, RelationKind, RelationModel
+from app.adapters.relation import Column, ColumnOperation, RelationKind, RelationModel
 from app.adapters.summary import NodeSummary, RelationContents
 from app.adapters.words import worded_titles
-from app.core.translation import say
+from app.core.translation import N_, say
 
 _KINDS: dict[str, RelationKind] = {
     "TABLE": "table",
@@ -28,8 +33,15 @@ _KINDS: dict[str, RelationKind] = {
     "MATERIALIZED_VIEW": "materialized_view",
 }
 
-# Read only until structure changes are written.
-_READ_ONLY = "BigQuery's structure is changed from the console here, for now"
+# The types whose columns are changed here (D486).
+CHANGEABLE = frozenset({"TABLE", "CLONE"})
+_OPERATIONS: list[ColumnOperation] = ["add", "drop", "rename", "default", "nullability", "type"]
+_NOT_CHANGEABLE: dict[str, str] = {
+    "SNAPSHOT": N_("A snapshot is read only"),
+    "EXTERNAL": N_("An external table's columns are its files'; change it in the console"),
+    "VIEW": N_("A view's columns are its query's"),
+    "MATERIALIZED_VIEW": N_("A view's columns are its query's"),
+}
 
 
 @dataclass(frozen=True)
@@ -90,11 +102,24 @@ class TableFacts:
         return None if value is None else datetime.fromtimestamp(int(value) / 1000, UTC)
 
     @property
+    def location(self) -> str | None:
+        """Where the table is kept, which is where a job about it runs."""
+        return str(self.body.get("location") or "") or None
+
+    @property
+    def layout_columns(self) -> frozenset[str]:
+        """The columns the table is partitioned or clustered by."""
+        clustered = (self.body.get("clustering") or {}).get("fields") or []
+        partition = self.partition_column
+        return frozenset([str(name) for name in clustered] + ([partition] if partition else []))
+
+    @property
     def path(self) -> str:
         return f"{quoted(self.project)}.{quoted(self.dataset)}.{quoted(self.name)}"
 
 
 def model_of(node_id: str, facts: TableFacts) -> RelationModel:
+    refused = None if facts.type in CHANGEABLE else _NOT_CHANGEABLE.get(facts.type, _NOT_CHANGEABLE["SNAPSHOT"])
     return RelationModel(
         node_id=node_id,
         schema_name=facts.dataset,
@@ -114,7 +139,10 @@ def model_of(node_id: str, facts: TableFacts) -> RelationModel:
             )
             for index, field in enumerate(facts.fields)
         ],
-        column_changes_reason=say(_READ_ONLY),
+        column_changes_supported=facts.type in CHANGEABLE,
+        column_changes_reason=None if refused is None else say(refused),
+        column_operations=_OPERATIONS if facts.type in CHANGEABLE else [],
+        column_type_options=worded_titles(BIGQUERY_COLUMN_TYPE_OPTIONS) if facts.type in CHANGEABLE else [],
         index_changes_reason=say("BigQuery has no indexes to change here"),
         constraint_changes_reason=say("BigQuery's keys are not enforced, and are not made here"),
     )
@@ -189,9 +217,23 @@ def ddl_of(facts: TableFacts) -> str:
     return text + ";"
 
 
+# Tables kept as described this session, for a search by column (D487).
+DESCRIBED_KEPT = 2_000
+
+
 class BigqueryRelation:
     def __init__(self, session: BigquerySession) -> None:
         self._session = session
+        # What `tables.get` answered, newest last; a search by column reads
+        # these rather than asking every table.
+        self._described: dict[str, TableFacts] = {}
+
+    def described(self) -> list[TableFacts]:
+        return list(self._described.values())
+
+    @property
+    def session(self) -> BigquerySession:
+        return self._session
 
     async def facts(self, node_id: str) -> TableFacts:
         where = named(node_id)
@@ -199,8 +241,14 @@ class BigqueryRelation:
             raise ValueError(say('"{node_id}" is not a table: expected project.dataset.table', node_id=node_id))
         body = await self._session.table(where.project, where.dataset, where.table)
         if body is None:
+            self._described.pop(node_id, None)
             raise NodeNotFound(node_id)
-        return TableFacts(where.project, where.dataset, where.table, body)
+        facts = TableFacts(where.project, where.dataset, where.table, body)
+        self._described.pop(node_id, None)
+        self._described[node_id] = facts
+        while len(self._described) > DESCRIBED_KEPT:
+            del self._described[next(iter(self._described))]
+        return facts
 
     async def relation_model(self, node_id: str) -> RelationModel:
         return model_of(node_id, await self.facts(node_id))
@@ -246,7 +294,29 @@ class BigqueryRelation:
                     representation=request.representation,
                 )
             )
+        where = named(request.node_id)
+        if where.folder is not None and where.dataset is not None and where.member is not None:
+            return await self._definition(where.project, where.dataset, where.folder, where.member, request.node_id)
         return SqlContent(
             text=ddl_of(await self.facts(request.node_id)),
             notice=say("Generated from what BigQuery says about the table, as bq show would write it."),
+        )
+
+    async def _definition(self, project: str, dataset: str, folder: str, name: str, node_id: str) -> ContentResult:
+        """A routine's or a model's DDL, written back from what Google keeps (D486)."""
+        path = f"{quoted(project)}.{quoted(dataset)}.{quoted(name)}"
+        if folder == "routines":
+            body = await self._session.routine(project, dataset, name)
+            if body is None:
+                raise NodeNotFound(node_id)
+            return SqlContent(
+                text=routine_ddl(path, body),
+                notice=say("Generated from what BigQuery says about the routine."),
+            )
+        body = await self._session.model(project, dataset, name)
+        if body is None:
+            raise NodeNotFound(node_id)
+        return SqlContent(
+            text=model_ddl(path, body),
+            notice=say("Generated from what BigQuery says about the model; the query it was trained on is not kept."),
         )

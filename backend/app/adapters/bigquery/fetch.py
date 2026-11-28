@@ -6,11 +6,13 @@ checked against `tables.get` and quoted with backticks, values as named
 parameters, and the cost guard first (D484).
 """
 
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any, assert_never
 
-from app.adapters.bigquery.cost import billed, cost_text, judge
-from app.adapters.bigquery.relation import BigqueryRelation, TableFacts
+from app.adapters.bigquery.cost import EXPORT_QUESTION, billed, cost_text, judge
+from app.adapters.bigquery.relation import CHANGEABLE, BigqueryRelation, TableFacts
+from app.adapters.bigquery.reports import exported, in_section, page, read_report
 from app.adapters.bigquery.session import BigquerySession
 from app.adapters.bigquery.types import (
     cells,
@@ -19,6 +21,7 @@ from app.adapters.bigquery.types import (
     parameter_of,
     quoted,
 )
+from app.adapters.export import EXPORT_BATCH_SIZE, ExportBatch, ExportRequest
 from app.adapters.fetch import (
     PAGE_COMMANDS,
     FetchColumn,
@@ -68,6 +71,8 @@ class PreparedRead:
 
 
 def columns_of(facts: TableFacts) -> list[FetchColumn]:
+    # Rows arrive in a table by load jobs (D488), never from the grid.
+    loaded = facts.type in CHANGEABLE
     columns = []
     for field in facts.fields:
         found = column_facts(field)
@@ -78,6 +83,7 @@ def columns_of(facts: TableFacts) -> list[FetchColumn]:
                 sortable=found.sortable,
                 filter_operators=found.operators,
                 nullable=str(field.get("mode") or "NULLABLE").upper() == "NULLABLE",
+                insertable=loaded,
             )
         )
     return columns
@@ -140,10 +146,69 @@ class BigqueryFetch:
         return prepared
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
+        if in_section(request.node_id):
+            return page(request, await read_report(self._session, request.node_id))
         prepared = await self.prepare(request)
         if prepared.free:
             return await self._listed(prepared)
         return await self._queried(prepared)
+
+    def export_rows(self, request: ExportRequest) -> AsyncIterator[ExportBatch]:
+        return self._export(request)
+
+    async def _export(self, request: ExportRequest) -> AsyncIterator[ExportBatch]:
+        """Every row: free pages when the grid has no filter or order (D487).
+
+        Otherwise the grid's query, through the guard; a download cannot stop to
+        ask, so above the question threshold it is refused.
+        """
+        if in_section(request.node_id):
+            rows = exported(await read_report(self._session, request.node_id), request)
+            for start in range(0, len(rows), EXPORT_BATCH_SIZE):
+                yield ExportBatch(rows=rows[start : start + EXPORT_BATCH_SIZE])
+            return
+        prepared = await self.prepare(
+            FetchRequest(node_id=request.node_id, limit=1, filters=request.filters, sort=request.sort)
+        )
+        facts = prepared.facts
+        known = {str(field.get("name")) for field in facts.fields}
+        unknown = [name for name in request.columns if name not in known]
+        if unknown:
+            raise ValueError(say('Unknown export column: "{column}"', column=unknown[0]))
+        if prepared.free:
+            order = [next(i for i, f in enumerate(facts.fields) if f.get("name") == name) for name in request.columns]
+            async for found in self._session.table_pages(
+                facts.project, facts.dataset, facts.name, size=EXPORT_BATCH_SIZE
+            ):
+                for start in range(0, len(found), EXPORT_BATCH_SIZE):
+                    batch = [cells(facts.fields, row) for row in found[start : start + EXPORT_BATCH_SIZE]]
+                    yield ExportBatch(rows=[[row[index] for index in order] for row in batch])
+            return
+        self._partition_checked(prepared)
+        text, params = prepared.statement()
+        estimate = await self._session.estimate(text, params, facts.location)
+        judged = judge(self._session.options, billed(estimate.bytes_processed, 1), None, EXPORT_QUESTION)
+        if judged.question is not None:
+            raise ValueError(judged.question)
+        async for schema, found in self._session.query_pages(
+            text, params, size=EXPORT_BATCH_SIZE, location=facts.location
+        ):
+            fields = schema or facts.fields
+            names = [str(field.get("name")) for field in fields]
+            order = [names.index(name) for name in request.columns]
+            for start in range(0, len(found), EXPORT_BATCH_SIZE):
+                batch = [cells(fields, row) for row in found[start : start + EXPORT_BATCH_SIZE]]
+                yield ExportBatch(rows=[[row[index] for index in order] for row in batch])
+
+    @staticmethod
+    def _partition_checked(prepared: PreparedRead) -> None:
+        facts, request = prepared.facts, prepared.request
+        column = facts.partition_column
+        if facts.requires_partition_filter and column and column not in {one.column for one in request.filters}:
+            # Google refuses it, even as a dry run (checked).
+            raise AdapterError(
+                "config", say('This table is read only with a filter on "{column}", its partitioning column', column=column)
+            )
 
     def _page(self, prepared: PreparedRead, rows: list[list[str | None]], more: bool, cost: PageCost | None) -> FetchResult:
         reason = say(_NO_EDITS)
@@ -169,12 +234,7 @@ class BigqueryFetch:
 
     async def _queried(self, prepared: PreparedRead) -> FetchResult:
         facts, request = prepared.facts, prepared.request
-        column = facts.partition_column
-        if facts.requires_partition_filter and column and column not in {one.column for one in request.filters}:
-            # Google refuses it, even as a dry run (checked).
-            raise AdapterError(
-                "config", say('This table is read only with a filter on "{column}", its partitioning column', column=column)
-            )
+        self._partition_checked(prepared)
         text, params = prepared.statement()
         text += f" LIMIT {request.limit + 1} OFFSET {request.offset}"
         location = str(facts.body.get("location") or "") or None

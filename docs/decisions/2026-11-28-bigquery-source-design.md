@@ -321,9 +321,26 @@ would start here.
    Auto-commit, jobs with ids, labels and locations, results paged, Stop,
    Explain, the cost question in the console.
 3. **Structure and catalog actions** (D486): datasets, tables, columns, the
-   designer.
-4. **Reports, search, export, metrics** (D487).
-5. **Copying tables and loading files** (D488).
+   designer, and the routines and models moved from slice 1. *Done*
+   2026-11-28; as built, against this plan: a view is not renamed (`ALTER
+   VIEW` has no RENAME), a column's description is not set (a column change
+   carries none), the designer's partitioning and clustering are its engine
+   and it has no integer range, expiry or STRUCT, and a table's limit of about
+   five changes in ten seconds is waited out. Found against the real API: a
+   dataset is made by a job in its own location, a snapshot is dropped by
+   `DROP SNAPSHOT TABLE`, a copy job has no dry run, a dry run counts against
+   the limit.
+4. **Reports, search, export, metrics** (D487). *Done* 2026-11-28; as
+   built: a metric reading is of the last hour, not since the last poll (a
+   source keeps nothing between polls); a download above the question
+   threshold is refused, since it cannot ask; the name search lists the
+   tables of eight datasets at once.
+5. **Copying tables and loading files** (D488). *Done* 2026-11-28; as built:
+   out of BigQuery a table is rows through `SupportsFetch` for every paste
+   and transfer, and no copy with structure is made between BigQuery
+   connections (D182 is within one dialect; Copy table serves one project).
+   Found against the real API: a JSON column loaded from text keeps a string,
+   so JSON crosses parsed, and NULL is a key left out.
 
 Every slice keeps what ENGINEERING asks: tests beside the code, the seven
 locales, the guide page `source-bigquery.md` and its translations, the

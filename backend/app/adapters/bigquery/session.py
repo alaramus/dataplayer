@@ -13,7 +13,7 @@ names no secret, cut to 500 characters.
 import asyncio
 import time
 import uuid
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import quote
@@ -43,10 +43,28 @@ LISTED_AT_MOST = 10_000
 SHOWN_MESSAGE = 500
 # Every job this source runs says where it came from.
 LABEL = {"dataplayer": "grid"}
+STRUCTURE_LABEL = {"dataplayer": "structure"}
+# How long a structure statement or a copy job is waited for.
+STRUCTURE_SECONDS = 120.0
+# The pauses before a rate-limited structure change is sent again; together
+# longer than Google's ten-second window.
+RETRY_PAUSES = (2.0, 4.0, 8.0)
 
 
 class Gone(Exception):
     """Google answered 404: a project, dataset or table that is not there."""
+
+
+class RateLimited(AdapterError):
+    """Google's limit on how often one table may change, or a quota (D486).
+
+    A table takes about five changes in ten seconds (*checked*: the sixth
+    `ALTER TABLE`, and a `DROP TABLE` after it, answer 400
+    `jobRateLimitExceeded`), so a structure change waits and tries again.
+    """
+
+    def __init__(self) -> None:
+        super().__init__("unknown", say("BigQuery's quota or rate limit was reached; try again later"))
 
 
 @dataclass(frozen=True)
@@ -98,13 +116,15 @@ def refusal(status: int, body: Any) -> Exception:
         return AdapterError(
             "config", say("The query would bill more than this connection's cost ceiling; Google refused it")
         )
+    if reason == "jobRateLimitExceeded":
+        return RateLimited()
     if status == 401:
         return AdapterError("auth", say("Google refused the account's token; test the account in Preferences"))
     if status == 403:
         if reason == "billingNotEnabled":
             return AdapterError("config", say("Billing is not enabled for the billing project"))
         if reason in ("quotaExceeded", "rateLimitExceeded"):
-            return AdapterError("unknown", say("BigQuery's quota or rate limit was reached; try again later"))
+            return RateLimited()
         return AdapterError(
             "auth",
             say(
@@ -112,7 +132,7 @@ def refusal(status: int, body: Any) -> Exception:
                 "BigQuery Data Viewer to read, Job User to query, Data Editor to change"
             ),
         )
-    if status == 400 and message:
+    if status in (400, 409) and message:
         return AdapterError("config", message[:SHOWN_MESSAGE])
     return AdapterError("unknown", say("BigQuery refused the request (HTTP {status})", status=status))
 
@@ -257,17 +277,23 @@ class BigquerySession:
             raise AdapterError("unknown", say("BigQuery did not answer with JSON"))
         return parsed
 
-    async def _listed(self, path: str, key: str, params: Mapping[str, Any] | None = None) -> Listing:
+    async def _listed(
+        self, path: str, key: str, params: Mapping[str, Any] | None = None, *, at_most: int | None = None
+    ) -> Listing:
         listing = Listing()
         token: str | None = None
         while True:
-            asked = {**(params or {}), "maxResults": 1000}
+            asked = {**(params or {}), "maxResults": min(1000, at_most or 1000)}
             if token:
                 asked["pageToken"] = token
             answer = await self.call("GET", path, params=asked)
             items = answer.get(key)
             listing.items.extend(item for item in items or [] if isinstance(item, dict))
             token = str(answer.get("nextPageToken") or "") or None
+            if at_most is not None and len(listing.items) >= at_most:
+                listing.cut = len(listing.items) > at_most or token is not None
+                del listing.items[at_most:]
+                return listing
             if len(listing.items) >= LISTED_AT_MOST:
                 listing.cut = len(listing.items) > LISTED_AT_MOST or token is not None
                 del listing.items[LISTED_AT_MOST:]
@@ -295,6 +321,24 @@ class BigquerySession:
         except Gone:
             return None
 
+    async def routines(self, project: str, dataset: str, *, at_most: int | None = None) -> Listing:
+        return await self._listed(f"/projects/{project}/datasets/{dataset}/routines", "routines", at_most=at_most)
+
+    async def routine(self, project: str, dataset: str, routine: str) -> dict[str, Any] | None:
+        try:
+            return await self.call("GET", f"/projects/{project}/datasets/{dataset}/routines/{_path(routine)}")
+        except Gone:
+            return None
+
+    async def models(self, project: str, dataset: str, *, at_most: int | None = None) -> Listing:
+        return await self._listed(f"/projects/{project}/datasets/{dataset}/models", "models", at_most=at_most)
+
+    async def model(self, project: str, dataset: str, model: str) -> dict[str, Any] | None:
+        try:
+            return await self.call("GET", f"/projects/{project}/datasets/{dataset}/models/{_path(model)}")
+        except Gone:
+            return None
+
     async def table_rows(
         self, project: str, dataset: str, table: str, *, start: int, count: int, fields: list[str]
     ) -> tuple[list[dict[str, Any]], int | None]:
@@ -315,13 +359,60 @@ class BigquerySession:
         # never more than it asked for.
         return rows[:count], int(total) if total is not None else None
 
-    def _job(self, sql: str, params: Parameters, location: str | None) -> dict[str, Any]:
+    async def table_pages(
+        self, project: str, dataset: str, table: str, *, size: int
+    ) -> AsyncIterator[list[dict[str, Any]]]:
+        """Every row of a table by `tabledata.list` pages, which costs nothing (D487)."""
+        token: str | None = None
+        while True:
+            params: dict[str, Any] = {"maxResults": size, "formatOptions.useInt64Timestamp": "true"}
+            if token:
+                params["pageToken"] = token
+            answer = await self.call(
+                "GET", f"/projects/{project}/datasets/{dataset}/tables/{_path(table)}/data", params=params
+            )
+            rows = [row for row in answer.get("rows") or [] if isinstance(row, dict)]
+            if rows:
+                yield rows
+            token = str(answer.get("pageToken") or "") or None
+            if token is None:
+                return
+
+    async def query_pages(
+        self, sql: str, params: Parameters, *, size: int, location: str | None
+    ) -> AsyncIterator[tuple[list[dict[str, Any]], list[dict[str, Any]]]]:
+        """A query's schema and rows, page by page, the ceiling carried (D484)."""
+        project = await self.billing_project()
+        body = {**self._job(sql, params, location), "timeoutMs": WAIT_MS, "maxResults": size}
+        if self.ceiling is not None:
+            body["maximumBytesBilled"] = str(self.ceiling)
+        answer = await self.call("POST", f"/projects/{project}/queries", body=body)
+        reference = answer.get("jobReference") or {}
+        job_id = str(reference.get("jobId") or "")
+        where = str(reference.get("location") or answer.get("location") or location or self.location)
+        while answer.get("jobComplete") is False:
+            answer = await self._results(project, job_id, where, size, None)
+        schema: list[dict[str, Any]] = []
+        while True:
+            # A later page may leave its schema out; the first one's holds.
+            schema = [one for one in (answer.get("schema") or {}).get("fields") or [] if isinstance(one, dict)] or schema
+            rows = [row for row in answer.get("rows") or [] if isinstance(row, dict)]
+            if rows:
+                yield schema, rows
+            token = str(answer.get("pageToken") or "") or None
+            if token is None:
+                return
+            answer = await self._results(project, job_id, where, size, token)
+
+    def _job(
+        self, sql: str, params: Parameters, location: str | None, labels: Mapping[str, str] = LABEL
+    ) -> dict[str, Any]:
         body: dict[str, Any] = {
             "query": sql,
             "useLegacySql": False,
             "location": location or self.location,
             "formatOptions": {"useInt64Timestamp": True},
-            "labels": LABEL,
+            "labels": dict(labels),
             "requestId": str(uuid.uuid4()),
         }
         if params:
@@ -329,11 +420,19 @@ class BigquerySession:
             body["queryParameters"] = parameter_list(params)
         return body
 
-    async def estimate(self, sql: str, params: Parameters, location: str | None = None) -> Estimate:
+    async def estimate(
+        self,
+        sql: str,
+        params: Parameters,
+        location: str | None = None,
+        labels: Mapping[str, str] = LABEL,
+    ) -> Estimate:
         """A dry run, which is free (D484)."""
         project = await self.billing_project()
         answer = await self.call(
-            "POST", f"/projects/{project}/queries", body={**self._job(sql, params, location), "dryRun": True}
+            "POST",
+            f"/projects/{project}/queries",
+            body={**self._job(sql, params, location, labels), "dryRun": True},
         )
         return Estimate(
             bytes_processed=int(answer.get("totalBytesProcessed") or 0),
@@ -348,6 +447,7 @@ class BigquerySession:
         *,
         rows: int,
         location: str | None = None,
+        labels: Mapping[str, str] = LABEL,
     ) -> QueryAnswer:
         """Run a query and read up to `rows` of its result.
 
@@ -355,7 +455,7 @@ class BigquerySession:
         estimate missed (D484).
         """
         project = await self.billing_project()
-        body = {**self._job(sql, params, location), "timeoutMs": WAIT_MS, "maxResults": rows}
+        body = {**self._job(sql, params, location, labels), "timeoutMs": WAIT_MS, "maxResults": rows}
         if self.ceiling is not None:
             body["maximumBytesBilled"] = str(self.ceiling)
         answer = await self.call("POST", f"/projects/{project}/queries", body=body)
@@ -481,6 +581,58 @@ class BigquerySession:
         jobs = [one for one in answer.get("jobs") or [] if isinstance(one, dict)]
         return sorted(jobs, key=lambda one: int((one.get("statistics") or {}).get("creationTime") or 0))
 
+    # --- structure (D486) -----------------------------------------------------
+
+    async def rehearse(self, sql: str, location: str | None) -> Estimate:
+        """A structure statement's dry run: Google checks it and names its type.
+
+        A dry run counts against the table's limit too (*checked*).
+        """
+        return await _patiently(lambda: self.estimate(sql, {}, location, STRUCTURE_LABEL))
+
+    async def change(self, sql: str, location: str | None) -> QueryAnswer:
+        """One structure statement, run and waited for; a DDL job bills nothing."""
+        return await _patiently(lambda: self.query(sql, {}, rows=0, location=location, labels=STRUCTURE_LABEL))
+
+    async def copy_table(
+        self, source: tuple[str, str, str], target: tuple[str, str, str], *, location: str
+    ) -> dict[str, Any]:
+        """A copy job, which is free and has no dry run (checked), waited for."""
+        project = await self.billing_project()
+        job = Job(id=f"dataplayer_{uuid.uuid4().hex}", location=location)
+
+        def reference(where: tuple[str, str, str]) -> dict[str, str]:
+            return {"projectId": where[0], "datasetId": where[1], "tableId": where[2]}
+
+        await self.call(
+            "POST",
+            f"/projects/{project}/jobs",
+            body={
+                "jobReference": {"projectId": project, "jobId": job.id, "location": location},
+                "configuration": {
+                    "labels": dict(STRUCTURE_LABEL),
+                    "copy": {
+                        "sourceTables": [reference(source)],
+                        "destinationTable": reference(target),
+                        "createDisposition": "CREATE_IF_NEEDED",
+                        # Refused rather than written into a table that holds rows.
+                        "writeDisposition": "WRITE_EMPTY",
+                    },
+                },
+            },
+        )
+        deadline = time.monotonic() + STRUCTURE_SECONDS
+        while True:
+            body = await self.job(job)
+            if (body.get("status") or {}).get("state") == "DONE":
+                failed = job_error(body)
+                if failed is not None:
+                    raise AdapterError("config", failed[1][:SHOWN_MESSAGE] or failed[0])
+                return body
+            if time.monotonic() > deadline:
+                raise AdapterError("timeout", say("BigQuery did not finish the copy in time; it may still finish"))
+            await asyncio.sleep(1.0)
+
     async def check(self) -> ConnectionCheckResult:
         """`projects.list` and a dry run of `SELECT 1`: the account may list
         and run jobs in the billing project (D480)."""
@@ -499,6 +651,16 @@ class BigquerySession:
             message=say("Connected to BigQuery"),
             latency_ms=round((time.monotonic() - started) * 1000),
         )
+
+
+async def _patiently[T](send: Callable[[], Awaitable[T]]) -> T:
+    """Sent again after a pause while Google says the table changed too often."""
+    for pause in RETRY_PAUSES:
+        try:
+            return await send()
+        except RateLimited:
+            await asyncio.sleep(pause)
+    return await send()
 
 
 def _path(table: str) -> str:

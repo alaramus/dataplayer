@@ -14,10 +14,18 @@ en general está en la página [Conexiones](connections.md).
 - Columnas, partición, clustering, tamaño y número de filas de una tabla
 - El DDL de una tabla, generado a partir de lo que BigQuery dice de ella
 - GoogleSQL en una consola, cada ejecución con su coste; Explain como estimación
+- Rutinas y modelos de un conjunto de datos, cada uno como DDL
+- Trabajos, conjuntos de datos y ubicaciones como informes, sin consulta
+- Búsqueda por nombre y descarga de todas las filas
 
 ## Qué puedes cambiar
 
 - Datos y estructura, con GoogleSQL en la consola, el coste dicho antes
+- Conjuntos de datos: creados en la ubicación elegida y eliminados
+- Tablas y vistas: renombrar, copiar, eliminar; sus propiedades
+- Columnas: añadir, eliminar, renombrar, valor predeterminado; ampliar tipo
+- Tablas nuevas en el diseñador, particionadas y agrupadas
+- Filas de otra conexión y archivos CSV, cargados sin coste
 
 ## Conexión
 
@@ -52,6 +60,8 @@ máquina: una dirección y un proyecto, sin cuenta. Acepta cualquier solicitud.
   materializadas, instantáneas y tablas externas. La lista no cuenta filas;
   los detalles de una tabla sí.
 - Un proyecto que la cuenta no puede listar lo dice al abrirlo.
+- Un conjunto de datos con rutinas o modelos muestra primero las carpetas
+  Rutinas y Modelos; cada uno se abre como su DDL. Aquí se leen, no se cambian.
 
 ## Filas
 
@@ -95,9 +105,56 @@ máquina: una dirección y un proyecto, sin cuenta. Acepta cualquier solicitud.
 - **Explain** muestra la estimación de BigQuery antes de ejecutar: tipo,
   bytes, precio, columnas y tablas que lee.
 
-## Qué no tiene BigQuery aquí todavía
+## Cambiar la estructura
 
-- Crear, renombrar y eliminar conjuntos de datos, tablas y columnas
-- Rutinas y modelos de un conjunto de datos
-- Trabajos, conjuntos de datos y ubicaciones como informes; búsqueda; descarga
-- Copiar tablas hacia y desde BigQuery, y cargar archivos
+- Cada cambio desde el catálogo se envía primero a BigQuery como prueba en
+  seco gratuita; lo que BigQuery rechaza se dice antes de hacer nada.
+- **Nuevo conjunto de datos** en un proyecto pide su nombre, su ubicación —
+  que no se puede cambiar después—, cuántos días guardar las tablas nuevas y
+  una descripción.
+- **Eliminar conjunto de datos** cuenta lo que contiene y solo lo elimina si
+  **Eliminar también todo su contenido** está marcado.
+- **Renombrar** funciona con una tabla; una vista se vuelve a crear en la
+  consola. **Eliminar** acepta varias a la vez y elimina cada una por
+  separado.
+- **Copiar tabla** copia una tabla en un conjunto de datos del mismo proyecto
+  y ubicación, sin coste.
+- **Descripción, caducidad y etiquetas** se abre con lo que la tabla ya tiene;
+  un campo vacío lo borra. Las etiquetas: una `clave=valor` por línea.
+- Columnas: una columna nueva puede estar vacía, una existente puede dejar de
+  exigir valor pero no empezar a exigirlo, y un tipo solo se amplía: `INT64` a
+  `NUMERIC`, `BIGNUMERIC` o `FLOAT64`, `NUMERIC` a `BIGNUMERIC` o `FLOAT64`. Se
+  conserva una columna por la que la tabla está particionada o agrupada.
+- **Crear tabla** abre el diseñador. **Motor** elige sin
+  particiones, particiones por día, hora, mes o año de una columna de fecha u
+  hora, o por el día de carga, y hasta cuatro columnas para agrupar. BigQuery
+  no tiene claves, índices ni comprobaciones.
+- BigQuery permite unos cinco cambios de una tabla en diez segundos; por
+  encima, un cambio espera unos segundos y vuelve a intentarlo.
+
+## Informes, búsqueda y descargas
+
+- **Sistema**, tras los proyectos, tiene tres informes y ninguno se factura:
+  **Trabajos** (el último día del proyecto de facturación: quién ejecutó qué,
+  cuánto duró, cuánto se facturó), **Conjuntos de datos** (ubicación, tablas, caducidad
+  predeterminada) y **Ubicaciones**.
+- La búsqueda por nombre recorre cada conjunto de datos de los proyectos
+  mostrados, lo que tarda en un proyecto grande como `bigquery-public-data`.
+  La búsqueda por columna mira solo las tablas abiertas desde que se conectó.
+- Descargar todas las filas de una tabla sin filtro ni orden es gratis. Con
+  alguno es una consulta con precio previo; por encima del umbral de pregunta
+  la descarga se rechaza con su coste, porque no puede pararse a preguntar.
+- El panel **Trabajos de BigQuery** muestra los trabajos, los bytes facturados, el
+  tiempo de slot y quién los ejecutó en la última hora.
+
+## Cargar filas
+
+- Las filas copiadas de otra conexión se pegan en un conjunto de datos como
+  tabla nueva, o en una tabla marcada, con un trabajo de carga que BigQuery no
+  factura.
+- **Cargar desde CSV** en un conjunto de datos crea con un archivo una tabla
+  de columnas de texto.
+- Cada valor se comprueba primero con su columna; uno que no encaja se nombra
+  con su fila, y no se carga nada.
+- Una carga fallida no deja nada: la tabla nueva llega con sus filas o no
+  llega.

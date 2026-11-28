@@ -170,6 +170,8 @@ Known deviations:
 - **MySQL counts after the change is refused, for every source type.** It has
   no TRY_CAST either; the refused `MODIFY` is followed by a count of what the
   new type refuses (D235).
+- **BigQuery only widens a type and only lets a column stop requiring a value**:
+  its `ALTER COLUMN` refuses anything else, so nothing is counted (D486).
 
 Spec: [Changing a column's type](../../decisions/2026-08-30-column-type-change-design.md)
 
@@ -357,6 +359,9 @@ Known deviations:
 - **A ClickHouse plan is one `CREATE TABLE … ENGINE = MergeTree`**, its primary
   key the sorting key and said to be no promise of uniqueness; unique keys,
   foreign keys and identities are not drawn, and refused if sent (D274).
+- **A BigQuery plan is one `CREATE TABLE`** whose partitioning and clustering
+  are its engine; BigQuery's primary and foreign keys are not enforced, so
+  none is made, and it has no indexes or checks (D486).
 
 - **Exclusion constraints are not implemented.** They need operator metadata per
   method and type beyond the operator classes published here, and the design

@@ -23,7 +23,7 @@ file holds which decision.
 | [mysql.md](mysql.md) | change how a MySQL or MariaDB server is reached, what its catalog shows, how its values and pages are read, or its reports and search |
 | [sqlite.md](sqlite.md) | change how a SQLite file is opened and guarded, what its catalog shows, what is read from a table's text, how its values and pages are read, or how its tables are copied and the file backed up |
 | [duckdb.md](duckdb.md) | change how a DuckDB file is opened, how the engine is locked to the owner's storage, what its catalog shows, how its values and pages are read, its rows and structure changed and its tables designed, its reports, search, export and catalog actions, copying its tables, backing it up, its lab, a DuckDB file in a file source or one made here, or its console |
-| [bigquery.md](bigquery.md) | change how BigQuery is signed in to and reached over REST, what its catalog shows of projects, datasets and tables, how its values and pages are read, what a page's or a run's query costs and how the person is asked, or its console |
+| [bigquery.md](bigquery.md) | change how BigQuery is signed in to and reached over REST, what its catalog shows of projects, datasets and tables, how its values and pages are read, what a page's or a run's query costs and how the person is asked, its console, what is changed from its catalog and designer, its reports, search, downloads and metrics, or rows loaded in |
 | [clickhouse.md](clickhouse.md) | change how a ClickHouse server is reached over HTTP, what its catalog shows, how its values and pages are read and changed, how its structure is changed and a table designed, its reports, search and catalog actions, or its console |
 | [docker.md](docker.md) | change how a Docker daemon is reached through an SSH connection, the Engine API client shared with services, what its catalog shows of containers, images, volumes and networks, what a node opens as, how a refusal is said, its metrics and search, how a database's container becomes a connection, a daemon on TCP with TLS, or the overview of a container, image, volume or network |
 | [kubernetes.md](kubernetes.md) | change how a Kubernetes cluster is reached and signed in to, what a kubeconfig may hold, what its catalog shows from discovery and the cluster's own tables, what an object opens as, how a Secret is kept back, or how a refusal is said |
@@ -181,7 +181,13 @@ ones as JSON (D483). A query's cost is estimated first: refused above the
 connection's ceiling, which Google enforces too, and asked about above a
 threshold (D484). A GoogleSQL console runs each statement as a job with an
 id, a label and the ceiling, several changes as one script in a transaction,
-structure alone, Stop as `jobs.cancel` and Explain as the dry run (D485). The
+structure alone, Stop as `jobs.cancel` and Explain as the dry run (D485).
+Datasets, tables, views and columns are changed from the catalog, each
+statement rehearsed by a free dry run; the designer makes a partitioned and
+clustered table; routines and models are read as their DDL (D486). A
+System section reads jobs, datasets and locations from free APIs, a search
+walks the free lists, a download is free pages or the guarded query, metrics
+are the last hour's jobs (D487); rows come in by load jobs (D488). The
 emulator is the test stand (D489).
 
 **ClickHouse** — a server reached over its HTTP interface with the
@@ -407,7 +413,11 @@ backend/app/adapters/
 │                       summary, DDL), types.py (values), cost.py (the
 │                       guard), fetch.py, statements.py (classing SQL),
 │                       query.py (pricing, jobs, scripts), explain.py,
-│                       adapter.py
+│                       definitions.py (routines' and models' DDL),
+│                       names.py, vocabulary.py, columns.py, actions.py,
+│                       design.py (the designer), locations.py,
+│                       representations.py, reports.py, search.py,
+│                       metrics.py, loads.py (load jobs), adapter.py
 ├── clickhouse/         session.py (the HTTP interface, its errors, addresses)
 │                       and pool.py (a kept client), sql.py (names and
 │                       parameters), inspection.py (system.tables, once),

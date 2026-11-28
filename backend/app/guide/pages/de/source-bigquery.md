@@ -14,10 +14,18 @@ funktionieren, steht auf der Seite [Verbindungen](connections.md).
 - Spalten, Partitionierung, Clustering, Größe und Zeilenzahl einer Tabelle
 - Die DDL einer Tabelle, erzeugt aus den Angaben von BigQuery
 - GoogleSQL in einer Konsole, jeder Lauf vorher bepreist; Explain als Schätzung
+- Routinen und Modelle eines Datasets, jeweils als DDL
+- Jobs, Datasets und Standorte als Berichte, ohne Abfrage gelesen
+- Suche nach Namen und Herunterladen aller Zeilen
 
 ## Was Sie ändern können
 
 - Daten und Struktur, per GoogleSQL in der Konsole, Kosten vorher genannt
+- Datasets: an einem gewählten Standort anlegen und löschen
+- Tabellen und Ansichten: umbenennen, kopieren, löschen; Eigenschaften
+- Spalten: hinzufügen, löschen, umbenennen, Standardwerte; Typ erweitern
+- Neue Tabellen im Designer, partitioniert und geclustert
+- Zeilen aus einer anderen Verbindung und CSV-Dateien, kostenlos geladen
 
 ## Verbinden
 
@@ -52,6 +60,8 @@ Rechner: eine Adresse und ein Projekt, kein Konto. Er nimmt jede Anfrage an.
   externe Tabellen. Die Liste zählt keine Zeilen; die Details einer Tabelle tun
   es.
 - Ein Projekt, das das Konto nicht auflisten darf, sagt es beim Öffnen.
+- Ein Dataset mit Routinen oder Modellen zeigt zuerst die Ordner Routinen
+  und Modelle; jede öffnet sich als ihre DDL. Hier gelesen, nicht geändert.
 
 ## Zeilen
 
@@ -95,9 +105,56 @@ Rechner: eine Adresse und ein Projekt, kein Konto. Er nimmt jede Anfrage an.
 - **Explain** zeigt die Schätzung von BigQuery vor einem Lauf: Art der
   Anweisung, Bytes, Preis, Spalten und gelesene Tabellen.
 
-## Was BigQuery hier noch nicht hat
+## Struktur ändern
 
-- Datasets, Tabellen und Spalten aus dem Katalog anlegen, umbenennen, löschen
-- Routinen und Modelle in einem Dataset
-- Jobs, Datasets und Standorte als Berichte; Suche; alle Zeilen herunterladen
-- Tabellen hinein- und hinauskopieren und Dateien laden
+- Jede Änderung aus dem Katalog geht zuerst als kostenloser Probelauf an
+  BigQuery; was BigQuery ablehnt, wird gesagt, bevor etwas geschieht.
+- **Neues Dataset** in einem Projekt fragt nach Namen, Standort — später nicht
+  änderbar —, wie viele Tage neue Tabellen bleiben, und einer Beschreibung.
+- **Dataset löschen** zählt, was das Dataset enthält, und löscht es nur, wenn
+  **Auch alles darin löschen** angehakt ist.
+- **Umbenennen** geht bei einer Tabelle; eine Ansicht wird in der Konsole neu
+  angelegt. **Löschen** nimmt mehrere auf einmal, jede einzeln gelöscht.
+- **Tabelle kopieren** kopiert eine Tabelle kostenlos in ein Dataset desselben
+  Projekts und Standorts.
+- **Beschreibung, Ablauf und Labels** öffnet sich mit dem, was die Tabelle
+  hat; ein leeres Feld löscht den Wert. Labels: ein `Schlüssel=Wert` pro Zeile.
+- Spalten: eine neue Spalte darf leer sein, eine vorhandene kann aufhören,
+  einen Wert zu verlangen, aber nicht damit anfangen, und ein Typ wird nur
+  erweitert: `INT64` zu `NUMERIC`, `BIGNUMERIC` oder `FLOAT64`, `NUMERIC` zu
+  `BIGNUMERIC` oder `FLOAT64`. Eine Spalte, nach der die Tabelle partitioniert
+  oder geclustert ist, bleibt.
+- **Tabelle erstellen** öffnet den Designer. **Engine** wählt keine
+  Partitionierung, Partitionen nach Tag, Stunde, Monat oder Jahr einer Datums-
+  oder Zeitspalte oder nach dem Ladetag, und bis zu vier Spalten zum Clustern.
+  Schlüssel, Indizes und Checks hat BigQuery nicht.
+- BigQuery erlaubt etwa fünf Änderungen einer Tabelle in zehn Sekunden;
+  darüber wartet eine Änderung einige Sekunden und versucht es erneut.
+
+## Berichte, Suche und Herunterladen
+
+- **System** nach den Projekten enthält drei Berichte, die nichts kosten:
+  **Jobs** (der letzte Tag des Abrechnungsprojekts: wer was ausführte, wie
+  lange, was es kostete), **Datasets** (Standort, Tabellen, Standardablauf)
+  und **Standorte**.
+- Die Suche nach Namen geht jedes Dataset der gezeigten Projekte durch, was
+  bei einem großen Projekt wie `bigquery-public-data` dauert. Die Suche nach
+  Spalten sieht nur die Tabellen, die seit dem Verbinden geöffnet wurden.
+- Alle Zeilen einer Tabelle ohne Filter oder Sortierung herunterzuladen ist
+  kostenlos. Mit einem ist es eine vorher bepreiste Abfrage; über der
+  Fragegrenze wird das Herunterladen mit seinem Preis abgelehnt, da es nicht
+  anhalten und fragen kann.
+- Das Dashboard **BigQuery-Jobs** zeigt die Jobs, abgerechneten Bytes,
+  Slotzeit und wer sie ausführte, jeweils über die letzte Stunde.
+
+## Zeilen laden
+
+- Aus einer anderen Verbindung kopierte Zeilen werden als neue Tabelle in ein
+  Dataset oder in eine angehakte Tabelle eingefügt, durch einen Ladejob, den
+  BigQuery nicht berechnet.
+- **Aus CSV laden** auf einem Dataset macht aus einer Datei eine Tabelle mit
+  Textspalten.
+- Jeder Wert wird zuerst gegen seine Spalte geprüft; ein unpassender wird mit
+  seiner Zeile genannt, und nichts wird geladen.
+- Ein fehlgeschlagenes Laden hinterlässt nichts: die neue Tabelle kommt mit
+  ihren Zeilen oder gar nicht.

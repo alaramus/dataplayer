@@ -47,7 +47,7 @@ async def test_a_connection_is_checked_browsed_read_and_described(
     check = await post("check", {})
     assert check["ok"], check
 
-    assert [node["name"] for node in await get("catalog")] == ["test"]
+    assert [node["name"] for node in await get("catalog")] == ["test", "System"]
     datasets = await get("catalog", node_id=project_id("test"))
     # The emulator keeps every job's result in a dataset of its own (D489).
     assert {(node["name"], node["term"]) for node in datasets} >= {("shop", "dataset"), ("empty", "dataset")}
@@ -77,6 +77,25 @@ async def test_a_connection_is_checked_browsed_read_and_described(
     assert model["models"][0]["row_estimate"] == 3
     ddl = await post("content", {"node_id": orders, "representation": "sql"})
     assert ddl["text"].startswith("CREATE TABLE `test`.`shop`.`orders`")
+    assert model["models"][0]["column_changes_supported"] is True
+
+    # Structure (D486): what each level offers, and the designer's plan.
+    shop = dataset_id("test", "shop")
+    offered = await post("actions", {"node_ids": [shop]})
+    assert {item["name"] for item in offered if item["applicable"]} == {"create_table", "load_csv", "drop_dataset"}
+    design = await post("table-design/options", {"node_id": shop})
+    assert design["supported"] and design["engines"][0]["code"] == "plain"
+    plan = await post(
+        "table-design/plan",
+        {
+            "node_id": shop,
+            "definition": {
+                "name": "made",
+                "columns": [{"id": "c1", "name": "id", "type": {"code": "int64"}, "not_null": True}],
+            },
+        },
+    )
+    assert plan["problems"] == [] and plan["statements"][0]["sql"].startswith("CREATE TABLE `test`.`shop`.`made`")
 
     queries = f"{settings.API_V1_STR}/queries/connectors/{connector}"
     profile = await client.get(f"{queries}/profile", headers=headers)

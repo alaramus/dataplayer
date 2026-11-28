@@ -14,10 +14,18 @@ costs before it runs. How connections work in general is on the
 - A table's columns, partitioning, clustering, size and row count
 - A table's DDL, generated from what BigQuery says about it
 - GoogleSQL in a console, each run priced first; Explain as BigQuery's estimate
+- Routines and models in a dataset, each as its DDL
+- Jobs, datasets and locations as reports, read without a query
+- A search by name, and every row downloaded
 
 ## What you can change
 
 - Data and structure, through GoogleSQL in the console, its cost said first
+- Datasets: made in a location you choose, and dropped
+- Tables and views: renamed, copied, dropped; description, expiry, labels
+- Columns: added, dropped, renamed, defaults; a type only widened
+- New tables in the designer, partitioned and clustered
+- Rows pasted from another connection, and CSV files, loaded at no cost
 
 ## Connecting
 
@@ -51,6 +59,8 @@ an address and a project, no account. It takes any request.
 - Inside a dataset are its tables, views, materialized views, snapshots and
   external tables. The list does not count rows; a table's details do.
 - A project the account may not list says so when opened.
+- A dataset that holds routines or models shows a Routines and a Models
+  folder first; each opens as its DDL. They are read, not changed, here.
 
 ## Rows
 
@@ -91,9 +101,51 @@ an address and a project, no account. It takes any request.
 - **Explain** shows what BigQuery estimates before a run: the statement's
   type, the bytes, the price, the columns and the tables it reads.
 
-## What BigQuery does not have here yet
+## Changing structure
 
-- Datasets, tables and columns made, renamed and dropped from the catalog
-- Routines and models in a dataset
-- Jobs, datasets and locations as reports; search; downloading every row
-- Copying tables in and out, and loading files
+- Every change from the catalog is first sent to BigQuery as a free dry run;
+  what BigQuery refuses is said before anything happens.
+- **New dataset** on a project asks for its name, its location — which cannot
+  be changed later — how many days new tables are kept, and a description.
+- **Drop dataset** counts what the dataset holds and drops it only when
+  **Also drop everything in it** is ticked.
+- **Rename** works on a table; a view is made again in the console. **Drop**
+  takes several at once, each dropped on its own.
+- **Copy table** copies a table into a dataset of the same project and
+  location, at no cost.
+- **Description, expiry and labels** opens with what the table has; an empty
+  field clears it. Labels are one `key=value` per line.
+- Columns: a new column may be empty, an existing one can stop requiring a
+  value but not start, and a type only widens: `INT64` to `NUMERIC`,
+  `BIGNUMERIC` or `FLOAT64`, `NUMERIC` to `BIGNUMERIC` or `FLOAT64`. A column
+  the table is partitioned or clustered by is kept.
+- **Create table** opens the designer. **Engine** chooses no
+  partitioning, partitioning by a date or time column's day, hour, month or
+  year, or by the day rows were loaded, and up to four columns to cluster by.
+  BigQuery has no keys, indexes or checks to make.
+- BigQuery allows about five changes to one table in ten seconds; past that a
+  change waits a few seconds and tries again.
+
+## Reports, search and downloads
+
+- **System**, after the projects, holds three reports, none of which bills:
+  **Jobs** (the billing project's last day: who ran what, how long, what it
+  billed), **Datasets** (location, tables, default expiry) and **Locations**.
+- A search by name walks every dataset of the shown projects, which takes a
+  while on a large project such as `bigquery-public-data`. A search by column
+  looks only at the tables you opened since the connection was made.
+- Downloading every row of a table with no filter or order costs nothing.
+  With one it is a query, priced first; above the question threshold the
+  download is refused with its cost, since it cannot stop to ask.
+- The **BigQuery jobs** dashboard shows the last hour's jobs, bytes billed,
+  slot time and who ran them.
+
+## Loading rows
+
+- Rows copied from another connection are pasted into a dataset as a new
+  table, or into a ticked table, by a load job, which BigQuery does not bill.
+- **Load from CSV** on a dataset makes a table of text columns from a file.
+- Every value is checked against its column first; a value that does not fit
+  is named with its row, and nothing is loaded.
+- A failed load leaves nothing behind: the new table arrives with its rows or
+  not at all.

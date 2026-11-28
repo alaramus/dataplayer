@@ -32,6 +32,8 @@ export const summary: Messages["summary"] = {
     volume: "Volume",
     network: "Réseau",
     k8s_object: "Objet Kubernetes",
+    routine: "Routine",
+    ml_model: "Modèle",
   },
   encodings: {
     utf_8: "UTF-8",

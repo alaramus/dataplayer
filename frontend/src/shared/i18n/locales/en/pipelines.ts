@@ -100,6 +100,8 @@ export const pipelines = {
       volume: "volume",
       network: "network",
       k8s_object: "Kubernetes object",
+      routine: "routine",
+      ml_model: "model",
     },
   },
   card_picker: {

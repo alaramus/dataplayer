@@ -451,6 +451,29 @@ class KubeObjectNode(BaseNode):
     actions: list[str] | None = None
 
 
+class RoutineNode(BaseNode):
+    """A function or procedure kept in a warehouse, read as its definition (D486).
+
+    Not a view: nothing in it is read as rows, and a table function takes
+    arguments a page could not give. Not a file either; it has no bytes. Its
+    content is the statement that would make it again.
+    """
+
+    kind: Literal["routine"] = "routine"
+    has_children: bool = False
+    # What the source says it is beside the name: "Function · SQL".
+    summary: str | None = None
+
+
+class MlModelNode(BaseNode):
+    """A trained model kept in a warehouse, read as what it was made with (D486)."""
+
+    kind: Literal["ml_model"] = "ml_model"
+    has_children: bool = False
+    # The model's type as the source names it: "LINEAR_REGRESSION".
+    summary: str | None = None
+
+
 # Adding a kind means adding a class here. The friction is intended: a key can
 # be added to a dict silently, a class cannot.
 CatalogNode = Annotated[
@@ -477,7 +500,9 @@ CatalogNode = Annotated[
     | ImageNode
     | VolumeNode
     | NetworkNode
-    | KubeObjectNode,
+    | KubeObjectNode
+    | RoutineNode
+    | MlModelNode,
     Field(discriminator="kind"),
 ]
 
@@ -511,6 +536,8 @@ NodeKind = Literal[
     "volume",
     "network",
     "k8s_object",
+    "routine",
+    "ml_model",
 ]
 
 

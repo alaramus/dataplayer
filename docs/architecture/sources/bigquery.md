@@ -3,12 +3,13 @@
 What a BigQuery source is, how it signs in with a Google Cloud account and
 reaches the REST API, what its catalog shows, how its values and pages cross to
 the grid, what a page or a run costs and how the person is asked, the
-console, and the test stand.
+console, what is changed from the catalog and the designer, the reports,
+search, downloads and metrics, rows loaded in, and the test stand.
 The contract every source type follows is in [contract.md](contract.md);
 signing in with a cloud account is in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `bigquery` adapter.
 
-Decisions here: D480, D481, D482, D483, D484, D485, D489.
+Decisions here: D480, D481, D482, D483, D484, D485, D486, D487, D488, D489.
 
 ## D480. One type over REST, signed in with a Google Cloud account
 
@@ -54,6 +55,8 @@ picker above the list says Datasets. Inside a dataset are its tables
 (`tables.list`): a table, a snapshot, a clone and an external table are
 `table` nodes, a view and a materialized view `view` nodes. Each level is cut
 at 10,000. A project the account may not list says so when opened, naming it.
+A dataset that holds a routine or a model shows a Routines and a Models folder
+first (D486).
 
 A node id is the project escaped as D229's database part (a project may hold
 `.` and `:`), then the dataset and the table, neither of which may hold a dot.
@@ -62,12 +65,9 @@ A node id is the project escaped as D229's database part (a project may hold
 with their modes, the description, `numRows`, `numBytes`), the summary
 (created, modified, partitioning) and the DDL, generated here in GoogleSQL's
 words — partitioning, clustering, labels, expiry and
-`require_partition_filter` included — and marked as generated (D57). Nothing
-is changeable yet: the model says so in each gate.
-
-**Known deviation**: routines and models are not listed in this slice. No node
-kind fits a read-only routine, and the emulator does not serve
-`routines.list`; they come with the structure slice (D486).
+`require_partition_filter` included — and marked as generated (D57). A
+table's and a clone's columns are changeable (D486); a snapshot's, an external
+table's and a view's are not, and the model says why in its gate.
 
 Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
 
@@ -187,6 +187,135 @@ editor metadata is offered yet.
 
 Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
 
+## D486. Structure from the catalog, each statement rehearsed by Google
+
+Every change is DDL run as a job labelled `dataplayer=structure` in the
+location of what it changes, first sent as a dry run: free, checked by Google
+against the dataset, and what it refuses is the action's refusal before
+anything happens (D46). BigQuery changes structure without a transaction, so
+a set is changed one statement at a time and the preview says so.
+
+- **Datasets**: New dataset on a project (`CREATE SCHEMA` with a location from
+  BigQuery's list, a default table expiry in days and a description; its job
+  runs in that location, *checked*: another is refused); Drop dataset counts
+  its tables, routines and models and is blocked until Also drop everything
+  is ticked, which sends `CASCADE`.
+- **Tables and views**: Rename (`ALTER TABLE … RENAME TO`, a table or a clone
+  only: `ALTER VIEW` has no RENAME, *checked*); Drop, by the statement each
+  kind takes (`DROP SNAPSHOT TABLE`, `DROP MATERIALIZED VIEW`, …; *checked*:
+  `DROP TABLE` of a snapshot is refused); Copy table, a copy job into a
+  dataset of the same project and location, free and with no dry run
+  (*checked*), so the preview checks the names and locations here, and
+  `WRITE_EMPTY` refuses a table with rows; Description, expiry and labels,
+  set together by `SET OPTIONS`, an empty one cleared with `NULL`, the form
+  opening with what the table holds.
+- **Columns** (D27–D40): add a nullable column, drop, rename, set or drop a
+  literal default (written as a literal of the column's type), drop NOT NULL,
+  and widen a type (`INT64` to `NUMERIC`, `BIGNUMERIC` or `FLOAT64`, `NUMERIC`
+  to `BIGNUMERIC` or `FLOAT64`). What BigQuery refuses is refused here in
+  words before it is sent (*checked*): a required column added, a column made
+  required, any other type change, a partitioning or clustering column
+  dropped.
+- **The designer** (D117): one `CREATE TABLE`. How the table is kept is the
+  designer's engine: not partitioned, partitioned by a DATE, DATETIME or
+  TIMESTAMP column's day, hour, month or year, or by the day rows were
+  loaded; each takes up to four columns to cluster by. Types are BigQuery's,
+  STRING and BYTES with a length, NUMERIC and BIGNUMERIC with a precision and
+  scale, any of them as an ARRAY; a default is a literal or `CURRENT_*`,
+  `GENERATE_UUID()` or `SESSION_USER()`; descriptions are kept as options.
+  Keys, indexes, checks, computed and identity columns are problems in the
+  plan.
+- **Routines and models** are read, never changed: a dataset's Routines and
+  Models folders, there only when it holds one (each probed with one item;
+  a refusal leaves the folder out), list `routine` and `ml_model` nodes whose
+  caption is their kind (`Function · SQL`, BigQuery's model type) and whose
+  content is their DDL written back from `routines.get` and `models.get`. A
+  model's says that BigQuery keeps no training query.
+
+A table takes about five changes in ten seconds; the sixth `ALTER TABLE`, a
+dry run among them, answers 400 `jobRateLimitExceeded` (*checked*). A
+structure statement and its rehearsal are sent again after 2, 4 and 8
+seconds, then said to be over the limit.
+
+**Known deviations**: integer-range partitioning, a table's expiry, STRUCT
+columns and a collation are not in the designer (the designer's model has no
+place for them; expiry is set afterwards with Description, expiry and labels);
+a column's description is set in the console, since a column change carries
+none; a view is renamed by making it again in the console.
+
+Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
+
+## D487. Reports, search, downloads and metrics from free APIs
+
+A **System** section after the projects (`\system`, which no project id can
+be) holds reports read like tables (D55), each from an API that costs
+nothing, never from `INFORMATION_SCHEMA`, whose every query bills 10 MB:
+
+- **Jobs**: `jobs.list` of the billing project for the last day, everybody's
+  when the account may (`allUsers`) and its own otherwise; kind, state, who,
+  statement, start, seconds, bytes processed and billed, slot time, cache,
+  error, location; the newest 2,000.
+- **Datasets**: every dataset of the shown projects, by `datasets.get` and a
+  `tables.list` of one item for its `totalItems`, eight at a time; location,
+  tables, default expiry, created and changed; the first 500.
+- **Locations**: the list the New dataset form offers.
+
+Rows are read whole and narrowed here (`listed.py`).
+
+**Search** by name walks `datasets.list` and `tables.list` under the search's
+bounds, the tables of eight datasets at once (*checked*: every project of
+`bigquery-public-data` in about 19 seconds); `search_cost` says names are
+costly. By column it reads only the tables described this session (the last
+2,000 `tables.get` answers kept by the relation), never every table, and says
+so. The kept list (D213) is every dataset and table of the shown projects.
+
+**A download** (D44) of a table or a snapshot with no filter or order is
+`tabledata.list` pages, free; with one it is the grid's query through the
+guard, and since a download cannot stop to ask, a query above the question
+threshold is refused with its cost (*checked*). A report downloads what it
+shows.
+
+**Metrics** (D125): one `jobs.list` per poll, the hour before it: jobs done
+and failed, bytes billed and processed, slot seconds, and jobs and bytes per
+user; the preset is **BigQuery jobs**.
+
+**Known deviation**: the spec's metrics were since the last poll; a source is
+built afresh for each poll and keeps nothing between them, so each reading is
+of the last hour, which reads the same at any interval.
+
+Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
+
+## D488. Rows come in by load jobs; tables go out as rows
+
+**Out of BigQuery**, a table is read as rows through `SupportsFetch` (free
+`tabledata.list` pages) by every paste and transfer that reads rows (D166,
+D43), so it can be pasted into another connection as a new table or into a
+ticked one.
+
+**Into BigQuery**, rows pasted or copied from another connection and a CSV
+loaded (D45) are each one **load job**: newline-delimited JSON in a multipart
+upload, free and not streamed. A new table (`SupportsCreateRelation`) is made
+by the same job from its schema with `CREATE_IF_NEEDED` and `WRITE_EMPTY`, so
+the table and its rows arrive together or neither does (*checked*: a failed
+load leaves no table); one with no rows is `CREATE TABLE`. Rows into a table
+that is there (`SupportsInsert`) are appended with `WRITE_APPEND`; its
+columns say they take rows, while the grid itself still inserts none (D482).
+Every value is checked here first as its column reads text, so Google's
+refusal of a row is named by row and column before anything is sent; a JSON
+value and a nested one cross parsed, and a NULL is a key left out (*checked*:
+as text a JSON column keeps a string, and a JSON `null` is a value). Beyond
+5,000 rows the generic job of D43 loads a block at a time and takes a table
+back with `SupportsDropCreated`; Load from CSV on a dataset, or a new dataset
+for it (`SupportsCreateGrouping`, at the connection's location), makes every
+column STRING.
+
+**Known deviation**: tables are not copied with their structure (D182)
+between BigQuery connections: that copy is within one dialect, and a table is
+copied within its project by Copy table (D486) for nothing; across
+connections its rows are pasted.
+
+Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
+
 ## D489. The emulator is the test stand; Google is checked by hand
 
 `ghcr.io/goccy/bigquery-emulator:0.8.1` runs as `bigquery` under the `tools`
@@ -203,6 +332,12 @@ compared with a NUMERIC column is refused; errors are `jobInternalError`
 rather than `invalidQuery`; `routines.list` answers 500; a YAML seed loses
 `mode: REPEATED`; `datasets.get` names no location; a dry run names no
 statement type (a read then rests on the classifier alone); every job leaves
-a dataset named after it holding its result; script children are not listed.
+a dataset named after it holding its result; script children are not listed;
+`CREATE SCHEMA` makes no dataset it lists, `ALTER TABLE` answers 200 and
+changes nothing, `RENAME COLUMN`, `SET DATA TYPE` and `DROP SCHEMA` are
+refused, and a copy job is not understood; a load job is, but a failed one
+leaves its new table behind. The structure slice is therefore
+tested against a stub that keeps datasets and tables and records every
+statement, and was checked against the owner's project by hand.
 
 Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)

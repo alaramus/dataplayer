@@ -14,10 +14,18 @@ connexions est décrit à la page [Connexions](connections.md).
 - Colonnes, partitionnement, clustering, taille et nombre de lignes
 - Le DDL d'une table, généré à partir de ce que BigQuery en dit
 - Du GoogleSQL en console, chaque exécution chiffrée ; Explain en estimation
+- Routines et modèles d'un jeu de données, chacun en DDL
+- Tâches, jeux de données et emplacements en rapports, sans requête
+- Recherche par nom, et téléchargement de toutes les lignes
 
 ## Ce que vous pouvez modifier
 
 - Données et structure, en GoogleSQL dans la console, coût annoncé d'abord
+- Jeux de données : créés à l'emplacement choisi, et supprimés
+- Tables et vues : renommées, copiées, supprimées ; leurs propriétés
+- Colonnes : ajout, suppression, nom, défaut ; type seulement élargi
+- Nouvelles tables dans le concepteur, partitionnées et regroupées
+- Lignes d'une autre connexion et fichiers CSV, chargés sans frais
 
 ## Connexion
 
@@ -56,6 +64,9 @@ requête.
   instantanés et tables externes. La liste ne compte pas les lignes ; le
   détail d'une table le fait.
 - Un projet que le compte ne peut pas lister le dit à l'ouverture.
+- Un jeu de données qui contient des routines ou des modèles montre d'abord
+  les dossiers Routines et Modèles ; chacun s'ouvre en DDL. Ils sont lus ici,
+  pas modifiés.
 
 ## Lignes
 
@@ -100,9 +111,58 @@ requête.
 - **Explain** montre l'estimation de BigQuery avant une exécution : type,
   octets, prix, colonnes et tables lues.
 
-## Ce que BigQuery n'a pas encore ici
+## Modifier la structure
 
-- Créer, renommer, supprimer jeux de données, tables et colonnes
-- Routines et modèles d'un jeu de données
-- Tâches, jeux de données et emplacements en rapports ; recherche ; export
-- Copier des tables vers et depuis BigQuery, charger des fichiers
+- Chaque modification depuis le catalogue part d'abord vers BigQuery en
+  exécution à blanc gratuite ; ce que BigQuery refuse est dit avant toute
+  action.
+- **Nouveau jeu de données** dans un projet demande son nom, son emplacement —
+  qui ne pourra plus changer —, combien de jours garder les nouvelles tables,
+  et une description.
+- **Supprimer le jeu de données** compte ce qu'il contient et ne le supprime
+  que si **Supprimer aussi tout son contenu** est coché.
+- **Renommer** s'applique à une table ; une vue se recrée dans la console.
+  **Supprimer** en prend plusieurs à la fois, chacune supprimée séparément.
+- **Copier la table** copie une table dans un jeu de données du même projet et
+  du même emplacement, sans frais.
+- **Description, expiration et étiquettes** s'ouvre avec ce que la table a
+  déjà ; un champ vide l'efface. Les étiquettes : une `clé=valeur` par ligne.
+- Colonnes : une nouvelle colonne peut être vide, une colonne existante peut
+  cesser d'exiger une valeur mais pas commencer, et un type ne fait que
+  s'élargir : `INT64` en `NUMERIC`, `BIGNUMERIC` ou `FLOAT64`, `NUMERIC` en
+  `BIGNUMERIC` ou `FLOAT64`. Une colonne de partition ou de regroupement est
+  gardée.
+- **Créer une table** ouvre le concepteur. **Moteur** choisit aucune partition, une partition par jour, heure, mois ou année d'une
+  colonne de date ou d'heure, ou par jour de chargement, et jusqu'à quatre
+  colonnes de regroupement. BigQuery n'a ni clés, ni index, ni vérifications.
+- BigQuery accepte environ cinq modifications d'une table en dix secondes ;
+  au-delà, une modification attend quelques secondes et réessaie.
+
+## Rapports, recherche et téléchargements
+
+- **Système**, après les projets, contient trois rapports, aucun facturé :
+  **Tâches** (la dernière journée du projet de facturation : qui a lancé quoi,
+  combien de temps, pour quel montant), **Jeux de données** (emplacement, tables,
+  expiration par défaut) et **Emplacements**.
+- La recherche par nom parcourt chaque jeu de données des projets affichés,
+  ce qui prend du temps sur un grand projet comme `bigquery-public-data`. La
+  recherche par colonne ne regarde que les tables ouvertes depuis la
+  connexion.
+- Télécharger toutes les lignes d'une table sans filtre ni tri est gratuit.
+  Avec l'un d'eux, c'est une requête chiffrée d'abord ; au-dessus du seuil de
+  question, le téléchargement est refusé avec son coût, car il ne peut pas
+  s'arrêter pour demander.
+- Le tableau de bord **Tâches BigQuery** montre les tâches, les octets
+  facturés, le temps de slot et qui les a lancées sur la dernière heure.
+
+## Charger des lignes
+
+- Les lignes copiées depuis une autre connexion sont collées dans un jeu de
+  données comme nouvelle table, ou dans une table cochée, par une tâche de
+  chargement que BigQuery ne facture pas.
+- **Charger depuis un CSV** sur un jeu de données fait d'un fichier une table
+  de colonnes texte.
+- Chaque valeur est d'abord vérifiée selon sa colonne ; une valeur qui ne
+  convient pas est nommée avec sa ligne, et rien n'est chargé.
+- Un chargement raté ne laisse rien : la nouvelle table arrive avec ses
+  lignes ou pas du tout.

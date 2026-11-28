@@ -30,6 +30,8 @@ export const summary = {
     volume: "Volume",
     network: "Network",
     k8s_object: "Kubernetes object",
+    routine: "Routine",
+    ml_model: "Model",
   },
   encodings: {
     utf_8: "UTF-8",

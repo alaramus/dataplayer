@@ -85,6 +85,9 @@ const ROLES: Record<CatalogNode["kind"], NodeRole> = {
   network: "leaf",
   // Any object of a cluster, of whatever kind it serves (D465).
   k8s_object: "leaf",
+  // Read as the statement that makes them; the folder above is a directory (D486).
+  routine: "leaf",
+  ml_model: "leaf",
 }
 
 export interface ListNode {
@@ -196,6 +199,8 @@ export const ICONS: Record<CatalogNode["kind"], string> = {
   volume: "hard_drive",
   network: "lan",
   k8s_object: "widgets",
+  routine: "function",
+  ml_model: "model_training",
 }
 
 /** A market's feeds drawn by what they hold (D317). */
@@ -423,6 +428,10 @@ function captionOf(node: CatalogNode): string | undefined {
       return usedCaption(node.driver, node.containers)
     case "k8s_object":
       // The first columns of the cluster's own table: "1/1 · Running" (D465).
+      return node.summary ?? undefined
+    case "routine":
+    case "ml_model":
+      // What the warehouse says it is: "Function · SQL", "LINEAR_REGRESSION" (D486).
       return node.summary ?? undefined
     case "network":
       return usedCaption(

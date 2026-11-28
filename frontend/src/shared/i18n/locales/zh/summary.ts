@@ -32,6 +32,8 @@ export const summary: Messages["summary"] = {
     volume: "卷",
     network: "网络",
     k8s_object: "Kubernetes 对象",
+    routine: "例程",
+    ml_model: "模型",
   },
   encodings: {
     utf_8: "UTF-8",
