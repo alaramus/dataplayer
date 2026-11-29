@@ -27,6 +27,41 @@ connexions est décrit à la page [Connexions](connections.md).
 - Nouvelles tables dans le concepteur, partitionnées et regroupées
 - Lignes d'une autre connexion et fichiers CSV, chargés sans frais
 
+## Pourquoi BigQuery fonctionne autrement ici
+
+BigQuery facture chaque requête selon les octets lus, au moins 10 Mo par
+table. Ce qui ne coûte rien dans les autres connexions — modifier une
+cellule, lire les tables propres d'un serveur — coûterait ici de l'argent à
+chaque fois. Certaines choses fonctionnent donc autrement, et c'est voulu :
+
+- **Les lignes ne se modifient pas dans la grille.** Dans PostgreSQL ou MySQL
+  une cellule se change sur place ; ici chaque modification serait une
+  requête payante, et les lignes de BigQuery n'ont pas de clé pour les
+  retrouver. Les données se modifient par `INSERT`, `UPDATE`, `DELETE` ou
+  `MERGE` dans la console, où le coût est annoncé d'abord.
+- **Une page sans filtre ni tri est gratuite**, lue sans requête. Un filtre
+  ou un tri en fait une requête, chiffrée avant son exécution.
+- **Chaque requête a un plafond et une question.** Au-dessus du plafond de
+  coût de la connexion elle est refusée, et Google la refuse aussi ;
+  au-dessus du seuil de question on vous demande d'abord, avec les octets et
+  le prix.
+- **Télécharger toutes les lignes au-dessus du seuil de question est
+  refusé**, car un téléchargement ne peut pas s'arrêter pour demander.
+- **Explain montre l'estimation de BigQuery, pas les étapes du plan** :
+  Google ne les donne que pour une requête exécutée, donc payée.
+- **Les rapports viennent des listes gratuites de BigQuery**, pas de
+  `INFORMATION_SCHEMA`, dont chaque requête coûte au moins 10 Mo. Il n'y a
+  donc pas de rapport sur le stockage par table, les partitions ou les slots.
+- **La recherche par colonne ne regarde que les tables que vous avez
+  ouvertes** depuis la connexion ; interroger chaque table serait une requête
+  payante à chaque recherche.
+- **Les lignes arrivent par des tâches de chargement, gratuites**, jamais par
+  des instructions `INSERT`, payantes ; une table se copie par une tâche de
+  copie gratuite.
+- **Une modification de structure est d'abord vérifiée par une exécution à
+  blanc gratuite**, si bien que ce que BigQuery refuserait est dit avant toute
+  action.
+
 ## Connexion
 
 La fenêtre demande :

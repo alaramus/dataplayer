@@ -27,6 +27,36 @@ costs before it runs. How connections work in general is on the
 - New tables in the designer, partitioned and clustered
 - Rows pasted from another connection, and CSV files, loaded at no cost
 
+## Why BigQuery works differently here
+
+BigQuery bills every query by the bytes it reads, at least 10 MB for each
+table. Things that cost nothing in other connections — editing a cell,
+reading a server's own tables — would cost money here every time. So some
+things work differently from other connections, on purpose:
+
+- **Rows are not edited in the grid.** In PostgreSQL or MySQL a cell is
+  changed in place; here every change would be a paid query, and BigQuery
+  rows have no key to find one by. Data is changed with `INSERT`, `UPDATE`,
+  `DELETE` or `MERGE` in the console, where the cost is said first.
+- **A page without a filter or an order is free**, read without a query. A
+  filter or an order makes it a query, which is priced before it runs.
+- **Every query has a ceiling and a question.** Above the connection's cost
+  ceiling it is refused, and Google refuses it too; above the question
+  threshold you are asked first, with the bytes and the price.
+- **Downloading every row above the question threshold is refused**, since a
+  download cannot stop to ask.
+- **Explain shows BigQuery's estimate, not the plan's stages**: Google gives
+  those only for a query that has run, and paid.
+- **The reports come from BigQuery's free lists**, not from
+  `INFORMATION_SCHEMA`, each query of which bills at least 10 MB. So there is
+  no report on storage per table, partitions or slot use.
+- **A search by column looks only at tables you opened** since the connection
+  was made; asking every table would be a paid query on each search.
+- **Rows come in by load jobs, which are free**, never by `INSERT` statements,
+  which are paid; a table is copied by a free copy job.
+- **A change of structure is checked by a free dry run first**, so what
+  BigQuery would refuse is said before anything happens.
+
 ## Connecting
 
 The window asks for:

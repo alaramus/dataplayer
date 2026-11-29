@@ -27,6 +27,41 @@ en general está en la página [Conexiones](connections.md).
 - Tablas nuevas en el diseñador, particionadas y agrupadas
 - Filas de otra conexión y archivos CSV, cargados sin coste
 
+## Por qué BigQuery funciona de otra manera aquí
+
+BigQuery cobra cada consulta por los bytes que lee, al menos 10 MB por tabla.
+Lo que en otras conexiones no cuesta nada —cambiar una celda, leer las tablas
+propias de un servidor— aquí costaría dinero cada vez. Por eso algunas cosas
+funcionan distinto que en otras conexiones, a propósito:
+
+- **Las filas no se editan en la cuadrícula.** En PostgreSQL o MySQL una
+  celda se cambia en su sitio; aquí cada cambio sería una consulta de pago, y
+  las filas de BigQuery no tienen una clave con la que encontrarlas. Los datos
+  se cambian con `INSERT`, `UPDATE`, `DELETE` o `MERGE` en la consola, donde
+  el coste se dice antes.
+- **Una página sin filtro ni orden es gratis** y se lee sin consulta. Un
+  filtro o un orden la convierten en una consulta, con precio antes de
+  ejecutarse.
+- **Cada consulta tiene un tope y una pregunta.** Por encima del tope de
+  coste de la conexión se rechaza, y Google también la rechaza; por encima
+  del umbral de pregunta se pregunta primero, con los bytes y el precio.
+- **Descargar todas las filas por encima del umbral de pregunta se
+  rechaza**, porque una descarga no puede pararse a preguntar.
+- **Explain muestra la estimación de BigQuery, no las etapas del plan**:
+  Google solo las da para una consulta ya ejecutada, es decir, pagada.
+- **Los informes salen de las listas gratuitas de BigQuery**, no de
+  `INFORMATION_SCHEMA`, cada consulta a la cual cuesta al menos 10 MB. Por
+  eso no hay informes de almacenamiento por tabla, particiones ni uso de
+  slots.
+- **La búsqueda por columna solo mira las tablas que abrió** desde que se
+  conectó; preguntar a cada tabla sería una consulta de pago en cada
+  búsqueda.
+- **Las filas entran con trabajos de carga, gratuitos**, nunca con
+  instrucciones `INSERT`, de pago; una tabla se copia con un trabajo de copia
+  gratuito.
+- **Un cambio de estructura se comprueba primero con una prueba en seco
+  gratuita**, así que lo que BigQuery rechazaría se dice antes de hacer nada.
+
 ## Conexión
 
 La ventana pide:

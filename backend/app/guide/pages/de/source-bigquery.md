@@ -27,6 +27,42 @@ funktionieren, steht auf der Seite [Verbindungen](connections.md).
 - Neue Tabellen im Designer, partitioniert und geclustert
 - Zeilen aus einer anderen Verbindung und CSV-Dateien, kostenlos geladen
 
+## Warum BigQuery hier anders arbeitet
+
+BigQuery berechnet jede Abfrage nach den gelesenen Bytes, mindestens 10 MB je
+Tabelle. Was in anderen Verbindungen nichts kostet — eine Zelle ändern, die
+eigenen Tabellen eines Servers lesen —, würde hier jedes Mal Geld kosten.
+Darum ist manches absichtlich anders als in anderen Verbindungen:
+
+- **Zeilen werden nicht im Raster bearbeitet.** In PostgreSQL oder MySQL wird
+  eine Zelle an Ort und Stelle geändert; hier wäre jede Änderung eine
+  bezahlte Abfrage, und BigQuery-Zeilen haben keinen Schlüssel, über den man
+  sie findet. Daten werden mit `INSERT`, `UPDATE`, `DELETE` oder `MERGE` in
+  der Konsole geändert, wo der Preis vorher genannt wird.
+- **Eine Seite ohne Filter und Sortierung ist kostenlos** und wird ohne
+  Abfrage gelesen. Ein Filter oder eine Sortierung macht sie zu einer
+  Abfrage, deren Preis vor dem Start genannt wird.
+- **Jede Abfrage hat eine Obergrenze und eine Frage.** Über der
+  Kostengrenze der Verbindung wird sie abgelehnt, und Google lehnt sie
+  ebenfalls ab; über der Fragegrenze wird zuerst gefragt, mit Bytes und Preis.
+- **Alle Zeilen herunterzuladen wird über der Fragegrenze abgelehnt**, da ein
+  Download nicht anhalten und fragen kann.
+- **Explain zeigt die Schätzung von BigQuery, nicht die Stufen des Plans**:
+  Google liefert diese nur für eine ausgeführte, also bezahlte Abfrage.
+- **Die Berichte kommen aus den kostenlosen Listen von BigQuery**, nicht aus
+  `INFORMATION_SCHEMA`, deren jede Abfrage mindestens 10 MB kostet. Darum
+  gibt es keinen Bericht über Speicher je Tabelle, Partitionen oder
+  Slotnutzung.
+- **Die Suche nach Spalten sieht nur die Tabellen, die Sie geöffnet haben**,
+  seit die Verbindung besteht; jede Tabelle zu fragen wäre bei jeder Suche
+  eine bezahlte Abfrage.
+- **Zeilen kommen über Ladejobs, die kostenlos sind**, nie über bezahlte
+  `INSERT`-Anweisungen; eine Tabelle wird durch einen kostenlosen Kopierjob
+  kopiert.
+- **Eine Strukturänderung wird zuerst durch einen kostenlosen Probelauf
+  geprüft**, sodass gesagt wird, was BigQuery ablehnen würde, bevor etwas
+  geschieht.
+
 ## Verbinden
 
 Das Fenster fragt nach:
