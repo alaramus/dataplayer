@@ -44,6 +44,7 @@ Credentials Google, управляемое удостоверение Azure. П�
 - Kafka: AWS IAM (MSK).
 - S3: учётная запись AWS вместо ключа.
 - Kubernetes: учётная запись Google Cloud (GKE) вместо kubeconfig.
+- BigQuery: учётная запись Google Cloud или её эмулятор без неё.
 
 **Хранилище секретов** называет секрет там, где он хранится: в AWS — именем
 или ARN; в Google — как `projects/P/secrets/S` или одним именем в проекте файла

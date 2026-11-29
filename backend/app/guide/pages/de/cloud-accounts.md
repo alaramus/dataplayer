@@ -46,6 +46,7 @@ Seite jeder Quelle sagt, welche ihrer Anmeldearten ein Konto nehmen:
 - Kafka: AWS IAM (MSK).
 - S3: ein AWS-Konto statt eines Schlüssels.
 - Kubernetes: ein Google-Cloud-Konto (GKE) statt einer kubeconfig.
+- BigQuery: ein Google-Cloud-Konto oder dessen Emulator ohne eines.
 
 Ein **Geheimnisspeicher** nennt das Geheimnis dort, wo es liegt: bei AWS mit
 Name oder ARN; bei Google als `projects/P/secrets/S` oder nur mit dem Namen im

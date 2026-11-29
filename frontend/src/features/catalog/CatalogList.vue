@@ -507,20 +507,24 @@ const countLabel = computed(() => {
   padding: 0;
   opacity: 0;
   /* Out of reach rather than merely invisible, or a click meant for the row
-     would land on a button nobody can see. Focus brings both back, so the
-     gesture is there for a keyboard as well as for a pointer. */
+     would land on a button nobody can see. Keyboard focus brings both back,
+     so the gesture is there for a keyboard as well as for a pointer; not
+     focus as such, which a click leaves on the button after the pointer has
+     gone. */
   pointer-events: none;
 }
 .catalog-list__copy :deep(.q-icon) {
   font-size: var(--dp-icon-sm);
 }
 .catalog-list__row:hover .catalog-list__copy,
-.catalog-list__copy:focus-within {
+.catalog-list__copy:has(:focus-visible),
+.catalog-list__copy:focus-visible {
   opacity: 1;
   pointer-events: auto;
 }
 .catalog-list__row:hover .catalog-list__mark:has(.catalog-list__copy) .catalog-list__icon,
-.catalog-list__mark:has(.catalog-list__copy:focus-within) .catalog-list__icon {
+.catalog-list__mark:has(.catalog-list__copy:focus-visible) .catalog-list__icon,
+.catalog-list__mark:has(.catalog-list__copy :focus-visible) .catalog-list__icon {
   opacity: 0;
 }
 /* The name comes first when there is not enough room: it is what the row is

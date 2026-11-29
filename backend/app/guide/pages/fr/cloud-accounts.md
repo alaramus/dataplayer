@@ -46,6 +46,7 @@ page de chaque source indique quels modes de connexion utilisent un compte :
 - Kafka : AWS IAM (MSK).
 - S3 : un compte AWS au lieu d’une clé.
 - Kubernetes : un compte Google Cloud (GKE) au lieu d’un kubeconfig.
+- BigQuery : un compte Google Cloud, ou son émulateur sans compte.
 
 Un **Coffre de secrets** nomme le secret là où il est conservé : chez AWS par
 son nom ou son ARN ; chez Google comme `projects/P/secrets/S`, ou par son seul

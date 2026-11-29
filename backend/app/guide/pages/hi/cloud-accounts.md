@@ -25,6 +25,7 @@
 - Kafka: AWS IAM (MSK)।
 - S3: कुंजी की जगह AWS खाता।
 - Kubernetes: kubeconfig की जगह Google Cloud खाता (GKE)।
+- BigQuery: Google Cloud खाता, या उसके बिना उसका एमुलेटर।
 
 **सीक्रेट स्टोर** सीक्रेट को वहाँ के नाम से बताता है जहाँ वह रखा है: AWS पर उसके नाम या ARN से; Google पर `projects/P/secrets/S` के रूप में, या कुंजी फ़ाइल के प्रोजेक्ट में केवल नाम से; Azure पर `VAULT/NAME` के रूप में; Vault में `MOUNT/PATH` के रूप में। JSON वाला सीक्रेट उसकी `password` और `username` कुंजियों से पढ़ा जाता है, जिनके नाम बदले जा सकते हैं; बाकी कोई भी सीक्रेट स्वयं पासवर्ड है।
 
