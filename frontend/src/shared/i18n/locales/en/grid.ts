@@ -268,6 +268,7 @@ export const grid = {
     kept: "{n} row saved to your files as {file} | {n} rows saved to your files as {file}",
     exported: "{n} row downloaded | {n} rows downloaded",
     page_done: "Page downloaded",
+    cost_title: "Download at a cost?",
     failed: "Could not write this table out",
   },
   import: {

@@ -62,6 +62,13 @@ Darum ist manches absichtlich anders als in anderen Verbindungen:
 - **Eine Strukturänderung wird zuerst durch einen kostenlosen Probelauf
   geprüft**, sodass gesagt wird, was BigQuery ablehnen würde, bevor etwas
   geschieht.
+- **Es sei denn, die Verbindung erlaubt kostenpflichtige Abfragen zur
+  Bequemlichkeit.** Im Fenster der Verbindung angehakt, kommt hinzu, was
+  mindestens 10 MB je Abfrage kostet: die DDL genau so, wie BigQuery sie
+  speichert, die Berichte **Jobs, 30 Tage** und **Tabellenspeicher** (den ein
+  Projekt zuerst aktiviert; der Bericht sagt wie), eine Spaltensuche über jede
+  Tabelle am Standort des Abrechnungsprojekts und eine Frage statt einer
+  Ablehnung vor einem teuren Download. Obergrenze und Frage gelten immer.
 
 ## Verbinden
 
@@ -83,6 +90,9 @@ Das Fenster fragt nach:
   wenn Ihr Projekt Kapazität statt Bytes bezahlt; dann werden nur Bytes
   genannt;
 - **Standardstandort**: wo eine Abfrage ohne Tabelle läuft. Leer: US.
+- **Kostenpflichtige Abfragen zur Bequemlichkeit erlauben**: aus, solange
+  nicht angehakt. Angehakt darf diese Verbindung eigene kostenpflichtige
+  Abfragen ausführen — was das bringt, steht unten.
 
 **Der BigQuery-Emulator** ist ein zweiter Weg, für Tests auf Ihrem eigenen
 Rechner: eine Adresse und ein Projekt, kein Konto. Er nimmt jede Anfrage an.

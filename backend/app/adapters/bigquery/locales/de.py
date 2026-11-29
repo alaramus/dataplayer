@@ -205,4 +205,13 @@ MESSAGES: dict[str, str] = {
     'Time ran out before every dataset was read': 'Die Zeit lief ab, bevor jedes Dataset gelesen war',
     'What BigQuery says about these projects, read without a query': 'Was BigQuery über diese Projekte sagt, ohne Abfrage gelesen',
     "BigQuery's rows are changed with DML in the console, not in the grid": 'Die Zeilen von BigQuery werden mit DML in der Konsole geändert, nicht im Raster',
+    # Paid queries for convenience (D490).
+    'Allow paid queries for convenience': 'Kostenpflichtige Abfragen zur Bequemlichkeit erlauben',
+    'Downloading every row would read {cost}.': 'Alle Zeilen herunterzuladen würde {cost} lesen.',
+    "Every job of the billing project's location in the last 30 days; each read bills at least 10 MB": 'Jeder Job am Standort des Abrechnungsprojekts in den letzten 30 Tagen; jedes Lesen kostet mindestens 10 MB',
+    'Jobs, 30 days': 'Jobs, 30 Tage',
+    'Reports and a column search from INFORMATION_SCHEMA, the DDL as BigQuery keeps it, and a question rather than a refusal before a costly download; each query bills at least 10 MB': 'Berichte und eine Spaltensuche aus INFORMATION_SCHEMA, die DDL, wie BigQuery sie speichert, und eine Frage statt einer Ablehnung vor einem teuren Download; jede Abfrage kostet mindestens 10 MB',
+    "Rows and bytes of every table in the billing project's location; each read bills at least 10 MB": 'Zeilen und Bytes jeder Tabelle am Standort des Abrechnungsprojekts; jedes Lesen kostet mindestens 10 MB',
+    "Searched in every table of the billing project's location, by a query that bills at least 10 MB": 'In jeder Tabelle am Standort des Abrechnungsprojekts gesucht, mit einer Abfrage, die mindestens 10 MB kostet',
+    'Table storage': 'Tabellenspeicher',
 }

@@ -205,4 +205,13 @@ MESSAGES: dict[str, str] = {
     'Time ran out before every dataset was read': '在读取所有数据集之前时间已用完',
     'What BigQuery says about these projects, read without a query': 'BigQuery 对这些项目的说明，无需查询即可读取',
     "BigQuery's rows are changed with DML in the console, not in the grid": 'BigQuery 的行通过控制台中的 DML 修改，而不是在表格中修改',
+    # Paid queries for convenience (D490).
+    'Allow paid queries for convenience': '为方便起见允许付费查询',
+    'Downloading every row would read {cost}.': '下载所有行将读取 {cost}。',
+    "Every job of the billing project's location in the last 30 days; each read bills at least 10 MB": '计费项目所在位置最近 30 天的所有作业；每次读取至少计费 10 MB',
+    'Jobs, 30 days': '作业（30 天）',
+    'Reports and a column search from INFORMATION_SCHEMA, the DDL as BigQuery keeps it, and a question rather than a refusal before a costly download; each query bills at least 10 MB': '来自 INFORMATION_SCHEMA 的报告和按列搜索、BigQuery 保存的 DDL，以及昂贵下载前的询问而非拒绝；每次查询至少计费 10 MB',
+    "Rows and bytes of every table in the billing project's location; each read bills at least 10 MB": '计费项目所在位置每张表的行数和字节数；每次读取至少计费 10 MB',
+    "Searched in every table of the billing project's location, by a query that bills at least 10 MB": '已在计费项目所在位置的每张表中搜索，所用查询至少计费 10 MB',
+    'Table storage': '表存储',
 }

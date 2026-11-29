@@ -6149,6 +6149,10 @@ export type ExportDownloadRequest = {
    */
   sort?: Array<Sort>
   /**
+   * Spend Bytes
+   */
+  spend_bytes?: number | null
+  /**
    * Title
    */
   title: string

@@ -56,6 +56,13 @@ things work differently from other connections, on purpose:
   which are paid; a table is copied by a free copy job.
 - **A change of structure is checked by a free dry run first**, so what
   BigQuery would refuse is said before anything happens.
+- **Unless the connection allows paid queries for convenience.** Ticked in
+  the connection's window, it adds what costs at least 10 MB a query: the DDL
+  exactly as BigQuery keeps it, the reports **Jobs, 30 days** and **Table
+  storage** (which a project enables first; the report says how), a search by
+  column over every table of the billing project's location, and a question
+  rather than a refusal before a costly download. The ceiling and the question
+  hold either way.
 
 ## Connecting
 
@@ -77,6 +84,9 @@ The window asks for:
   project pays for capacity rather than per byte, and only bytes are said;
 - **Default location**: where a query that names no table runs. US when
   empty.
+- **Allow paid queries for convenience**: off unless you tick it. Ticked,
+  this connection may run paid queries of its own for convenience — see
+  below what it gains.
 
 **The BigQuery emulator** is a second way in, for tests on your own machine:
 an address and a project, no account. It takes any request.

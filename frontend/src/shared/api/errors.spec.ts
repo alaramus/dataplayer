@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import { applyLanguage } from "@/shared/i18n"
 
-import { fieldErrorsFrom, messageOf } from "./errors"
+import { costQuestionOf, fieldErrorsFrom, messageOf } from "./errors"
 
 function axiosError(status: number, data: unknown): AxiosError {
   const error = new AxiosError("Request failed")
@@ -82,5 +82,20 @@ describe("fieldErrorsFrom", () => {
 
   it("returns null when a 422 carries an object rather than a list", () => {
     expect(fieldErrorsFrom(axiosError(422, { detail: { message: "no" } }))).toBeNull()
+  })
+})
+
+describe("costQuestionOf", () => {
+  it("reads a source's question about money and the bytes to accept", () => {
+    const asked = axiosError(409, {
+      detail: { message: "Downloading every row would read 2 GB.", error_kind: "cost", spend_bytes: 2048 },
+    })
+    expect(costQuestionOf(asked)).toEqual({ message: "Downloading every row would read 2 GB.", bytes: 2048 })
+  })
+
+  it("is null for any other refusal", () => {
+    expect(costQuestionOf(axiosError(409, { detail: { message: "taken", error_kind: "conflict" } }))).toBeNull()
+    expect(costQuestionOf(axiosError(422, { detail: { error_kind: "cost", spend_bytes: 1 } }))).toBeNull()
+    expect(costQuestionOf(new Error("offline"))).toBeNull()
   })
 })

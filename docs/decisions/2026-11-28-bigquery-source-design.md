@@ -347,6 +347,16 @@ locales, the guide page `source-bigquery.md` and its translations, the
 architecture file `docs/architecture/sources/bigquery.md` with one section per
 decision, and the AGENTS.md rows. The work is on a branch `bigquery-adapter`.
 
+## Paid queries for convenience (D490)
+
+Added with the owner on 2026-11-29, after the five slices: a connection may
+allow paid queries for convenience, off by default. On, the source reads
+`INFORMATION_SCHEMA` for the DDL BigQuery keeps, a Jobs, 30 days and a Table
+storage report and a search over every column, and a download above the
+question threshold asks instead of being refused. The ceiling and the question
+hold either way. Editing rows in the grid, for a table with a declared
+primary key, is the second step of the same option.
+
 ## Not planned
 
 - **Editing rows in the grid.** Every edit would be a paid DML query and

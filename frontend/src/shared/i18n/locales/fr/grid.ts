@@ -269,6 +269,7 @@ export const grid: Messages["grid"] = {
     kept: "{n} ligne enregistrée dans vos fichiers sous {file} | {n} lignes enregistrées dans vos fichiers sous {file}",
     exported: "{n} ligne téléchargée | {n} lignes téléchargées",
     page_done: "Page téléchargée",
+    cost_title: "Télécharger moyennant un coût ?",
     failed: "Cette table n'a pas pu être exportée",
   },
   import: {

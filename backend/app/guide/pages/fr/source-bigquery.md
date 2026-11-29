@@ -61,6 +61,14 @@ chaque fois. Certaines choses fonctionnent donc autrement, et c'est voulu :
 - **Une modification de structure est d'abord vérifiée par une exécution à
   blanc gratuite**, si bien que ce que BigQuery refuserait est dit avant toute
   action.
+- **Sauf si la connexion autorise les requêtes payantes pour plus de
+  confort.** Coché dans la fenêtre de la connexion, cela ajoute ce qui coûte
+  au moins 10 Mo par requête : la DDL telle que BigQuery la garde, les
+  rapports **Tâches, 30 jours** et **Stockage des tables** (qu'un projet doit
+  d'abord activer ; le rapport dit comment), une recherche par colonne dans
+  chaque table de l'emplacement du projet de facturation, et une question
+  plutôt qu'un refus avant un téléchargement coûteux. Le plafond et la
+  question s'appliquent dans tous les cas.
 
 ## Connexion
 
@@ -84,6 +92,9 @@ La fenêtre demande :
   sont alors annoncés ;
 - **Emplacement par défaut** : où s'exécute une requête qui ne nomme aucune
   table. US si vide.
+- **Autoriser les requêtes payantes pour plus de confort** : désactivé tant
+  que ce n'est pas coché. Coché, cette connexion peut lancer ses propres
+  requêtes payantes — ce que cela apporte est dit plus bas.
 
 **L'émulateur BigQuery** est une seconde entrée, pour des tests sur votre
 propre machine : une adresse et un projet, sans compte. Il accepte toute

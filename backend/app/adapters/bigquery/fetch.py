@@ -10,7 +10,14 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any, assert_never
 
-from app.adapters.bigquery.cost import EXPORT_QUESTION, billed, cost_text, judge
+from app.adapters.bigquery.cost import (
+    EXPORT_ASK,
+    EXPORT_QUESTION,
+    billed,
+    cost_text,
+    judge,
+)
+from app.adapters.bigquery.paid import PaidReports, allowed, paid_page, paid_report_for
 from app.adapters.bigquery.relation import CHANGEABLE, BigqueryRelation, TableFacts
 from app.adapters.bigquery.reports import exported, in_section, page, read_report
 from app.adapters.bigquery.session import BigquerySession
@@ -21,7 +28,12 @@ from app.adapters.bigquery.types import (
     parameter_of,
     quoted,
 )
-from app.adapters.export import EXPORT_BATCH_SIZE, ExportBatch, ExportRequest
+from app.adapters.export import (
+    EXPORT_BATCH_SIZE,
+    ExportBatch,
+    ExportCostQuestion,
+    ExportRequest,
+)
 from app.adapters.fetch import (
     PAGE_COMMANDS,
     FetchColumn,
@@ -130,6 +142,7 @@ class BigqueryFetch:
     def __init__(self, session: BigquerySession, relation: BigqueryRelation) -> None:
         self._session = session
         self._relation = relation
+        self._paid = PaidReports(session)
 
     async def prepare(self, request: FetchRequest) -> PreparedRead:
         facts = await self._relation.facts(request.node_id)
@@ -147,6 +160,10 @@ class BigqueryFetch:
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         if in_section(request.node_id):
+            paid = paid_report_for(request.node_id)
+            if paid is not None and allowed(self._session):
+                rows, cost = await self._paid.read(paid, request)
+                return paid_page(paid, request, rows, cost)
             return page(request, await read_report(self._session, request.node_id))
         prepared = await self.prepare(request)
         if prepared.free:
@@ -163,7 +180,12 @@ class BigqueryFetch:
         ask, so above the question threshold it is refused.
         """
         if in_section(request.node_id):
-            rows = exported(await read_report(self._session, request.node_id), request)
+            paid = paid_report_for(request.node_id)
+            if paid is not None and allowed(self._session):
+                listed = await self._paid.export(paid, request)
+            else:
+                listed = await read_report(self._session, request.node_id)
+            rows = exported(listed, request)
             for start in range(0, len(rows), EXPORT_BATCH_SIZE):
                 yield ExportBatch(rows=rows[start : start + EXPORT_BATCH_SIZE])
             return
@@ -187,8 +209,18 @@ class BigqueryFetch:
         self._partition_checked(prepared)
         text, params = prepared.statement()
         estimate = await self._session.estimate(text, params, facts.location)
-        judged = judge(self._session.options, billed(estimate.bytes_processed, 1), None, EXPORT_QUESTION)
+        paying = allowed(self._session)
+        judged = judge(
+            self._session.options,
+            billed(estimate.bytes_processed, 1),
+            request.spend_bytes if paying else None,
+            EXPORT_ASK if paying else EXPORT_QUESTION,
+        )
         if judged.question is not None:
+            # Free, a download cannot be asked about and is refused; with paid
+            # queries allowed, it asks first (D490).
+            if paying:
+                raise ExportCostQuestion(judged.question, judged.bytes_billed)
             raise ValueError(judged.question)
         async for schema, found in self._session.query_pages(
             text, params, size=EXPORT_BATCH_SIZE, location=facts.location

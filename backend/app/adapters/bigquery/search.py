@@ -13,6 +13,7 @@ from typing import Any
 
 from app.adapters.bigquery.catalog import dataset_node, relation_node
 from app.adapters.bigquery.ids import dataset_id, named, project_id
+from app.adapters.bigquery.paid import allowed, columns_matching
 from app.adapters.bigquery.relation import BigqueryRelation, TableFacts
 from app.adapters.bigquery.reports import (
     REPORTS,
@@ -148,6 +149,10 @@ class BigquerySearch:
         if request.node_id is not None and in_section(request.node_id):
             return NodeSearchResult()
         project, dataset = _place(request.node_id)
+        if allowed(self._session):
+            everywhere = await columns_matching(self._session, words)
+            if everywhere is not None:
+                return _columns_found(everywhere, words, project, dataset, request.limit)
         best: list[tuple[int, str, TableFacts]] = []
         for facts in self._relation.described():
             if (project is not None and facts.project != project) or (dataset is not None and facts.dataset != dataset):
@@ -226,6 +231,40 @@ class BigquerySearch:
                     names = []
         if names:
             yield NameBatch(names=names)
+
+
+def _columns_found(
+    found: list[tuple[str, str, str, str, str]],
+    words: tuple[str, ...],
+    project: str | None,
+    dataset: str | None,
+    limit: int,
+) -> NodeSearchResult:
+    """Tables by a column every word is in, read from INFORMATION_SCHEMA (D490)."""
+    best: dict[tuple[str, str, str], tuple[int, str, str]] = {}
+    for where_project, where_dataset, table, kind, column in found:
+        if (project is not None and where_project != project) or (dataset is not None and where_dataset != dataset):
+            continue
+        match = class_of_name(words, column)
+        rank = 4 if match is None else class_rank(match)
+        place = (where_project, where_dataset, table)
+        if place not in best or rank < best[place][0]:
+            best[place] = (rank, column[:MAX_EXCERPT_CHARACTERS], kind)
+    ordered = sorted(best.items(), key=lambda one: (one[1][0], one[0][2], one[0][1]))
+    matches = [
+        NodeMatch(
+            node=relation_node(where_project, where_dataset, {"tableReference": {"tableId": table}, "type": kind}),
+            parent_id=dataset_id(where_project, where_dataset),
+            location=f"{where_project}.{where_dataset}",
+            excerpt=column,
+        )
+        for (where_project, where_dataset, table), (_, column, kind) in ordered[:limit]
+    ]
+    return NodeSearchResult(
+        matches=matches,
+        complete=len(ordered) <= limit,
+        notice=say("Searched in every table of the billing project's location, by a query that bills at least 10 MB"),
+    )
 
 
 def _reports(words: tuple[str, ...], limit: int) -> NodeSearchResult:

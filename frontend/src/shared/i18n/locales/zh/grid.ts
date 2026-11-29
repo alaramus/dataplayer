@@ -270,6 +270,7 @@ export const grid: Messages["grid"] = {
     kept: "已将 {n} 行保存到你的文件，文件名为 {file}",
     exported: "已下载 {n} 行",
     page_done: "页面已下载",
+    cost_title: "要付费下载吗？",
     failed: "无法写出此表",
   },
   import: {

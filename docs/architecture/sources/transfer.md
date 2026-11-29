@@ -533,6 +533,9 @@ than in the driver.
   atomically, failure or cancellation removes it. The request returns a row
   count, filename and one-minute signed ticket for that exact stored path, so
   neither side of the HTTP boundary assembles a whole Blob.
+- A source that charges by the byte may ask before it reads anything: it raises
+  `ExportCostQuestion`, the route answers 409 of kind `cost` with the bytes,
+  and the grid asks and sends the export again with `spend_bytes` (D490).
 
 Known deviations:
 

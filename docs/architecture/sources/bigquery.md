@@ -9,7 +9,7 @@ The contract every source type follows is in [contract.md](contract.md);
 signing in with a cloud account is in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `bigquery` adapter.
 
-Decisions here: D480, D481, D482, D483, D484, D485, D486, D487, D488, D489.
+Decisions here: D480, D481, D482, D483, D484, D485, D486, D487, D488, D489, D490.
 
 ## D480. One type over REST, signed in with a Google Cloud account
 
@@ -313,6 +313,33 @@ column STRING.
 between BigQuery connections: that copy is within one dialect, and a table is
 copied within its project by Copy table (D486) for nothing; across
 connections its rows are pasted.
+
+Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
+
+## D490. Paid queries for convenience, where the connection allows them
+
+A connection with a Google Cloud account has **Allow paid queries for
+convenience**, off by default. Off, everything is as D481–D488 say: what costs
+nothing is the only way. On, the source may run paid queries of its own for
+things a person would otherwise have to write, each of which reads
+`INFORMATION_SCHEMA` and bills at least 10 MB (*checked*). The ceiling holds
+either way, and a query above the question threshold is asked about; where
+nobody can be asked, the free way is taken instead.
+
+- **The DDL BigQuery keeps** (`INFORMATION_SCHEMA.TABLES.ddl`, `ROUTINES.ddl`)
+  replaces the one written here from `tables.get`, and carries no notice; a
+  model has none and keeps the written one.
+- **Reports** in the System section: **Jobs, 30 days** (`JOBS_BY_PROJECT` of
+  the connection's location) and **Table storage** (`TABLE_STORAGE`, which a
+  project must enable first: Google's refusal says how, *checked*). A report
+  is asked about like a page (D484), read once and narrowed for two minutes,
+  so another filter is not another bill.
+- **A search by column** reads `COLUMNS` joined with `TABLES` of the billing
+  project's location rather than only the tables described this session.
+- **A download above the question threshold asks** rather than being refused:
+  the source raises `ExportCostQuestion` before reading anything, the route
+  answers 409 with kind `cost` and the bytes, and the grid asks and sends the
+  export again with `ExportRequest.spend_bytes`.
 
 Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
 

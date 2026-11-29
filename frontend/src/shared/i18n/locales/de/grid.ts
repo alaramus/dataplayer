@@ -269,6 +269,7 @@ export const grid: Messages["grid"] = {
     kept: "{n} Zeile in Ihren Dateien als {file} gespeichert | {n} Zeilen in Ihren Dateien als {file} gespeichert",
     exported: "{n} Zeile heruntergeladen | {n} Zeilen heruntergeladen",
     page_done: "Seite heruntergeladen",
+    cost_title: "Kostenpflichtig herunterladen?",
     failed: "Diese Tabelle konnte nicht herausgeschrieben werden",
   },
   import: {

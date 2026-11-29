@@ -61,6 +61,13 @@ funcionan distinto que en otras conexiones, a propósito:
   gratuito.
 - **Un cambio de estructura se comprueba primero con una prueba en seco
   gratuita**, así que lo que BigQuery rechazaría se dice antes de hacer nada.
+- **Salvo que la conexión permita consultas de pago por comodidad.**
+  Marcado en la ventana de la conexión, añade lo que cuesta al menos 10 MB por
+  consulta: el DDL tal como lo guarda BigQuery, los informes **Trabajos, 30
+  días** y **Almacenamiento de tablas** (que un proyecto activa antes; el
+  informe dice cómo), una búsqueda por columna en cada tabla de la ubicación
+  del proyecto de facturación y una pregunta en lugar de un rechazo antes de
+  una descarga costosa. El tope y la pregunta se aplican siempre.
 
 ## Conexión
 
@@ -82,6 +89,9 @@ La ventana pide:
   proyecto paga por capacidad y no por bytes; entonces solo se indican bytes;
 - **Ubicación predeterminada**: dónde se ejecuta una consulta que no nombra
   ninguna tabla. US si está vacío.
+- **Permitir consultas de pago por comodidad**: desactivado mientras no se
+  marque. Marcado, esta conexión puede ejecutar sus propias consultas de pago
+  — lo que aporta se dice más abajo.
 
 **El emulador de BigQuery** es una segunda entrada, para pruebas en tu propia
 máquina: una dirección y un proyecto, sin cuenta. Acepta cualquier solicitud.

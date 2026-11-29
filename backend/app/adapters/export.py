@@ -17,6 +17,9 @@ class ExportRequest(BaseModel):
     columns: list[str] = Field(min_length=1)
     filters: list[Filter] = Field(default_factory=list)
     sort: list[Sort] = Field(default_factory=list)
+    # What the person accepted to be billed, after a source that charges by
+    # the byte asked (D490); part of the request, as a page's is (D484).
+    spend_bytes: int | None = Field(default=None, ge=0)
 
     @field_validator("columns")
     @classmethod
@@ -24,6 +27,19 @@ class ExportRequest(BaseModel):
         if len(value) != len(set(value)):
             raise ValueError(say("Export columns must be unique"))
         return value
+
+
+class ExportCostQuestion(Exception):
+    """An export that would cost money above what the person was asked about.
+
+    Raised before any row is read, so nothing was billed; the export is sent
+    again with `spend_bytes` once they accept `bytes` (D490).
+    """
+
+    def __init__(self, message: str, spent: int) -> None:
+        super().__init__(message)
+        self.message = message
+        self.bytes = spent
 
 
 class ExportBatch(BaseModel):

@@ -270,6 +270,7 @@ export const grid: Messages["grid"] = {
     kept: "{n} fila guardada en tus archivos como {file} | {n} filas guardadas en tus archivos como {file}",
     exported: "{n} fila descargada | {n} filas descargadas",
     page_done: "Página descargada",
+    cost_title: "¿Descargar con coste?",
     failed: "No se pudo escribir esta tabla",
   },
   import: {

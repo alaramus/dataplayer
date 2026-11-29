@@ -19,6 +19,12 @@ from app.adapters.bigquery.ids import (
     project_id,
     table_id,
 )
+from app.adapters.bigquery.paid import (
+    PAID_REPORTS,
+    allowed,
+    paid_report_for,
+    paid_report_node,
+)
 from app.adapters.bigquery.reports import (
     REPORTS,
     in_section,
@@ -150,7 +156,10 @@ class BigqueryCatalog:
             roots: list[CatalogNode] = [project_node(project) for project in await self._session.projects()]
             return [section_node(), *roots]
         if is_section(node_id):
-            return list[CatalogNode]([report_node(report) for report in REPORTS])
+            free: list[CatalogNode] = [report_node(report) for report in REPORTS]
+            # The paid reports only where the connection allows them (D490).
+            paid = [paid_report_node(report) for report in PAID_REPORTS] if allowed(self._session) else []
+            return [*free, *paid]
         if in_section(node_id):
             await self.path_to(node_id)
             return []
@@ -218,9 +227,12 @@ class BigqueryCatalog:
             report = report_for(node_id)
             if is_section(node_id):
                 return [section_node()]
-            if report is None:
+            if report is not None:
+                return [section_node(), report_node(report)]
+            paid = paid_report_for(node_id)
+            if paid is None or not allowed(self._session):
                 raise NodeNotFound(node_id)
-            return [section_node(), report_node(report)]
+            return [section_node(), paid_report_node(paid)]
         where = named(node_id)
         if where.project not in await self._session.projects():
             raise NodeNotFound(node_id)

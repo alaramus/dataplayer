@@ -205,4 +205,13 @@ MESSAGES: dict[str, str] = {
     'Time ran out before every dataset was read': 'انتهى الوقت قبل قراءة كل مجموعات البيانات',
     'What BigQuery says about these projects, read without a query': 'ما يقوله BigQuery عن هذه المشاريع، مقروءًا دون استعلام',
     "BigQuery's rows are changed with DML in the console, not in the grid": 'تُغيَّر صفوف BigQuery بلغة DML في وحدة التحكم، لا في الشبكة',
+    # Paid queries for convenience (D490).
+    'Allow paid queries for convenience': 'السماح بالاستعلامات المدفوعة للتيسير',
+    'Downloading every row would read {cost}.': 'تنزيل كل الصفوف سيقرأ {cost}.',
+    "Every job of the billing project's location in the last 30 days; each read bills at least 10 MB": 'كل مهام موقع مشروع الفوترة في آخر 30 يومًا؛ وكل قراءة تكلّف 10 ميغابايت على الأقل',
+    'Jobs, 30 days': 'المهام، 30 يومًا',
+    'Reports and a column search from INFORMATION_SCHEMA, the DDL as BigQuery keeps it, and a question rather than a refusal before a costly download; each query bills at least 10 MB': 'تقارير وبحث بالأعمدة من INFORMATION_SCHEMA، وDDL كما يحفظه BigQuery، وسؤال بدل الرفض قبل تنزيل مكلف؛ وكل استعلام يكلّف 10 ميغابايت على الأقل',
+    "Rows and bytes of every table in the billing project's location; each read bills at least 10 MB": 'صفوف وبايتات كل جدول في موقع مشروع الفوترة؛ وكل قراءة تكلّف 10 ميغابايت على الأقل',
+    "Searched in every table of the billing project's location, by a query that bills at least 10 MB": 'جرى البحث في كل جداول موقع مشروع الفوترة باستعلام يكلّف 10 ميغابايت على الأقل',
+    'Table storage': 'تخزين الجداول',
 }

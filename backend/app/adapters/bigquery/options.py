@@ -103,6 +103,17 @@ class BigqueryAccount(BaseModel):
         max_length=40,
         json_schema_extra=layout(),
     )
+    # Off by default: what is free stays the only way until somebody says
+    # otherwise; the ceiling and the question hold either way (D490).
+    paid_conveniences: bool = Field(
+        default=False,
+        title=N_("Allow paid queries for convenience"),
+        description=N_(
+            "Reports and a column search from INFORMATION_SCHEMA, the DDL as BigQuery keeps it, "
+            "and a question rather than a refusal before a costly download; each query bills at least 10 MB"
+        ),
+        json_schema_extra=layout(),
+    )
 
     @field_validator("project")
     @classmethod

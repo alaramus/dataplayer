@@ -99,7 +99,7 @@ from app.adapters.documents import (
     DocumentsRequest,
     SupportsDocuments,
 )
-from app.adapters.export import ExportRequest
+from app.adapters.export import ExportCostQuestion, ExportRequest
 from app.adapters.features import SourceFeatures, SupportsSourceFeatures
 from app.adapters.fetch import (
     DownloadPageRequest,
@@ -1590,6 +1590,8 @@ async def export_all_rows(
             columns=request.columns,
             batches=adapter.export_rows(export_request),
         )
+    except ExportCostQuestion as asked:
+        raise _cost_question(asked) from None
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
@@ -1644,6 +1646,8 @@ async def keep_all_rows(
             columns=request.columns,
             batches=adapter.export_rows(export_request),
         )
+    except ExportCostQuestion as asked:
+        raise _cost_question(asked) from None
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
@@ -1657,6 +1661,14 @@ async def keep_all_rows(
     except OSError:
         raise Problem(507, "connectors.export_not_stored", error_kind="config") from None
     return downloads.KeptDownload(filename=path.name, row_count=row_count)
+
+
+def _cost_question(asked: ExportCostQuestion) -> HTTPException:
+    """409: nothing was read; the client asks, and sends `spend_bytes` (D490)."""
+    return HTTPException(
+        status_code=409,
+        detail={"message": asked.message, "error_kind": "cost", "spend_bytes": asked.bytes},
+    )
 
 
 def _exporting_adapter(adapter: object) -> SupportsExport:

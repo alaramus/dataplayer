@@ -60,6 +60,23 @@ export function errorKindOf(cause: unknown): string | null {
 }
 
 /**
+ * A source's question about money before it reads anything, or null (D490).
+ *
+ * A 409 of kind `cost`: nothing was read and nothing billed, and the same
+ * request sent again with `spend_bytes` set to these bytes is the person's
+ * yes.
+ */
+export function costQuestionOf(cause: unknown): { message: string; bytes: number } | null {
+  if (!(cause instanceof AxiosError) || cause.response?.status !== 409) return null
+  const detail: unknown = cause.response.data?.detail
+  if (!detail || typeof detail !== "object") return null
+  if (!("error_kind" in detail) || detail.error_kind !== "cost") return null
+  if (!("spend_bytes" in detail) || typeof detail.spend_bytes !== "number") return null
+  const message = "message" in detail ? String(detail.message) : ""
+  return { message, bytes: detail.spend_bytes }
+}
+
+/**
  * What the server answered with, or null when nothing arrived from it.
  *
  * The status is part of the answer and not only of the failure: a source

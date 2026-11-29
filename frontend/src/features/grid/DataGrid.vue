@@ -23,7 +23,7 @@ import type {
   RowsView,
   Sort,
 } from "@/client"
-import { errorKindOf, messageOf, statusOf } from "@/shared/api/errors"
+import { costQuestionOf, errorKindOf, messageOf, statusOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
 import ActionDialog from "@/features/catalog/ActionDialog.vue"
 import { reloadedBy, toCommands, withPickedRows } from "@/features/catalog/actions"
@@ -609,8 +609,9 @@ async function runDownload(scope: DownloadScope, destination: DownloadDestinatio
     if (destination === "files") {
       const kept =
         scope === "all"
-          ? await keepRows.mutateAsync(whole)
+          ? await paying((spend) => keepRows.mutateAsync({ ...whole, spend_bytes: spend }))
           : await keepPage.mutateAsync(page)
+      if (kept === null) return
       downloadOpen.value = false
       toast.success(
         t("grid.download.kept", { n: kept.row_count, file: kept.filename }, kept.row_count)
@@ -620,7 +621,8 @@ async function runDownload(scope: DownloadScope, destination: DownloadDestinatio
     if (scope === "all") {
       // Followed as a plain browser download rather than read here: a whole
       // relation must not be assembled in this tab's memory.
-      const exported = await exportRows.mutateAsync(whole)
+      const exported = await paying((spend) => exportRows.mutateAsync({ ...whole, spend_bytes: spend }))
+      if (exported === null) return
       saveNativeDownload(exported.download_url)
       downloadOpen.value = false
       toast.success(t("grid.download.exported", { n: exported.row_count }, exported.row_count))
@@ -635,6 +637,27 @@ async function runDownload(scope: DownloadScope, destination: DownloadDestinatio
     toast.success(t("grid.download.page_done"))
   } catch (error) {
     toast.error(messageOf(error, t("grid.download.failed")))
+  }
+}
+
+/**
+ * Send a whole-table download, and when its source asks about money first,
+ * ask the person and send it again with what they accepted (D490). Null when
+ * they said no.
+ */
+async function paying<T>(send: (spend: number | null) => Promise<T>): Promise<T | null> {
+  try {
+    return await send(null)
+  } catch (error) {
+    const asked = costQuestionOf(error)
+    if (asked === null) throw error
+    const accepted = await confirm({
+      title: t("grid.download.cost_title"),
+      message: asked.message,
+      confirmLabel: t("grid.download.run"),
+    })
+    if (!accepted) return null
+    return await send(asked.bytes)
   }
 }
 

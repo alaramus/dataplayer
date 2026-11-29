@@ -10,6 +10,7 @@ from typing import Any
 
 from app.adapters.bigquery.definitions import model_ddl, routine_ddl
 from app.adapters.bigquery.ids import named
+from app.adapters.bigquery.paid import allowed, kept_routine_ddl, kept_table_ddl
 from app.adapters.bigquery.representations import (
     DDL_REPRESENTATION,
     TABLE_REPRESENTATION,
@@ -297,8 +298,14 @@ class BigqueryRelation:
         where = named(request.node_id)
         if where.folder is not None and where.dataset is not None and where.member is not None:
             return await self._definition(where.project, where.dataset, where.folder, where.member, request.node_id)
+        facts = await self.facts(request.node_id)
+        if allowed(self._session):
+            # The DDL BigQuery keeps, where paid queries are allowed (D490).
+            kept = await kept_table_ddl(self._session, facts.project, facts.dataset, facts.name, facts.location)
+            if kept is not None:
+                return SqlContent(text=kept)
         return SqlContent(
-            text=ddl_of(await self.facts(request.node_id)),
+            text=ddl_of(facts),
             notice=say("Generated from what BigQuery says about the table, as bq show would write it."),
         )
 
@@ -309,6 +316,13 @@ class BigqueryRelation:
             body = await self._session.routine(project, dataset, name)
             if body is None:
                 raise NodeNotFound(node_id)
+            if allowed(self._session):
+                where = await self._session.dataset(project, dataset) or {}
+                kept = await kept_routine_ddl(
+                    self._session, project, dataset, name, str(where.get("location") or "") or None
+                )
+                if kept is not None:
+                    return SqlContent(text=kept)
             return SqlContent(
                 text=routine_ddl(path, body),
                 notice=say("Generated from what BigQuery says about the routine."),
