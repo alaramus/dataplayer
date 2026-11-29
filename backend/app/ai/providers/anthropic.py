@@ -8,16 +8,17 @@ from langchain_core.language_models import BaseChatModel
 from pydantic import SecretStr
 
 from app.ai.catalog import ModelInfo
+from app.ai.providers.credentials import Credential, api_key_of
 from app.ai.providers.failures import FailureKind, from_parts
 
 
 class AnthropicModels:
     def build(
-        self, model: ModelInfo, api_key: str, *, max_output_tokens: int
+        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
     ) -> BaseChatModel:
         return ChatAnthropic(
             model_name=model.id,
-            api_key=SecretStr(api_key),
+            api_key=SecretStr(api_key_of(credential)),
             max_tokens_to_sample=max_output_tokens,
             thinking=_thinking(model),
             output_version="v1",

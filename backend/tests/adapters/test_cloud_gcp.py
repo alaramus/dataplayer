@@ -301,3 +301,46 @@ def test_a_key_file_signs_a_payload_and_says_whose_signature_it_is(key_file: str
     private.public_key().verify(bytes.fromhex(signed.value), b"payload", padding.PKCS1v15(), hashes.SHA256())  # type: ignore[union-attr, call-arg]  # an RSA key
     assert identity.value == EMAIL
     assert signed.expires_at is not None and signed.expires_at <= time.time()
+
+
+VERTEX_LOCATIONS = "https://aiplatform.googleapis.com/v1/projects/orders-prod/locations"
+
+
+def test_vertex_locations_read_every_page_and_put_global_then_multi_regions_first(
+    key_file: str, google_api: responses.RequestsMock
+) -> None:
+    google_api.add(
+        responses.GET,
+        VERTEX_LOCATIONS,
+        match=[responses.matchers.query_param_matcher({"pageSize": "500", "pageToken": "2"})],
+        json={"locations": [{"locationId": "europe-west4"}, {"locationId": "us"}]},
+    )
+    google_api.add(
+        responses.GET,
+        VERTEX_LOCATIONS,
+        match=[responses.matchers.query_param_matcher({"pageSize": "500"})],
+        json={"locations": [{"locationId": "us-central1"}, {"locationId": "eu"}], "nextPageToken": "2"},
+    )
+
+    found = GcpIssuer().vertex_locations(_account(key_file), None)
+
+    # `global` is offered even where the list leaves it out (D502).
+    assert [one.name for one in found] == ["global", "eu", "us", "europe-west4", "us-central1"]
+
+
+def test_vertex_locations_are_asked_of_the_project_named_and_a_refusal_names_the_role(
+    key_file: str, google_api: responses.RequestsMock
+) -> None:
+    google_api.add(
+        responses.GET,
+        "https://aiplatform.googleapis.com/v1/projects/billing-project/locations",
+        status=403,
+        json={"error": {"message": "Permission denied for reader@orders-prod"}},
+    )
+
+    with pytest.raises(AdapterError) as refused:
+        GcpIssuer().vertex_locations(_account(key_file), "billing-project")
+
+    assert refused.value.error_kind == "auth"
+    assert "Vertex AI User" in refused.value.message
+    assert "reader@" not in refused.value.message

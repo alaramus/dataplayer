@@ -126,6 +126,9 @@ import type {
   aiUpdateSettingsData,
   aiUpdateSettingsErrors,
   aiUpdateSettingsResponses,
+  aiWriteAccountData,
+  aiWriteAccountErrors,
+  aiWriteAccountResponses,
   aiWriteKeyData,
   aiWriteKeyErrors,
   aiWriteKeyResponses,
@@ -162,6 +165,9 @@ import type {
   cloudAccountsReadCloudRegionsData,
   cloudAccountsReadCloudRegionsErrors,
   cloudAccountsReadCloudRegionsResponses,
+  cloudAccountsReadVertexLocationsData,
+  cloudAccountsReadVertexLocationsErrors,
+  cloudAccountsReadVertexLocationsResponses,
   cloudAccountsTestCloudAccountData,
   cloudAccountsTestCloudAccountErrors,
   cloudAccountsTestCloudAccountResponses,
@@ -4225,6 +4231,28 @@ export class CloudAccountsService {
   }
 
   /**
+   * Read Vertex Locations
+   *
+   * Where Vertex AI answers for the project, for the agent's Gemini through
+   * this account (D502). A provider without Vertex answers 501; a refusal is
+   * the provider's, worded for a person.
+   */
+  public static accountsReadVertexLocations<ThrowOnError extends boolean = true>(
+    options: Options<cloudAccountsReadVertexLocationsData, ThrowOnError>
+  ) {
+    return (options.client ?? client).get<
+      cloudAccountsReadVertexLocationsResponses,
+      cloudAccountsReadVertexLocationsErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/cloud-accounts/{account_id}/vertex-locations",
+      ...options,
+    })
+  }
+
+  /**
    * Delete Cloud Account
    *
    * Delete an account no connection uses.
@@ -7203,9 +7231,34 @@ export class AiService {
   }
 
   /**
+   * Write Account
+   *
+   * Reach the provider through a Google Cloud account instead of a key (D502).
+   */
+  public static writeAccount<ThrowOnError extends boolean = true>(
+    options: Options<aiWriteAccountData, ThrowOnError>
+  ) {
+    return (options.client ?? client).put<
+      aiWriteAccountResponses,
+      aiWriteAccountErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/ai/keys/{provider}/account",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+
+  /**
    * Check Key
    *
-   * The key being typed, or the stored one. A check stores nothing (D140).
+   * The key being typed, the account chosen, or the stored way. A check
+   * stores nothing (D140, D502).
    */
   public static checkKey<ThrowOnError extends boolean = true>(
     options: Options<aiCheckKeyData, ThrowOnError>

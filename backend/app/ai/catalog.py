@@ -39,6 +39,8 @@ PROVIDER_KEY_PAGES: dict[Provider, str] = {
 
 PROVIDERS: tuple[Provider, ...] = tuple(PROVIDER_TITLES)
 CHAT_PROVIDERS: tuple[ChatProvider, ...] = ("openai", "anthropic", "deepseek", "gemini")
+# Reached through a Google Cloud account on Vertex AI as well as by a key (D502).
+ACCOUNT_PROVIDERS: frozenset[Provider] = frozenset({"gemini"})
 
 # Jev's automatic choice: one provider, or every provider with a key (D157).
 # Stored as text like the fallback model key, so `all` is a release rather

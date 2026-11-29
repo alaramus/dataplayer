@@ -22,7 +22,7 @@ from google.auth.transport.requests import AuthorizedSession, Request
 from google.oauth2 import service_account
 from pydantic import BaseModel
 
-from app.adapters.cloud import IssuedSecret, ManagedCluster, SecretRequest
+from app.adapters.cloud import IssuedSecret, ManagedCluster, Region, SecretRequest
 from app.adapters.cloud.accounts import GcpDefault, GcpServiceAccount
 from app.adapters.cloud.requests import (
     AlloyDbToken,
@@ -44,6 +44,7 @@ SQL_LOGIN = "https://www.googleapis.com/auth/sqlservice.login"
 ALLOYDB_LOGIN = "https://www.googleapis.com/auth/alloydb.login"
 SECRET_MANAGER = "https://secretmanager.googleapis.com/v1"
 CONTAINER = "https://container.googleapis.com/v1"
+VERTEX = "https://aiplatform.googleapis.com/v1"
 TIMEOUT_SECONDS = 20
 # An impersonated token's life; Google's longest without an organisation policy.
 IMPERSONATED_SECONDS = 3600
@@ -101,6 +102,37 @@ class GcpIssuer:
                     )
                 )
         return sorted(found, key=lambda one: one.title)
+
+    def vertex_locations(self, account: BaseModel, project: str | None) -> list[Region]:
+        """Where Vertex AI answers for the project (D502). Google names no
+        location in words, so a location's title is empty."""
+        settings = _gcp(account)
+        try:
+            session = AuthorizedSession(_credentials(settings, CLOUD_PLATFORM))
+            url = f"{VERTEX}/projects/{project or _project(settings)}/locations"
+            found: list[str] = []
+            token = ""
+            while True:
+                params = {"pageSize": "500"} | ({"pageToken": token} if token else {})
+                answer = session.get(url, params=params, timeout=TIMEOUT_SECONDS)
+                if answer.status_code in (401, 403):
+                    raise AdapterError(
+                        "auth",
+                        say("Google denied listing Vertex AI locations; the account needs the Vertex AI User role, and the project the Vertex AI API"),
+                    )
+                if answer.status_code != 200:
+                    raise AdapterError("unknown", say("Google refused the request; test the account in Preferences"))
+                body = answer.json()
+                found.extend(str(one.get("locationId") or "") for one in body.get("locations") or [])
+                token = str(body.get("nextPageToken") or "")
+                if not token:
+                    break
+        except (RefreshError, DefaultCredentialsError, TransportError, requests.RequestException) as failure:
+            raise _reduced(failure) from None
+        names = {name for name in found if name} | {"global"}
+        # `global` answers every model; a multi-region (`us`, `eu`) has no dash.
+        ordered = sorted(names, key=lambda name: (name != "global", "-" in name, name))
+        return [Region(name=name, title="") for name in ordered]
 
     def test(self, account: BaseModel) -> str:
         settings = _gcp(account)

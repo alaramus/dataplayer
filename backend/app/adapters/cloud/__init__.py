@@ -119,6 +119,16 @@ class RegionLister(Protocol):
     def regions(self, account: BaseModel | None) -> list[Region]: ...
 
 
+@runtime_checkable
+class VertexLocationLister(Protocol):
+    """A provider that can say where Vertex AI answers for a project, for the
+    agent's Gemini through an account (D502): `global` first, then the
+    multi-regions, then the regions. The project is the one named, else the
+    account's own. Raises `AdapterError` worded for a person; synchronous."""
+
+    def vertex_locations(self, account: BaseModel, project: str | None) -> list[Region]: ...
+
+
 _issuers: dict[AccountKind, CredentialIssuer] = {}
 
 

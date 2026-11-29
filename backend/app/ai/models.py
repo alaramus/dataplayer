@@ -69,6 +69,25 @@ class ProviderKey(SQLModel, table=True):
     )
 
 
+class ProviderAccount(SQLModel, table=True):
+    """Gemini on Vertex AI as one of the person's Google Cloud accounts, in
+    place of a key (D502). One way per provider: storing it removes the key,
+    and a key removes it. Goes with the account it names."""
+
+    user_id: uuid.UUID = Field(
+        foreign_key="user.id", primary_key=True, ondelete="CASCADE"
+    )
+    provider: str = Field(primary_key=True, max_length=16)
+    account_id: uuid.UUID = Field(foreign_key="cloudaccount.id", ondelete="CASCADE")
+    location: str = Field(max_length=64)
+    # Empty: the project the account names itself.
+    project: str | None = Field(default=None, max_length=64)
+    updated_at: datetime | None = Field(
+        default_factory=_timestamp,
+        sa_type=DateTime(timezone=True),
+    )
+
+
 class AgentPreferences(SQLModel, table=True):
     """What a person chose for the agent. A row exists once they chose anything."""
 
@@ -278,12 +297,23 @@ class AgentModelPublic(BaseModel):
     available: bool
 
 
+class ProviderAccountPublic(BaseModel):
+    account_id: uuid.UUID
+    location: str
+    project: str | None
+
+
 class ProviderKeyState(BaseModel):
     provider: Provider
-    # Set or not, and nothing else: a key is never sent back (D140).
+    # Set or not, and nothing else: a key is never sent back (D140). Set as
+    # well when the provider is reached through a cloud account (D502).
     set: bool
     # Where the provider issues keys.
     key_page: str
+    # Whether a Google Cloud account may stand in for the key (D502), and the
+    # one that does, if any.
+    takes_account: bool = False
+    account: ProviderAccountPublic | None = None
 
 
 class AttachmentRules(BaseModel):
@@ -324,12 +354,30 @@ class ProviderKeyWrite(BaseModel):
     key: SecretStr = PydanticField(min_length=1, max_length=1024)
 
 
+# A Vertex AI location: `global` or a region such as `europe-west4`.
+LOCATION_PATTERN = r"^[a-z][a-z0-9-]{1,62}$"
+# Google's own rule for a project ID.
+PROJECT_PATTERN = r"^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
+
+
+class ProviderAccountWrite(BaseModel):
+    """A Google Cloud account to reach the provider through (D502)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    account_id: uuid.UUID
+    location: str = PydanticField(default="global", pattern=LOCATION_PATTERN)
+    project: str | None = PydanticField(default=None, pattern=PROJECT_PATTERN)
+
+
 class ProviderKeyTry(BaseModel):
     """A key to check without keeping it. Nothing is stored by a check."""
 
     model_config = ConfigDict(extra="forbid")
 
     key: SecretStr | None = PydanticField(default=None, max_length=1024)
+    # An account as chosen in the window, checked before it is kept (D502).
+    account: ProviderAccountWrite | None = None
 
 
 class ProviderKeyCheck(BaseModel):

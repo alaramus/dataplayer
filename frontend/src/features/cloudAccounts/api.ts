@@ -56,6 +56,27 @@ export function useCloudClusters(account: MaybeRef<string | undefined>) {
   })
 }
 
+/**
+ * Where Vertex AI answers for a Google Cloud account's project, or the project
+ * named (D502). Kept an hour, as Amazon's regions are; a refusal leaves the
+ * field typed.
+ */
+export function useVertexLocations(account: MaybeRef<string | null>, project: MaybeRef<string | null>) {
+  return useQuery({
+    queryKey: [...cloudAccountsKey, "vertex-locations", account, project],
+    queryFn: async () =>
+      (
+        await CloudAccountsService.accountsReadVertexLocations({
+          path: { account_id: unref(account) as string },
+          query: { project: unref(project) },
+        })
+      ).data,
+    enabled: computed(() => unref(account) !== null),
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  })
+}
+
 /** Every change to an account is answered by re-reading the list it is in. */
 function useAccountMutation<T, R>(run: (input: T) => Promise<R>) {
   const queryClient = useQueryClient()

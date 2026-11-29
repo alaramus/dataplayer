@@ -86,6 +86,13 @@ MESSAGES: dict[str, str] = {
     "The provider did not answer in time": "प्रदाता ने समय पर उत्तर नहीं दिया",
     "The key works, but {model} did not call a tool when asked": "कुंजी काम करती है, लेकिन {model} ने कहने पर कोई टूल नहीं बुलाया",
     "The key works with {model}": "कुंजी {model} के साथ काम करती है",
+    "This model provider signs in with an API key only": "यह मॉडल प्रदाता केवल API कुंजी से साइन इन करता है",
+    "Google Cloud refused the account; it needs the Vertex AI User role, and the project the Vertex AI API": "Google Cloud ने खाता अस्वीकार किया; उसे Vertex AI User भूमिका चाहिए, और प्रोजेक्ट में Vertex AI API चालू होना चाहिए",
+    "Choose one of your Google Cloud accounts": "अपने Google Cloud खातों में से एक चुनें",
+    "{name} is not an account of Google Cloud": "{name} Google Cloud का खाता नहीं है",
+    "This account names no project; name the project for Vertex AI": "यह खाता कोई प्रोजेक्ट नहीं बताता; Vertex AI के लिए प्रोजेक्ट बताएँ",
+    "The account works, but {model} did not call a tool when asked": "खाता काम करता है, पर कहने पर {model} ने कोई टूल नहीं बुलाया",
+    "The account works with {model} on Vertex AI": "खाता Vertex AI पर {model} के साथ काम करता है",
     # Attachments.
     "{count} MB": "{count} MB",
     "{count} KB": "{count} KB",

@@ -4,10 +4,16 @@ from typing import Any, Literal
 
 from app.core.translation import N_
 
-FailureKind = Literal["key_refused", "no_credits", "rate_limited", "not_found", "unavailable"]
+FailureKind = Literal[
+    "key_refused", "account_refused", "no_credits", "rate_limited", "not_found", "unavailable"
+]
 
 SENTENCES: dict[FailureKind, str] = {
     "key_refused": N_("The provider refused the key"),
+    # Vertex AI's 403: the account lacks a role or the project the API (D502).
+    "account_refused": N_(
+        "Google Cloud refused the account; it needs the Vertex AI User role, and the project the Vertex AI API"
+    ),
     "no_credits": N_(
         "The provider reported insufficient credits or quota — add funds, check the plan, or try another model"
     ),

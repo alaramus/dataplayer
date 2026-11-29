@@ -62,6 +62,7 @@ export const problems: Record<ProblemDetail["code"], string> = {
   "cloud_accounts.ambient_superuser": "لا يجوز إلا لمستخدم خارق إنشاء حساب يسجّل الدخول بصفة هذا الخادم",
   "cloud_accounts.untestable": "لا يمكن اختبار حسابات من هذا النوع بعد",
   "cloud_accounts.no_clusters": "حسابات هذا النوع لا تشغّل هنا عناقيد Kubernetes",
+  "cloud_accounts.no_vertex": "لا تصل حسابات هذا النوع إلى Vertex AI",
   "paste.same_connection": "اقرن اتصالين مختلفين",
   "connectors.no_content_previews": "هذا المصدر لا يدعم معاينات المحتوى",
   "connectors.no_content_stream": "هذا المصدر لا يبث المحتوى",

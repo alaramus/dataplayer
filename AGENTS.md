@@ -92,7 +92,7 @@ documentation.
 | Sockets, topics, server-pushed state | [realtime.md](docs/architecture/realtime.md) |
 | The agent, its tools, sending data to a third party, quick chat, the agent reading the user's guide | [ai.md](docs/architecture/ai.md) |
 | An agent outside DataPlayer working through `/mcp`, its access tokens, outside MCP servers the agent calls | [mcp.md](docs/architecture/mcp.md) |
-| Models, provider keys, Jev | [ai-models.md](docs/architecture/ai-models.md) |
+| Models, provider keys, Gemini on Vertex AI through a Google Cloud account, Jev | [ai-models.md](docs/architecture/ai-models.md) |
 | One search over everything, its providers, the field in the header | [search.md](docs/architecture/search.md) |
 | A connection's names and files' text kept for search, search by meaning and its model, the search-keeper process, the Search index window | [search-kept.md](docs/architecture/search-kept.md) |
 | Any code | [ENGINEERING.md](ENGINEERING.md) |
@@ -139,7 +139,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/operations](docs/architecture/sources/operations.md) | D123 |
 | [dashboards](docs/architecture/dashboards.md) | D125–D130 |
 | [ai](docs/architecture/ai.md) | D133–D139, D141, D142, D158, D159, D223, D359 |
-| [ai-models](docs/architecture/ai-models.md) | D140, D156, D157 |
+| [ai-models](docs/architecture/ai-models.md) | D140, D156, D157, D502 |
 | [sources/ssh](docs/architecture/sources/ssh.md) | D144–D147, D153, D154, D266, D282, D479 |
 | [terminals](docs/architecture/terminals.md) | D148, D149, D286 |
 | [sources/explorer](docs/architecture/sources/explorer.md) | D150–D152, D324 |

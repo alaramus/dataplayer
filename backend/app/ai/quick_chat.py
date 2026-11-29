@@ -315,8 +315,11 @@ async def send(
         model = await preferences.chosen_model(session, owner_id, catalog)
     if model is None:
         raise ValueError(say("Choose a model in AI settings first"))
-    key = await preferences.key_for(session, owner_id, model.provider)
-    if key is None:
+    try:
+        credential = await preferences.credential_for(session, owner_id, model.provider)
+    except preferences.CredentialRefused as refusal:
+        raise ValueError(refusal.message) from None
+    if credential is None:
         raise ValueError(say("Add this model provider's API key in AI settings first"))
     text = body.text.strip()
     if not text:
@@ -360,7 +363,7 @@ async def send(
         nonlocal unsent, sent_at
         async with asyncio.timeout(QUIET_SECONDS) as limit:
             async for chunk in chat_models.build(
-                model, key, max_output_tokens=min(model.max_output_tokens, 8192)
+                model, credential, max_output_tokens=min(model.max_output_tokens, 8192)
             ).astream(messages):
                 limit.reschedule(min(loop.time() + QUIET_SECONDS, deadline))
                 said = split_text(chunk)[0]

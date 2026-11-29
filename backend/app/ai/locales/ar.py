@@ -85,6 +85,13 @@ MESSAGES: dict[str, str] = {
     "The provider did not answer in time": "لم يجب المزوّد في الوقت المحدد",
     "The key works, but {model} did not call a tool when asked": "المفتاح يعمل، لكن {model} لم يستدعِ أداة عند الطلب",
     "The key works with {model}": "المفتاح يعمل مع {model}",
+    "This model provider signs in with an API key only": "لا يسجّل مزوّد النماذج هذا الدخول إلا بمفتاح API",
+    "Google Cloud refused the account; it needs the Vertex AI User role, and the project the Vertex AI API": "رفضت Google Cloud الحساب؛ يحتاج الحساب إلى دور Vertex AI User، ويحتاج المشروع إلى تفعيل Vertex AI API",
+    "Choose one of your Google Cloud accounts": "اختر أحد حساباتك في Google Cloud",
+    "{name} is not an account of Google Cloud": "{name} ليس حسابًا في Google Cloud",
+    "This account names no project; name the project for Vertex AI": "لا يحدّد هذا الحساب مشروعًا؛ حدّد المشروع لـ Vertex AI",
+    "The account works, but {model} did not call a tool when asked": "الحساب يعمل، لكن {model} لم يستدعِ أداة عندما طُلب منه ذلك",
+    "The account works with {model} on Vertex AI": "الحساب يعمل مع {model} على Vertex AI",
     # المرفقات.
     "{count} MB": "{count} MB",
     "{count} KB": "{count} KB",

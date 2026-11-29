@@ -44,6 +44,7 @@ from app.ai.model_routing import choose as choose_model
 from app.ai.models import AgentRun, Conversation, RunStatus, ScreenContext, StepStatus
 from app.ai.prompts import TITLE_PROMPT, system_prompt
 from app.ai.providers import ChatModels
+from app.ai.providers.credentials import Credential
 from app.ai.providers.failures import UNKNOWN_FAILURE
 from app.ai.quick_answers import QuickAnswers
 from app.ai.tools import (
@@ -97,6 +98,19 @@ def _no_key(provider: Provider) -> RunRefused:
         409,
         say("Add a key for {provider} in the agent settings first", provider=PROVIDER_TITLES[provider]),
     )
+
+
+async def _credential_for(
+    session: AsyncSession, owner_id: uuid.UUID, provider: ChatProvider
+) -> Credential:
+    """The key, or the cloud account's token (D502), or a refusal to start."""
+    try:
+        credential = await preferences.credential_for(session, owner_id, provider)
+    except preferences.CredentialRefused as refused:
+        raise RunRefused(409, refused.message) from None
+    if credential is None:
+        raise _no_key(provider)
+    return credential
 
 
 class RunPaused(Exception):
@@ -184,9 +198,7 @@ class AgentRunner:
         route_note = ""
         auto_provider = await preferences.auto_provider_for(session, owner_id, conversation)
         if auto_provider is None:
-            key = await preferences.key_for(session, owner_id, model.provider)
-            if key is None:
-                raise _no_key(model.provider)
+            credential = await _credential_for(session, owner_id, model.provider)
         else:
             providers: list[ChatProvider]
             if auto_provider == "all":
@@ -197,7 +209,7 @@ class AgentRunner:
                         say("Add a key for a chat model provider in the agent settings first"),
                     )
             else:
-                if await preferences.key_for(session, owner_id, auto_provider) is None:
+                if not await preferences.can_call(session, owner_id, auto_provider):
                     raise _no_key(auto_provider)
                 providers = [auto_provider]
             needs_images = any(one.kind == "image" for one in attachments)
@@ -217,10 +229,8 @@ class AgentRunner:
                 raise RunRefused(422, str(error)) from error
             model, route_note = route.model, route.note
             # The routed model may belong to another provider than the
-            # fallback, so its key is read after the choice (D157).
-            key = await preferences.key_for(session, owner_id, model.provider)
-            if key is None:
-                raise _no_key(model.provider)
+            # fallback, so its key or account is read after the choice (D157).
+            credential = await _credential_for(session, owner_id, model.provider)
         # The composer offers images only to a model that reads them (D142);
         # this is the same rule for a client that did not ask first.
         if any(one.kind == "image" for one in attachments) and not model.image_input:
@@ -248,7 +258,7 @@ class AgentRunner:
             )
             task = asyncio.create_task(
                 self._carry_out(
-                    run.id, owner_id, conversation.id, model, key, text, contexts, first,
+                    run.id, owner_id, conversation.id, model, credential, text, contexts, first,
                     route_note=route_note,
                     attachments=attachments,
                     language=current_language.get(),
@@ -313,9 +323,7 @@ class AgentRunner:
         model = self._catalog.find(run.model_key)
         if model is None:
             raise RunRefused(409, say("Choose a model in the agent settings first"))
-        key = await preferences.key_for(session, run.owner_id, model.provider)
-        if key is None:
-            raise _no_key(model.provider)
+        credential = await _credential_for(session, run.owner_id, model.provider)
         conversation = await session.get(Conversation, run.conversation_id)
         first = (
             conversation is not None
@@ -334,7 +342,7 @@ class AgentRunner:
                     run.owner_id,
                     run.conversation_id,
                     model,
-                    key,
+                    credential,
                     question,
                     [],
                     first,
@@ -389,7 +397,7 @@ class AgentRunner:
         owner_id: uuid.UUID,
         conversation_id: uuid.UUID,
         model: ModelInfo,
-        key: str,
+        credential: Credential,
         text: str,
         contexts: list[ScreenContext],
         first: bool,
@@ -424,7 +432,7 @@ class AgentRunner:
                             ),
                         )
                     await self._stream(
-                        run_id, owner_id, conversation_id, model, key,
+                        run_id, owner_id, conversation_id, model, credential,
                         (
                             Command(resume=resume_answer)
                             if resume_answer is not None
@@ -503,7 +511,7 @@ class AgentRunner:
             async with self._lock:
                 self._active.pop(run_id, None)
         if status == "succeeded" and first:
-            await self._write_title(owner_id, conversation_id, model, key, text, answer)
+            await self._write_title(owner_id, conversation_id, model, credential, text, answer)
 
     async def _stream(
         self,
@@ -511,7 +519,7 @@ class AgentRunner:
         owner_id: uuid.UUID,
         conversation_id: uuid.UUID,
         model: ModelInfo,
-        key: str,
+        credential: Credential,
         input_value: HumanMessage | Command[Any],
         *,
         answer: list[str],
@@ -522,7 +530,7 @@ class AgentRunner:
     ) -> None:
         chat = self.chat_models.build(
             model,
-            key,
+            credential,
             max_output_tokens=min(model.max_output_tokens, settings.AI_MAX_OUTPUT_TOKENS),
         )
         async with async_session_maker() as session:
@@ -680,7 +688,7 @@ class AgentRunner:
         owner_id: uuid.UUID,
         conversation_id: uuid.UUID,
         model: ModelInfo,
-        key: str,
+        credential: Credential,
         question: str,
         answer: str,
     ) -> None:
@@ -689,7 +697,7 @@ class AgentRunner:
         A title is a courtesy: when the model cannot write one, the first line
         of the question stays, and nothing is reported.
         """
-        chat = self.chat_models.build(model, key, max_output_tokens=TITLE_OUTPUT_TOKENS)
+        chat = self.chat_models.build(model, credential, max_output_tokens=TITLE_OUTPUT_TOKENS)
         excerpt = (
             f"Person: {question[:TITLE_EXCERPT_CHARS]}\n\n"
             f"Assistant: {answer[:TITLE_EXCERPT_CHARS]}"

@@ -27,6 +27,7 @@ from langchain_core.runnables import Runnable
 from pydantic import ConfigDict
 
 from app.ai.catalog import ModelInfo
+from app.ai.providers.credentials import ApiKey, Credential
 from app.ai.runner import AgentRunner
 from app.core.config import settings
 from app.main import app
@@ -161,9 +162,16 @@ class ScriptedModels:
         self.script = script
 
     def build(
-        self, model: ModelInfo, api_key: str, *, max_output_tokens: int
+        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
     ) -> BaseChatModel:
-        self.script.built.append((model.key, api_key, max_output_tokens))
+        # A key is recorded as itself, an account's token by its project and
+        # location, so a test reads which way the provider was called (D502).
+        called = (
+            credential.value
+            if isinstance(credential, ApiKey)
+            else f"vertex:{credential.project}:{credential.location}:{credential.token.value}"
+        )
+        self.script.built.append((model.key, called, max_output_tokens))
         return ScriptedChatModel(script=self.script)
 
     def sentence(self, model: ModelInfo, error: BaseException) -> str:

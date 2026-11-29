@@ -52,6 +52,7 @@ from app.ai.models import (  # noqa
     Conversation,
     ConversationMessage,
     MessageAttachment,
+    ProviderAccount,
     ProviderKey,
 )
 from app.ai.checkpoints import CHECKPOINT_TABLES  # noqa

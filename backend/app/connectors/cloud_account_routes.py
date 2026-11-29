@@ -1,14 +1,15 @@
-"""A person's cloud accounts: making one, changing it, testing it, its regions
-and its Kubernetes clusters (D451, D452, D461, D477).
+"""A person's cloud accounts: making one, changing it, testing it, its regions,
+its Kubernetes clusters and where Vertex AI answers for it (D451, D452, D461,
+D477, D502).
 
 A router of its own, as SSH keys have: an account is its owner's and serves
 every connection they point at it.
 """
 
 import uuid
-from typing import Any, cast
+from typing import Annotated, Any, cast
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from app.adapters.cloud import (
     AccountKind,
@@ -16,6 +17,7 @@ from app.adapters.cloud import (
     ManagedCluster,
     Region,
     RegionLister,
+    VertexLocationLister,
     issuer_for,
 )
 from app.adapters.protocol import AdapterError
@@ -119,6 +121,36 @@ async def read_cloud_clusters(
             status_code=502, detail={"message": failure.message, "error_kind": failure.error_kind}
         ) from None
     return [CloudCluster(name=one.name, title=one.title) for one in found]
+
+
+@router.get("/{account_id}/vertex-locations", response_model=list[CloudRegion])
+async def read_vertex_locations(
+    session: SessionDep,
+    current_user: CurrentUser,
+    account_id: uuid.UUID,
+    project: Annotated[str | None, Query(pattern=r"^[a-z][a-z0-9-]{4,28}[a-z0-9]$")] = None,
+) -> Any:
+    """
+    Where Vertex AI answers for the project, for the agent's Gemini through
+    this account (D502). A provider without Vertex answers 501; a refusal is
+    the provider's, worded for a person.
+    """
+    row = await _own_or_404(session, account_id, current_user.id)
+    issuer = issuer_for(cast(AccountKind, row.kind))
+    if not isinstance(issuer, VertexLocationLister):
+        raise Problem(501, "cloud_accounts.no_vertex", error_kind="config")
+    try:
+        settings = cloud_accounts.settings_of(row)
+        if settings.ambient and not cloud_accounts.ambient_offered(current_user):
+            raise Problem(403, "cloud_accounts.ambient_off")
+        found: list[Region] = await cloud_accounts.run_issuer(
+            cast(AccountKind, row.kind), row.name, issuer.vertex_locations, settings, project
+        )
+    except AdapterError as failure:
+        raise HTTPException(
+            status_code=502, detail={"message": failure.message, "error_kind": failure.error_kind}
+        ) from None
+    return [CloudRegion(name=one.name, title=one.title) for one in found]
 
 
 @router.post("/", response_model=CloudAccountPublic)

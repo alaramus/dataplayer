@@ -62,6 +62,7 @@ export const problems: Record<ProblemCode, string> = {
   "cloud_accounts.ambient_superuser": "Только суперпользователь может создать учётную запись, входящую от имени этого сервера",
   "cloud_accounts.untestable": "Учётные записи этого вида пока нельзя проверить",
   "cloud_accounts.no_clusters": "Аккаунты этого типа здесь не управляют кластерами Kubernetes",
+  "cloud_accounts.no_vertex": "Аккаунты этого типа не дают доступа к Vertex AI",
   "paste.same_connection": "Выберите два разных подключения",
   "connectors.no_content_previews": "Источник не поддерживает предпросмотр содержимого",
   "connectors.no_content_stream": "Источник не передаёт содержимое потоком",

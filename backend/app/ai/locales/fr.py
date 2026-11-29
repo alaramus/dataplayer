@@ -86,6 +86,13 @@ MESSAGES: dict[str, str] = {
     "The provider did not answer in time": "Le fournisseur n'a pas répondu à temps",
     "The key works, but {model} did not call a tool when asked": "La clé fonctionne, mais {model} n'a pas appelé d'outil quand on le lui a demandé",
     "The key works with {model}": "La clé fonctionne avec {model}",
+    "This model provider signs in with an API key only": "Ce fournisseur de modèles se connecte uniquement avec une clé d'API",
+    "Google Cloud refused the account; it needs the Vertex AI User role, and the project the Vertex AI API": "Google Cloud a refusé le compte ; il lui faut le rôle Vertex AI User, et au projet l'API Vertex AI",
+    "Choose one of your Google Cloud accounts": "Choisissez l'un de vos comptes Google Cloud",
+    "{name} is not an account of Google Cloud": "{name} n'est pas un compte Google Cloud",
+    "This account names no project; name the project for Vertex AI": "Ce compte ne nomme aucun projet ; indiquez le projet pour Vertex AI",
+    "The account works, but {model} did not call a tool when asked": "Le compte fonctionne, mais {model} n'a pas appelé d'outil quand on le lui a demandé",
+    "The account works with {model} on Vertex AI": "Le compte fonctionne avec {model} sur Vertex AI",
     # Pièces jointes.
     "{count} MB": "{count} MB",
     "{count} KB": "{count} KB",

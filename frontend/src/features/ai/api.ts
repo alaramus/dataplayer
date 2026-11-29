@@ -8,6 +8,7 @@ import type {
   ConversationUpdate,
   McpServerCreateWritable,
   McpServerUpdateWritable,
+  ProviderAccountWrite,
   QuickChatSummary,
   QuickChatUpdate,
   ScreenContext,
@@ -306,6 +307,25 @@ export function useWriteAiKey() {
       void queryClient.invalidateQueries({ queryKey: aiModelsKey })
     },
   })
+}
+
+/** Gemini on Vertex AI through a Google Cloud account, in place of its key (D502). */
+export function useWriteAiAccount() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ provider, account }: { provider: Provider; account: ProviderAccountWrite }) => (
+      await AiService.writeAccount({ path: { provider }, body: account })
+    ).data,
+    onSuccess: (settings) => {
+      queryClient.setQueryData(aiSettingsKey, settings)
+      void queryClient.invalidateQueries({ queryKey: aiModelsKey })
+    },
+  })
+}
+
+/** Whether the account chosen in the window answers, before it is kept (D502). */
+export async function checkAiAccount(provider: Provider, account: ProviderAccountWrite) {
+  return (await AiService.checkKey({ path: { provider }, body: { account } })).data
 }
 
 export function useRemoveAiKey() {

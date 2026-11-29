@@ -1,7 +1,8 @@
 """A person's keys and choices for the agent (D140).
 
 A key is written, replaced, removed and checked, and never read back by anyone
-but the runner that calls the provider with it.
+but the runner that calls the provider with it. Gemini may be reached through
+one of the person's Google Cloud accounts instead (D502).
 """
 
 import asyncio
@@ -13,8 +14,12 @@ from langchain_typesafe import Noul, TypeSafeClassifier
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from app.adapters.cloud import IssuedSecret
+from app.adapters.cloud.requests import GoogleAccessToken
+from app.adapters.protocol import AdapterError
 from app.ai.attachments import RULES as ATTACHMENT_RULES
 from app.ai.catalog import (
+    ACCOUNT_PROVIDERS,
     CHAT_PROVIDERS,
     PROVIDER_KEY_PAGES,
     PROVIDER_TITLES,
@@ -32,11 +37,21 @@ from app.ai.models import (
     AgentSettingsPublic,
     AgentSettingsUpdate,
     Conversation,
+    ProviderAccount,
+    ProviderAccountPublic,
+    ProviderAccountWrite,
     ProviderKey,
     ProviderKeyCheck,
     ProviderKeyState,
 )
 from app.ai.providers import ChatModels
+from app.ai.providers.credentials import (
+    ApiKey,
+    Credential,
+    GoogleCloudAccess,
+    IssuedToken,
+)
+from app.connectors.cloud_accounts import OwnerCloud, get_own
 from app.core import crypto
 from app.core.schemas import get_datetime_utc
 from app.core.translation import say
@@ -56,6 +71,24 @@ async def _keys(session: AsyncSession, user_id: uuid.UUID) -> dict[str, Provider
     return {row.provider: row for row in rows}
 
 
+async def _accounts(
+    session: AsyncSession, user_id: uuid.UUID
+) -> dict[str, ProviderAccount]:
+    rows = (
+        await session.exec(select(ProviderAccount).where(ProviderAccount.user_id == user_id))
+    ).all()
+    return {row.provider: row for row in rows}
+
+
+async def _reachable(session: AsyncSession, user_id: uuid.UUID) -> set[str]:
+    """Providers this person can call: by a key, or through an account (D502)."""
+    return set(await _keys(session, user_id)) | set(await _accounts(session, user_id))
+
+
+async def can_call(session: AsyncSession, user_id: uuid.UUID, provider: ChatProvider) -> bool:
+    return provider in await _reachable(session, user_id)
+
+
 async def key_for(
     session: AsyncSession, user_id: uuid.UUID, provider: Provider
 ) -> str | None:
@@ -69,6 +102,10 @@ async def set_key(
     session: AsyncSession, user_id: uuid.UUID, provider: Provider, key: str
 ) -> None:
     row = await session.get(ProviderKey, (user_id, provider))
+    # One way per provider: a key replaces the account it was reached through.
+    account = await session.get(ProviderAccount, (user_id, provider))
+    if account is not None:
+        await session.delete(account)
     sealed = crypto.encrypt(key.encode(), purpose="connector")
     if row is None:
         row = ProviderKey(user_id=user_id, provider=provider, secret=sealed)
@@ -83,9 +120,98 @@ async def remove_key(
     session: AsyncSession, user_id: uuid.UUID, provider: Provider
 ) -> None:
     row = await session.get(ProviderKey, (user_id, provider))
-    if row is not None:
-        await session.delete(row)
-        await session.commit()
+    account = await session.get(ProviderAccount, (user_id, provider))
+    for one in (row, account):
+        if one is not None:
+            await session.delete(one)
+    await session.commit()
+
+
+class CredentialRefused(Exception):
+    """The account could not be asked for a token; the message is safe to show."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+async def _own_google_account(
+    session: AsyncSession, user_id: uuid.UUID, account_id: uuid.UUID
+) -> None:
+    row = await get_own(session, account_id, user_id)
+    if row is None:
+        raise CredentialRefused(say("Choose one of your Google Cloud accounts"))
+    if row.kind != "gcp":
+        raise CredentialRefused(say("{name} is not an account of Google Cloud", name=row.name))
+
+
+async def set_account(
+    session: AsyncSession, user_id: uuid.UUID, provider: Provider, way: ProviderAccountWrite
+) -> None:
+    """Reach the provider through a Google Cloud account, in place of its key (D502)."""
+    if provider not in ACCOUNT_PROVIDERS:
+        raise CredentialRefused(say("This model provider signs in with an API key only"))
+    await _own_google_account(session, user_id, way.account_id)
+    key = await session.get(ProviderKey, (user_id, provider))
+    if key is not None:
+        await session.delete(key)
+    row = await session.get(ProviderAccount, (user_id, provider))
+    if row is None:
+        row = ProviderAccount(
+            user_id=user_id, provider=provider, account_id=way.account_id, location=way.location
+        )
+    row.account_id = way.account_id
+    row.location = way.location
+    row.project = way.project
+    row.updated_at = get_datetime_utc()
+    session.add(row)
+    await session.commit()
+
+
+async def _vertex_access(user_id: uuid.UUID, way: ProviderAccountWrite) -> GoogleCloudAccess:
+    """A first token now, so a refused account stops the answer before it
+    starts, and a way to ask for the next one when it runs out."""
+    cloud = OwnerCloud(user_id)
+
+    async def issue() -> IssuedSecret:
+        return await cloud.issue(way.account_id, ("gcp",), GoogleAccessToken())
+
+    async def renew() -> IssuedToken:
+        issued = await issue()
+        return IssuedToken(value=issued.value, expires_at=issued.expires_at)
+
+    try:
+        first = await issue()
+    except AdapterError as error:
+        raise CredentialRefused(error.message) from None
+    project = way.project or first.project
+    if not project:
+        raise CredentialRefused(say("This account names no project; name the project for Vertex AI"))
+    return GoogleCloudAccess(
+        project=project,
+        location=way.location,
+        token=IssuedToken(value=first.value, expires_at=first.expires_at),
+        renew=renew,
+    )
+
+
+async def credential_for(
+    session: AsyncSession, user_id: uuid.UUID, provider: ChatProvider
+) -> Credential | None:
+    """What the provider is called with, or None when the person set neither.
+
+    Raises `CredentialRefused` when the account it is reached through refuses.
+    """
+    account = await session.get(ProviderAccount, (user_id, provider))
+    if account is not None:
+        return await _vertex_access(
+            user_id,
+            ProviderAccountWrite(
+                account_id=account.account_id, location=account.location, project=account.project
+            ),
+        )
+    key = await key_for(session, user_id, provider)
+    return None if key is None else ApiKey(key)
 
 
 async def _stored(session: AsyncSession, user_id: uuid.UUID) -> AgentPreferences:
@@ -98,6 +224,7 @@ async def settings_of(
 ) -> AgentSettingsPublic:
     stored = await _stored(session, user_id)
     keys = await _keys(session, user_id)
+    accounts = await _accounts(session, user_id)
     chosen = models.find(stored.model_key)
     return AgentSettingsPublic(
         model_key=chosen.key if chosen else None,
@@ -105,7 +232,22 @@ async def settings_of(
         model_missing=stored.model_key is not None and chosen is None,
         allow_all_changes=stored.allow_all_changes,
         keys=[
-            ProviderKeyState(provider=p, set=p in keys, key_page=PROVIDER_KEY_PAGES[p]) for p in PROVIDERS
+            ProviderKeyState(
+                provider=p,
+                set=p in keys or p in accounts,
+                key_page=PROVIDER_KEY_PAGES[p],
+                takes_account=p in ACCOUNT_PROVIDERS,
+                account=(
+                    ProviderAccountPublic(
+                        account_id=accounts[p].account_id,
+                        location=accounts[p].location,
+                        project=accounts[p].project,
+                    )
+                    if p in accounts
+                    else None
+                ),
+            )
+            for p in PROVIDERS
         ],
         attachments=ATTACHMENT_RULES,
     )
@@ -131,14 +273,14 @@ async def check_auto_choice(
     if fallback is None:
         raise SettingsRefused(say("Choose a fallback model first"))
     if auto_provider == "all":
-        if await key_for(session, user_id, fallback.provider) is None:
+        if not await can_call(session, user_id, fallback.provider):
             raise SettingsRefused(
                 say("Set the {provider} API key first", provider=PROVIDER_TITLES[fallback.provider])
             )
     else:
         if fallback.provider != auto_provider:
             raise SettingsRefused(say("Choose a fallback model from this provider"))
-        if await key_for(session, user_id, auto_provider) is None:
+        if not await can_call(session, user_id, auto_provider):
             raise SettingsRefused(say("Set this model provider's API key first"))
     if await key_for(session, user_id, "typesafe") is None:
         raise SettingsRefused(say("Set a Jev API key first"))
@@ -228,14 +370,14 @@ async def keyed_chat_providers(
     Read at the start of an answer rather than trusted from a stored choice:
     a key removed after the choice still routes only where a call can go.
     """
-    keys = await _keys(session, user_id)
-    return [provider for provider in CHAT_PROVIDERS if provider in keys]
+    reachable = await _reachable(session, user_id)
+    return [provider for provider in CHAT_PROVIDERS if provider in reachable]
 
 
 async def models_for(
     session: AsyncSession, user_id: uuid.UUID, models: ModelCatalog
 ) -> list[AgentModelPublic]:
-    keys = await _keys(session, user_id)
+    keys = await _reachable(session, user_id)
     return [
         AgentModelPublic(
             key=model.key,
@@ -268,6 +410,7 @@ async def check_key(
     models: ModelCatalog,
     chat_models: ChatModels,
     candidate: str | None = None,
+    account: ProviderAccountWrite | None = None,
 ) -> ProviderKeyCheck:
     """A small call that uses a tool, which also proves the model can call one.
 
@@ -276,12 +419,12 @@ async def check_key(
 
     A key typed into the form is checked as it stands, before anybody decides
     to keep it; nothing is written either way. Without one the stored key is
-    checked.
+    checked. An account chosen in the window is checked the same way (D502).
     """
-    key = candidate if candidate is not None else await key_for(session, user_id, provider)
-    if key is None:
-        return ProviderKeyCheck(ok=False, message=say("No key is set for this provider"))
     if provider == "typesafe":
+        key = candidate if candidate is not None else await key_for(session, user_id, provider)
+        if key is None:
+            return ProviderKeyCheck(ok=False, message=say("No key is set for this provider"))
         try:
             async with asyncio.timeout(CHECK_TIMEOUT_SECONDS):
                 answer = await TypeSafeClassifier(api_key=key).ainvoke(
@@ -295,6 +438,23 @@ async def check_key(
         except Exception as error:  # noqa: BLE001 - provider text must stay private
             logger.info("A Jev key check failed: %s", type(error).__name__)
         return ProviderKeyCheck(ok=False, message=say("The Jev key could not be verified"))
+    credential: Credential | None
+    try:
+        if account is not None:
+            if provider not in ACCOUNT_PROVIDERS:
+                return ProviderKeyCheck(
+                    ok=False, message=say("This model provider signs in with an API key only")
+                )
+            await _own_google_account(session, user_id, account.account_id)
+            credential = await _vertex_access(user_id, account)
+        elif candidate is not None:
+            credential = ApiKey(candidate)
+        else:
+            credential = await credential_for(session, user_id, provider)
+    except CredentialRefused as refused:
+        return ProviderKeyCheck(ok=False, message=refused.message)
+    if credential is None:
+        return ProviderKeyCheck(ok=False, message=say("No key is set for this provider"))
     chosen = await chosen_model(session, user_id, models)
     model = (
         chosen
@@ -303,7 +463,7 @@ async def check_key(
     )
     if model is None:
         return ProviderKeyCheck(ok=False, message=say("The list has no model of this provider"))
-    chat = chat_models.build(model, key, max_output_tokens=CHECK_OUTPUT_TOKENS)
+    chat = chat_models.build(model, credential, max_output_tokens=CHECK_OUTPUT_TOKENS)
     try:
         async with asyncio.timeout(CHECK_TIMEOUT_SECONDS):
             chat_answer = await chat.bind_tools([ping]).ainvoke(
@@ -316,9 +476,21 @@ async def check_key(
         logger.info("A key check failed: %s", type(error).__name__)
         sentence = chat_models.sentence(model, error)
         return ProviderKeyCheck(ok=False, message=say(sentence))
+    through_account = isinstance(credential, GoogleCloudAccess)
     if not getattr(chat_answer, "tool_calls", None):
         return ProviderKeyCheck(
             ok=True,
-            message=say("The key works, but {model} did not call a tool when asked", model=model.name),
+            message=(
+                say("The account works, but {model} did not call a tool when asked", model=model.name)
+                if through_account
+                else say("The key works, but {model} did not call a tool when asked", model=model.name)
+            ),
         )
-    return ProviderKeyCheck(ok=True, message=say("The key works with {model}", model=model.name))
+    return ProviderKeyCheck(
+        ok=True,
+        message=(
+            say("The account works with {model} on Vertex AI", model=model.name)
+            if through_account
+            else say("The key works with {model}", model=model.name)
+        ),
+    )

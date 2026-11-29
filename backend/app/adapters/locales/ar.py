@@ -253,6 +253,7 @@ MESSAGES: dict[str, str] = {
     "Reach a Unix socket on its machine": "الوصول إلى مقبس Unix على جهازه",
     "Say where it leads": "إخبار إلى أين يؤدي",
     "Google denied listing clusters; the account needs a Kubernetes Engine role": "رفضت Google سرد العناقيد؛ يحتاج الحساب إلى دور Kubernetes Engine",
+    "Google denied listing Vertex AI locations; the account needs the Vertex AI User role, and the project the Vertex AI API": "رفضت Google سرد مواقع Vertex AI؛ يحتاج الحساب إلى دور Vertex AI User، ويحتاج المشروع إلى تفعيل Vertex AI API",
     "This account names no project to look in": "لا يحدد هذا الحساب مشروعًا للبحث فيه",
     "Cloud SQL refused the IAM sign-in; the account needs the Cloud SQL Instance User role, and the instance an IAM user of this name": "رفض Cloud SQL تسجيل الدخول عبر IAM؛ يحتاج الحساب إلى دور Cloud SQL Instance User، ويحتاج المثيل إلى مستخدم IAM بهذا الاسم",
     "With the system's authorities choose Verify full, or paste the server's CA for Verify CA": "مع جهات التصديق في النظام اختر «تحقق كامل»، أو الصق المرجع المصدّق للخادم من أجل «التحقق من المرجع»",

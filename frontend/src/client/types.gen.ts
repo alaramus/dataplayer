@@ -401,7 +401,8 @@ export type AdapterTypeInfo = {
   /**
    * Category
    */
-  category: "sql" | "document" | "keyvalue" | "stream" | "market" | "files" | "mail" | "containers"
+  category:
+    "sql" | "document" | "keyvalue" | "stream" | "market" | "files" | "mail" | "containers" | "logs"
   /**
    * Category Title
    */
@@ -12408,6 +12409,7 @@ export type ProblemDetail = {
     | "cloud_accounts.ambient_superuser"
     | "cloud_accounts.untestable"
     | "cloud_accounts.no_clusters"
+    | "cloud_accounts.no_vertex"
     | "paste.same_connection"
     | "connectors.no_content_previews"
     | "connectors.no_content_stream"
@@ -12711,6 +12713,44 @@ export type ProcessesWidget = {
 }
 
 /**
+ * ProviderAccountPublic
+ */
+export type ProviderAccountPublic = {
+  /**
+   * Account Id
+   */
+  account_id: string
+  /**
+   * Location
+   */
+  location: string
+  /**
+   * Project
+   */
+  project: string | null
+}
+
+/**
+ * ProviderAccountWrite
+ *
+ * A Google Cloud account to reach the provider through (D502).
+ */
+export type ProviderAccountWrite = {
+  /**
+   * Account Id
+   */
+  account_id: string
+  /**
+   * Location
+   */
+  location?: string
+  /**
+   * Project
+   */
+  project?: string | null
+}
+
+/**
  * ProviderKeyCheck
  */
 export type ProviderKeyCheck = {
@@ -12740,6 +12780,11 @@ export type ProviderKeyState = {
    * Key Page
    */
   key_page: string
+  /**
+   * Takes Account
+   */
+  takes_account?: boolean
+  account?: ProviderAccountPublic | null
 }
 
 /**
@@ -12752,6 +12797,7 @@ export type ProviderKeyTry = {
    * Key
    */
   key?: null
+  account?: ProviderAccountWrite | null
 }
 
 /**
@@ -18817,6 +18863,7 @@ export type ProviderKeyTryWritable = {
    * Key
    */
   key?: string | null
+  account?: ProviderAccountWrite | null
 }
 
 /**
@@ -23254,6 +23301,45 @@ export type cloudAccountsReadCloudClustersResponses = {
 export type cloudAccountsReadCloudClustersResponse =
   cloudAccountsReadCloudClustersResponses[keyof cloudAccountsReadCloudClustersResponses]
 
+export type cloudAccountsReadVertexLocationsData = {
+  body?: never
+  path: {
+    /**
+     * Account Id
+     */
+    account_id: string
+  }
+  query?: {
+    /**
+     * Project
+     */
+    project?: string | null
+  }
+  url: "/api/v1/cloud-accounts/{account_id}/vertex-locations"
+}
+
+export type cloudAccountsReadVertexLocationsErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type cloudAccountsReadVertexLocationsError =
+  cloudAccountsReadVertexLocationsErrors[keyof cloudAccountsReadVertexLocationsErrors]
+
+export type cloudAccountsReadVertexLocationsResponses = {
+  /**
+   * Response Cloud-Accounts-Read Vertex Locations
+   *
+   * Successful Response
+   */
+  200: Array<CloudRegion>
+}
+
+export type cloudAccountsReadVertexLocationsResponse =
+  cloudAccountsReadVertexLocationsResponses[keyof cloudAccountsReadVertexLocationsResponses]
+
 export type cloudAccountsDeleteCloudAccountData = {
   body?: never
   path: {
@@ -27329,6 +27415,36 @@ export type aiWriteKeyResponses = {
 }
 
 export type aiWriteKeyResponse = aiWriteKeyResponses[keyof aiWriteKeyResponses]
+
+export type aiWriteAccountData = {
+  body: ProviderAccountWrite
+  path: {
+    /**
+     * Provider
+     */
+    provider: "openai" | "anthropic" | "deepseek" | "gemini" | "typesafe"
+  }
+  query?: never
+  url: "/api/v1/ai/keys/{provider}/account"
+}
+
+export type aiWriteAccountErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type aiWriteAccountError = aiWriteAccountErrors[keyof aiWriteAccountErrors]
+
+export type aiWriteAccountResponses = {
+  /**
+   * Successful Response
+   */
+  200: AgentSettingsPublic
+}
+
+export type aiWriteAccountResponse = aiWriteAccountResponses[keyof aiWriteAccountResponses]
 
 export type aiCheckKeyData = {
   /**

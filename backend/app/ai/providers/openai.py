@@ -6,18 +6,19 @@ from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
 
 from app.ai.catalog import ModelInfo
+from app.ai.providers.credentials import Credential, api_key_of
 from app.ai.providers.failures import FailureKind, from_parts
 
 
 class OpenAIModels:
     def build(
-        self, model: ModelInfo, api_key: str, *, max_output_tokens: int
+        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
     ) -> BaseChatModel:
         # Reasoning items travel back encrypted inside a tool loop, since
         # nothing is stored at OpenAI; dropping them fails the next call (D140).
         return ChatOpenAI(
             model=model.id,
-            api_key=SecretStr(api_key),
+            api_key=SecretStr(api_key_of(credential)),
             max_completion_tokens=max_output_tokens,
             use_responses_api=True,
             store=False,

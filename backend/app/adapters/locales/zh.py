@@ -256,6 +256,7 @@ MESSAGES: dict[str, str] = {
     "Reach a Unix socket on its machine": "访问其所在机器上的 Unix 套接字",
     "Say where it leads": "说明它通向何处",
     "Google denied listing clusters; the account needs a Kubernetes Engine role": "Google 拒绝列出集群；该账号需要 Kubernetes Engine 角色",
+    "Google denied listing Vertex AI locations; the account needs the Vertex AI User role, and the project the Vertex AI API": "Google 拒绝列出 Vertex AI 位置；账号需要 Vertex AI User 角色，项目需要启用 Vertex AI API",
     "This account names no project to look in": "此账号未指明要查找的项目",
     "Cloud SQL refused the IAM sign-in; the account needs the Cloud SQL Instance User role, and the instance an IAM user of this name": "Cloud SQL 拒绝了 IAM 登录：账号需要 Cloud SQL Instance User 角色，实例需要同名的 IAM 用户",
     "With the system's authorities choose Verify full, or paste the server's CA for Verify CA": "使用系统的证书颁发机构时请选择“完全验证”，或为“验证 CA”粘贴服务器的 CA",

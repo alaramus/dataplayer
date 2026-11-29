@@ -6,7 +6,7 @@ tools, its runs and the chat window — is in [ai.md](ai.md). Read this before
 adding a model or a provider, or before changing how a key is stored or a model
 is chosen.
 
-Decisions here: D140, D156, D157.
+Decisions here: D140, D156, D157, D502.
 
 ## What exists today
 
@@ -122,3 +122,37 @@ the person's preferences and each conversation; removing this feature requires
 reverting the code and downgrading the migration.
 
 Spec: [Jev model routing](../decisions/2026-09-24-jev-model-routing.md)
+
+## D502. Gemini on Vertex AI as a Google Cloud account
+
+Gemini's key window offers an API key or one of the person's Google Cloud
+accounts (D451), with a location (`global` by default) and an optional project;
+`ProviderKeyState.takes_account` says which providers offer it
+(`ACCOUNT_PROVIDERS`). The location is chosen from the list Google gives for
+the project (`GET /cloud-accounts/{id}/vertex-locations`, Vertex AI's
+`locations.list`, `global` first, then the multi-regions, then the regions);
+Google names none in words, and while there is no list the location is typed. One way per provider: `PUT /ai/keys/{provider}/account`
+removes the key, a key removes the account, and Clear removes both. The model
+list, Jev's choices and every refusal for a missing key count either way.
+
+Table `provideraccount` (revision `d7f1a4c9e2b5`): person and provider, the
+account (cascade), location and project. The account is checked to be the
+person's and of kind `gcp` when stored and again at every token.
+
+A provider is built from a `Credential` (`ai/providers/credentials.py`): an
+`ApiKey`, or a `GoogleCloudAccess` holding the project, the location, a first
+`cloud-platform` token from the account's issuer and cache (D449) and a way to
+ask for the next. The first token is asked for before an answer is recorded, so
+a refusing account refuses the send with its own sentence. The project is the
+one named, else the account's. Gemini on Vertex is `ChatGoogleGenerativeAI` with
+`vertexai=True` and a credentials object whose `refresh`, called from
+google-genai's thread, asks the account on the answer's event loop: an answer
+outlives the token's hour. A 403 naming Vertex AI, or a refused refresh, reads
+as the account lacking the Vertex AI User role or the project the API.
+
+Known deviation:
+
+- **Deleting the account removes Gemini's way in** without saying so: the
+  account's `used_by` names connections, and the agent is not one.
+
+Spec: [Gemini on Vertex AI through a Google Cloud account](../decisions/2026-11-29-gemini-vertex-design.md)

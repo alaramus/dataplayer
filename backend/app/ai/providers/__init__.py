@@ -1,4 +1,4 @@
-"""Turning a catalog entry and a key into a chat model, one module per provider.
+"""Turning a catalog entry and a key or a cloud account into a chat model, one module per provider.
 
 Each provider's SDK is imported by its own module and nowhere else (D139), so
 an upgrade of one has one place to change. A provider also says what its own
@@ -12,6 +12,7 @@ from langchain_core.language_models import BaseChatModel
 
 from app.ai.catalog import ChatProvider, ModelInfo
 from app.ai.providers.anthropic import AnthropicModels
+from app.ai.providers.credentials import Credential
 from app.ai.providers.deepseek import DeepSeekModels
 from app.ai.providers.failures import SENTENCES, UNKNOWN_FAILURE, FailureKind
 from app.ai.providers.gemini import GeminiModels
@@ -22,7 +23,7 @@ class ProviderModels(Protocol):
     """What one provider module offers."""
 
     def build(
-        self, model: ModelInfo, api_key: str, *, max_output_tokens: int
+        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
     ) -> BaseChatModel: ...
 
     def failure(self, error: BaseException) -> FailureKind | None: ...
@@ -32,7 +33,7 @@ class ChatModels(Protocol):
     """The factory the runner is handed, so a test can hand it another."""
 
     def build(
-        self, model: ModelInfo, api_key: str, *, max_output_tokens: int
+        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
     ) -> BaseChatModel: ...
 
     def sentence(self, model: ModelInfo, error: BaseException) -> str: ...
@@ -50,10 +51,10 @@ class ProviderChatModels:
     """The real factory: the catalog's provider picks the module."""
 
     def build(
-        self, model: ModelInfo, api_key: str, *, max_output_tokens: int
+        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
     ) -> BaseChatModel:
         return _BY_PROVIDER[model.provider].build(
-            model, api_key, max_output_tokens=max_output_tokens
+            model, credential, max_output_tokens=max_output_tokens
         )
 
     def sentence(self, model: ModelInfo, error: BaseException) -> str:

@@ -37,6 +37,7 @@ from app.ai.models import (
     ConversationSummary,
     ConversationUpdate,
     ProjectChatsFate,
+    ProviderAccountWrite,
     ProviderKeyCheck,
     ProviderKeyTry,
     ProviderKeyWrite,
@@ -260,6 +261,21 @@ async def write_key(
     return await preferences.settings_of(session, current_user.id, catalog())
 
 
+@router.put("/keys/{provider}/account", response_model=AgentSettingsPublic)
+async def write_account(
+    session: SessionDep,
+    current_user: CurrentUser,
+    provider: Provider,
+    body: ProviderAccountWrite,
+) -> Any:
+    """Reach the provider through a Google Cloud account instead of a key (D502)."""
+    try:
+        await preferences.set_account(session, current_user.id, provider, body)
+    except preferences.CredentialRefused as refused:
+        raise HTTPException(status_code=422, detail={"message": refused.message})
+    return await preferences.settings_of(session, current_user.id, catalog())
+
+
 @router.delete("/keys/{provider}", response_model=AgentSettingsPublic)
 async def remove_key(
     session: SessionDep, current_user: CurrentUser, provider: Provider
@@ -276,7 +292,8 @@ async def check_key(
     provider: Provider,
     body: ProviderKeyTry | None = None,
 ) -> Any:
-    """The key being typed, or the stored one. A check stores nothing (D140)."""
+    """The key being typed, the account chosen, or the stored way. A check
+    stores nothing (D140, D502)."""
     candidate = body.key.get_secret_value() if body is not None and body.key else None
     return await preferences.check_key(
         session,
@@ -285,6 +302,7 @@ async def check_key(
         catalog(),
         runner.chat_models,
         candidate=candidate,
+        account=body.account if body is not None else None,
     )
 
 
