@@ -38,6 +38,7 @@ const ICONS: Record<string, string> = {
   podman: "img:/icons/services/podman.svg",
   kubernetes: "img:/icons/services/kubernetes.svg",
   bigquery: "img:/icons/services/bigquery.svg",
+  "cloud-logging": "img:/icons/services/cloud-logging.svg",
   mail: "img:/icons/services/mail.svg",
   // A card of the `mail` type (D373).
   gmail: "img:/icons/services/gmail.svg",
@@ -110,6 +111,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   files: "folder",
   mail: "mail",
   containers: "deployed_code",
+  logs: "receipt_long",
 }
 
 export const UNKNOWN_CATEGORY_ICON = "category"

@@ -1,0 +1,28 @@
+"""What Cloud Logging writes (D226): its form, its reports, its refusals."""
+
+MESSAGES: dict[str, str] = {
+    "A severity is one of {levels}": "严重级别是 {levels} 之一",
+    "An audit log is one of {logs}": "审计日志是 {logs} 之一",
+    "Audit log": "审计日志",
+    "Cloud Logging": "Cloud Logging",
+    "Cloud Logging could not be reached; check the network": "无法连接 Cloud Logging；请检查网络",
+    "Cloud Logging did not answer in time": "Cloud Logging 未及时响应",
+    "Cloud Logging did not answer with JSON": "Cloud Logging 未以 JSON 响应",
+    "Cloud Logging refused a request": "Cloud Logging 拒绝了一个请求",
+    "Cloud Logging refused the request": "Cloud Logging 拒绝了该请求",
+    "Cloud Logging refused this filter": "Cloud Logging 拒绝了此筛选条件",
+    "Each log of the project on its own": "项目的每个日志单独显示",
+    "Entries": "条目",
+    "Every entry of every log, newest first": "所有日志的所有条目，最新的在前",
+    "Google denied this; the account needs Logs Viewer, and Private Logs Viewer for data access": "Google 拒绝了；该账号需要 Logs Viewer，读取数据访问日志还需要 Private Logs Viewer",
+    "Logs Viewer reads the logs; Private Logs Viewer also reads the data access audit log": "Logs Viewer 可读取日志；Private Logs Viewer 还可读取数据访问审计日志",
+    "Only time sorts here": "这里只能按时间排序",
+    "Pages reach {count} entries deep; narrow the time instead": "分页最深到 {count} 条；请缩小时间范围",
+    "Reads the logs of {project}": "读取 {project} 的日志",
+    "The log entries of a Google Cloud project as rows: every log, each log on its own, and the audit log of who did what, filtered by time, severity, resource and text. Signs in with a Google Cloud account; nothing is written.": "以行显示 Google Cloud 项目的日志条目：所有日志、各个日志，以及记录谁做了什么的审计日志，可按时间、严重级别、资源和文本筛选。使用 Google Cloud 账号登录；不写入任何内容。",
+    "There is no such project, or it keeps no logs": "没有此项目，或它不保留日志",
+    "Who did what: admin activity, data access, system events": "谁做了什么：管理活动、数据访问、系统事件",
+    "Whose logs are read; empty is the key file's project": "读取谁的日志；留空为密钥文件的项目",
+    "Logs and events": "日志和事件",
+    "Logs of the project": "项目日志",
+}

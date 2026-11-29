@@ -1,0 +1,28 @@
+"""What Cloud Logging writes (D226): its form, its reports, its refusals."""
+
+MESSAGES: dict[str, str] = {
+    "A severity is one of {levels}": "Una gravedad es una de {levels}",
+    "An audit log is one of {logs}": "Un registro de auditoría es uno de {logs}",
+    "Audit log": "Registro de auditoría",
+    "Cloud Logging": "Cloud Logging",
+    "Cloud Logging could not be reached; check the network": "No se pudo contactar con Cloud Logging; compruebe la red",
+    "Cloud Logging did not answer in time": "Cloud Logging no respondió a tiempo",
+    "Cloud Logging did not answer with JSON": "Cloud Logging no respondió con JSON",
+    "Cloud Logging refused a request": "Cloud Logging rechazó una solicitud",
+    "Cloud Logging refused the request": "Cloud Logging rechazó la solicitud",
+    "Cloud Logging refused this filter": "Cloud Logging rechazó este filtro",
+    "Each log of the project on its own": "Cada registro del proyecto por separado",
+    "Entries": "Entradas",
+    "Every entry of every log, newest first": "Todas las entradas de todos los registros, las más nuevas primero",
+    "Google denied this; the account needs Logs Viewer, and Private Logs Viewer for data access": "Google lo denegó; la cuenta necesita Logs Viewer y, para el acceso a datos, Private Logs Viewer",
+    "Logs Viewer reads the logs; Private Logs Viewer also reads the data access audit log": "Logs Viewer lee los registros; Private Logs Viewer lee también el registro de auditoría de acceso a datos",
+    "Only time sorts here": "Aquí solo se ordena por tiempo",
+    "Pages reach {count} entries deep; narrow the time instead": "Las páginas llegan a {count} entradas de profundidad; acote el tiempo",
+    "Reads the logs of {project}": "Lee los registros de {project}",
+    "The log entries of a Google Cloud project as rows: every log, each log on its own, and the audit log of who did what, filtered by time, severity, resource and text. Signs in with a Google Cloud account; nothing is written.": "Las entradas de registro de un proyecto de Google Cloud como filas: todos los registros, cada registro por separado y el registro de auditoría de quién hizo qué, filtradas por tiempo, gravedad, recurso y texto. Inicia sesión con una cuenta de Google Cloud; no se escribe nada.",
+    "There is no such project, or it keeps no logs": "No existe ese proyecto, o no guarda registros",
+    "Who did what: admin activity, data access, system events": "Quién hizo qué: actividad de administración, acceso a datos, eventos del sistema",
+    "Whose logs are read; empty is the key file's project": "De quién se leen los registros; vacío es el proyecto del archivo de clave",
+    "Logs and events": "Registros y eventos",
+    "Logs of the project": "Registros del proyecto",
+}

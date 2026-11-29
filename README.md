@@ -49,6 +49,8 @@ are encrypted at rest and never leave the backend.
 - <img src="frontend/public/icons/services/clickhouse.svg" height="20" alt=""> **ClickHouse**: A ClickHouse server, over its HTTP interface.
 - <img src="frontend/public/icons/services/gcs.svg" height="20" alt=""> **Google Cloud Storage**, signed in with a
   Google Cloud account: buckets and objects worked with as your own files, storage classes, old versions and signed links.
+- <img src="frontend/public/icons/services/cloud-logging.svg" height="20" alt=""> **Cloud Logging**: a Google Cloud
+  project's log entries as rows, every log or one, and the audit log of who did what, filtered by time, severity and text.
 - <img src="frontend/public/icons/services/bigquery.svg" height="20" alt=""> **BigQuery**: projects, datasets, tables, routines and models
   over Google's REST API, signed in to with a Google Cloud account — every query's cost said before it runs
   under a ceiling Google enforces, free pages without a filter, a GoogleSQL console, datasets, tables and

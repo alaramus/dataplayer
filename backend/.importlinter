@@ -1166,6 +1166,24 @@ forbidden_modules =
     app.adapters.ssh
     app.adapters.cloud.gcp
 
+# Cloud Logging is read over its API v2 with httpx and the account's token
+# (D497); google-auth stays in the cloud package.
+[importlinter:contract:other-drivers-stay-out-of-cloud-logging]
+name = the cloud_logging adapter imports no other source's driver or package, nor google-auth
+type = forbidden
+source_modules =
+    app.adapters.cloud_logging
+forbidden_modules =
+    psycopg
+    asyncssh
+    docker
+    kubernetes
+    google
+    boto3
+    app.adapters.bigquery
+    app.adapters.gcs
+    app.adapters.cloud.gcp
+
 # Google Cloud Storage is spoken to over its JSON API with httpx and the
 # account's token (D493): no client library, and google-auth stays in the
 # cloud package.

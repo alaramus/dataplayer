@@ -1,0 +1,28 @@
+"""What Cloud Logging writes (D226): its form, its reports, its refusals."""
+
+MESSAGES: dict[str, str] = {
+    "A severity is one of {levels}": "Une gravité est l’une de {levels}",
+    "An audit log is one of {logs}": "Un journal d’audit est l’un de {logs}",
+    "Audit log": "Journal d’audit",
+    "Cloud Logging": "Cloud Logging",
+    "Cloud Logging could not be reached; check the network": "Cloud Logging est injoignable ; vérifiez le réseau",
+    "Cloud Logging did not answer in time": "Cloud Logging n’a pas répondu à temps",
+    "Cloud Logging did not answer with JSON": "Cloud Logging n’a pas répondu en JSON",
+    "Cloud Logging refused a request": "Cloud Logging a refusé une requête",
+    "Cloud Logging refused the request": "Cloud Logging a refusé la requête",
+    "Cloud Logging refused this filter": "Cloud Logging a refusé ce filtre",
+    "Each log of the project on its own": "Chaque journal du projet à part",
+    "Entries": "Entrées",
+    "Every entry of every log, newest first": "Toutes les entrées de tous les journaux, les plus récentes d’abord",
+    "Google denied this; the account needs Logs Viewer, and Private Logs Viewer for data access": "Google a refusé ; le compte a besoin de Logs Viewer, et de Private Logs Viewer pour l’accès aux données",
+    "Logs Viewer reads the logs; Private Logs Viewer also reads the data access audit log": "Logs Viewer lit les journaux ; Private Logs Viewer lit aussi le journal d’audit de l’accès aux données",
+    "Only time sorts here": "Ici, seul le temps trie",
+    "Pages reach {count} entries deep; narrow the time instead": "Les pages descendent jusqu’à {count} entrées ; resserrez plutôt le temps",
+    "Reads the logs of {project}": "Lit les journaux de {project}",
+    "The log entries of a Google Cloud project as rows: every log, each log on its own, and the audit log of who did what, filtered by time, severity, resource and text. Signs in with a Google Cloud account; nothing is written.": "Les entrées de journal d’un projet Google Cloud en lignes : tous les journaux, chaque journal à part et le journal d’audit de qui a fait quoi, filtrées par temps, gravité, ressource et texte. Se connecte avec un compte Google Cloud ; rien n’est écrit.",
+    "There is no such project, or it keeps no logs": "Ce projet n’existe pas, ou il ne garde aucun journal",
+    "Who did what: admin activity, data access, system events": "Qui a fait quoi : activité d’administration, accès aux données, événements système",
+    "Whose logs are read; empty is the key file's project": "De qui les journaux sont lus ; vide est le projet du fichier de clé",
+    "Logs and events": "Journaux et événements",
+    "Logs of the project": "Journaux du projet",
+}

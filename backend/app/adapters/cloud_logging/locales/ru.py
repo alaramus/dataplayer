@@ -1,0 +1,28 @@
+"""What Cloud Logging writes (D226): its form, its reports, its refusals."""
+
+MESSAGES: dict[str, str] = {
+    "A severity is one of {levels}": "Уровень — один из {levels}",
+    "An audit log is one of {logs}": "Журнал аудита — один из {logs}",
+    "Audit log": "Журнал аудита",
+    "Cloud Logging": "Cloud Logging",
+    "Cloud Logging could not be reached; check the network": "Не удалось связаться с Cloud Logging; проверьте сеть",
+    "Cloud Logging did not answer in time": "Cloud Logging не ответил вовремя",
+    "Cloud Logging did not answer with JSON": "Cloud Logging ответил не в JSON",
+    "Cloud Logging refused a request": "Cloud Logging отклонил запрос",
+    "Cloud Logging refused the request": "Cloud Logging отклонил запрос",
+    "Cloud Logging refused this filter": "Cloud Logging отклонил этот фильтр",
+    "Each log of the project on its own": "Каждый журнал проекта по отдельности",
+    "Entries": "Записи",
+    "Every entry of every log, newest first": "Все записи всех журналов, сначала новые",
+    "Google denied this; the account needs Logs Viewer, and Private Logs Viewer for data access": "Google отказал: учётной записи нужна роль Logs Viewer, а для доступа к данным — Private Logs Viewer",
+    "Logs Viewer reads the logs; Private Logs Viewer also reads the data access audit log": "Logs Viewer читает журналы; Private Logs Viewer читает ещё и журнал аудита доступа к данным",
+    "Only time sorts here": "Сортировать здесь можно только по времени",
+    "Pages reach {count} entries deep; narrow the time instead": "Страницы идут вглубь не дальше {count} записей; сузьте время",
+    "Reads the logs of {project}": "Читает журналы {project}",
+    "The log entries of a Google Cloud project as rows: every log, each log on its own, and the audit log of who did what, filtered by time, severity, resource and text. Signs in with a Google Cloud account; nothing is written.": "Записи журналов проекта Google Cloud как строки: все журналы, каждый журнал по отдельности и журнал аудита — кто что сделал, с фильтрами по времени, уровню, ресурсу и тексту. Вход через учётную запись Google Cloud; ничего не записывается.",
+    "There is no such project, or it keeps no logs": "Такого проекта нет, или он не хранит журналов",
+    "Who did what: admin activity, data access, system events": "Кто что сделал: действия администраторов, доступ к данным, системные события",
+    "Whose logs are read; empty is the key file's project": "Чьи журналы читаются; пусто — проект из файла ключа",
+    "Logs and events": "Журналы и события",
+    "Logs of the project": "Журналы проекта",
+}

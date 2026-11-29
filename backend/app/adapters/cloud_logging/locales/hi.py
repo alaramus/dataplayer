@@ -1,0 +1,28 @@
+"""What Cloud Logging writes (D226): its form, its reports, its refusals."""
+
+MESSAGES: dict[str, str] = {
+    "A severity is one of {levels}": "गंभीरता इनमें से एक है: {levels}",
+    "An audit log is one of {logs}": "ऑडिट लॉग इनमें से एक है: {logs}",
+    "Audit log": "ऑडिट लॉग",
+    "Cloud Logging": "Cloud Logging",
+    "Cloud Logging could not be reached; check the network": "Cloud Logging तक नहीं पहुँचा जा सका; नेटवर्क जाँचें",
+    "Cloud Logging did not answer in time": "Cloud Logging ने समय पर जवाब नहीं दिया",
+    "Cloud Logging did not answer with JSON": "Cloud Logging ने JSON में जवाब नहीं दिया",
+    "Cloud Logging refused a request": "Cloud Logging ने एक अनुरोध अस्वीकार किया",
+    "Cloud Logging refused the request": "Cloud Logging ने अनुरोध अस्वीकार किया",
+    "Cloud Logging refused this filter": "Cloud Logging ने यह फ़िल्टर अस्वीकार किया",
+    "Each log of the project on its own": "प्रोजेक्ट का हर लॉग अलग से",
+    "Entries": "प्रविष्टियाँ",
+    "Every entry of every log, newest first": "हर लॉग की हर प्रविष्टि, नई पहले",
+    "Google denied this; the account needs Logs Viewer, and Private Logs Viewer for data access": "Google ने मना किया; खाते को Logs Viewer चाहिए, और डेटा एक्सेस के लिए Private Logs Viewer",
+    "Logs Viewer reads the logs; Private Logs Viewer also reads the data access audit log": "Logs Viewer लॉग पढ़ता है; Private Logs Viewer डेटा एक्सेस ऑडिट लॉग भी पढ़ता है",
+    "Only time sorts here": "यहाँ केवल समय से क्रमबद्ध होता है",
+    "Pages reach {count} entries deep; narrow the time instead": "पेज {count} प्रविष्टियों तक गहरे जाते हैं; इसके बजाय समय सीमित करें",
+    "Reads the logs of {project}": "{project} के लॉग पढ़ता है",
+    "The log entries of a Google Cloud project as rows: every log, each log on its own, and the audit log of who did what, filtered by time, severity, resource and text. Signs in with a Google Cloud account; nothing is written.": "Google Cloud प्रोजेक्ट की लॉग प्रविष्टियाँ पंक्तियों के रूप में: हर लॉग, हर लॉग अलग से, और किसने क्या किया का ऑडिट लॉग, समय, गंभीरता, संसाधन और टेक्स्ट से फ़िल्टर। Google Cloud खाते से साइन इन करता है; कुछ भी लिखा नहीं जाता।",
+    "There is no such project, or it keeps no logs": "ऐसा कोई प्रोजेक्ट नहीं है, या वह कोई लॉग नहीं रखता",
+    "Who did what: admin activity, data access, system events": "किसने क्या किया: व्यवस्थापक गतिविधि, डेटा एक्सेस, सिस्टम इवेंट",
+    "Whose logs are read; empty is the key file's project": "किसके लॉग पढ़े जाते हैं; खाली होने पर कुंजी फ़ाइल का प्रोजेक्ट",
+    "Logs and events": "लॉग और इवेंट",
+    "Logs of the project": "प्रोजेक्ट के लॉग",
+}

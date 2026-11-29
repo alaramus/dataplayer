@@ -89,7 +89,7 @@ Factory = Callable[[Any, AdapterContext], DataAdapter]
 # closed set rather than a free string: a category is a set of values, so a
 # typo has to fail to compile instead of quietly creating a group of one.
 Category = Literal[
-    "sql", "document", "keyvalue", "stream", "market", "files", "mail", "containers"
+    "sql", "document", "keyvalue", "stream", "market", "files", "mail", "containers", "logs"
 ]
 
 # The wording lives beside the set it names, on the server, so the client is
@@ -103,6 +103,7 @@ CATEGORY_TITLES: dict[Category, str] = {
     "files": N_("Files & Storage"),
     "mail": N_("Mail"),
     "containers": N_("Containers"),
+    "logs": N_("Logs and events"),
 }
 
 

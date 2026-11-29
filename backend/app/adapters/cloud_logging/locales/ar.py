@@ -1,0 +1,28 @@
+"""What Cloud Logging writes (D226): its form, its reports, its refusals."""
+
+MESSAGES: dict[str, str] = {
+    "A severity is one of {levels}": "الخطورة واحدة من {levels}",
+    "An audit log is one of {logs}": "سجل التدقيق واحد من {logs}",
+    "Audit log": "سجل التدقيق",
+    "Cloud Logging": "Cloud Logging",
+    "Cloud Logging could not be reached; check the network": "تعذّر الوصول إلى Cloud Logging؛ تحقق من الشبكة",
+    "Cloud Logging did not answer in time": "لم يُجب Cloud Logging في الوقت المحدد",
+    "Cloud Logging did not answer with JSON": "لم يُجب Cloud Logging بصيغة JSON",
+    "Cloud Logging refused a request": "رفض Cloud Logging طلبًا",
+    "Cloud Logging refused the request": "رفض Cloud Logging الطلب",
+    "Cloud Logging refused this filter": "رفض Cloud Logging هذا الفلتر",
+    "Each log of the project on its own": "كل سجل من سجلات المشروع على حدة",
+    "Entries": "الإدخالات",
+    "Every entry of every log, newest first": "كل إدخالات كل السجلات، الأحدث أولًا",
+    "Google denied this; the account needs Logs Viewer, and Private Logs Viewer for data access": "رفضت Google ذلك؛ يحتاج الحساب إلى Logs Viewer، وإلى Private Logs Viewer للوصول إلى البيانات",
+    "Logs Viewer reads the logs; Private Logs Viewer also reads the data access audit log": "يقرأ Logs Viewer السجلات؛ ويقرأ Private Logs Viewer أيضًا سجل تدقيق الوصول إلى البيانات",
+    "Only time sorts here": "الفرز هنا بالوقت فقط",
+    "Pages reach {count} entries deep; narrow the time instead": "تصل الصفحات إلى عمق {count} إدخال؛ ضيّق الوقت بدلًا من ذلك",
+    "Reads the logs of {project}": "يقرأ سجلات {project}",
+    "The log entries of a Google Cloud project as rows: every log, each log on its own, and the audit log of who did what, filtered by time, severity, resource and text. Signs in with a Google Cloud account; nothing is written.": "إدخالات سجلات مشروع Google Cloud كصفوف: كل السجلات، وكل سجل على حدة، وسجل التدقيق لمن فعل ماذا، مع فلاتر حسب الوقت والخطورة والمورد والنص. يسجّل الدخول بحساب Google Cloud؛ لا يُكتب شيء.",
+    "There is no such project, or it keeps no logs": "لا يوجد مشروع كهذا، أو لا يحتفظ بسجلات",
+    "Who did what: admin activity, data access, system events": "من فعل ماذا: نشاط الإدارة، والوصول إلى البيانات، وأحداث النظام",
+    "Whose logs are read; empty is the key file's project": "سجلات من تُقرأ؛ الفراغ هو مشروع ملف المفتاح",
+    "Logs and events": "السجلات والأحداث",
+    "Logs of the project": "سجلات المشروع",
+}
