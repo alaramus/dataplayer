@@ -104,13 +104,16 @@ class BigqueryAccount(BaseModel):
         json_schema_extra=layout(),
     )
     # Off by default: what is free stays the only way until somebody says
-    # otherwise; the ceiling and the question hold either way (D490).
+    # otherwise; the ceiling and the question hold either way (D490, D491).
     paid_conveniences: bool = Field(
         default=False,
         title=N_("Allow paid queries for convenience"),
         description=N_(
-            "Reports and a column search from INFORMATION_SCHEMA, the DDL as BigQuery keeps it, "
-            "and a question rather than a refusal before a costly download; each query bills at least 10 MB"
+            "BigQuery bills every query. Off, the app runs none of its own and does only what is free. "
+            "On, it may run small paid queries itself, at least 10 MB each: to edit rows of a table with a primary key "
+            "in the grid, show the Jobs, 30 days and Table storage reports, search columns in every table, show DDL "
+            "exactly as BigQuery keeps it, and ask rather than refuse before a costly download. "
+            "The cost ceiling and the question above the threshold still apply."
         ),
         json_schema_extra=layout(),
     )

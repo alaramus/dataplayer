@@ -17,6 +17,7 @@ from app.adapters.bigquery.cost import (
     cost_text,
     judge,
 )
+from app.adapters.bigquery.edits import edit_refusal, editable_field, handle_of, key_of
 from app.adapters.bigquery.paid import PaidReports, allowed, paid_page, paid_report_for
 from app.adapters.bigquery.relation import CHANGEABLE, BigqueryRelation, TableFacts
 from app.adapters.bigquery.reports import exported, in_section, page, read_report
@@ -46,12 +47,9 @@ from app.adapters.fetch import (
     ScalarFilter,
 )
 from app.adapters.protocol import AdapterError
-from app.core.translation import N_, say
+from app.core.translation import say
 
 _COMPARISONS = {"eq": "=", "ne": "!=", "gt": ">", "gte": ">=", "lt": "<", "lte": "<="}
-
-# Every change is a paid DML statement, and BigQuery has no row key (D482).
-_NO_EDITS = N_("BigQuery's rows are changed with DML in the console, not in the grid")
 
 
 @dataclass(frozen=True)
@@ -82,7 +80,7 @@ class PreparedRead:
         return text, params
 
 
-def columns_of(facts: TableFacts) -> list[FetchColumn]:
+def columns_of(facts: TableFacts, *, edited: bool = False) -> list[FetchColumn]:
     # Rows arrive in a table by load jobs (D488), never from the grid.
     loaded = facts.type in CHANGEABLE
     columns = []
@@ -96,6 +94,9 @@ def columns_of(facts: TableFacts) -> list[FetchColumn]:
                 filter_operators=found.operators,
                 nullable=str(field.get("mode") or "NULLABLE").upper() == "NULLABLE",
                 insertable=loaded,
+                # Where rows are edited in the grid (D491), a key names the row
+                # and is not itself changed there.
+                editable=edited and editable_field(field) and str(field.get("name")) not in key_of(facts),
             )
         )
     return columns
@@ -243,14 +244,28 @@ class BigqueryFetch:
             )
 
     def _page(self, prepared: PreparedRead, rows: list[list[str | None]], more: bool, cost: PageCost | None) -> FetchResult:
-        reason = say(_NO_EDITS)
+        refused = edit_refusal(self._session, prepared.facts)
+        if refused is None:
+            # Paid queries allowed and a key declared: the grid edits rows (D491).
+            columns = columns_of(prepared.facts, edited=True)
+            return FetchResult(
+                columns=[column.model_copy(update={"insertable": True}) for column in columns],
+                rows=rows,
+                has_more=more,
+                row_handles=[handle_of(prepared.facts, row) for row in rows],
+                update_supported=True,
+                insert_supported=True,
+                delete_supported=True,
+                page_commands=list(PAGE_COMMANDS),
+                cost=cost,
+            )
         return FetchResult(
             columns=prepared.columns,
             rows=rows,
             has_more=more,
-            update_reason=reason,
-            insert_reason=reason,
-            delete_reason=reason,
+            update_reason=refused,
+            insert_reason=refused,
+            delete_reason=refused,
             page_commands=list(PAGE_COMMANDS),
             cost=cost,
         )

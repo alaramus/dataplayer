@@ -26,6 +26,7 @@ en general está en la página [Conexiones](connections.md).
 - Columnas: añadir, eliminar, renombrar, valor predeterminado; ampliar tipo
 - Tablas nuevas en el diseñador, particionadas y agrupadas
 - Filas de otra conexión y archivos CSV, cargados sin coste
+- Filas de una tabla con clave primaria, en la cuadrícula, si se permite pagar
 
 ## Por qué BigQuery funciona de otra manera aquí
 
@@ -68,6 +69,14 @@ funcionan distinto que en otras conexiones, a propósito:
   informe dice cómo), una búsqueda por columna en cada tabla de la ubicación
   del proyecto de facturación y una pregunta en lugar de un rechazo antes de
   una descarga costosa. El tope y la pregunta se aplican siempre.
+- **Con las consultas de pago permitidas, una tabla que declara clave
+  primaria se edita en la cuadrícula.** Las filas de BigQuery no tienen
+  identidad propia, así que la clave identifica la fila; una tabla sin clave
+  sigue siendo de solo lectura. Cada cambio es una consulta de pago con
+  precio previo: varias celdas o filas van como un solo cambio, todo o nada,
+  y un cambio por encima del umbral de pregunta se envía a la consola. Si
+  alguien cambió o eliminó una fila desde que la leyó, no se cambia nada y la
+  cuadrícula lo dice.
 
 ## Conexión
 

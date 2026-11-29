@@ -609,7 +609,7 @@ async function runDownload(scope: DownloadScope, destination: DownloadDestinatio
     if (destination === "files") {
       const kept =
         scope === "all"
-          ? await paying((spend) => keepRows.mutateAsync({ ...whole, spend_bytes: spend }))
+          ? await paying((spend) => keepRows.mutateAsync(withSpend(whole, spend)))
           : await keepPage.mutateAsync(page)
       if (kept === null) return
       downloadOpen.value = false
@@ -621,7 +621,7 @@ async function runDownload(scope: DownloadScope, destination: DownloadDestinatio
     if (scope === "all") {
       // Followed as a plain browser download rather than read here: a whole
       // relation must not be assembled in this tab's memory.
-      const exported = await paying((spend) => exportRows.mutateAsync({ ...whole, spend_bytes: spend }))
+      const exported = await paying((spend) => exportRows.mutateAsync(withSpend(whole, spend)))
       if (exported === null) return
       saveNativeDownload(exported.download_url)
       downloadOpen.value = false
@@ -659,6 +659,11 @@ async function paying<T>(send: (spend: number | null) => Promise<T>): Promise<T 
     if (!accepted) return null
     return await send(asked.bytes)
   }
+}
+
+/** The request as it was, with the accepted bytes only once somebody accepted some. */
+function withSpend<T extends object>(body: T, spend: number | null): T & { spend_bytes?: number } {
+  return spend === null ? body : { ...body, spend_bytes: spend }
 }
 
 /** Any of the four requests is under way, and the toolbar says so once. */

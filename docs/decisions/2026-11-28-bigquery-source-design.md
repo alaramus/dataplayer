@@ -92,8 +92,9 @@ A tree of levels like the database types (D229's ids, `database_ids.py`):
 partitioning, clustering, expiry, labels and description. That answer is the
 relation model (columns with their modes; a `REPEATED` field is an array, a
 `RECORD` a struct), the summary (D75) and the content: the table's DDL
-generated from it, the way `bq show --schema` would, read-only and marked
-as generated (D57).
+generated from it, the way `bq show --schema` would, read-only (D57). As
+built it carries no notice, as PostgreSQL's does not; only a model's DDL says
+that its training query is not kept.
 
 A project the account may not list datasets in is shown with its refusal on
 it rather than hidden, so a typo in "more projects" is visible. Datasets and
@@ -354,13 +355,15 @@ allow paid queries for convenience, off by default. On, the source reads
 `INFORMATION_SCHEMA` for the DDL BigQuery keeps, a Jobs, 30 days and a Table
 storage report and a search over every column, and a download above the
 question threshold asks instead of being refused. The ceiling and the question
-hold either way. Editing rows in the grid, for a table with a declared
-primary key, is the second step of the same option.
+hold either way. The second step of the same option (D491) edits rows in
+the grid for a table with a declared primary key: a batch is one script in a
+transaction asserting each row is still there, priced by its dry run.
 
 ## Not planned
 
-- **Editing rows in the grid.** Every edit would be a paid DML query and
-  BigQuery has no row key; the console is where a change is written.
+- **Editing rows in the grid** of a connection that does not allow paid
+  queries, or of a table that declares no key: every edit is a paid DML query
+  and BigQuery has no row identity of its own (D491 covers the rest).
 - **The Storage Read and Write APIs.** gRPC and Arrow for speed the REST API
   does not need at the sizes a grid and an export read.
 - **A manual transaction across runs** through BigQuery sessions.

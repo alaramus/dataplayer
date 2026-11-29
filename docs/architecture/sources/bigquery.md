@@ -9,7 +9,7 @@ The contract every source type follows is in [contract.md](contract.md);
 signing in with a cloud account is in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `bigquery` adapter.
 
-Decisions here: D480, D481, D482, D483, D484, D485, D486, D487, D488, D489, D490.
+Decisions here: D480, D481, D482, D483, D484, D485, D486, D487, D488, D489, D490, D491.
 
 ## D480. One type over REST, signed in with a Google Cloud account
 
@@ -65,7 +65,9 @@ A node id is the project escaped as D229's database part (a project may hold
 with their modes, the description, `numRows`, `numBytes`), the summary
 (created, modified, partitioning) and the DDL, generated here in GoogleSQL's
 words — partitioning, clustering, labels, expiry and
-`require_partition_filter` included — and marked as generated (D57). A
+`require_partition_filter` included — and shown read only (D57) without a
+notice, as PostgreSQL's DDL written from its catalogs is; only a model's says
+that BigQuery keeps no training query to make it again from (D486). A
 table's and a clone's columns are changeable (D486); a snapshot's, an external
 table's and a view's are not, and the model says why in its gate.
 
@@ -79,8 +81,9 @@ a filter, an order, a view, a materialized view, an external table — is a
 query built from the closed set of predicates: every column checked against
 `tables.get` and quoted with backticks, every value a named parameter typed by
 its column, `LIMIT` and `OFFSET` written from integers. Containment and prefix
-are `STRPOS` and `STARTS_WITH`, so `%` and `_` are characters. The grid never
-edits a row; each gate says the console is where a change is written.
+are `STRPOS` and `STARTS_WITH`, so `%` and `_` are characters. The grid edits no
+row unless paid queries are allowed and the table declares a key (D491);
+every other gate says the console is where a change is written.
 
 *Checked*: `tabledata.list` serves a table and a snapshot and refuses a view
 and a materialized view ("Cannot list a table of type …"). It serves a table
@@ -299,7 +302,7 @@ by the same job from its schema with `CREATE_IF_NEEDED` and `WRITE_EMPTY`, so
 the table and its rows arrive together or neither does (*checked*: a failed
 load leaves no table); one with no rows is `CREATE TABLE`. Rows into a table
 that is there (`SupportsInsert`) are appended with `WRITE_APPEND`; its
-columns say they take rows, while the grid itself still inserts none (D482).
+columns say they take rows; the grid inserts one only as D491 allows.
 Every value is checked here first as its column reads text, so Google's
 refusal of a row is named by row and column before anything is sent; a JSON
 value and a nested one cross parsed, and a NULL is a key left out (*checked*:
@@ -327,8 +330,8 @@ either way, and a query above the question threshold is asked about; where
 nobody can be asked, the free way is taken instead.
 
 - **The DDL BigQuery keeps** (`INFORMATION_SCHEMA.TABLES.ddl`, `ROUTINES.ddl`)
-  replaces the one written here from `tables.get`, and carries no notice; a
-  model has none and keeps the written one.
+  replaces the one written here from `tables.get`; a model has none and
+  keeps the written one.
 - **Reports** in the System section: **Jobs, 30 days** (`JOBS_BY_PROJECT` of
   the connection's location) and **Table storage** (`TABLE_STORAGE`, which a
   project must enable first: Google's refusal says how, *checked*). A report
@@ -340,6 +343,30 @@ nobody can be asked, the free way is taken instead.
   the source raises `ExportCostQuestion` before reading anything, the route
   answers 409 with kind `cost` and the bytes, and the grid asks and sends the
   export again with `ExportRequest.spend_bytes`.
+
+Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
+
+## D491. Rows edited in the grid, for a table with a declared key
+
+Where a connection allows paid queries (D490), a table or a clone that
+declares a primary key (`PRIMARY KEY … NOT ENFORCED`, read from
+`tableConstraints` of `tables.get`, *checked*) is edited in the grid; one
+without a key, and every table of a connection that does not allow paid
+queries, says why in each gate. BigQuery's rows have no identity of their
+own, so the key is the only way to name one.
+
+- A row's handle is its key and the cells it was read with, as JSON, so an
+  edit answers with the row as it is now without reading it again. The key's
+  columns are not edited; a cell of a type a form cannot write (BYTES, JSON,
+  GEOGRAPHY, STRUCT, ARRAY, INTERVAL, RANGE) is not either.
+- A batch of edits or deletions is one script in one transaction, each
+  statement followed by `ASSERT @@row_count = …`: a row that changed key or
+  was removed fails the assertion, Google rolls the transaction back
+  (*checked*), and the grid is told the row is gone (`RowConflict`).
+- The script's dry run is its price, at least 10 MB a statement. Above the
+  ceiling it is refused; above the question threshold too, since the grid
+  cannot stop to ask, with the console named, where the cost is asked about.
+- A row inserted in the grid is a load job (D488), named by its key.
 
 Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
 

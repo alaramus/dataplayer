@@ -26,6 +26,7 @@ connexions est décrit à la page [Connexions](connections.md).
 - Colonnes : ajout, suppression, nom, défaut ; type seulement élargi
 - Nouvelles tables dans le concepteur, partitionnées et regroupées
 - Lignes d'une autre connexion et fichiers CSV, chargés sans frais
+- Lignes d'une table à clé primaire, dans la grille, si le payant est autorisé
 
 ## Pourquoi BigQuery fonctionne autrement ici
 
@@ -69,6 +70,14 @@ chaque fois. Certaines choses fonctionnent donc autrement, et c'est voulu :
   chaque table de l'emplacement du projet de facturation, et une question
   plutôt qu'un refus avant un téléchargement coûteux. Le plafond et la
   question s'appliquent dans tous les cas.
+- **Avec les requêtes payantes autorisées, une table qui déclare une clé
+  primaire se modifie dans la grille.** Les lignes de BigQuery n'ont pas
+  d'identité propre, c'est donc la clé qui désigne la ligne ; une table sans
+  clé reste en lecture seule. Chaque modification est une requête payante,
+  chiffrée d'abord : plusieurs cellules ou lignes partent en une seule
+  modification, tout ou rien, et une modification au-dessus du seuil de
+  question est renvoyée vers la console. Si quelqu'un a modifié ou supprimé
+  une ligne depuis votre lecture, rien ne change et la grille le dit.
 
 ## Connexion
 

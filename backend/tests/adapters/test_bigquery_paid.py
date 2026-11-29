@@ -151,13 +151,14 @@ async def test_the_ddl_is_the_one_bigquery_keeps_where_allowed() -> None:
         ContentRequest(node_id=member_id(P, DS, "routines", "add_one"), representation="sql")
     )
     assert isinstance(routine, SqlContent) and routine.text.startswith("CREATE FUNCTION kept")
-    # Above the question threshold nobody is asked: the DDL is written here.
+    # Above the question threshold nobody is asked: the DDL is written here,
+    # with no notice, as PostgreSQL's is.
     written = await adapter(Google(dry_bytes=str(2 * 1024**3))).read_content(
         ContentRequest(node_id=table_id(P, DS, "t"), representation="sql")
     )
-    assert isinstance(written, SqlContent) and written.notice is not None
+    assert isinstance(written, SqlContent) and written.text.startswith("CREATE TABLE `project-")
     free = await adapter(Google(), paid=False).read_content(ContentRequest(node_id=table_id(P, DS, "t"), representation="sql"))
-    assert isinstance(free, SqlContent) and free.notice is not None
+    assert isinstance(free, SqlContent) and free.notice is None and "`project-" in free.text
 
 
 async def test_a_column_is_searched_in_every_table_where_allowed() -> None:

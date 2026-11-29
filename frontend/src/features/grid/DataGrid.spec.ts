@@ -347,6 +347,43 @@ describe("the basic data grid", () => {
     expect(nativeHref).toContain("/api/v1/connectors/export-downloads/ticket")
   })
 
+  it("asks before a download its source would bill, and sends what was accepted", async () => {
+    mockPages()
+    const asked = new AxiosError("Request failed with status code 409")
+    asked.response = {
+      status: 409,
+      statusText: "",
+      headers: {},
+      config: {} as never,
+      data: {
+        detail: { message: "Downloading every row would read 2 GB.", error_kind: "cost", spend_bytes: 2048 },
+      },
+    }
+    const exportRows = vi
+      .spyOn(ConnectorsService, "exportAllRows")
+      .mockRejectedValueOnce(asked)
+      .mockResolvedValue({
+        data: { filename: "projects.csv", row_count: 3, download_url: "/api/v1/connectors/export-downloads/t" },
+      } as never)
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined)
+    const wrapper = mountGrid({ title: "projects" })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="grid-download"]').trigger("click")
+    await flushPromises()
+    document.body.querySelector<HTMLElement>('[data-testid="download-scope-all"]')?.click()
+    document.body.querySelector<HTMLElement>('[data-testid="grid-download-run"]')?.click()
+    await flushPromises()
+    expect(document.body.textContent).toContain("Downloading every row would read 2 GB.")
+    document.body.querySelector<HTMLElement>('[data-testid="confirm-accept"]')?.click()
+    await flushPromises()
+
+    expect(exportRows).toHaveBeenCalledTimes(2)
+    expect(exportRows.mock.calls[0]?.[0]?.body).not.toHaveProperty("spend_bytes")
+    expect(exportRows.mock.calls[1]?.[0]?.body).toMatchObject({ spend_bytes: 2048 })
+    wrapper.unmount()
+  })
+
   it("offers structure in the grid only when the node is describable", async () => {
     mockPages()
     const wrapper = mountGrid({ canDescribe: true })

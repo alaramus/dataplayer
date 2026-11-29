@@ -26,6 +26,7 @@ funktionieren, steht auf der Seite [Verbindungen](connections.md).
 - Spalten: hinzufügen, löschen, umbenennen, Standardwerte; Typ erweitern
 - Neue Tabellen im Designer, partitioniert und geclustert
 - Zeilen aus einer anderen Verbindung und CSV-Dateien, kostenlos geladen
+- Zeilen einer Tabelle mit Primärschlüssel im Raster, wenn Kosten erlaubt sind
 
 ## Warum BigQuery hier anders arbeitet
 
@@ -69,6 +70,14 @@ Darum ist manches absichtlich anders als in anderen Verbindungen:
   Projekt zuerst aktiviert; der Bericht sagt wie), eine Spaltensuche über jede
   Tabelle am Standort des Abrechnungsprojekts und eine Frage statt einer
   Ablehnung vor einem teuren Download. Obergrenze und Frage gelten immer.
+- **Mit erlaubten kostenpflichtigen Abfragen wird eine Tabelle, die einen
+  Primärschlüssel deklariert, im Raster bearbeitet.** BigQuery-Zeilen haben
+  keine eigene Identität, also benennt der Schlüssel die Zeile; eine Tabelle
+  ohne bleibt schreibgeschützt. Jede Änderung ist eine kostenpflichtige,
+  vorher bepreiste Abfrage: mehrere Zellen oder Zeilen gehen als eine
+  Änderung, ganz oder gar nicht, und eine Änderung über der Fragegrenze wird
+  an die Konsole verwiesen. Hat jemand eine Zeile seit dem Lesen geändert
+  oder entfernt, ändert sich nichts, und das Raster sagt es.
 
 ## Verbinden
 

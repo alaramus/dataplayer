@@ -175,7 +175,7 @@ def _partition_clause(facts: TableFacts) -> str | None:
 
 
 def ddl_of(facts: TableFacts) -> str:
-    """The table's DDL generated from `tables.get`, as `bq show` would."""
+    """The table's DDL written from `tables.get`, partitioning and options included."""
     if facts.type == "VIEW":
         query = str((facts.body.get("view") or {}).get("query") or "")
         return f"CREATE VIEW {facts.path}\nAS {query};"
@@ -304,10 +304,9 @@ class BigqueryRelation:
             kept = await kept_table_ddl(self._session, facts.project, facts.dataset, facts.name, facts.location)
             if kept is not None:
                 return SqlContent(text=kept)
-        return SqlContent(
-            text=ddl_of(facts),
-            notice=say("Generated from what BigQuery says about the table, as bq show would write it."),
-        )
+        # Written here from `tables.get`, as PostgreSQL's is from its catalogs,
+        # and shown without a notice as that is (D481).
+        return SqlContent(text=ddl_of(facts))
 
     async def _definition(self, project: str, dataset: str, folder: str, name: str, node_id: str) -> ContentResult:
         """A routine's or a model's DDL, written back from what Google keeps (D486)."""
@@ -325,12 +324,11 @@ class BigqueryRelation:
                     return SqlContent(text=kept)
             return SqlContent(
                 text=routine_ddl(path, body),
-                notice=say("Generated from what BigQuery says about the routine."),
             )
         body = await self._session.model(project, dataset, name)
         if body is None:
             raise NodeNotFound(node_id)
         return SqlContent(
             text=model_ddl(path, body),
-            notice=say("Generated from what BigQuery says about the model; the query it was trained on is not kept."),
+            notice=say("BigQuery does not keep the query a model was trained on, so the model cannot be made again from this text."),
         )

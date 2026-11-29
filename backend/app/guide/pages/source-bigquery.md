@@ -26,6 +26,7 @@ costs before it runs. How connections work in general is on the
 - Columns: added, dropped, renamed, defaults; a type only widened
 - New tables in the designer, partitioned and clustered
 - Rows pasted from another connection, and CSV files, loaded at no cost
+- Rows of a table with a primary key, in the grid, if paid queries are allowed
 
 ## Why BigQuery works differently here
 
@@ -63,6 +64,13 @@ things work differently from other connections, on purpose:
   column over every table of the billing project's location, and a question
   rather than a refusal before a costly download. The ceiling and the question
   hold either way.
+- **With paid queries allowed, a table that declares a primary key is edited
+  in the grid.** BigQuery's rows have no identity of their own, so the key
+  names the row; a table without one stays read only. Each change is a paid
+  query, priced first: several cells or rows go as one change, all or nothing,
+  and a change above the question threshold is sent to the console instead.
+  If someone changed or removed a row since you read it, nothing is changed
+  and the grid says so.
 
 ## Connecting
 

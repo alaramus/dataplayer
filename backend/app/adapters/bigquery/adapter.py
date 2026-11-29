@@ -8,6 +8,7 @@ from app.adapters.bigquery.actions import BIGQUERY_ACTION_TYPES, BigqueryActions
 from app.adapters.bigquery.catalog import BigqueryCatalog
 from app.adapters.bigquery.columns import BigqueryColumns
 from app.adapters.bigquery.design import BigqueryTableDesign
+from app.adapters.bigquery.edits import BigqueryEdits, edit_refusal, handle_of
 from app.adapters.bigquery.explain import BigqueryExplain
 from app.adapters.bigquery.fetch import BigqueryFetch
 from app.adapters.bigquery.loads import BigqueryLoads
@@ -69,10 +70,16 @@ from app.adapters.search import (
 from app.adapters.summary import NodeSummary
 from app.adapters.table_design import TableDesignOptions, TablePlan, TablePlanRequest
 from app.adapters.update import (
+    DeleteRowsRequest,
+    DeleteRowsResult,
     InsertRowRequest,
     InsertRowResult,
     InsertRowsRequest,
     InsertRowsResult,
+    UpdateCellRequest,
+    UpdateCellResult,
+    UpdateCellsRequest,
+    UpdateCellsResult,
 )
 from app.core.schemas import get_datetime_utc
 from app.core.translation import N_
@@ -104,6 +111,7 @@ class BigqueryAdapter:
         self._search = BigquerySearch(self._session, self._relation)
         self._metrics = BigqueryMetrics(self._session)
         self._loads = BigqueryLoads(self._session, self._catalog, self._relation)
+        self._edits = BigqueryEdits(self._relation)
 
     @classmethod
     def cache_ttl(cls, area: CacheArea) -> float:
@@ -208,7 +216,24 @@ class BigqueryAdapter:
         return await self._loads.insert_rows(request)
 
     async def insert_row(self, request: InsertRowRequest) -> InsertRowResult:
-        return await self._loads.insert_row(request)
+        """One row by a load job; named by its key where the grid edits rows (D491)."""
+        inserted = await self._loads.insert_row(request)
+        facts = await self._relation.facts(request.node_id)
+        if edit_refusal(self._session, facts) is not None:
+            return inserted
+        given = {item.column: item.value for item in request.values}
+        row = [given.get(str(field.get("name"))) for field in facts.fields]
+        return InsertRowResult(values=row, row_handle=handle_of(facts, row))
+
+    async def update_cell(self, request: UpdateCellRequest) -> UpdateCellResult:
+        """A paid UPDATE, where paid queries are allowed and a key is declared (D491)."""
+        return await self._edits.update_cell(request)
+
+    async def update_cells(self, request: UpdateCellsRequest) -> UpdateCellsResult:
+        return await self._edits.update_cells(request)
+
+    async def delete_rows(self, request: DeleteRowsRequest) -> DeleteRowsResult:
+        return await self._edits.delete_rows(request)
 
     async def drop_created(self, node_id: str) -> None:
         await self._loads.drop_created(node_id)
