@@ -72,7 +72,7 @@ Die Zusammenfassung eines Objekts oder Buckets nennt seine Klasse: Standard,
 Nearline, Coldline oder Archive. **Speicherklasse ändern** schreibt die
 gewählten Objekte an Ort und Stelle mit einer anderen neu. Eine kältere Klasse
 kostet weniger beim Aufbewahren und mehr beim Lesen und wird für mindestens
-30, 90 oder 365 Tage berechnet.
+30, 90 oder 365 Tage berechnet. In einem Bucket mit Versionen bleibt die vorige Kopie als alte Version.
 
 ### Alte Versionen
 

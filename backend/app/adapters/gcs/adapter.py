@@ -13,6 +13,7 @@ from typing import Any, ClassVar
 import httpx
 
 from app.adapters.actions import Action, ActionOffers
+from app.adapters.catalog import CatalogNode, FileNode
 from app.adapters.cloud import CloudAccess, IssuedSecret, issue
 from app.adapters.cloud.requests import (
     GoogleAccessToken,
@@ -62,6 +63,26 @@ class GcsAdapter(Explorer):
         client = GcsClient(_token(options, context.cloud), transport)
         self._gcs = GcsStorage(options, client, _owner(options), _Signer(options, context.cloud))
         super().__init__(self._gcs)
+
+    async def list_children(self, node_id: str | None) -> list[CatalogNode]:
+        """Each file names what it admits, so the menu does not offer Rename on
+        an old version or Restore on the live file (D495)."""
+        children = await super().list_children(node_id)
+        every = [action.name for action in await self.all_actions() if "file" in action.applies_to]
+        return [self._admitting(child, every) for child in children]
+
+    def _admitting(self, node: CatalogNode, every: list[str]) -> CatalogNode:
+        if not isinstance(node, FileNode):
+            return node
+        try:
+            old = self._gcs.generation_of(self._gcs.place(node.id)) is not None
+        except ValueError:
+            return node
+        if old:
+            admitted = [name for name in every if name in _ON_OLD_VERSIONS | _VERSION_ACTIONS]
+        else:
+            admitted = [name for name in every if name != "restore_version"]
+        return node.model_copy(update={"actions": admitted})
 
     async def available(self, node_id: str | None) -> list[Action[Any]]:
         return self._for_this_file(node_id, await super().available(node_id))
@@ -176,6 +197,8 @@ class _Signer:
 # The explorer's actions an old version keeps: it is read, downloaded and
 # removed; everything else would write it.
 _ON_OLD_VERSIONS = frozenset({"download", "delete"})
+# What GCS itself offers an old version.
+_VERSION_ACTIONS = frozenset({"restore_version", "copy_signed_link"})
 
 
 def _runs(loop: asyncio.AbstractEventLoop) -> bool:

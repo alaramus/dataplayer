@@ -70,7 +70,7 @@ eliminan como mucho 10 000 objetos a la vez.
 El resumen de un objeto o de un bucket nombra su clase: Standard, Nearline,
 Coldline o Archive. **Cambiar la clase de almacenamiento** reescribe en su
 sitio los objetos elegidos con otra. Una clase más fría cuesta menos guardar y
-más leer, y se factura por al menos 30, 90 o 365 días.
+más leer, y se factura por al menos 30, 90 o 365 días. En un bucket que conserva versiones, la copia anterior queda como versión antigua.
 
 ### Versiones antiguas
 

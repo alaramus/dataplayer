@@ -71,7 +71,7 @@ dossier est le début commun des noms, renommer copie et supprime, et au plus
 Le résumé d’un objet ou d’un bucket nomme sa classe : Standard, Nearline,
 Coldline ou Archive. **Changer la classe de stockage** réécrit sur place les
 objets choisis avec une autre. Une classe plus froide coûte moins à conserver
-et plus à lire, et est facturée pour au moins 30, 90 ou 365 jours.
+et plus à lire, et est facturée pour au moins 30, 90 ou 365 jours. Dans un bucket qui garde les versions, la copie précédente reste comme ancienne version.
 
 ### Anciennes versions
 

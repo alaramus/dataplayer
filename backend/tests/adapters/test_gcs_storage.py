@@ -352,3 +352,17 @@ async def test_an_old_version_is_offered_what_reads_or_removes_it_and_restore(ve
     assert on_old == {"download", "delete", "restore_version", "copy_signed_link"}
     assert {"change_storage_class", "copy_signed_link", "rename"} <= on_live and "restore_version" not in on_live
     assert AdapterContext is not None
+
+
+async def test_each_file_names_what_it_admits_in_the_catalog(versioned: FakeGcs) -> None:
+    """The menu judges a tick by these lists (D495)."""
+    adapter = GcsAdapter.__new__(GcsAdapter)
+    adapter._gcs = _storage(versioned, bucket="kept", show_versions=True)
+    Explorer.__init__(adapter, adapter._gcs)
+
+    nodes = await adapter.list_children(None)
+    live = next(node for node in nodes if node.name == "notes.txt")
+    old = next(node for node in nodes if node.name != "notes.txt")
+
+    assert set(old.actions or []) == {"download", "delete", "restore_version", "copy_signed_link"}  # type: ignore[union-attr]  # a file node
+    assert "restore_version" not in (live.actions or []) and "rename" in (live.actions or [])  # type: ignore[union-attr]  # a file node

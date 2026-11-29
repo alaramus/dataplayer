@@ -66,7 +66,7 @@ and deletes, and up to 10,000 objects are moved, copied or deleted at once.
 The summary of an object or a bucket names its class: Standard, Nearline,
 Coldline or Archive. **Change storage class** rewrites the chosen objects in
 place with another one. A colder class costs less to keep and more to read,
-and is billed for at least 30, 90 or 365 days.
+and is billed for at least 30, 90 or 365 days. In a bucket that keeps versions the previous copy stays as an old version.
 
 ### Old versions
 

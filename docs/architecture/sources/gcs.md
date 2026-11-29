@@ -59,7 +59,8 @@ Spec: [Google Cloud Storage as a storage of the explorer](../../decisions/2026-1
 An entry and a node's summary carry `storage_class`, as Google spells it; the
 summary words the four current ones. *Change storage class* rewrites the
 chosen files in place with Standard, Nearline, Coldline or Archive, under the
-generation it found.
+generation it found. In a bucket that keeps versions the rewrite is a new
+generation, so the previous one stays as an old version, billed in its class.
 
 Spec: [Google Cloud Storage as a storage of the explorer](../../decisions/2026-11-29-gcs-storage-design.md)
 
@@ -74,7 +75,10 @@ backslash, so the id cannot be a name. It is read, downloaded and copied out
 by its generation; *Delete* removes that generation alone; *Restore this
 version* rewrites it over the live object under the live generation, so a
 write that arrived meanwhile refuses the restore. Writing to it is refused,
-and the adapter offers it no action that would write.
+and the menu offers it nothing that would write: a file node carries the
+actions it admits (`FileNode.actions`, as a Kubernetes object's does, D467),
+filled by the adapter, since the menu judges a tick by kind and every version
+is a file. A live file's list leaves out Restore.
 
 Spec: [Google Cloud Storage as a storage of the explorer](../../decisions/2026-11-29-gcs-storage-design.md)
 

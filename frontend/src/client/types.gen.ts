@@ -6657,6 +6657,10 @@ export type FileNode = {
    * Modified At
    */
   modified_at?: string | null
+  /**
+   * Actions
+   */
+  actions?: Array<string> | null
 }
 
 /**

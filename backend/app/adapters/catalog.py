@@ -98,6 +98,10 @@ class FileNode(BaseNode):
     has_children: bool = False
     size_bytes: int
     modified_at: datetime | None = None
+    # The actions this file admits, where its kind alone does not say: an
+    # old version in Google Cloud Storage is read, removed or restored and
+    # nothing else (D495). None leaves the menu to `applies_to`.
+    actions: list[str] | None = None
 
 
 class DatasetNode(BaseNode):

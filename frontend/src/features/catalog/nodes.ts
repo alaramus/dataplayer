@@ -684,7 +684,9 @@ export function toListNodes(nodes: CatalogNode[], group?: string): ListNode[] {
       // total.
       rowEstimate: node.kind === "table" ? node.row_count_estimate : null,
       ...(group === undefined ? {} : { group }),
-      ...(node.kind === "k8s_object" && node.actions != null ? { actions: node.actions } : {}),
+      ...((node.kind === "k8s_object" || node.kind === "file") && node.actions != null
+        ? { actions: node.actions }
+        : {}),
     }
   })
 }
