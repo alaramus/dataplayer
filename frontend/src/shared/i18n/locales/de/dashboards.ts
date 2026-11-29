@@ -93,7 +93,7 @@ export const dashboards: Messages["dashboards"] = {
     select_hint: "Wählen Sie einen Host oder eine Verbindung, um ihre fertigen Layouts zu sehen, oder markieren Sie, was gezeichnet werden soll.",
     layouts_failed: "Die Layouts konnten nicht gelesen werden",
     preset_for: "{name} für {target}",
-    preset_count: "{description} {n} von {total} Widget. | {description} {n} von {total} Widgets.",
+    preset_count: "{description} {filled} von {total} Widget. | {description} {filled} von {total} Widgets.",
     add_layout: "Layout hinzufügen",
     add: "Hinzufügen",
     tick: "Markieren Sie die Reihen, die gezeichnet werden sollen",

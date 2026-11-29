@@ -94,7 +94,7 @@ export const dashboards: Messages["dashboards"] = {
     select_hint: "Selecciona un host o una conexión para ver sus diseños preparados, o marca lo que quieres dibujar.",
     layouts_failed: "No se pudieron leer los diseños",
     preset_for: "{name} para {target}",
-    preset_count: "{description} {n} de {total} widget. | {description} {n} de {total} widgets.",
+    preset_count: "{description} {filled} de {total} widget. | {description} {filled} de {total} widgets.",
     add_layout: "Añadir diseño",
     add: "Añadir",
     tick: "Marca las series que quieres dibujar",

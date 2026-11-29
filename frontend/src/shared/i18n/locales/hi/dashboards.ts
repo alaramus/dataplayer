@@ -96,7 +96,7 @@ export const dashboards: Messages["dashboards"] = {
     layouts_failed: "लेआउट पढ़े नहीं जा सके",
     preset_for: "{target} के लिए {name}",
     preset_count:
-      "{description}: {total} में से {n} विजेट। | {description}: {total} में से {n} विजेट।",
+      "{description}: {total} में से {filled} विजेट। | {description}: {total} में से {filled} विजेट।",
     add_layout: "लेआउट जोड़ें",
     add: "जोड़ें",
     tick: "बनाने के लिए सीरीज़ चिह्नित करें",

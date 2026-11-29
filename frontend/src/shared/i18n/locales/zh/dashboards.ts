@@ -92,7 +92,7 @@ export const dashboards: Messages["dashboards"] = {
     select_hint: "选择一个主机或连接以查看其现成的布局，或勾选要绘制的内容。",
     layouts_failed: "无法读取布局",
     preset_for: "{target} 的 {name}",
-    preset_count: "{description}：{total} 个小组件中的 {n} 个。",
+    preset_count: "{description}：{total} 个小组件中的 {filled} 个。",
     add_layout: "添加布局",
     add: "添加",
     tick: "勾选要绘制的序列",

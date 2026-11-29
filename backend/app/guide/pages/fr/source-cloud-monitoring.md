@@ -31,8 +31,7 @@ Activez les rapports de la connexion dans la vue **Connexions** de la fenêtre
 **Sources** de l’espace Tableaux de bord, et choisissez leur fréquence. Chaque
 relevé lit la valeur la plus récente que Google a de chaque mesure. Choisie
 dans **Ajouter des widgets**, la connexion propose quatre dispositions toutes
-prêtes : **Nœuds et espaces de noms GKE**, **Instances Cloud SQL**, **BigQuery
-d’après Cloud Monitoring** et **Buckets Cloud Storage**.
+prêtes : **Nœuds et espaces de noms GKE**, **Instances Cloud SQL**, **Requêtes et jeux de données BigQuery** et **Buckets Cloud Storage**.
 
 - Les pourcentages sont de ce qu’un nœud offre à ses pods, ou du CPU, de la
   mémoire et du disque d’une instance.

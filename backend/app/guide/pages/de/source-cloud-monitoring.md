@@ -31,8 +31,7 @@ Schalten Sie die Meldung für die Verbindung in der Ansicht **Verbindungen** des
 Fensters **Quellen** im Bereich Dashboards ein und wählen Sie, wie oft. Jede
 Abfrage liest den neuesten Wert, den Google von jedem Messwert hat. Wird die
 Verbindung in **Widgets hinzufügen** gewählt, bietet sie vier fertige Layouts:
-**GKE-Knoten und Namespaces**, **Cloud-SQL-Instanzen**, **BigQuery aus Cloud
-Monitoring** und **Cloud-Storage-Buckets**.
+**GKE-Knoten und Namespaces**, **Cloud-SQL-Instanzen**, **BigQuery-Abfragen und Datasets** und **Cloud-Storage-Buckets**.
 
 - Prozente beziehen sich auf das, was ein Knoten seinen Pods bietet, oder auf
   CPU, Speicher und Datenträger einer Instanz.

@@ -93,7 +93,7 @@ export const dashboards: Messages["dashboards"] = {
     select_hint: "Sélectionnez un hôte ou une connexion pour voir ses dispositions prêtes à l'emploi, ou cochez ce qu'il faut dessiner.",
     layouts_failed: "Les dispositions n'ont pas pu être lues",
     preset_for: "{name} pour {target}",
-    preset_count: "{description} {n} sur {total} widget. | {description} {n} sur {total} widgets.",
+    preset_count: "{description} {filled} sur {total} widget. | {description} {filled} sur {total} widgets.",
     add_layout: "Ajouter la disposition",
     add: "Ajouter",
     tick: "Cochez les séries à dessiner",

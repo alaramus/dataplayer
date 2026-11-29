@@ -173,7 +173,7 @@ PRESETS: tuple[MetricPreset, ...] = (
     ),
     MetricPreset(
         key="gcp-bigquery",
-        name=N_("BigQuery from Cloud Monitoring"),
+        name=N_("BigQuery queries and datasets"),
         description=N_("Queries in flight, slots allocated, and the bytes each dataset keeps."),
         recipes=(
             MetricRecipe("timeseries", N_("Queries in flight"), (0, 0, 6, 5), "bigquery", ("queries",)),

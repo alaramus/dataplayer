@@ -1,7 +1,7 @@
 """What Cloud Monitoring writes (D226): its form, its readings, its layouts."""
 
 MESSAGES: dict[str, str] = {
-    "BigQuery from Cloud Monitoring": "来自 Cloud Monitoring 的 BigQuery",
+    "BigQuery queries and datasets": "BigQuery 查询和数据集",
     "Bytes and objects each bucket keeps, measured by Google once a day, and requests and bytes sent per second.": "每个存储桶保存的字节数和对象数（由 Google 每天测量一次），以及每秒请求数和发送字节数。",
     "Bytes by bucket": "按存储桶的字节数",
     "Bytes by dataset": "按数据集的字节数",

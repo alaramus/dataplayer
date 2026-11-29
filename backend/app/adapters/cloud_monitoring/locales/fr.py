@@ -1,7 +1,7 @@
 """What Cloud Monitoring writes (D226): its form, its readings, its layouts."""
 
 MESSAGES: dict[str, str] = {
-    "BigQuery from Cloud Monitoring": "BigQuery d’après Cloud Monitoring",
+    "BigQuery queries and datasets": "Requêtes et jeux de données BigQuery",
     "Bytes and objects each bucket keeps, measured by Google once a day, and requests and bytes sent per second.": "Octets et objets de chaque bucket, mesurés par Google une fois par jour, et requêtes et octets envoyés par seconde.",
     "Bytes by bucket": "Octets par bucket",
     "Bytes by dataset": "Octets par jeu de données",

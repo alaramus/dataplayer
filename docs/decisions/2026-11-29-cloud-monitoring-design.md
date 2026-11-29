@@ -39,8 +39,7 @@ against a real project with a GKE cluster, BigQuery datasets and buckets.
   (`google_rest.py`): the token, the project, and refusals by status worded
   per API.
 - **D501. Four layouts and a report of the readings now.** The type offers
-  *GKE nodes and namespaces*, *Cloud SQL instances*, *BigQuery from Cloud
-  Monitoring* and *Cloud Storage buckets* as presets. Its catalog is one
+  *GKE nodes and namespaces*, *Cloud SQL instances*, *BigQuery queries and datasets* and *Cloud Storage buckets* as presets. Its catalog is one
   report, *Readings now*: what a poll reads at this moment as rows, sorted
   and filtered here.
 

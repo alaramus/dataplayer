@@ -31,8 +31,7 @@ Active los informes de la conexión en la vista **Conexiones** de la ventana
 **Fuentes** del espacio Paneles y elija con qué frecuencia. Cada sondeo lee el
 valor más reciente que Google tiene de cada medición. Al elegir la conexión en
 **Añadir widgets** se ofrecen cuatro diseños listos: **Nodos y espacios de
-nombres de GKE**, **Instancias de Cloud SQL**, **BigQuery según Cloud
-Monitoring** y **Buckets de Cloud Storage**.
+nombres de GKE**, **Instancias de Cloud SQL**, **Consultas y conjuntos de datos de BigQuery** y **Buckets de Cloud Storage**.
 
 - Los porcentajes son de lo que un nodo ofrece a sus pods, o de la CPU, la
   memoria y el disco de una instancia.

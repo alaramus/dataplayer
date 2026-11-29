@@ -94,7 +94,7 @@ export const dashboards: Messages["dashboards"] = {
     layouts_failed: "Не удалось прочитать готовые наборы",
     preset_for: "{name} для {target}",
     preset_count:
-      "{description} {n} из {total} виджета. | {description} {n} из {total} виджетов. | {description} {n} из {total} виджетов. | {description} {n} из {total} виджета.",
+      "{description} {filled} из {total} виджета. | {description} {filled} из {total} виджетов. | {description} {filled} из {total} виджетов. | {description} {filled} из {total} виджета.",
     add_layout: "Добавить набор",
     add: "Добавить",
     tick: "Отметьте ряды, которые нужно нарисовать",

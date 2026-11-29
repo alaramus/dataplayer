@@ -128,7 +128,8 @@ function add() {
               <span class="add-widgets__hint">{{
                 t('dashboards.add.preset_count', {
                   description: preset.description,
-                  n: preset.widgets.length,
+                  // Not `n`: vue-i18n replaces a falsy `n` with the plural count.
+                  filled: preset.widgets.length,
                   total: preset.total,
                 }, preset.total)
               }}</span>

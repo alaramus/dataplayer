@@ -95,7 +95,7 @@ export const dashboards: Messages["dashboards"] = {
     layouts_failed: "تعذّرت قراءة التخطيطات",
     preset_for: "{name} لـ {target}",
     preset_count:
-      "{description}: لا أدوات من {total}. | {description}: أداة واحدة من {total}. | {description}: أداتان من {total}. | {description}: {n} أدوات من {total}. | {description}: {n} أداة من {total}. | {description}: {n} أداة من {total}.",
+      "{description}: لا أدوات من {total}. | {description}: أداة واحدة من {total}. | {description}: أداتان من {total}. | {description}: {filled} أدوات من {total}. | {description}: {filled} أداة من {total}. | {description}: {filled} أداة من {total}.",
     add_layout: "إضافة تخطيط",
     add: "إضافة",
     tick: "ضع علامة على السلسلة لرسمها",

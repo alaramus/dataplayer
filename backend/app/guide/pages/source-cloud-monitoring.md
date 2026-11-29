@@ -31,7 +31,7 @@ Switch reporting on for the connection in the **Connections** view of the
 **Sources** window of the Dashboards space, and choose how often. Each poll
 reads the newest value Google has of every measure. Selecting the connection
 in **Add widgets** offers four ready-made layouts: **GKE nodes and
-namespaces**, **Cloud SQL instances**, **BigQuery from Cloud Monitoring** and
+namespaces**, **Cloud SQL instances**, **BigQuery queries and datasets** and
 **Cloud Storage buckets**.
 
 - Percentages are of what a node offers its pods, or of an instance's CPU,

@@ -92,7 +92,7 @@ export const dashboards = {
     select_hint: "Select a host or a connection to see its ready-made layouts, or tick what to draw.",
     layouts_failed: "The layouts could not be read",
     preset_for: "{name} for {target}",
-    preset_count: "{description} {n} of {total} widget. | {description} {n} of {total} widgets.",
+    preset_count: "{description} {filled} of {total} widget. | {description} {filled} of {total} widgets.",
     add_layout: "Add layout",
     add: "Add",
     tick: "Tick the series to draw",
