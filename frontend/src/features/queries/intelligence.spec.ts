@@ -174,6 +174,10 @@ describe("what the console says about how much it knows", () => {
     expect(metadataStatus(undefined)).toContain("Reading")
   })
 
+  it("says nothing when no answer is coming", () => {
+    expect(metadataStatus(undefined, false)).toBe("")
+  })
+
   it("says so when the source held more than it offered", () => {
     expect(metadataStatus({ ...METADATA, complete: false })).toContain("more relations")
   })

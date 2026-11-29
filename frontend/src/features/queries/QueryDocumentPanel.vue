@@ -252,7 +252,12 @@ watch(
 const knowledge = computed(() => {
   const kept = known.value
   if (connectorId.value === null) return ""
-  return metadataStatus(kept?.connector === connectorId.value ? kept.metadata : undefined)
+  const waiting =
+    profile.data.value?.supports_metadata !== false && !metadata.isError.value
+  return metadataStatus(
+    kept?.connector === connectorId.value ? kept.metadata : undefined,
+    waiting
+  )
 })
 const run = useRun(runId)
 const kept = useRun(keptRunId)
@@ -1027,12 +1032,16 @@ onBeforeUnmount(() => {
         data-testid="query-title"
         @update:model-value="draft.title = $event.trim() === '' ? null : $event"
       />
+      <!-- The connection's name is on the tab's tooltip; the bar says only
+           that it has gone. Rendered even when empty: it is the spring that
+           keeps the commands at the right edge. -->
       <span
         class="query-panel__context"
         data-testid="query-context"
       >
-        {{ connectorLabel ?? t("queries.common.connection_unavailable") }}
-        <template v-if="searchPath.length > 0"> · {{ searchPath.join(", ") }}</template>
+        <template v-if="connectorLabel === null">{{ t("queries.common.connection_unavailable") }}</template>
+        <template v-if="connectorLabel === null && searchPath.length > 0"> · </template>
+        {{ searchPath.join(", ") }}
       </span>
       <span
         v-if="knowledge"

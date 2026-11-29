@@ -219,9 +219,17 @@ export function marks(
   return found
 }
 
-/** What the console says about how much it knows, or nothing at all. */
-export function metadataStatus(metadata: QueryMetadata | undefined): string {
-  if (metadata === undefined) return t("queries.marks.reading")
+/**
+ * What the console says about how much it knows, or nothing at all.
+ *
+ * `waiting` is false when no answer is coming: the source keeps no metadata for
+ * the editor, or the request failed. "Reading" would then never go away.
+ */
+export function metadataStatus(
+  metadata: QueryMetadata | undefined,
+  waiting = true
+): string {
+  if (metadata === undefined) return waiting ? t("queries.marks.reading") : ""
   if (!metadata.complete) return t("queries.marks.partial")
   return ""
 }

@@ -58,7 +58,8 @@ test("writes a query document, names it, and finds it again after a reload", asy
   // --- a new console is in its own tab and in nothing else -----------------
   await page.getByTestId("new-query").click()
   await expect(page.getByTestId("query-state")).toHaveCount(0)
-  await expect(page.getByTestId("query-context")).toContainText(name)
+  // The connection is named by the tab's tooltip, not the bar.
+  await expect(page.getByTestId("query-context")).not.toContainText(name)
   // Nothing on the server to read again, so nothing offers to: the press used
   // to ask for the document that does not exist yet and be told the id it
   // sent is not a UUID.
