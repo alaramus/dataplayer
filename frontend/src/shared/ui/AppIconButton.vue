@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useAttrs } from "vue"
+import { computed, useAttrs, useTemplateRef } from "vue"
 
 import AppTooltip from "./AppTooltip.vue"
 import { buttonLook } from "./tokens"
@@ -49,6 +49,12 @@ const quietColor = computed(() => (props.variant === "danger-quiet" ? undefined 
 defineOptions({ inheritAttrs: false })
 
 const attrs = useAttrs()
+
+/** A press puts the button's tooltip away at once (AppTooltip's `dismiss`). */
+const tooltipRef = useTemplateRef<{ dismiss: () => void }>("tooltip")
+function dismissTooltip(): void {
+  tooltipRef.value?.dismiss()
+}
 /**
  * What the control is called: the caller's own name where it gave one, and the
  * tooltip otherwise. Read here as well as bound below, because the disabled
@@ -110,10 +116,13 @@ const spokenName = computed(() =>
     :color="live ? undefined : active ? 'positive' : quietColor"
     :icon="icon"
     :loading="loading"
+    @click="dismissTooltip"
   >
     <!-- What hangs off the button: a count on its corner (AppBadge). -->
     <slot />
-    <AppTooltip>{{ tooltip }}</AppTooltip>
+    <AppTooltip ref="tooltip">
+      {{ tooltip }}
+    </AppTooltip>
   </q-btn>
 </template>
 

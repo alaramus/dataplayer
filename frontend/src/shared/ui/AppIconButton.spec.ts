@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils"
+import { flushPromises, mount } from "@vue/test-utils"
 import { QBtn, Quasar } from "quasar"
 import { describe, expect, it, vi } from "vitest"
 
@@ -107,5 +107,46 @@ describe("AppIconButton", () => {
     expect(warn.mock.calls.map((call) => String(call[0]))).toContainEqual(
       expect.stringContaining('Missing required prop: "tooltip"'),
     )
+  })
+
+  /**
+   * A press whose result renames the button (Maximize → Restore size) or moves
+   * it from under the pointer left the tooltip fading with the new label: a
+   * second flash after the click. Pressed, it is gone before the next paint.
+   */
+  it("puts its tooltip away at once when pressed, and shows it again on the next hover", async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(AppIconButton, {
+      attachTo: document.body,
+      global: { plugins: [Quasar] },
+      props: { icon: "crop_square", tooltip: "Maximize" },
+    })
+    const tip = () => document.body.querySelector(".q-tooltip")
+    const hover = async () => {
+      wrapper.get("button").element.dispatchEvent(new PointerEvent("pointerenter"))
+      await vi.advanceTimersByTimeAsync(500)
+      await flushPromises()
+    }
+    try {
+      await hover()
+      expect(tip()?.textContent).toBe("Maximize")
+
+      await wrapper.get("button").trigger("click")
+      await wrapper.setProps({ tooltip: "Restore size" })
+      // Gone, or still in the DOM while Quasar's hide runs but never drawn.
+      const left = tip()
+      expect(left === null || left.classList.contains("app-tooltip--dismissed")).toBe(true)
+      await vi.advanceTimersByTimeAsync(500)
+      await flushPromises()
+      expect(tip()).toBeNull()
+
+      wrapper.get("button").element.dispatchEvent(new PointerEvent("pointerleave"))
+      await hover()
+      expect(tip()?.textContent).toBe("Restore size")
+      expect(tip()?.classList.contains("app-tooltip--dismissed")).toBe(false)
+    } finally {
+      wrapper.unmount()
+      vi.useRealTimers()
+    }
   })
 })

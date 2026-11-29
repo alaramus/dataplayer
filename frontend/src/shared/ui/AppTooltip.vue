@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { getCurrentInstance, onBeforeUnmount, onDeactivated, onMounted, useTemplateRef } from "vue"
+import {
+  getCurrentInstance,
+  onBeforeUnmount,
+  onDeactivated,
+  onMounted,
+  ref,
+  useTemplateRef,
+} from "vue"
 
 // One delay for every tooltip in the application. Instant tooltips flicker as
 // the pointer crosses a row of icon buttons.
@@ -52,6 +59,25 @@ onMounted(() => {
   }, DELAY_MS)
 })
 onBeforeUnmount(() => clearTimeout(pending))
+
+const dismissed = ref(false)
+
+/**
+ * Gone at once, without the fade: the button under it was pressed.
+ *
+ * A press that changes the button's own label (Maximize becoming Restore
+ * size) or moves it from under the pointer otherwise left the tooltip on
+ * screen for its fade, already saying the new label — a second flash after
+ * the click. Made invisible before the press is drawn, so the new label is
+ * never seen; Quasar still runs its hide underneath, and the next show
+ * brings the tooltip back as usual.
+ */
+function dismiss(): void {
+  dismissed.value = true
+  tip.value?.hide()
+}
+
+defineExpose({ dismiss })
 </script>
 
 <template>
@@ -62,6 +88,8 @@ onBeforeUnmount(() => clearTimeout(pending))
     :anchor="beside ? 'center right' : undefined"
     :self="beside ? 'center left' : undefined"
     :offset="beside ? [20, 0] : undefined"
+    :class="{ 'app-tooltip--dismissed': dismissed }"
+    @before-show="dismissed = false"
   >
     <slot />
   </q-tooltip>
@@ -83,6 +111,11 @@ onBeforeUnmount(() => clearTimeout(pending))
   max-width: var(--dp-width-note);
   white-space: normal;
   word-break: break-word;
+}
+
+/* Two classes, to outweigh Quasar's transition classes on the same element. */
+.q-tooltip.app-tooltip--dismissed {
+  visibility: hidden;
 }
 
 /* Trap: a tooltip that does not fit below its anchor — every one over the bar

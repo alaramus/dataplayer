@@ -1,6 +1,6 @@
 /* eslint-disable vue/one-component-per-file -- stand-ins for what a window shows, not components of the application. */
 import { DOMWrapper, flushPromises, mount } from "@vue/test-utils"
-import { Quasar } from "quasar"
+import { QBtn, Quasar } from "quasar"
 import { defineComponent, h, onMounted, ref } from "vue"
 import { describe, expect, it, vi } from "vitest"
 
@@ -364,6 +364,40 @@ describe("the window frame and footer manager", () => {
 
       await frame.get('[data-testid="dock-panel"]').trigger("click")
       expect(run).toHaveBeenCalledOnce()
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  /**
+   * Minimize and maximize move the button they were pressed on, and Quasar's
+   * ripple then played at its new place, away from the pointer: a second
+   * flash after the click.
+   */
+  it("presses minimize and maximize without a ripple", () => {
+    const Root = defineComponent({
+      setup() {
+        const windows = useWindows()
+        windows.open({
+          id: "sized",
+          look: { title: "Copies" },
+          size: { width: 300, height: 200 },
+          component: defineComponent({ setup: () => () => h("div", "rows") }),
+          autoFit: false,
+        })
+        return () => h("main", [h(WindowHost, { context: windows.context })])
+      },
+    })
+    const wrapper = mount(Root, { attachTo: document.body, global: { plugins: [Quasar] } })
+    try {
+      const ripples = Object.fromEntries(
+        wrapper
+          .findAllComponents(QBtn)
+          .map((button) => [button.attributes("data-testid"), button.props("ripple")])
+      )
+
+      expect(ripples["window-minimize-sized"]).toBe(false)
+      expect(ripples["window-maximize-sized"]).toBe(false)
     } finally {
       wrapper.unmount()
     }

@@ -217,6 +217,7 @@ const resizeEdges: ResizeEdge[] = [
           :tooltip="t('windows.minimize')"
           :aria-label="t('windows.minimize')"
           :data-testid="`window-minimize-${window.id}`"
+          :ripple="false"
           @click="emit('minimize')"
         />
         <AppIconButton
@@ -224,6 +225,7 @@ const resizeEdges: ResizeEdge[] = [
           :tooltip="window.maximized ? t('windows.restore_size') : t('windows.maximize')"
           :aria-label="window.maximized ? t('windows.restore_size') : t('windows.maximize')"
           :data-testid="`window-maximize-${window.id}`"
+          :ripple="false"
           @click="emit('toggleMaximize')"
         />
         <AppIconButton
@@ -294,6 +296,15 @@ const resizeEdges: ResizeEdge[] = [
 .app-window__controls {
   display: flex;
   flex: none;
+}
+/* Minimize and maximize move the button they were pressed on. Quasar's ripple
+   and its fading hover then played out at the button's new place, away from
+   the pointer — a second flash after the click. So these two press without a
+   ripple, and a highlight that is no longer under the pointer drops at once. */
+.app-window__controls :deep(.q-focus-helper),
+.app-window__controls :deep(.q-focus-helper::before),
+.app-window__controls :deep(.q-focus-helper::after) {
+  transition: none;
 }
 /* The height and inset of a column's head, so a window reads as the same kind
    of card: grown around its 32px buttons by padding, it stood 8px taller than
