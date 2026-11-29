@@ -46,6 +46,11 @@ are encrypted at rest and never leave the backend.
 - <img src="frontend/public/icons/services/duckdb.svg" height="20" alt=""> **DuckDB**: open a database file, browse and edit its
   tables, design them, run its SQL and back the file up, with the engine confined to your own storage.
 - <img src="frontend/public/icons/services/clickhouse.svg" height="20" alt=""> **ClickHouse**: A ClickHouse server, over its HTTP interface.
+- <img src="frontend/public/icons/services/bigquery.svg" height="20" alt=""> **BigQuery**: projects, datasets, tables, routines and models
+  over Google's REST API, signed in to with a Google Cloud account — every query's cost said before it runs
+  under a ceiling Google enforces, free pages without a filter, a GoogleSQL console, datasets, tables and
+  columns changed from the catalog, a table designer, free reports, rows loaded in by free load jobs, and,
+  where a connection allows paid queries, DDL as BigQuery keeps it and rows of a keyed table edited in the grid.
 - <img src="frontend/public/icons/services/mongodb.svg" height="20" alt=""> **MongoDB**: databases and collections, documents read and changed as
   whole rows, fields and indexes, and a console in the shell's own syntax.
 - <img src="frontend/public/icons/services/redis.svg" height="20" alt=""> **Redis**,
@@ -219,7 +224,7 @@ panel with examples — the bundled PostgreSQL under several names, file storage
 and Redis — run `bun run seed:connectors` from the repository root. Adminer,
 Mailcatcher and the servers the tests and examples point at — Redis, SSH,
 MySQL, MariaDB, ClickHouse, MongoDB, Greenmail, ZooKeeper, Kafka, RabbitMQ,
-Cassandra, ScyllaDB, the RustFS S3 store, the two Docker daemons, a k3s Kubernetes cluster and the other products of those types: Valkey, KeyDB,
+Cassandra, ScyllaDB, the RustFS S3 store, the BigQuery emulator, the two Docker daemons, a k3s Kubernetes cluster and the other products of those types: Valkey, KeyDB,
 Dragonfly, Redpanda, Percona Server, Citus, ParadeDB and TiDB — start on
 request: `docker compose --profile tools up -d`.
 

@@ -43,7 +43,7 @@ zurückkehren, finden Sie dieselben Tabs.
 
 - eine Quellenart — mit eigener Seite: [PostgreSQL](source-postgres.md),
   [MySQL und MariaDB](source-mysql.md), [SQLite](source-sqlite.md), [DuckDB](source-duckdb.md),
-  [ClickHouse](source-clickhouse.md), [Cassandra und ScyllaDB](source-cassandra.md),
+  [ClickHouse](source-clickhouse.md), [BigQuery](source-bigquery.md), [Cassandra und ScyllaDB](source-cassandra.md),
   [MongoDB](source-mongodb.md), [Redis](source-redis.md),
   [ZooKeeper](source-zookeeper.md), [Kafka](source-kafka.md),
   [RabbitMQ](source-rabbitmq.md), [Binance](source-binance.md), [Bybit](source-bybit.md), [OKX](source-okx.md),
