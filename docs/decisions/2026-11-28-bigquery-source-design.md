@@ -70,8 +70,9 @@ person wrote and names no secret, so it is shown, cut to 500 characters. The
 check is `projects.list` plus a dry run of `SELECT 1` in the billing project,
 which proves the account may list and run jobs.
 
-Not a pool: an HTTP client per session, as GKE's. The connection string shown
-is `bigquery://<billing project>`; never a token (D15).
+Not a pool: an HTTP client per session, as GKE's. As built there is no
+connection string: `bigquery://<billing project>` said nothing a person could
+paste or change, and the window shows none, as Kubernetes's does not.
 
 ## What the catalog shows (D481)
 

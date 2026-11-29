@@ -194,11 +194,6 @@ class BigquerySession:
             return GOOGLE
         return self._options.endpoint.rstrip("/") + "/bigquery/v2"
 
-    def connection_string(self) -> str:
-        """`bigquery://<billing project>`; never a token (D15)."""
-        # A connection naming no project bills the key's, known once signed in.
-        return f"bigquery://{self._options.project or self._own_project or ''}"
-
     @property
     def location(self) -> str:
         if isinstance(self._options, BigqueryAccount) and self._options.location:

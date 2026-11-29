@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
@@ -119,14 +119,6 @@ class BigqueryAdapter:
         if area in {"metadata", "relation"}:
             return 300.0
         return 60.0 if area == "catalog" else 30.0
-
-    @classmethod
-    def draft_connection_string(cls, options: Mapping[str, Any]) -> str | None:
-        project = options.get("project")
-        return f"bigquery://{project}" if isinstance(project, str) and project else None
-
-    def connection_string(self) -> str:
-        return self._session.connection_string()
 
     async def check_connection(self) -> ConnectionCheckResult:
         return await self._session.check()

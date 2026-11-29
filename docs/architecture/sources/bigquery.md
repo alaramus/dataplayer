@@ -36,7 +36,8 @@ A refusal is said by what it means: 401 the account's token; 403
 404 a node that is gone; `bytesBilledLimitExceeded` the ceiling; any other 400
 shows Google's message, cut to 500 characters, since it is about the request
 and names no secret. The check is `projects.list` and a dry run of `SELECT 1`.
-The connection string is `bigquery://<billing project>`.
+There is no connection string: a REST API reached with an account has none
+to paste or read back, so the window shows none, as Kubernetes's does not.
 
 *Checked* on 2026-11-28 with the owner's project: the service account with
 Job User, Data Editor and Resource Viewer runs `SELECT 1`, makes and drops a
