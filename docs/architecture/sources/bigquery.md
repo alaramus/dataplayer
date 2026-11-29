@@ -247,7 +247,7 @@ Spec: [A BigQuery source](../../decisions/2026-11-28-bigquery-source-design.md)
 
 ## D487. Reports, search, downloads and metrics from free APIs
 
-A **System** section after the projects (`\system`, which no project id can
+A **System** section before the projects (`\system`, which no project id can
 be) holds reports read like tables (D55), each from an API that costs
 nothing, never from `INFORMATION_SCHEMA`, whose every query bills 10 MB:
 

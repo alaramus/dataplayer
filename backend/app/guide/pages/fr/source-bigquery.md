@@ -140,7 +140,7 @@ requête.
 
 ## Rapports, recherche et téléchargements
 
-- **Système**, après les projets, contient trois rapports, aucun facturé :
+- **Système**, au-dessus des projets, contient trois rapports, aucun facturé :
   **Tâches** (la dernière journée du projet de facturation : qui a lancé quoi,
   combien de temps, pour quel montant), **Jeux de données** (emplacement, tables,
   expiration par défaut) et **Emplacements**.

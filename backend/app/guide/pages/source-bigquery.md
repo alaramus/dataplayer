@@ -128,7 +128,7 @@ an address and a project, no account. It takes any request.
 
 ## Reports, search and downloads
 
-- **System**, after the projects, holds three reports, none of which bills:
+- **System**, above the projects, holds three reports, none of which bills:
   **Jobs** (the billing project's last day: who ran what, how long, what it
   billed), **Datasets** (location, tables, default expiry) and **Locations**.
 - A search by name walks every dataset of the shown projects, which takes a

@@ -156,13 +156,13 @@ def test_a_job_is_one_row_of_what_it_did() -> None:
     assert job_row(FAILED)[10] == "Syntax error"
 
 
-async def test_the_system_section_follows_the_projects() -> None:
+async def test_the_system_section_comes_before_the_projects() -> None:
     source = adapter(Google(), more_projects="bigquery-public-data")
     roots = await source.list_children(None)
     assert [(node.kind, node.name) for node in roots] == [
+        ("report", "System"),
         ("directory", P),
         ("directory", "bigquery-public-data"),
-        ("report", "System"),
     ]
     reports = await source.list_children(SECTION_ID)
     assert [node.name for node in reports] == ["Jobs", "Datasets", "Locations"]

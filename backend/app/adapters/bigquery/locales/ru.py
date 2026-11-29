@@ -204,4 +204,5 @@ MESSAGES: dict[str, str] = {
     'The newest {count} jobs of the last day': 'Последние {count} заданий за сутки',
     'Time ran out before every dataset was read': 'Время вышло раньше, чем были прочитаны все наборы данных',
     'What BigQuery says about these projects, read without a query': 'Что BigQuery сообщает об этих проектах, без запросов',
+    "BigQuery's rows are changed with DML in the console, not in the grid": 'Строки BigQuery меняются через DML в консоли, а не в таблице',
 }

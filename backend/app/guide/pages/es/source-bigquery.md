@@ -134,7 +134,7 @@ máquina: una dirección y un proyecto, sin cuenta. Acepta cualquier solicitud.
 
 ## Informes, búsqueda y descargas
 
-- **Sistema**, tras los proyectos, tiene tres informes y ninguno se factura:
+- **Sistema**, sobre los proyectos, tiene tres informes y ninguno se factura:
   **Trabajos** (el último día del proyecto de facturación: quién ejecutó qué,
   cuánto duró, cuánto se facturó), **Conjuntos de datos** (ubicación, tablas, caducidad
   predeterminada) y **Ubicaciones**.

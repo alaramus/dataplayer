@@ -146,9 +146,9 @@ class BigqueryCatalog:
 
     async def list_children(self, node_id: str | None) -> list[CatalogNode]:
         if node_id is None:
-            # The System section after the projects (D487).
+            # The System section first, as every source's is (D487).
             roots: list[CatalogNode] = [project_node(project) for project in await self._session.projects()]
-            return [*roots, section_node()]
+            return [section_node(), *roots]
         if is_section(node_id):
             return list[CatalogNode]([report_node(report) for report in REPORTS])
         if in_section(node_id):

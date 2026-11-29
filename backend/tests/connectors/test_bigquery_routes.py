@@ -47,7 +47,7 @@ async def test_a_connection_is_checked_browsed_read_and_described(
     check = await post("check", {})
     assert check["ok"], check
 
-    assert [node["name"] for node in await get("catalog")] == ["test", "System"]
+    assert [node["name"] for node in await get("catalog")] == ["System", "test"]
     datasets = await get("catalog", node_id=project_id("test"))
     # The emulator keeps every job's result in a dataset of its own (D489).
     assert {(node["name"], node["term"]) for node in datasets} >= {("shop", "dataset"), ("empty", "dataset")}

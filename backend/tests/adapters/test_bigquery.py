@@ -404,9 +404,9 @@ async def test_a_project_the_account_may_not_list_says_so() -> None:
 
     adapter = _adapter(handler, more_projects="someone-elses")
     roots = await adapter.list_children(None)
-    assert [node.name for node in roots] == [PROJECT, "someone-elses", "System"]
+    assert [node.name for node in roots] == ["System", PROJECT, "someone-elses"]
     with pytest.raises(AdapterError, match='datasets of "someone-elses"'):
-        await adapter.list_children(roots[1].id)
+        await adapter.list_children(roots[2].id)
 
 
 # --- the emulator (D489) ---------------------------------------------------------
@@ -419,7 +419,7 @@ def emulator() -> BigqueryAdapter:
 
 async def test_the_emulator_is_checked_and_browsed(emulator: BigqueryAdapter) -> None:
     assert (await emulator.check_connection()).ok
-    assert [node.name for node in await emulator.list_children(None)] == ["test", "System"]
+    assert [node.name for node in await emulator.list_children(None)] == ["System", "test"]
     datasets = await emulator.list_children(project_id("test"))
     # The emulator keeps every job's result in a dataset of its own (D489).
     assert {(node.name, node.kind) for node in datasets} >= {("empty", "schema"), ("shop", "schema")}

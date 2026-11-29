@@ -133,7 +133,7 @@ Rechner: eine Adresse und ein Projekt, kein Konto. Er nimmt jede Anfrage an.
 
 ## Berichte, Suche und Herunterladen
 
-- **System** nach den Projekten enthält drei Berichte, die nichts kosten:
+- **System** über den Projekten enthält drei Berichte, die nichts kosten:
   **Jobs** (der letzte Tag des Abrechnungsprojekts: wer was ausführte, wie
   lange, was es kostete), **Datasets** (Standort, Tabellen, Standardablauf)
   und **Standorte**.

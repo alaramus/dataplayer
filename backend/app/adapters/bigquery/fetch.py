@@ -34,12 +34,12 @@ from app.adapters.fetch import (
     ScalarFilter,
 )
 from app.adapters.protocol import AdapterError
-from app.core.translation import say
+from app.core.translation import N_, say
 
 _COMPARISONS = {"eq": "=", "ne": "!=", "gt": ">", "gte": ">=", "lt": "<", "lte": "<="}
 
 # Every change is a paid DML statement, and BigQuery has no row key (D482).
-_NO_EDITS = "BigQuery's rows are changed with DML in the console, not in the grid"
+_NO_EDITS = N_("BigQuery's rows are changed with DML in the console, not in the grid")
 
 
 @dataclass(frozen=True)

@@ -104,6 +104,21 @@ def _is_english(node: ast.AST) -> bool:
     return text is not None and any(character.isalpha() for character in text)
 
 
+def _unmarked_constants(tree: ast.Module) -> set[str]:
+    """Names this module binds at its top to a bare string literal."""
+    found: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target, value = node.targets[0], node.value
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            target, value = node.target, node.value
+        else:
+            continue
+        if isinstance(target, ast.Name) and _literal(value) is not None:
+            found.add(target.id)
+    return found
+
+
 def _findings() -> tuple[set[str], list[str]]:
     """The English each moved file marks, and every place it writes words
     that nobody could translate."""
@@ -114,12 +129,17 @@ def _findings() -> tuple[set[str], list[str]]:
             continue
         where = path.relative_to(APP)
         tree = ast.parse(path.read_text(encoding="utf-8"))
+        unmarked = _unmarked_constants(tree)
         for node in ast.walk(tree):
             if _is_call(node, "N_", "say") and isinstance(node, ast.Call) and node.args:
                 first = node.args[0]
                 text = _literal(first)
                 if text is not None:
                     marked.add(text)
+                elif _is_call(node, "say") and isinstance(first, ast.Name) and first.id in unmarked:
+                    # The constant is trusted to be marked where it was declared;
+                    # one declared as a bare string in this module never was.
+                    problems.append(f"{where}:{node.lineno} say({first.id}) reads a constant not marked N_")
                 elif _is_call(node, "say") and isinstance(first, ast.Name | ast.Attribute | ast.Subscript):
                     # English marked N_ where it was declared, worded where shown.
                     pass
