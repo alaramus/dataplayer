@@ -19,7 +19,7 @@
 
 每建立一个新连接就签发一个令牌，令牌只保存在内存中，直到快过期为止；签发的内容一律不存储。每个数据源的页面都说明了其哪些登录方式需要账号：
 
-- PostgreSQL 和 MySQL：AWS IAM（RDS）、Google Cloud IAM（Cloud SQL）、Microsoft Entra、密钥存储、Vault 动态凭据。
+- PostgreSQL 和 MySQL：AWS IAM（RDS）、Google Cloud IAM（Cloud SQL；PostgreSQL 还支持 AlloyDB）、Microsoft Entra、密钥存储、Vault 动态凭据。
 - Redis：AWS IAM（ElastiCache、MemoryDB）、Microsoft Entra。
 - MongoDB：AWS IAM（MONGODB-AWS）、密钥存储。
 - Kafka：AWS IAM（MSK）。

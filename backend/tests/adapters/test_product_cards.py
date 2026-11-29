@@ -30,6 +30,7 @@ from app.adapters.redis.adapter import RedisAdapter
 from app.adapters.redis.keyspace import database_id
 from app.adapters.redis.options import RedisPassword
 from tests.utils.services import (
+    ALLOYDB_OMNI,
     CITUS,
     DRAGONFLY,
     KEYDB,
@@ -121,6 +122,21 @@ async def test_a_postgres_extension_image_answers_with_its_extension(
 
     assert result.ok, result.message
     assert extension in {found.name for found in features.extensions}
+    assert "public" in schemas
+
+
+async def test_alloydb_omni_answers_and_names_itself() -> None:
+    """It says plain PostgreSQL in its version; its settings say AlloyDB (D492)."""
+    adapter = _postgres(ALLOYDB_OMNI)
+
+    result = await adapter.check_connection()
+    features = await adapter.source_features()
+    schemas = {node.name for node in await adapter.list_children(None)}
+
+    assert result.ok, result.message
+    assert features.server_version is not None
+    assert features.server_version.startswith("AlloyDB 17")
+    assert "google_columnar_engine" in {found.name for found in features.extensions}
     assert "public" in schemas
 
 

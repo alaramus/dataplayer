@@ -321,7 +321,7 @@ def test_percona_server_is_signed_into_as_its_root() -> None:
     assert not may_run_unprotected(template)
 
 
-@pytest.mark.parametrize("key", ["citus", "paradedb"])
+@pytest.mark.parametrize("key", ["citus", "paradedb", "alloydb-omni"])
 def test_a_postgres_extension_image_is_an_ordinary_postgres_source(key: str) -> None:
     """As TimescaleDB's: the extension is found while the database is open (D119)."""
     template = template_for(key)
@@ -372,3 +372,11 @@ def test_a_tidb_server_is_given_its_password_as_an_argument_not_in_its_script() 
 
 def test_only_tidb_starts_with_an_entrypoint_of_its_own() -> None:
     assert [t.key for t in SERVICE_TEMPLATES if t.entrypoint] == ["tidb"]
+
+
+def test_alloydb_omni_fits_the_memory_every_service_is_given() -> None:
+    """Omni's own buffer sizing fails initdb under a service's limit (D86, D492)."""
+    template = template_for("alloydb-omni")
+
+    assert template.image.startswith("google/alloydbomni:")
+    assert template.environment["POSTGRES_INITDB_ARGS"] == Fixed("-c shared_buffers=128MB")

@@ -19,7 +19,7 @@ async def test_lists_postgres_with_json_schema(
     # A type whose fields depend on the way it is connected to answers with a
     # union: the variants in $defs, the choice in the discriminator.
     assert schema["discriminator"]["propertyName"] == "auth_method"
-    assert set(schema["discriminator"]["mapping"]) == {"user_password", "no_auth", "aws_iam", "gcp_iam", "azure_entra", "vault_dynamic", "secret_store"}
+    assert set(schema["discriminator"]["mapping"]) == {"user_password", "no_auth", "aws_iam", "gcp_iam", "alloydb_iam", "azure_entra", "vault_dynamic", "secret_store"}
     properties = schema["$defs"]["PostgresUserPassword"]["properties"]
     assert properties["host"]["title"] == "Host"
     # Defaults the form starts from: the commonest address there is, rather
@@ -209,6 +209,7 @@ async def test_the_products_of_stage_one_are_cards_of_their_types(
         "timescaledb",
         "citus",
         "paradedb",
+        "alloydb",
         "supabase",
         "neon",
         "aws-rds-postgres",
@@ -232,6 +233,11 @@ async def test_the_products_of_stage_one_are_cards_of_their_types(
     assert supabase["templates"] == []
     assert supabase["options"] == {"database": "postgres", "user": "postgres"}
     assert supabase["note_link"].startswith("https://supabase.com/")
+    # AlloyDB's card is both: it starts Omni here and fills the form for the
+    # hosted one, whose direct connection cannot verify the server (D492).
+    alloydb = next(face for face in types["postgres"]["faces"] if face["key"] == "alloydb")
+    assert alloydb["templates"] == ["alloydb-omni"]
+    assert alloydb["options"]["tls_mode"] == "required"
 
 
 def test_every_card_fills_only_fields_its_type_has() -> None:

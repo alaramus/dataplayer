@@ -46,6 +46,7 @@ const ICONS: Record<string, string> = {
   timescaledb: "img:/icons/services/timescale.svg",
   citus: "img:/icons/services/citus.svg",
   paradedb: "img:/icons/services/paradedb.svg",
+  alloydb: "img:/icons/services/alloydb.svg",
   supabase: "img:/icons/services/supabase.svg",
   neon: "img:/icons/services/neon.svg",
   "aws-rds-postgres": "img:/icons/services/aws.svg",

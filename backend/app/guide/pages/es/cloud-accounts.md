@@ -37,7 +37,7 @@ Se emite un token para cada conexión nueva y se guarda solo en memoria hasta
 poco antes de que caduque; nada emitido se almacena. La página de cada fuente
 dice qué formas de iniciar sesión usan una cuenta:
 
-- PostgreSQL y MySQL: AWS IAM (RDS), Google Cloud IAM (Cloud SQL), Microsoft
+- PostgreSQL y MySQL: AWS IAM (RDS), Google Cloud IAM (Cloud SQL y, para PostgreSQL, AlloyDB), Microsoft
   Entra, un almacén de secretos, credenciales dinámicas de Vault.
 - Redis: AWS IAM (ElastiCache, MemoryDB), Microsoft Entra.
 - MongoDB: AWS IAM (MONGODB-AWS), un almacén de secretos.

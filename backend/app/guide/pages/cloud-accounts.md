@@ -35,7 +35,7 @@ A token is issued for every new connection and kept only in memory until
 shortly before it expires; nothing issued is stored. Each source's page says
 which of its ways of signing in take an account:
 
-- PostgreSQL and MySQL: AWS IAM (RDS), Google Cloud IAM (Cloud SQL), Microsoft
+- PostgreSQL and MySQL: AWS IAM (RDS), Google Cloud IAM (Cloud SQL, and AlloyDB for PostgreSQL), Microsoft
   Entra, a secret store, Vault's dynamic credentials.
 - Redis: AWS IAM (ElastiCache, MemoryDB), Microsoft Entra.
 - MongoDB: AWS IAM (MONGODB-AWS), a secret store.

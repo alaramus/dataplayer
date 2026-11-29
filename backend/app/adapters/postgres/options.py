@@ -29,9 +29,11 @@ from pydantic import ConfigDict, Field, SecretStr, field_validator, model_valida
 
 from app.adapters.cloud import CloudAccess
 from app.adapters.cloud.signin import (
+    ALLOYDB_REFUSAL,
     AZURE_DATABASE_SCOPE,
     CLOUDSQL_REFUSAL,
     SignIn,
+    alloydb_sign_in,
     aws_account_field,
     azure_account_field,
     cloudsql_sign_in,
@@ -67,6 +69,13 @@ def _user_field() -> Any:
 
 def _auth_method_field(method: str) -> Any:
     return Field(default=method, title=N_("Authentication"), json_schema_extra=layout())
+
+
+def _iam_principal(value: str) -> str:
+    """A Google principal as Cloud SQL and AlloyDB name it: a service account's
+    full email is what people paste, and PostgreSQL would cut it at 63 bytes
+    into a user the instance has not got (D455)."""
+    return value.strip().removesuffix(".gserviceaccount.com")
 
 
 class _PostgresBase(TlsOptionsWithFallback):
@@ -175,9 +184,7 @@ class PostgresGcpIam(_PostgresBase):
     @field_validator("user")
     @classmethod
     def _instance_name(cls, value: str) -> str:
-        # A service account's full email is what people paste, and PostgreSQL
-        # cuts it at 63 bytes into a user the instance does not have (D455).
-        return value.strip().removesuffix(".gserviceaccount.com")
+        return _iam_principal(value)
 
     @model_validator(mode="after")
     def _encrypted(self) -> Self:
@@ -187,6 +194,39 @@ class PostgresGcpIam(_PostgresBase):
 
     async def sign_in(self, cloud: CloudAccess | None) -> SignIn:
         return await cloudsql_sign_in(cloud, self.account, self.user)
+
+
+class PostgresAlloyDbIam(_PostgresBase):
+    """AlloyDB's IAM database sign-in: Cloud SQL's, with a token of AlloyDB's
+    own scope (D492)."""
+
+    model_config = ConfigDict(title=N_("Google Cloud IAM (AlloyDB)"))
+
+    auth_method: Literal["alloydb_iam"] = _auth_method_field("alloydb_iam")
+    database: str = _database_field()
+    user: str = Field(
+        title=N_("User"),
+        min_length=1,
+        description=N_("A service account's email without .gserviceaccount.com, or a person's email"),
+        json_schema_extra=layout(),
+    )
+    account: str = gcp_account_field()
+
+    auth_refusal: ClassVar[str | None] = ALLOYDB_REFUSAL
+
+    @field_validator("user")
+    @classmethod
+    def _instance_name(cls, value: str) -> str:
+        return _iam_principal(value)
+
+    @model_validator(mode="after")
+    def _encrypted(self) -> Self:
+        if self.tls_mode == "disabled":
+            raise ValueError(say("IAM sign-in needs TLS; choose a mode on the TLS page"))
+        return self
+
+    async def sign_in(self, cloud: CloudAccess | None) -> SignIn:
+        return await alloydb_sign_in(cloud, self.account, self.user)
 
 
 class PostgresAzureEntra(_PostgresBase):
@@ -256,6 +296,7 @@ PostgresOptions = Annotated[
     | PostgresNoAuth
     | PostgresAwsIam
     | PostgresGcpIam
+    | PostgresAlloyDbIam
     | PostgresAzureEntra
     | PostgresVaultDynamic
     | PostgresSecretStore,

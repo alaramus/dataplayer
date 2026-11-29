@@ -16,7 +16,18 @@ from app.core.schemas import get_datetime_utc
 # The number and nothing else. `current_setting` hands back the build, the
 # distribution and sometimes the compiler, and none of that is what a person
 # reading "what am I working on" is asking.
-_VERSION_SQL = "SELECT split_part(current_setting('server_version'), ' ', 1) AS version"
+#
+#
+# AlloyDB, hosted or Omni, says plain PostgreSQL in its version and names
+# itself only by its settings. Read from pg_settings, which leaves out what a
+# role may not see: hosted AlloyDB refuses `current_setting` of most of its own
+# to an ordinary user even with missing_ok (D492).
+_VERSION_SQL = """
+SELECT CASE
+    WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_settings WHERE name LIKE 'alloydb.%') THEN 'AlloyDB '
+    ELSE ''
+END || split_part(current_setting('server_version'), ' ', 1) AS version
+"""
 # plpgsql is in every database from initdb on, so naming it says nothing about
 # this one.
 _EXTENSIONS_SQL = """

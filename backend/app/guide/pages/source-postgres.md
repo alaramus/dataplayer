@@ -30,7 +30,7 @@ The **Connection** page of the window asks for:
   trusts the address you connect from;
 - **Database**, **User** and **Password**.
 
-Besides a password, it signs in with **AWS IAM (RDS)**, **Google Cloud IAM (Cloud SQL)** or **Microsoft Entra (Azure)**: one of your [cloud accounts](cloud-accounts.md) issues a token for every new connection. **Secret store** reads the password from AWS, Google, Azure or Vault, and **Vault dynamic credentials** has Vault make a user for it. A server that checks passwords with LDAP, PAM or RADIUS needs nothing more: to DataPlayer they look like a password.
+Besides a password, it signs in with **AWS IAM (RDS)**, **Google Cloud IAM (Cloud SQL)**, **Google Cloud IAM (AlloyDB)** or **Microsoft Entra (Azure)**: one of your [cloud accounts](cloud-accounts.md) issues a token for every new connection. **Secret store** reads the password from AWS, Google, Azure or Vault, and **Vault dynamic credentials** has Vault make a user for it. A server that checks passwords with LDAP, PAM or RADIUS needs nothing more: to DataPlayer they look like a password.
 
 A connection string such as `postgresql://ann@db.example.com:5432/sales`
 pasted into **URL** fills these fields. A password in the pasted string goes
@@ -251,6 +251,7 @@ connection; the card names it and draws its logo.
   hosted PostgreSQL. Their cards fill in what the provider always names the
   same and say where the host is found. You sign in with a password, or with
   the provider's IAM or Microsoft Entra through one of your cloud accounts.
+- **AlloyDB** is Google's PostgreSQL. Its card offers to start AlloyDB Omni here, and for AlloyDB on Google Cloud it fills the form: connect to the primary instance's public IP, through an SSH tunnel or to the AlloyDB Auth Proxy. TLS is required but not verified, because a direct connection cannot check the server. Sign in with a password or with **Google Cloud IAM (AlloyDB)**; the account needs the AlloyDB Database User role and the cluster an IAM user of its name. The version reads AlloyDB.
 
 ## Limits
 

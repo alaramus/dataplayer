@@ -5,6 +5,7 @@ from pydantic import SecretStr
 from app.adapters import registry
 from app.adapters.postgres.adapter import PostgresAdapter
 from app.adapters.postgres.options import (
+    PostgresAlloyDbIam,
     PostgresAwsIam,
     PostgresAzureEntra,
     PostgresGcpIam,
@@ -274,6 +275,7 @@ def test_the_options_schema_offers_both_ways_of_connecting() -> None:
         PostgresNoAuth,
         PostgresAwsIam,
         PostgresGcpIam,
+        PostgresAlloyDbIam,
         PostgresAzureEntra,
         PostgresVaultDynamic,
         PostgresSecretStore,

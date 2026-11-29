@@ -259,4 +259,6 @@ MESSAGES: dict[str, str] = {
     "This account names no project to look in": "此账号未指明要查找的项目",
     "Cloud SQL refused the IAM sign-in; the account needs the Cloud SQL Instance User role, and the instance an IAM user of this name": "Cloud SQL 拒绝了 IAM 登录：账号需要 Cloud SQL Instance User 角色，实例需要同名的 IAM 用户",
     "With the system's authorities choose Verify full, or paste the server's CA for Verify CA": "使用系统的证书颁发机构时请选择“完全验证”，或为“验证 CA”粘贴服务器的 CA",
+    "Google Cloud IAM (AlloyDB)": "Google Cloud IAM（AlloyDB）",
+    "AlloyDB refused the IAM sign-in; the account needs the AlloyDB Database User role, and the cluster an IAM user of this name": "AlloyDB 拒绝了 IAM 登录：账号需要 AlloyDB Database User 角色，集群需要同名的 IAM 用户",
 }

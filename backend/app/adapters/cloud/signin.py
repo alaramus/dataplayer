@@ -20,6 +20,7 @@ from app.adapters.cloud import (
     issue,
 )
 from app.adapters.cloud.requests import (
+    AlloyDbToken,
     CloudCredentials,
     CloudSqlToken,
     ElastiCacheToken,
@@ -184,6 +185,19 @@ async def cloudsql_sign_in(cloud: CloudAccess | None, account: str, user: str) -
     """Cloud SQL's IAM database sign-in: the account's access token is the
     password, the user the IAM principal as the instance names it (D455)."""
     secret = await issue(cloud, account, ("gcp",), CloudSqlToken())
+    return SignIn(user=user, password=secret.value)
+
+
+# A refused AlloyDB IAM sign-in, worded as Cloud SQL's is.
+ALLOYDB_REFUSAL = N_(
+    "AlloyDB refused the IAM sign-in; the account needs the AlloyDB Database User "
+    "role, and the cluster an IAM user of this name"
+)
+
+
+async def alloydb_sign_in(cloud: CloudAccess | None, account: str, user: str) -> SignIn:
+    """AlloyDB's IAM database sign-in, as Cloud SQL's with its own scope (D492)."""
+    secret = await issue(cloud, account, ("gcp",), AlloyDbToken())
     return SignIn(user=user, password=secret.value)
 
 

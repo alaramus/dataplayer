@@ -37,7 +37,7 @@ Credentials Google, управляемое удостоверение Azure. П�
 момента незадолго до истечения; ничего выданного не сохраняется. На странице
 каждого источника сказано, каким его способам входа нужна учётная запись:
 
-- PostgreSQL и MySQL: AWS IAM (RDS), Google Cloud IAM (Cloud SQL), Microsoft
+- PostgreSQL и MySQL: AWS IAM (RDS), Google Cloud IAM (Cloud SQL, а для PostgreSQL и AlloyDB), Microsoft
   Entra, хранилище секретов, динамические учётные данные Vault.
 - Redis: AWS IAM (ElastiCache, MemoryDB), Microsoft Entra.
 - MongoDB: AWS IAM (MONGODB-AWS), хранилище секретов.

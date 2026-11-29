@@ -39,7 +39,7 @@ Ein Token wird für jede neue Verbindung ausgestellt und nur im Speicher
 gehalten, bis es bald abläuft; nichts Ausgestelltes wird gespeichert. Die
 Seite jeder Quelle sagt, welche ihrer Anmeldearten ein Konto nehmen:
 
-- PostgreSQL und MySQL: AWS IAM (RDS), Google Cloud IAM (Cloud SQL), Microsoft
+- PostgreSQL und MySQL: AWS IAM (RDS), Google Cloud IAM (Cloud SQL, für PostgreSQL auch AlloyDB), Microsoft
   Entra, ein Geheimnisspeicher, dynamische Vault-Anmeldedaten.
 - Redis: AWS IAM (ElastiCache, MemoryDB), Microsoft Entra.
 - MongoDB: AWS IAM (MONGODB-AWS), ein Geheimnisspeicher.

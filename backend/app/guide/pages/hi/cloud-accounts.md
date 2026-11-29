@@ -19,7 +19,7 @@
 
 हर नए कनेक्शन के लिए एक टोकन जारी होता है और समाप्ति से कुछ पहले तक केवल मेमोरी में रखा जाता है; जारी किया गया कुछ भी संग्रहीत नहीं होता। हर स्रोत के पेज पर लिखा है कि उसके साइन इन के कौन-से तरीके खाता लेते हैं:
 
-- PostgreSQL और MySQL: AWS IAM (RDS), Google Cloud IAM (Cloud SQL), Microsoft Entra, सीक्रेट स्टोर, Vault के डायनेमिक क्रेडेंशियल।
+- PostgreSQL और MySQL: AWS IAM (RDS), Google Cloud IAM (Cloud SQL; PostgreSQL के लिए AlloyDB भी), Microsoft Entra, सीक्रेट स्टोर, Vault के डायनेमिक क्रेडेंशियल।
 - Redis: AWS IAM (ElastiCache, MemoryDB), Microsoft Entra।
 - MongoDB: AWS IAM (MONGODB-AWS), सीक्रेट स्टोर।
 - Kafka: AWS IAM (MSK)।

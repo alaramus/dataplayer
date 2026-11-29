@@ -147,6 +147,7 @@ Hosted servers are cards with no template: Supabase and Neon, and Amazon RDS,
 Azure Database and Cloud SQL once for PostgreSQL and once for MySQL. A card
 fills in what its provider always names the same and says where the rest is
 found. Sign-in is by password; a cloud's own sign-in is a later stage.
+AlloyDB is both kinds at once, with an IAM sign-in of its own (D492).
 
 - **A broker told its own name.** Redpanda's image hands its arguments to
   `rpk` with no shell, so it cannot read its address as Kafka's command does

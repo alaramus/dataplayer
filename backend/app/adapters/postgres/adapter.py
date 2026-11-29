@@ -571,7 +571,7 @@ class PostgresAdapter:
     ),
     options_schema=PostgresOptions,
     adapter_class=PostgresAdapter,
-    images=(ContainerImage(("postgres", "postgis/postgis", "pgvector/pgvector", "timescale/timescaledb", "timescale/timescaledb-ha"), 5432, container_options),),
+    images=(ContainerImage(("postgres", "postgis/postgis", "pgvector/pgvector", "timescale/timescaledb", "timescale/timescaledb-ha", "google/alloydbomni"), 5432, container_options),),
     # The servers that are PostgreSQL under another name, a card each (D377):
     # an extension's image, or a hosted PostgreSQL whose card fills in what
     # its provider always names the same and says where the rest is found.
@@ -580,6 +580,23 @@ class PostgresAdapter:
         CatalogFace(key="timescaledb", title=N_("TimescaleDB"), templates=("timescaledb",)),
         CatalogFace(key="citus", title=N_("Citus"), templates=("citus",)),
         CatalogFace(key="paradedb", title=N_("ParadeDB"), templates=("paradedb",)),
+        # Google's PostgreSQL: hosted, and AlloyDB Omni started here. A direct
+        # connection to the hosted one cannot verify the server (D492).
+        CatalogFace(
+            key="alloydb",
+            title=N_("AlloyDB"),
+            templates=("alloydb-omni",),
+            options={"database": "postgres", "user": "postgres", "tls_mode": "required"},
+            note=N_(
+                "Connect to the primary instance's public IP with this server among "
+                "its authorised external networks, through an SSH tunnel into its "
+                "network, or to an AlloyDB Auth Proxy. A direct connection is "
+                "encrypted but cannot verify the server, so TLS is Required, not verified. Sign "
+                "in with a password, or with IAM through one of your Google Cloud "
+                "accounts. AlloyDB Omni starts on this machine."
+            ),
+            note_link="https://cloud.google.com/alloydb/docs/connection-overview",
+        ),
         CatalogFace(
             key="supabase",
             title=N_("Supabase"),

@@ -62,6 +62,12 @@ class CloudSqlToken(SecretRequest):
 
 
 @dataclass(frozen=True)
+class AlloyDbToken(SecretRequest):
+    """A Google OAuth 2 access token for AlloyDB's IAM database sign-in (scope
+    `alloydb.login`), valid an hour; AlloyDB refuses Cloud SQL's (D492)."""
+
+
+@dataclass(frozen=True)
 class GoogleAccessToken(SecretRequest):
     """A Google OAuth 2 access token of scope `cloud-platform`, valid an hour:
     what `gke-gcloud-auth-plugin` hands kubectl for a GKE cluster (D477)."""

@@ -19,7 +19,7 @@
 
 يُصدر رمز لكل اتصال جديد ويُحفظ في الذاكرة فقط حتى قُبيل انتهاء صلاحيته؛ ولا يُخزَّن أي شيء يُصدر. تذكر صفحة كل مصدر أي طرق تسجيل الدخول فيه تأخذ حسابًا:
 
-- PostgreSQL وMySQL: AWS IAM (RDS)، وGoogle Cloud IAM (Cloud SQL)، وMicrosoft Entra، ومخزن الأسرار، وبيانات اعتماد Vault الديناميكية.
+- PostgreSQL وMySQL: AWS IAM (RDS)، وGoogle Cloud IAM (Cloud SQL، وAlloyDB لـ PostgreSQL)، وMicrosoft Entra، ومخزن الأسرار، وبيانات اعتماد Vault الديناميكية.
 - Redis: AWS IAM (ElastiCache، MemoryDB)، وMicrosoft Entra.
 - MongoDB: AWS IAM (MONGODB-AWS)، ومخزن الأسرار.
 - Kafka: AWS IAM (MSK).

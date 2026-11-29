@@ -469,6 +469,16 @@ CITUS = Server(
     local=True,
 )
 
+ALLOYDB_OMNI = Server(
+    name="AlloyDB Omni",
+    variable="TEST_ALLOYDB_OMNI_URL",
+    start="docker compose up -d alloydb-omni",
+    read=lambda: os.environ.get(
+        "TEST_ALLOYDB_OMNI_URL", "postgresql://postgres:dataplayer@127.0.0.1:5436/postgres"
+    ),
+    local=True,
+)
+
 PARADEDB = Server(
     name="ParadeDB",
     variable="TEST_PARADEDB_URL",

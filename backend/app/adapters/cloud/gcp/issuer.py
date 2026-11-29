@@ -23,7 +23,12 @@ from pydantic import BaseModel
 
 from app.adapters.cloud import IssuedSecret, ManagedCluster, SecretRequest
 from app.adapters.cloud.accounts import GcpDefault, GcpServiceAccount
-from app.adapters.cloud.requests import CloudSqlToken, GoogleAccessToken, StoredSecret
+from app.adapters.cloud.requests import (
+    AlloyDbToken,
+    CloudSqlToken,
+    GoogleAccessToken,
+    StoredSecret,
+)
 from app.adapters.cloud.stored import read_secret
 from app.adapters.protocol import AdapterError
 from app.core.translation import say
@@ -31,6 +36,9 @@ from app.core.translation import say
 CLOUD_PLATFORM = "https://www.googleapis.com/auth/cloud-platform"
 # What Cloud SQL's IAM database authentication takes for a password.
 SQL_LOGIN = "https://www.googleapis.com/auth/sqlservice.login"
+# AlloyDB's, which it takes beside `cloud-platform` and Cloud SQL's not at all;
+# the narrow one, since a direct connection cannot verify the server (D492).
+ALLOYDB_LOGIN = "https://www.googleapis.com/auth/alloydb.login"
 SECRET_MANAGER = "https://secretmanager.googleapis.com/v1"
 CONTAINER = "https://container.googleapis.com/v1"
 TIMEOUT_SECONDS = 20
@@ -46,6 +54,8 @@ class GcpIssuer:
         try:
             if isinstance(request, CloudSqlToken):
                 return _token(_credentials(settings, SQL_LOGIN))
+            if isinstance(request, AlloyDbToken):
+                return _token(_credentials(settings, ALLOYDB_LOGIN))
             if isinstance(request, GoogleAccessToken):
                 issued = _token(_credentials(settings, CLOUD_PLATFORM))
                 return replace(issued, project=_own_project(settings))

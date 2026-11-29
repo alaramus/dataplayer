@@ -39,7 +39,7 @@ Un jeton est émis pour chaque nouvelle connexion et gardé en mémoire seulemen
 jusqu’à peu avant son expiration ; rien de ce qui est émis n’est stocké. La
 page de chaque source indique quels modes de connexion utilisent un compte :
 
-- PostgreSQL et MySQL : AWS IAM (RDS), Google Cloud IAM (Cloud SQL), Microsoft
+- PostgreSQL et MySQL : AWS IAM (RDS), Google Cloud IAM (Cloud SQL et, pour PostgreSQL, AlloyDB), Microsoft
   Entra, un coffre de secrets, les identifiants dynamiques de Vault.
 - Redis : AWS IAM (ElastiCache, MemoryDB), Microsoft Entra.
 - MongoDB : AWS IAM (MONGODB-AWS), un coffre de secrets.

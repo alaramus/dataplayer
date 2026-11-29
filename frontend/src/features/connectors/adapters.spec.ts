@@ -23,7 +23,7 @@ describe("the icon of a source type", () => {
   })
 
   it("draws each product card of stage one as itself, a hosted one as its cloud (D377)", () => {
-    const own = ["timescaledb", "citus", "paradedb", "supabase", "neon", "percona", "valkey", "keydb", "redpanda"]
+    const own = ["timescaledb", "citus", "paradedb", "alloydb", "supabase", "neon", "percona", "valkey", "keydb", "redpanda"]
     for (const key of own) expect(adapterIcon(key)).not.toBe(UNKNOWN_ADAPTER_ICON)
     expect(new Set(own.map(adapterIcon)).size).toBe(own.length)
     expect(adapterIcon("aws-rds-postgres")).toBe(adapterIcon("aws-rds-mysql"))

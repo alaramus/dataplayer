@@ -4,7 +4,7 @@ For changing how a server source encrypts its connection, which certificate it
 trusts or offers, a person's cloud accounts, and how a password is issued by a
 cloud or fetched from a secret store for every new connection.
 
-Decisions here: D446, D447, D448, D449, D450, D451, D452, D453, D454, D455, D456, D461.
+Decisions here: D446, D447, D448, D449, D450, D451, D452, D453, D454, D455, D456, D461, D492.
 
 ## D446. One TLS block, every server source
 
@@ -469,3 +469,34 @@ region the list lacks stays a choice. S3's field carries
 region. The account's own form asks the published list.
 
 Spec: [AWS regions chosen, not typed](../../decisions/2026-11-27-aws-regions-design.md)
+
+## D492. AlloyDB: a card of PostgreSQL with its own IAM sign-in
+
+AlloyDB is a card of `postgres` (D377). It starts AlloyDB Omni here
+(`google/alloydbomni`, set up by the official image's variables) and fills the
+form for the hosted service: the `postgres` database and user, TLS *Required,
+not verified*, and a note on the public IP, an SSH tunnel or the Auth Proxy.
+Omni's initdb gets `shared_buffers=128MB`, since its own sizing does not fit
+the memory every service is given (D86).
+
+`alloydb_iam`, *Google Cloud IAM (AlloyDB)*, is D455's sign-in with a token for
+`alloydb.login`: AlloyDB refuses Cloud SQL's `sqlservice.login`, and the
+`cloud-platform` it also takes would open every Google API to whoever reads
+the password over a connection that cannot verify the server. The user is
+cut from a full email as Cloud SQL's is, and a refusal names the AlloyDB
+Database User role and the cluster's IAM user.
+
+The version reads "AlloyDB 18.4" when `pg_settings` shows any `alloydb.`
+setting; `current_setting` is refused even with `missing_ok` for most of
+hosted AlloyDB's own settings to an ordinary role.
+
+Known deviations:
+
+- **The server is not verified.** A direct connection to AlloyDB supports
+  neither Verify CA nor Verify full; only the Auth Proxy and Google's
+  connectors verify it.
+- **Proven live once, by hand,** from the application's container to AlloyDB
+  18.4 on 2026-11-29; CI mocks Google's token endpoint, and the Omni smoke
+  test runs locally.
+
+Spec: [AlloyDB: a card of PostgreSQL with its own IAM sign-in](../../decisions/2026-11-29-alloydb-card-design.md)

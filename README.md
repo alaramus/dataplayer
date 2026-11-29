@@ -25,8 +25,9 @@ are encrypted at rest and never leave the backend.
 - <img src="frontend/public/icons/services/postgresql.svg" height="20" alt=""> **PostgreSQL**, including
   <img src="frontend/public/icons/services/timescale.svg" height="20" alt=""> **TimescaleDB** with hypertables, chunks, policies and
   continuous aggregates, <img src="frontend/public/icons/services/citus.svg" height="20" alt=""> **Citus** and
-  <img src="frontend/public/icons/services/paradedb.svg" height="20" alt=""> **ParadeDB**: connect to databases and work with their
-  catalogs and tables.
+  <img src="frontend/public/icons/services/paradedb.svg" height="20" alt=""> **ParadeDB**, and
+  <img src="frontend/public/icons/services/alloydb.svg" height="20" alt=""> **AlloyDB**, hosted on Google Cloud or
+  AlloyDB Omni started here: connect to databases and work with their catalogs and tables.
 - <img src="frontend/public/icons/services/mysql.svg" height="20" alt=""> **MySQL**,
   <img src="frontend/public/icons/services/mariadb.svg" height="20" alt=""> **MariaDB**,
   <img src="frontend/public/icons/services/percona.svg" height="20" alt=""> **Percona Server** and
@@ -225,7 +226,7 @@ and Redis — run `bun run seed:connectors` from the repository root. Adminer,
 Mailcatcher and the servers the tests and examples point at — Redis, SSH,
 MySQL, MariaDB, ClickHouse, MongoDB, Greenmail, ZooKeeper, Kafka, RabbitMQ,
 Cassandra, ScyllaDB, the RustFS S3 store, the BigQuery emulator, the two Docker daemons, a k3s Kubernetes cluster and the other products of those types: Valkey, KeyDB,
-Dragonfly, Redpanda, Percona Server, Citus, ParadeDB and TiDB — start on
+Dragonfly, Redpanda, Percona Server, Citus, ParadeDB, AlloyDB Omni and TiDB — start on
 request: `docker compose --profile tools up -d`.
 
 The backend cannot run natively on Windows: psycopg 3 in async mode is

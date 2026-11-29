@@ -30,7 +30,7 @@
   تتصل منه؛
 - **قاعدة البيانات**، و**المستخدم**، و**كلمة المرور**.
 
-إلى جانب كلمة المرور، يسجّل الدخول عبر **AWS IAM (RDS)** أو **Google Cloud IAM (Cloud SQL)** أو **Microsoft Entra (Azure)**: يُصدر أحد [حساباتك السحابية](cloud-accounts.md) رمزًا لكل اتصال جديد. يقرأ **مخزن الأسرار** كلمة المرور من AWS أو Google أو Azure أو Vault، وتجعل **بيانات اعتماد Vault الديناميكية** خدمة Vault تُنشئ له مستخدمًا. الخادم الذي يتحقق من كلمات المرور عبر LDAP أو PAM أو RADIUS لا يحتاج شيئًا آخر: فهي في نظر DataPlayer كلمة مرور.
+إلى جانب كلمة المرور، يسجّل الدخول عبر **AWS IAM (RDS)** أو **Google Cloud IAM (Cloud SQL)** أو **Google Cloud IAM (AlloyDB)** أو **Microsoft Entra (Azure)**: يُصدر أحد [حساباتك السحابية](cloud-accounts.md) رمزًا لكل اتصال جديد. يقرأ **مخزن الأسرار** كلمة المرور من AWS أو Google أو Azure أو Vault، وتجعل **بيانات اعتماد Vault الديناميكية** خدمة Vault تُنشئ له مستخدمًا. الخادم الذي يتحقق من كلمات المرور عبر LDAP أو PAM أو RADIUS لا يحتاج شيئًا آخر: فهي في نظر DataPlayer كلمة مرور.
 
 سلسلة اتصال مثل `postgresql://ann@db.example.com:5432/sales` تُلصق في **URL**
 فتملأ هذه الحقول. وكلمة المرور في السلسلة الملصقة تذهب إلى حقل كلمة المرور
@@ -221,6 +221,7 @@ Django أو مستند DBML وينزّله.
 
 - **TimescaleDB** و**Citus** و**ParadeDB** هي PostgreSQL مع امتداد. تعرض بطاقاتها تشغيل ذلك الخادم هنا، ويُعثر على الامتداد في قاعدة البيانات عند فتحها.
 - **Supabase** و**Neon** و**Amazon RDS for PostgreSQL** (وAurora أيضًا) و**Azure Database for PostgreSQL** و**Cloud SQL for PostgreSQL** هي PostgreSQL مستضاف. تملأ بطاقاتها ما يسمّيه المزوّد دائمًا بالاسم نفسه وتذكر أين يوجد المضيف. تسجّل الدخول بكلمة مرور، أو عبر IAM لدى المزوّد أو Microsoft Entra من خلال أحد حساباتك السحابية.
+- **AlloyDB** هو PostgreSQL من Google. تعرض بطاقته تشغيل AlloyDB Omni هنا، وتملأ النموذج لـ AlloyDB على Google Cloud: الاتصال بعنوان IP العام للمثيل الأساسي، أو عبر نفق SSH، أو بخادم AlloyDB Auth Proxy. يكون TLS مطلوبًا دون تحقق، لأن الاتصال المباشر لا يستطيع التحقق من الخادم. سجّل الدخول بكلمة مرور أو عبر **Google Cloud IAM (AlloyDB)**؛ يحتاج الحساب إلى دور AlloyDB Database User ويحتاج العنقود إلى مستخدم IAM باسمه. يظهر الإصدار باسم AlloyDB.
 
 ## الحدود
 

@@ -258,3 +258,30 @@ async def test_a_refused_iam_sign_in_says_what_cloud_sql_needs(monkeypatch: pyte
     for result in (await postgres.check(), await mysql.check()):
         assert result.error_kind == "auth"
         assert "Cloud SQL Instance User" in result.message
+
+
+async def test_alloydb_signs_in_with_a_token_of_its_own_scope() -> None:
+    """AlloyDB refuses Cloud SQL's `sqlservice.login` token (D492)."""
+    from app.adapters.cloud.requests import AlloyDbToken
+    from app.adapters.postgres.options import PostgresAlloyDbIam
+
+    options = PostgresAlloyDbIam(host="10.1.2.3", database="postgres", user=EMAIL, account=ACCOUNT, tls_mode="required")
+    access = _Cloud()
+
+    credentials = await PostgresSession(options, cloud=access).credentials()
+
+    assert credentials == {"user": "reader@orders-prod.iam", "password": "ya29.sql"}
+    assert access.asked == [AlloyDbToken()]
+    assert options.auth_refusal is not None and "AlloyDB Database User" in options.auth_refusal
+    with pytest.raises(ValueError, match="needs TLS"):
+        PostgresAlloyDbIam(host="h", database="d", user="u", account=ACCOUNT, tls_mode="disabled")
+
+
+def test_alloydb_s_token_is_asked_for_alloydb_s_scope(key_file: str, google_api: responses.RequestsMock) -> None:
+    from app.adapters.cloud.gcp.issuer import ALLOYDB_LOGIN
+    from app.adapters.cloud.requests import AlloyDbToken
+
+    token = GcpIssuer().issue(_account(key_file), AlloyDbToken())
+
+    assert token.value == "ya29.own"
+    assert _scope_asked(google_api) == ALLOYDB_LOGIN

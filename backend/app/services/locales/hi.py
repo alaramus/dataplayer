@@ -112,4 +112,6 @@ MESSAGES: dict[str, str] = {
     'TiDB': 'TiDB',
     "A Dragonfly server of its own, speaking Redis's protocol, started on this machine with a password nobody has to choose.": 'अपना Dragonfly सर्वर, जो Redis का प्रोटोकॉल बोलता है, इसी मशीन पर शुरू किया गया, ऐसे पासवर्ड के साथ जिसे किसी को चुनना नहीं पड़ता।',
     "A single TiDB server of its own on its built-in store, speaking MySQL's protocol, started on this machine with a password nobody has to choose.": 'अपने अंतर्निहित स्टोर पर चलने वाला अपना एकल TiDB सर्वर, जो MySQL का प्रोटोकॉल बोलता है, इसी मशीन पर शुरू किया गया, ऐसे पासवर्ड के साथ जिसे किसी को चुनना नहीं पड़ता।',
+    "AlloyDB Omni": "AlloyDB Omni",
+    "Google's AlloyDB as a container, with its columnar engine and vector search, started on this machine with credentials nobody has to choose.": "Google का AlloyDB कंटेनर के रूप में, अपने कॉलमनर इंजन और वेक्टर खोज के साथ, इसी मशीन पर शुरू, ऐसे क्रेडेंशियल के साथ जिन्हें किसी को चुनना नहीं पड़ता।",
 }

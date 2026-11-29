@@ -1194,6 +1194,46 @@ TIDB = ServiceTemplate(
 )
 
 
+# Google's PostgreSQL as a container; it takes the official image's settings
+# and starts as any PostgreSQL template does (D492).
+ALLOYDB_OMNI = ServiceTemplate(
+    key="alloydb-omni",
+    title=N_("AlloyDB Omni"),
+    description=N_(
+        "Google's AlloyDB as a container, with its columnar engine and vector "
+        "search, started on this machine with credentials nobody has to choose."
+    ),
+    image="google/alloydbomni:17.10.0",
+    container_port=5432,
+    data_path="/var/lib/postgresql/data",
+    credentials={
+        USER: Fixed("dataplayer"),
+        DATABASE: Fixed("dataplayer"),
+        PASSWORD: Generated(),
+    },
+    choosable=frozenset({USER, DATABASE, PASSWORD}),
+    environment={
+        "POSTGRES_USER": USER,
+        "POSTGRES_PASSWORD": PASSWORD,
+        "POSTGRES_DB": DATABASE,
+        # Omni sizes its buffers past a service's memory (D86) and fails in
+        # initdb; this smaller pool is written into its configuration.
+        "POSTGRES_INITDB_ARGS": Fixed("-c shared_buffers=128MB"),
+    },
+    command=(),
+    adapter_type="postgres",
+    connector_options={
+        "auth_method": Fixed("user_password"),
+        "host": HOST,
+        "port": PORT,
+        "database": DATABASE,
+        "user": USER,
+        "password": PASSWORD,
+    },
+    startup_timeout_seconds=180,
+)
+
+
 SERVICE_TEMPLATES: tuple[ServiceTemplate, ...] = (
     POSTGRES,
     TIMESCALE,
@@ -1214,6 +1254,7 @@ SERVICE_TEMPLATES: tuple[ServiceTemplate, ...] = (
     PERCONA,
     CITUS,
     PARADEDB,
+    ALLOYDB_OMNI,
     DRAGONFLY,
     TIDB,
 )

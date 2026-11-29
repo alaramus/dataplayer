@@ -495,6 +495,15 @@ services:
     ports:
       - "127.0.0.1:5435:5432"
 
+  # AlloyDB Omni: user `postgres`, password `dataplayer`, 127.0.0.1:5436.
+  alloydb-omni:
+    image: google/alloydbomni:17.10.0
+    profiles: ["tools"]
+    environment:
+      POSTGRES_PASSWORD: dataplayer
+    ports:
+      - "127.0.0.1:5436:5432"
+
   # Products that are a card of a type with a list of what they lack (D378).
   # Dragonfly: password `dataplayer`, 127.0.0.1:6382. TiDB on its own store:
   # user `root`, password `dataplayer`, set by a file read on the first start,
