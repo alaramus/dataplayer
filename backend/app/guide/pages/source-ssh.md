@@ -56,7 +56,10 @@ first, because this application started it.
 ### SSH keys
 
 Your SSH keys are on the **Preferences** page, apart from connections, so one key
-serves as many connections as you point at it.
+serves as many connections as you point at it. The connection's **Key** field
+lists them too: **New key…** and **Import a key…** at the end of the list make
+one there, and pointing at a key's row shows buttons to copy its public key or
+delete it.
 
 - **New key** makes a key on this server: ED25519, or RSA for servers that
   refuse ED25519. **Import** takes a private key you paste or choose as a file.

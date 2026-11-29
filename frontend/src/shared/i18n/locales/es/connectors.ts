@@ -128,8 +128,6 @@ export const connectors: Messages["connectors"] = {
     keep_answers: "Conservar respuestas",
     search_index: "Índice de búsqueda · {state}",
     cannot_keep: "este tipo de fuente no puede conservar sus nombres",
-    ssh_keys_hint:
-      "Claves con las que inician sesión tus conexiones SSH, utilizables en cualquier lugar. Una clave creada aquí nunca sale de este servidor: copia su clave pública en authorized_keys de los servidores que deba abrir.",
     consoles: "Consolas",
     third_party: "Permitir el envío de datos a terceros",
     third_party_hint:

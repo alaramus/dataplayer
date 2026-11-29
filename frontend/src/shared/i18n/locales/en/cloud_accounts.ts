@@ -4,7 +4,6 @@ export const cloud_accounts = {
     title: "Cloud accounts",
     hint:
       "Accounts your connections get passwords and tokens from: Amazon Web Services, Google Cloud, Microsoft Azure and HashiCorp Vault. A token is issued for every new connection and never stored. Secrets typed here are kept encrypted and never shown again.",
-    form_hint: "Accounts your connections get passwords and tokens from; one serves any connection. Its secrets are kept encrypted and never shown again.",
     new_account: "New account",
     empty: "No cloud accounts yet",
     unused: "No connection uses it",
@@ -19,6 +18,10 @@ export const cloud_accounts = {
     delete_failed: "The account could not be deleted",
     delete_used: "Point its connections at another account first",
     delete_account: "Delete this account",
+  },
+  field: {
+    none: "You have no account of this kind yet. One made here is yours and serves any connection.",
+    make: "New account…",
   },
   dialog: {
     title_new: "New cloud account",

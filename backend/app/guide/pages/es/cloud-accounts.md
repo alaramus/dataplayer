@@ -5,8 +5,7 @@ nombre: para obtener un token con el que iniciar sesión en una base de datos o
 para leer una contraseña guardada en un almacén de secretos. Es suya, como una
 clave SSH: una conexión la nombra, y quien comparte la conexión con usted la usa
 sin verla. Las cuentas se guardan en **Preferencias**, en **Cuentas en la
-nube**; la página **Opciones** de la ventana de una conexión también tiene un
-botón **Nueva cuenta**.
+nube**. Una conexión que inicia sesión con una cuenta ofrece las suyas en el campo que la pide: la última línea de la lista, **Nueva cuenta…**, crea una, y la fila de cada cuenta la cambia o la elimina.
 
 ## Tipos
 

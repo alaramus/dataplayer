@@ -3,7 +3,7 @@ import { generateKeyPairSync } from "node:crypto"
 import { expect, test } from "@playwright/test"
 
 import { catalogAction, catalogCheck, catalogRow, openNode } from "./utils/catalog"
-import { createFileConnector, fillSshServer } from "./utils/connectors"
+import { createFileConnector, fillSshServer, pickAdapterType } from "./utils/connectors"
 import { login } from "./utils/login"
 import { requireE2EService } from "./utils/services"
 import { connectorRow, deleteConnector, openConnector } from "./utils/workspace"
@@ -75,6 +75,59 @@ test("a key is imported from its file, read here rather than uploaded", async ({
   await page.getByTestId(`ssh-key-delete-${name}`).click()
   await page.getByTestId("confirm-accept").click()
   await expect(row).toHaveCount(0)
+})
+
+test("a key is made and deleted from the connection form's own list (D146)", async ({ page }) => {
+  const kept = `e2e-list-key-${Date.now()}`
+  const made = `e2e-made-key-${Date.now()}`
+  await login(page)
+  await page.goto("/preferences/ssh-keys")
+  await page.getByTestId("ssh-key-new").click()
+  await page.getByTestId("ssh-key-name").fill(kept)
+  await page.getByTestId("ssh-key-save").click()
+  await expect(page.getByTestId(`ssh-key-${kept}`)).toBeVisible()
+
+  await page.goto("/")
+  await pickAdapterType(page, "ssh")
+  // The key, not the password, is the method a new SSH connection starts on.
+  await page.getByTestId("field-key_id").click()
+  const keptRow = page.getByRole("option", { name: new RegExp(kept) })
+  await expect(keptRow).toContainText("ssh-ed25519")
+  // Neutral at rest and red under the pointer, as every Delete is (D186).
+  await keptRow.hover()
+  const remove = keptRow.getByRole("button", { name: "Delete this key" })
+  await expect(remove).toBeVisible()
+  await expect(remove).toHaveClass(/app-icon-button--danger/)
+
+  // Made from the list, and the field takes it.
+  await page.getByRole("option", { name: "New key…" }).click()
+  await page.getByTestId("ssh-key-name").fill(made)
+  await page.getByTestId("ssh-key-save").click()
+  await expect(page.getByTestId("field-key_id")).toHaveValue(made)
+
+  // Deleted from its row; nothing saved the form, so neither key is in use.
+  await page.getByTestId("field-key_id").click()
+  await page.getByRole("option", { name: new RegExp(kept) }).hover()
+  await page
+    .getByRole("option", { name: new RegExp(kept) })
+    .getByRole("button", { name: "Delete this key" })
+    .click()
+  await page.getByTestId("confirm-accept").click()
+  await page.getByTestId("field-key_id").click()
+  await expect(page.getByRole("option", { name: new RegExp(kept) })).toHaveCount(0)
+  await page.getByRole("option", { name: new RegExp(made) }).hover()
+  await page
+    .getByRole("option", { name: new RegExp(made) })
+    .getByRole("button", { name: "Delete this key" })
+    .click()
+  await page.getByTestId("confirm-accept").click()
+  // The field lets go of the key it held: an empty choice when the person has
+  // other keys, the ways to make one when that was the last.
+  const choice = page.getByTestId("field-key_id")
+  await expect(async () => {
+    if ((await choice.count()) > 0) expect(await choice.inputValue()).toBe("")
+    else await expect(page.getByTestId("field-key_id-empty")).toBeVisible({ timeout: 100 })
+  }).toPass()
 })
 
 test("an SSH server is trusted by its key before anything is sent, and then browsed", async ({

@@ -38,6 +38,11 @@ export const ssh_keys = {
     delete_used: "Point its connections at another key first",
     delete_key: "Delete this key",
   },
+  field: {
+    none: "You have no SSH key yet. One made or imported here is yours and serves any connection: copy its public key into authorized_keys on the servers it should open.",
+    make: "New key…",
+    import: "Import a key…",
+  },
   dialog: {
     title_new: "New SSH key",
     title_import: "Import an SSH key",

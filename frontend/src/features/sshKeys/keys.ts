@@ -2,6 +2,8 @@ import type { SshKeyPublic, SshKeyUnlockWritable } from "@/client"
 import { t } from "@/shared/i18n"
 import { formatTime } from "@/shared/i18n/format"
 import type { FieldSpec } from "@/shared/SchemaForm/jsonSchema"
+import { appIcons } from "@/shared/ui/icons"
+import type { SelectOption } from "@/shared/ui"
 
 /** How long an asked-for passphrase is held. The set is the server's (D147). */
 export type UnlockMinutes = NonNullable<SshKeyUnlockWritable["minutes"]>
@@ -94,6 +96,26 @@ export function codePlaces(codes: Record<string, string>): Record<string, string
 /** How a key reads where one is chosen: its name, its kind and enough of its fingerprint. */
 export function keyChoiceLabel(key: SshKeyPublic): string {
   return `${key.name} · ${key.algorithm} · ${shortFingerprint(key.fingerprint)}`
+}
+
+/**
+ * The rows of a connection form's key field: each key by its name, with its
+ * kind and the tail of its fingerprint under it, its public half copied and
+ * the key deleted from its own row (D146). A key in use is not deleted, and
+ * its row says so.
+ */
+export function keyRows(keys: readonly SshKeyPublic[]): SelectOption[] {
+  return keys.map((key) => ({
+    value: key.id,
+    label: key.name,
+    description: `${key.algorithm} · ${shortFingerprint(key.fingerprint)}`,
+    actionIcon: appIcons.copy,
+    actionLabel: t("ssh_keys.section.copy_public"),
+    removeLabel: key.used_by.length > 0 ? t("ssh_keys.section.delete_used") : t("ssh_keys.section.delete_key"),
+    removeDeletes: true,
+    removeDisable: key.used_by.length > 0,
+    actionsOnHover: true,
+  }))
 }
 
 /**

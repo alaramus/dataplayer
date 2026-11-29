@@ -61,7 +61,7 @@ presentó primero, porque esta aplicación lo inició.
 ### Claves SSH
 
 Tus claves SSH están en la página **Preferencias**, aparte de las conexiones,
-para que una clave sirva a tantas conexiones como la apuntes.
+para que una clave sirva a tantas conexiones como la apuntes. El campo **Clave** de la conexión también las lista: **Nueva clave…** e **Importar una clave…** al final de la lista crean una allí, y al pasar el puntero por la fila de una clave aparecen botones para copiar su clave pública o eliminarla.
 
 - **Nueva clave** crea una clave en este servidor: ED25519, o ESA para servidores
   que rechazan ED25519. **Importar** toma una clave privada que pegas o eliges

@@ -5,8 +5,7 @@ erreicht: um ein Token für die Anmeldung an einer Datenbank zu bekommen oder um
 ein Passwort aus einem Geheimnisspeicher zu lesen. Es gehört Ihnen wie ein
 SSH-Schlüssel: Eine Verbindung nennt es, und wer die Verbindung mit Ihnen
 teilt, verwendet es, ohne es zu sehen. Konten stehen in den **Einstellungen**
-unter **Cloud-Konten**; die Seite **Optionen** eines Verbindungsfensters hat
-ebenfalls eine Schaltfläche **Neues Konto**.
+unter **Cloud-Konten**. Eine Verbindung, die sich mit einem Konto anmeldet, bietet Ihre Konten in dem Feld an, das danach fragt: Die letzte Zeile der Liste, **Neues Konto…**, legt eines an, und die Zeile jedes Kontos ändert oder löscht es.
 
 ## Arten
 

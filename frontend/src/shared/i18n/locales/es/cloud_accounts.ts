@@ -5,7 +5,6 @@ export const cloud_accounts: Messages["cloud_accounts"] = {
   section: {
     title: "Cuentas en la nube",
     hint: "Cuentas de las que sus conexiones obtienen contraseñas y tokens: Amazon Web Services, Google Cloud, Microsoft Azure y HashiCorp Vault. Se emite un token para cada nueva conexión y nunca se guarda. Los secretos escritos aquí se guardan cifrados y no se vuelven a mostrar.",
-    form_hint: "Cuentas de las que sus conexiones obtienen contraseñas y tokens; una sirve para cualquier conexión. Sus secretos se guardan cifrados y no se vuelven a mostrar.",
     new_account: "Nueva cuenta",
     empty: "Aún no hay cuentas en la nube",
     unused: "Ninguna conexión la usa",
@@ -20,6 +19,10 @@ export const cloud_accounts: Messages["cloud_accounts"] = {
     delete_failed: "No se pudo eliminar la cuenta",
     delete_used: "Primero apunte sus conexiones a otra cuenta",
     delete_account: "Eliminar esta cuenta",
+  },
+  field: {
+    none: "Aún no tiene una cuenta de este tipo. La que cree aquí es suya y sirve para cualquier conexión.",
+    make: "Nueva cuenta…",
   },
   dialog: {
     title_new: "Nueva cuenta en la nube",

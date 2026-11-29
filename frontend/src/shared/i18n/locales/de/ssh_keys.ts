@@ -40,6 +40,11 @@ export const ssh_keys: Messages["ssh_keys"] = {
     delete_used: "Richten Sie seine Verbindungen zuerst auf einen anderen Schlüssel aus",
     delete_key: "Diesen Schlüssel löschen",
   },
+  field: {
+    none: "Sie haben noch keinen SSH-Schlüssel. Ein hier erzeugter oder importierter gehört Ihnen und dient jeder Verbindung: Kopieren Sie seinen öffentlichen Schlüssel in authorized_keys auf den Servern, die er öffnen soll.",
+    make: "Neuer Schlüssel…",
+    import: "Schlüssel importieren…",
+  },
   dialog: {
     title_new: "Neuer SSH-Schlüssel",
     title_import: "SSH-Schlüssel importieren",

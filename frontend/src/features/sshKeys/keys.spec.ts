@@ -8,6 +8,7 @@ import {
   codeParts,
   codePlaces,
   keyState,
+  keyRows,
   keyUsedBy,
   passphraseModeLabel,
   readKeyFile,
@@ -76,6 +77,25 @@ describe("choosing a key in a connection", () => {
     const host = field({ name: "host", purpose: undefined })
 
     expect(withKeyChoices([host], [key()])).toEqual([host])
+  })
+})
+
+describe("the rows of a key field's own list", () => {
+  it("names each key, with its kind and the tail of its fingerprint under it", () => {
+    const [row] = keyRows([key()])
+
+    expect(row?.value).toBe("k1")
+    expect(row?.label).toBe("deploy")
+    expect(row?.description).toBe("ssh-ed25519 · …56789ABCDEFG")
+  })
+
+  it("deletes a key from its row, but not one a connection uses", () => {
+    const [free, used] = keyRows([key(), key({ id: "k2", used_by: [{ id: "c1", name: "prod" }] })])
+
+    expect(free?.removeDeletes).toBe(true)
+    expect(free?.removeDisable).toBe(false)
+    expect(used?.removeDisable).toBe(true)
+    expect(used?.removeLabel).not.toBe(free?.removeLabel)
   })
 })
 

@@ -40,6 +40,11 @@ export const ssh_keys: Messages["ssh_keys"] = {
     delete_used: "Primero apunta sus conexiones a otra clave",
     delete_key: "Eliminar esta clave",
   },
+  field: {
+    none: "Aún no tiene una clave SSH. La que cree o importe aquí es suya y sirve para cualquier conexión: copie su clave pública en authorized_keys de los servidores que deba abrir.",
+    make: "Nueva clave…",
+    import: "Importar una clave…",
+  },
   dialog: {
     title_new: "Nueva clave SSH",
     title_import: "Importar una clave SSH",

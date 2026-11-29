@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
 
-import type { ConnectionCheckReport, ConnectorDraft, ConnectorPublic, SshKeyPublic } from "@/client"
+import type { CloudAccountPublic, ConnectionCheckReport, ConnectorDraft, ConnectorPublic, SshKeyPublic } from "@/client"
 import ConnectionCheck from "@/features/connectors/ConnectionCheck.vue"
 import AccessRequests from "@/features/shares/AccessRequests.vue"
 import GrantList from "@/features/shares/GrantList.vue"
@@ -35,12 +35,14 @@ import {
 } from "@/features/connectors/tunnels"
 import { windowPages } from "@/features/connectors/windowPages"
 import CloudAccountDialog from "@/features/cloudAccounts/CloudAccountDialog.vue"
+import CloudAccountField from "@/features/cloudAccounts/CloudAccountField.vue"
 import { withAccountChoices } from "@/features/cloudAccounts/accounts"
 import { useAwsRegions, useCloudAccounts, useCloudClusters } from "@/features/cloudAccounts/api"
 import { clusterAccount, withClusterChoices } from "@/features/cloudAccounts/clusters"
 import { regionAccount, withRegionChoices } from "@/features/cloudAccounts/regions"
 import ServerKeyField from "@/features/sshKeys/ServerKeyField.vue"
 import SshKeyDialog from "@/features/sshKeys/SshKeyDialog.vue"
+import SshKeyField from "@/features/sshKeys/SshKeyField.vue"
 import UnlockKeyDialog from "@/features/sshKeys/UnlockKeyDialog.vue"
 import { useSshKeys } from "@/features/sshKeys/api"
 import { withKeyChoices } from "@/features/sshKeys/keys"
@@ -69,7 +71,6 @@ import {
   AppTabs,
   AppToggle,
   AppTooltip,
-  appIcons,
   useConfirm,
   useToast,
 } from "@/shared/ui"
@@ -385,14 +386,17 @@ const sshKeys = useSshKeys(wantsKeys)
 const accountField = computed(() => allFields.value.find((field) => field.purpose === "cloud-account"))
 const activeAccountField = computed(() => activeFields.value.find((field) => field.purpose === "cloud-account"))
 const cloudAccounts = useCloudAccounts(computed(() => accountField.value !== undefined))
-/** Making an account without leaving for Preferences, of the kind the field takes. */
+/**
+ * An account made or changed from the field's own list, of the kind the field
+ * takes, without leaving for Preferences (D451).
+ */
 const makingAccount = ref(false)
+const editingAccount = ref<CloudAccountPublic | null>(null)
+/** The account just made was asked for by the field, so the field takes it. */
 function takeAccount(id: string) {
   if (readOnly.value) return
   const field = activeAccountField.value
-  if (field && !optionValues.value[field.name]) {
-    optionValues.value = { ...optionValues.value, [field.name]: id }
-  }
+  if (field) optionValues.value = { ...optionValues.value, [field.name]: id }
 }
 
 // Amazon's regions, asked only by a form with a field naming one (D461): the
@@ -479,20 +483,16 @@ const formKey = computed<SshKeyPublic | null>(() => {
 })
 /** A key that answered "locked", being opened from here (D147). */
 const unlocking = ref<SshKeyPublic | null>(null)
-/** Making or importing a key without leaving for Preferences (D146). */
+/** Making or importing a key from the field's own list, without leaving for Preferences (D146). */
 const makingKey = ref<"generate" | "import" | null>(null)
 /**
- * Point this form at the key just made for it, when it points at none yet:
- * the choice list re-reads itself on the mutation, so the id lands on it.
+ * The key just made was asked for by the field, so the field takes it: the
+ * list re-reads itself on the mutation, so the id lands on a row of it.
  */
 function takeKey(id: string) {
-  // A connection only shared with this person stays as its owner left it;
-  // the key is theirs all the same, in Preferences and every other form.
   if (readOnly.value) return
   const field = activeFields.value.find((one) => one.purpose === "ssh-key")
-  if (field && !optionValues.value[field.name]) {
-    optionValues.value = { ...optionValues.value, [field.name]: id }
-  }
+  if (field) optionValues.value = { ...optionValues.value, [field.name]: id }
 }
 const pages = computed(() => windowPages(groups.value))
 const activePage = ref(props.startOn ?? DEFAULT_GROUP)
@@ -910,6 +910,27 @@ async function parseTyped(text: string) {
           :secrets-are-stored="secretsAreStored"
           :disable="readOnly"
         >
+          <template #field-cloud-account="{ field, value, update, disable }">
+            <CloudAccountField
+              :field="field"
+              :value="value"
+              :disable="disable"
+              :accounts="cloudAccounts.data.value ?? []"
+              @update="update"
+              @make="makingAccount = true"
+              @edit="editingAccount = $event"
+            />
+          </template>
+          <template #field-ssh-key="{ field, value, update, disable }">
+            <SshKeyField
+              :field="field"
+              :value="value"
+              :disable="disable"
+              :keys="sshKeys.data.value ?? []"
+              @update="update"
+              @make="makingKey = $event"
+            />
+          </template>
           <template #field-ssh-host-key="{ value, update, disable }">
             <ServerKeyField
               :adapter-type="typeName ?? ''"
@@ -965,58 +986,6 @@ async function parseTyped(text: string) {
               :label="t('catalog.actions.search_index')"
               @click="openSearchIndex"
             />
-          </section>
-          <!-- A key made or imported without leaving for Preferences (D146),
-               in every connection window: keys belong to the person, not to
-               the source. Where the form takes one, the choice above
-               re-reads itself, and a new key for this connection is pointed
-               at it. -->
-          <!-- Cloud accounts beside the keys, for the same reason: an
-               account is the person's and serves any connection (D451).
-               Where the form takes one, a new account is of that kind and
-               the field points at it. -->
-          <section class="connector-window__ssh-keys">
-            <h3 class="connector-window__heading-3 dp-section-title">
-              {{ t('cloud_accounts.section.title') }}
-            </h3>
-            <span class="dp-helper">
-              {{ t('cloud_accounts.section.form_hint') }}
-            </span>
-            <div class="connector-window__ssh-keys-buttons">
-              <AppButton
-                size="sm"
-                :icon="appIcons.add"
-                :label="t('cloud_accounts.section.new_account')"
-                :disable="readOnly"
-                data-testid="connector-cloud-account-new"
-                @click="makingAccount = true"
-              />
-            </div>
-          </section>
-          <section class="connector-window__ssh-keys">
-            <h3 class="connector-window__heading-3 dp-section-title">
-              {{ t('ssh_keys.section.title') }}
-            </h3>
-            <span class="dp-helper">
-              {{ t('connectors.window.ssh_keys_hint') }}
-            </span>
-            <div class="connector-window__ssh-keys-buttons">
-              <AppButton
-                size="sm"
-                :icon="appIcons.createSshKey"
-                :label="t('ssh_keys.section.new_key')"
-                data-testid="connector-ssh-key-new"
-                @click="makingKey = 'generate'"
-              />
-              <AppButton
-                size="sm"
-                variant="quiet"
-                :icon="appIcons.importSshKey"
-                :label="t('ssh_keys.section.import')"
-                data-testid="connector-ssh-key-import"
-                @click="makingKey = 'import'"
-              />
-            </div>
           </section>
         </div>
 
@@ -1245,6 +1214,11 @@ async function parseTyped(text: string) {
         :kinds="activeAccountField?.accountKinds ?? null"
         @created="takeAccount"
       />
+      <CloudAccountDialog
+        :model-value="editingAccount !== null"
+        :account="editingAccount"
+        @update:model-value="!$event && (editingAccount = null)"
+      />
     </template>
   </AppForm>
 </template>
@@ -1297,21 +1271,6 @@ async function parseTyped(text: string) {
   align-items: center;
   justify-content: space-between;
   gap: var(--dp-space-3);
-}
-.connector-window__ssh-keys {
-  display: flex;
-  flex-direction: column;
-  gap: var(--dp-space-2);
-}
-/* As in Preferences: one row, wrapping rather than squeezing should a
-   language not fit; a squeezed button stood its icon above its label. */
-.connector-window__ssh-keys-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--dp-space-2);
-}
-.connector-window__ssh-keys-buttons > * {
-  flex: none;
 }
 .connector-window__grants {
   display: flex;

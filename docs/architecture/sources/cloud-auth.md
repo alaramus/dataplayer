@@ -236,11 +236,11 @@ each), `schema`, create, change, delete, test.
   without seeing it (D33).
 - An account a connection names is not deleted; the refusal names the
   connections, read off the schemas and stored options as a key's uses are.
-- Preferences has a "Cloud accounts" section. The connection window's
-  Parameters page has a "New account" button beside the SSH keys' in every
-  connection, as keys do; where the form takes an account, it offers the
-  owner's accounts of the field's kind, and the new account is of that kind and
-  the field points at it.
+- Preferences has a "Cloud accounts" section. Where the connection form takes
+  an account, the field offers the owner's accounts of its kind, and its own
+  list makes a new one of that kind, which the field then takes, and changes or
+  deletes one from its row, as a key field does (D146). With no account of the
+  kind yet, the button that makes one stands in place of the list.
 
 Known deviation:
 

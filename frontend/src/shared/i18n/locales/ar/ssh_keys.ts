@@ -40,6 +40,11 @@ export const ssh_keys: Messages["ssh_keys"] = {
     delete_used: "وجّه اتصالاته إلى مفتاح آخر أولًا",
     delete_key: "حذف هذا المفتاح",
   },
+  field: {
+    none: "ليس لديك مفتاح SSH بعد. المفتاح الذي تنشئه أو تستورده هنا لك ويصلح لأي اتصال: انسخ مفتاحه العام إلى authorized_keys على الخوادم التي ينبغي أن يفتحها.",
+    make: "مفتاح جديد…",
+    import: "استيراد مفتاح…",
+  },
   dialog: {
     title_new: "مفتاح SSH جديد",
     title_import: "استيراد مفتاح SSH",

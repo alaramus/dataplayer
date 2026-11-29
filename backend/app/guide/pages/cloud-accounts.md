@@ -4,8 +4,9 @@ A cloud account is how a connection reaches a cloud on your behalf: to get a
 token that signs in to a database, or to read a password kept in a secret
 store. It is yours, as an SSH key is: a connection names it, and somebody you
 share the connection with uses it without seeing it. Accounts are kept in
-**Preferences**, under **Cloud accounts**; the **Options** page of a
-connection window has a **New account** button too.
+**Preferences**, under **Cloud accounts**. A connection that signs in with
+one offers yours in the field that asks for it: the last line of the list,
+**New account…**, makes one, and each account's row changes or deletes it.
 
 ## Kinds
 

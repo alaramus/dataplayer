@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import type { CloudAccountPublic } from "@/client"
 import type { FieldSpec, JsonSchema } from "@/shared/SchemaForm/jsonSchema"
 
-import { accountFields, settingsFor, withAccountChoices } from "./accounts"
+import { accountFields, accountRows, settingsFor, withAccountChoices } from "./accounts"
 
 function account(id: string, kind: CloudAccountPublic["kind"], name: string): CloudAccountPublic {
   return {
@@ -106,5 +106,29 @@ describe("settingsFor", () => {
       method: "chain",
       region: "eu",
     })
+  })
+})
+
+describe("accountRows", () => {
+  it("lists the owner's accounts of the field's kinds by name, with how each signs in", () => {
+    const rows = accountRows([account("1", "aws", "prod"), account("2", "vault", "vault")], ["aws"])
+
+    expect(rows.map((row) => row.value)).toEqual(["1"])
+    expect(rows[0]?.label).toBe("prod")
+    expect(rows[0]?.description).toBe("Access key")
+  })
+
+  it("changes and deletes an account from its row, but deletes none a connection names", () => {
+    const used = { ...account("2", "aws", "dev"), used_by: [{ id: "c1", name: "prod-db" }] }
+    const [free, named] = accountRows([account("1", "aws", "prod"), used], ["aws"])
+
+    expect(free?.actionIcon).toBeDefined()
+    expect(free?.removeDeletes).toBe(true)
+    expect(free?.removeDisable).toBe(false)
+    expect(named?.removeDisable).toBe(true)
+  })
+
+  it("offers nothing to a field that names no kind", () => {
+    expect(accountRows([account("1", "aws", "prod")], undefined)).toEqual([])
   })
 })

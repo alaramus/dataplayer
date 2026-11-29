@@ -40,6 +40,11 @@ export const ssh_keys: Messages["ssh_keys"] = {
     delete_used: "请先将其连接指向另一个密钥",
     delete_key: "删除此密钥",
   },
+  field: {
+    none: "您还没有 SSH 密钥。在这里新建或导入的密钥归您所有，可供任何连接使用：把它的公钥复制到它要打开的服务器的 authorized_keys 中。",
+    make: "新建密钥…",
+    import: "导入密钥…",
+  },
   dialog: {
     title_new: "新建 SSH 密钥",
     title_import: "导入 SSH 密钥",

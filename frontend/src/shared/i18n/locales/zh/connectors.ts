@@ -126,7 +126,6 @@ export const connectors: Messages["connectors"] = {
     keep_answers: "保留应答",
     search_index: "搜索索引 · {state}",
     cannot_keep: "此类数据源无法保留其名称",
-    ssh_keys_hint: "用于 SSH 连接登录的密钥，可在任何地方使用。在此处创建的密钥永远不会离开此服务器：请将其公钥复制到它应打开的服务器上的 authorized_keys 中。",
     consoles: "控制台",
     third_party: "允许向第三方发送数据",
     third_party_hint: "通过此连接读取的数据可能会发送到外部服务，例如 AI 模型提供商。",

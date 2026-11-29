@@ -146,8 +146,10 @@ const spokenName = computed(() =>
 .app-icon-button__compact :deep(.q-icon) {
   font-size: var(--dp-icon-sm);
 }
-.app-icon-button--danger:hover,
-.app-icon-button--danger:focus-visible,
+/* Not a refused one: red with no frame under the pointer read as a broken
+   Delete rather than as one that is off. */
+.app-icon-button--danger:not(.disabled):hover,
+.app-icon-button--danger:not(.disabled):focus-visible,
 .app-icon-button--live {
   color: var(--dp-action-danger);
 }

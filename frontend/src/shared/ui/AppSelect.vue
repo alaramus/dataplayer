@@ -35,6 +35,18 @@ export interface SelectOption {
   actionLabel?: string
   actionActive?: boolean
   /**
+   * The remove button deleting the thing itself rather than taking it out of
+   * the list: a bin, red when pointed at, as every Delete is (D186).
+   */
+  removeDeletes?: boolean
+  /** The remove button shown but refused, its label saying why. */
+  removeDisable?: boolean
+  /**
+   * The row's own buttons drawn only while it is pointed at or focused, where
+   * every row of a list has them and they would otherwise be most of it.
+   */
+  actionsOnHover?: boolean
+  /**
    * A state the choice is in, drawn after its name in the field once it is
    * chosen: the list says it in the description, and the field shows only
    * the name. The icon is a mark, not a command; the description is its
@@ -137,6 +149,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   "update:modelValue": [value: unknown]
   "optionAction": [option: SelectOption]
+  "optionRemove": [option: SelectOption]
 }>()
 
 const field = useTemplateRef<QSelect>("field")
@@ -147,6 +160,11 @@ const field = useTemplateRef<QSelect>("field")
 function act(option: SelectOption) {
   field.value?.hidePopup()
   emit("optionAction", option)
+}
+
+function removeRow(option: SelectOption) {
+  field.value?.hidePopup()
+  emit("optionRemove", option)
 }
 
 // A caller passes either plain strings or {label, value} pairs, and the four
@@ -253,13 +271,14 @@ const summary = computed(() => {
       >{{ label }}</span>
     </template>
     <template
-      v-if="labelled && options.some((option) => typeof option === 'object' && (option.group || option.description || option.icon || option.actionIcon || option.tone))"
+      v-if="labelled && options.some((option) => typeof option === 'object' && (option.group || option.description || option.icon || option.actionIcon || option.removeLabel || option.tone))"
       #option="scope"
     >
       <AppOption
         v-bind="rowItemProps(scope)"
         :option="scope.opt"
         @action="act"
+        @remove="removeRow"
       />
     </template>
     <!-- One line for several choices, where the field stands in a toolbar.

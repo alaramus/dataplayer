@@ -152,10 +152,12 @@ private half write-only.
 - **A key in use is not deleted**, and the refusal names the connections.
 - **The keys are on the Preferences page**, and the connection form offers
   them as a choice; a field is marked `x-ui-purpose: ssh-key` and the screen
-  fills the choice, so the form stays generic. Every connection window also
-  makes and imports keys in its Options — keys belong to the person, not to
-  the source — and a key just made for the connection is pointed at it where
-  the form takes one.
+  fills the choice, so the form stays generic. The field's own list also makes
+  and imports a key, copies a key's public half and deletes a key no
+  connection uses, the row's buttons showing under the pointer; with no key yet
+  the ways to make one stand in place of the list. Keys belong to the person,
+  not to the source, so nothing about them sits on a page of the window where
+  no field asks for one; a key made from the field is the one it takes.
 - **`asyncssh` stays in its adapter**: the store asks `adapters/ssh/keys.py`
   what a key is, and never parses one itself.
 

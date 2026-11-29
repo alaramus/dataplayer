@@ -5,7 +5,6 @@ export const cloud_accounts: Messages["cloud_accounts"] = {
   section: {
     title: "الحسابات السحابية",
     hint: "حسابات تحصل منها اتصالاتك على كلمات المرور والرموز: Amazon Web Services, Google Cloud, Microsoft Azure وHashiCorp Vault. يُصدر رمز لكل اتصال جديد ولا يُخزَّن أبدًا. الأسرار المكتوبة هنا تُحفظ مشفّرة ولا تُعرض مرة أخرى.",
-    form_hint: "حسابات تحصل منها اتصالاتك على كلمات المرور والرموز؛ يصلح الحساب الواحد لأي اتصال. تُحفظ أسراره مشفّرة ولا تُعرض مرة أخرى.",
     new_account: "حساب جديد",
     empty: "لا توجد حسابات سحابية بعد",
     unused: "لا يستخدمه أي اتصال",
@@ -20,6 +19,10 @@ export const cloud_accounts: Messages["cloud_accounts"] = {
     delete_failed: "تعذّر حذف الحساب",
     delete_used: "وجّه اتصالاته إلى حساب آخر أولًا",
     delete_account: "حذف هذا الحساب",
+  },
+  field: {
+    none: "ليس لديك حساب من هذا النوع بعد. الحساب الذي تنشئه هنا لك ويصلح لأي اتصال.",
+    make: "حساب جديد…",
   },
   dialog: {
     title_new: "حساب سحابي جديد",

@@ -5,8 +5,7 @@ votre nom : pour obtenir un jeton qui ouvre une base de données, ou pour lire u
 mot de passe conservé dans un coffre de secrets. Il vous appartient, comme une
 clé SSH : une connexion le nomme, et la personne avec qui vous partagez la
 connexion l’utilise sans le voir. Les comptes se trouvent dans les
-**Préférences**, sous **Comptes cloud** ; la page **Options** de la fenêtre
-d’une connexion a aussi un bouton **Nouveau compte**.
+**Préférences**, sous **Comptes cloud**. Une connexion qui s’authentifie avec un compte propose les vôtres dans le champ qui le demande : la dernière ligne de la liste, **Nouveau compte…**, en crée un, et la ligne de chaque compte le modifie ou le supprime.
 
 ## Types
 

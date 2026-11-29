@@ -62,7 +62,7 @@ Schlüssel, den er zuerst vorgezeigt hat, weil diese Anwendung ihn gestartet hat
 
 Ihre SSH-Schlüssel stehen auf der Seite **Einstellungen**, getrennt von
 Verbindungen, damit ein Schlüssel so vielen Verbindungen dient, wie Sie ihn
-verwenden lassen.
+verwenden lassen. Das Feld **Schlüssel** einer Verbindung listet sie ebenfalls: **Neuer Schlüssel…** und **Schlüssel importieren…** am Ende der Liste legen dort einen an, und wer auf die Zeile eines Schlüssels zeigt, sieht Schaltflächen, um seinen öffentlichen Schlüssel zu kopieren oder ihn zu löschen.
 
 - **Neuer Schlüssel** erstellt einen Schlüssel auf diesem Server: ED25519 oder
   RSA für Server, die ED25519 ablehnen. **Importieren** nimmt einen privaten

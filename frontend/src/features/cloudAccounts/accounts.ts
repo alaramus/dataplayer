@@ -1,6 +1,9 @@
 import type { CloudAccountPublic } from "@/client"
 import { readSchema } from "@/shared/SchemaForm/jsonSchema"
 import type { FieldSpec, JsonSchema } from "@/shared/SchemaForm/jsonSchema"
+import { t } from "@/shared/i18n"
+import { appIcons } from "@/shared/ui/icons"
+import type { SelectOption } from "@/shared/ui"
 
 /** How an account reads where one is chosen: its name and how it signs in. */
 export function accountChoiceLabel(account: Pick<CloudAccountPublic, "name" | "method_title">): string {
@@ -27,6 +30,34 @@ export function withAccountChoices(
         }
       : field
   )
+}
+
+/**
+ * The rows of a connection form's account field: the owner's accounts of the
+ * kinds it takes, each changed or deleted from its own row (D451). One that a
+ * connection names is not deleted, and its row says so rather than hiding the
+ * button.
+ */
+export function accountRows(
+  accounts: readonly CloudAccountPublic[],
+  kinds: readonly string[] | undefined
+): SelectOption[] {
+  return accounts
+    .filter((account) => kinds?.includes(account.kind) ?? false)
+    .map((account) => ({
+      value: account.id,
+      label: account.name,
+      description: account.method_title,
+      actionIcon: appIcons.edit,
+      actionLabel: t("cloud_accounts.section.edit"),
+      removeLabel:
+        account.used_by.length > 0
+          ? t("cloud_accounts.section.delete_used")
+          : t("cloud_accounts.section.delete_account"),
+      removeDeletes: true,
+      removeDisable: account.used_by.length > 0,
+      actionsOnHover: true,
+    }))
 }
 
 /**

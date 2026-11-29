@@ -129,8 +129,6 @@ export const connectors: Messages["connectors"] = {
     keep_answers: "الاحتفاظ بالإجابات",
     search_index: "فهرس البحث · {state}",
     cannot_keep: "هذا النوع من المصادر لا يمكنه الاحتفاظ بأسمائه",
-    ssh_keys_hint:
-      "المفاتيح التي تسجّل بها اتصالات SSH الدخول، وصالحة في أي مكان. المفتاح المُنشأ هنا لا يغادر هذا الخادم أبدًا: انسخ مفتاحه العام إلى authorized_keys على الخوادم التي ينبغي أن يفتحها.",
     consoles: "وحدات التحكم",
     third_party: "السماح بإرسال البيانات إلى أطراف ثالثة",
     third_party_hint:

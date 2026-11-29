@@ -128,8 +128,6 @@ export const connectors: Messages["connectors"] = {
     keep_answers: "उत्तर रखें",
     search_index: "खोज अनुक्रमणिका · {state}",
     cannot_keep: "इस प्रकार का स्रोत अपने नाम नहीं रख सकता",
-    ssh_keys_hint:
-      "वे कुंजियाँ जिनसे आपके SSH कनेक्शन साइन इन करते हैं, कहीं भी उपयोग योग्य। यहाँ बनी कुंजी इस सर्वर से कभी नहीं जाती: उसकी सार्वजनिक कुंजी उन सर्वरों के authorized_keys में कॉपी करें जिन्हें वह खोलनी चाहिए।",
     consoles: "कंसोल",
     third_party: "तृतीय पक्ष को डेटा भेजने की अनुमति दें",
     third_party_hint:

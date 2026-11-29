@@ -63,7 +63,7 @@ qu'il a présentée en premier, parce que cette application l'a démarré.
 ### Clés SSH
 
 Vos clés SSH se trouvent sur la page **Préférences**, à part des connexions, afin
-qu'une seule clé serve à autant de connexions que vous en pointez vers elle.
+qu'une seule clé serve à autant de connexions que vous en pointez vers elle. Le champ **Clé** de la connexion les liste aussi : **Nouvelle clé…** et **Importer une clé…** en fin de liste en créent une sur place, et le survol de la ligne d’une clé montre des boutons pour copier sa clé publique ou la supprimer.
 
 - **Nouvelle clé** crée une clé sur ce serveur : ED25519, ou RSA pour les serveurs
   qui refusent ED25519. **Importer** prend une clé privée que vous collez ou

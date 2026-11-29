@@ -79,7 +79,7 @@ function runsOf(runs: readonly TextRun[] | undefined, text: string): readonly Te
   </q-item>
   <q-item
     v-else
-    :class="{ 'app-option--warning': option.tone === 'warning', 'app-option--separator': option.separator }"
+    :class="{ 'app-option--warning': option.tone === 'warning', 'app-option--separator': option.separator, 'app-option--hover-actions': option.actionsOnHover }"
   >
     <q-item-section
       v-if="option.icon"
@@ -136,8 +136,10 @@ function runsOf(runs: readonly TextRun[] | undefined, text: string): readonly Te
       @mousedown.capture.prevent
     >
       <AppIconButton
-        :icon="appIcons.close"
+        :icon="option.removeDeletes ? appIcons.delete : appIcons.close"
         :tooltip="option.removeLabel"
+        :variant="option.removeDeletes ? 'danger-quiet' : undefined"
+        :disable="option.removeDisable"
         @click.stop.prevent="emit('remove', option)"
       />
     </q-item-section>
@@ -157,6 +159,9 @@ function runsOf(runs: readonly TextRun[] | undefined, text: string): readonly Te
 .app-option__action,
 .app-option__action * { cursor: pointer !important; }
 .app-option__text { min-width: 0; }
+.app-option--hover-actions .app-option__action { visibility: hidden; }
+.app-option--hover-actions:hover .app-option__action,
+.app-option--hover-actions:focus-within .app-option__action { visibility: visible; }
 /* What matched, in the colour a find in a document is marked with. */
 .app-option__hit {
   background: color-mix(in srgb, var(--dp-find) 45%, transparent);
