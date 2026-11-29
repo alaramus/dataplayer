@@ -261,4 +261,5 @@ MESSAGES: dict[str, str] = {
     "With the system's authorities choose Verify full, or paste the server's CA for Verify CA": "С центрами сертификации системы выберите «Проверять полностью» или вставьте CA сервера для «Проверять CA»",
     "Google Cloud IAM (AlloyDB)": "Google Cloud IAM (AlloyDB)",
     "AlloyDB refused the IAM sign-in; the account needs the AlloyDB Database User role, and the cluster an IAM user of this name": "AlloyDB отклонил вход через IAM: аккаунту нужна роль AlloyDB Database User, а кластеру — IAM-пользователь с этим именем",
+    "The server is not set up for this; a module or setting it needs is off": "Сервер не настроен для этого: нужный модуль или параметр выключен",
 }

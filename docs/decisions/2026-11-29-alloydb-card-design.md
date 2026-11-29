@@ -47,6 +47,11 @@ card of `postgres` (D377), not a type of its own.
 - **The server is not verified.** Google supports neither Verify CA nor Verify
   full on a direct connection; only the AlloyDB Auth Proxy or its connectors
   verify. A proxy run elsewhere is an ordinary host and port here.
+- **The columnar engine is off.** Most views AlloyDB's extensions put in
+  `public` refuse until `google_columnar_engine` is switched on, which Omni's
+  initdb cannot do within a service's 1 GB. Such a refusal reads that the
+  server is not set up for this; it used to read as an unreachable server,
+  because psycopg files SQLSTATE class 55 under OperationalError.
 - **Proven live once, by hand.** On 2026-11-29 a service account signed in
   from the application's container to AlloyDB 18.4 over a public IP. The
   tests mock Google's token endpoint; the Omni smoke test runs locally only.

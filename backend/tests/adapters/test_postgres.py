@@ -359,3 +359,23 @@ def test_a_file_source_describes_no_draft() -> None:
 
     assert not issubclass(FileAdapter, DescribesDraft)
     assert issubclass(PostgresAdapter, DescribesDraft)
+
+
+def test_a_server_that_refused_a_statement_is_not_called_unreachable() -> None:
+    """psycopg files class 55 under OperationalError; AlloyDB's columnar views
+    raise it while the engine is off, and the grid said the server was down."""
+    import psycopg
+
+    from app.adapters.postgres.session import classify
+
+    refused = psycopg.errors.ObjectNotInPrerequisiteState(
+        "google_columnar_engine module must be loaded via shared_preload_libraries"
+    )
+    unreachable = psycopg.OperationalError("connection to server at 10.0.0.1 failed: Connection refused")
+
+    assert isinstance(refused, psycopg.OperationalError)
+    assert classify(refused) == (
+        "config",
+        "The server is not set up for this; a module or setting it needs is off",
+    )
+    assert classify(unreachable)[0] == "network"

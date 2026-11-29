@@ -258,4 +258,5 @@ MESSAGES: dict[str, str] = {
     "With the system's authorities choose Verify full, or paste the server's CA for Verify CA": "مع جهات التصديق في النظام اختر «تحقق كامل»، أو الصق المرجع المصدّق للخادم من أجل «التحقق من المرجع»",
     "Google Cloud IAM (AlloyDB)": "Google Cloud IAM (AlloyDB)",
     "AlloyDB refused the IAM sign-in; the account needs the AlloyDB Database User role, and the cluster an IAM user of this name": "رفض AlloyDB تسجيل الدخول عبر IAM؛ يحتاج الحساب إلى دور AlloyDB Database User، ويحتاج العنقود إلى مستخدم IAM بهذا الاسم",
+    "The server is not set up for this; a module or setting it needs is off": "الخادم غير مهيأ لهذا؛ وحدة أو إعداد يحتاجه متوقف",
 }

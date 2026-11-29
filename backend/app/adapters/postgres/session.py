@@ -55,6 +55,9 @@ _AUTH_MARKERS = (
     "client certificate",
 )
 _CONFIG_MARKERS = ("does not exist",)
+# SQLSTATE classes that are about reaching the server rather than a statement:
+# the connection, the sign-in, a missing database, too many clients, shutdown.
+_CONNECTION_STATES = ("08", "28", "3D", "53", "57")
 # libpq's words for TLS that did not hold, each answered by what to check (D446).
 _TLS_REFUSALS = (
     (
@@ -86,6 +89,15 @@ def classify(
     # ConnectionTimeout subclasses OperationalError, so it is checked first.
     if isinstance(exc, TimeoutError | psycopg.errors.ConnectionTimeout):
         return "timeout", say("Connection timed out")
+    # psycopg files a server's refusal of a statement under OperationalError
+    # too (class 55: an extension not switched on). A server that answered
+    # with a SQLSTATE outside connection, sign-in and shutdown was reached.
+    state = exc.sqlstate if isinstance(exc, psycopg.Error) else None
+    if state is not None and state[:2] not in _CONNECTION_STATES:
+        if state[:2] == "55":
+            return "config", say("The server is not set up for this; a module or setting it needs is off")
+        ref = record_failure(logger, f"PostgreSQL: {fallback_message}", exc)
+        return "unknown", with_ref(say(fallback_message), ref)
     if isinstance(exc, psycopg.OperationalError):
         text = str(exc).lower()
         if any(marker in text for marker in _AUTH_MARKERS):

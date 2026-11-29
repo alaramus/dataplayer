@@ -261,4 +261,5 @@ MESSAGES: dict[str, str] = {
     "With the system's authorities choose Verify full, or paste the server's CA for Verify CA": "使用系统的证书颁发机构时请选择“完全验证”，或为“验证 CA”粘贴服务器的 CA",
     "Google Cloud IAM (AlloyDB)": "Google Cloud IAM（AlloyDB）",
     "AlloyDB refused the IAM sign-in; the account needs the AlloyDB Database User role, and the cluster an IAM user of this name": "AlloyDB 拒绝了 IAM 登录：账号需要 AlloyDB Database User 角色，集群需要同名的 IAM 用户",
+    "The server is not set up for this; a module or setting it needs is off": "服务器未为此配置：所需的模块或设置已关闭",
 }
