@@ -31,6 +31,9 @@ Woche aufbewahrt; Mittelwerte über fünf Minuten und über eine Stunde länger.
   Besitzer schaltet **Meldungen** ein und wählt **Wie oft**, von alle 15 Sekunden bis alle 5 Minuten.
   Jeder, mit dem die Verbindung geteilt wird, kann zeichnen, was sie meldet.
 
+Eine [Cloud-Monitoring](source-cloud-monitoring.md)-Verbindung meldet ebenso Googles
+eigene Messwerte eines Google-Cloud-Projekts, mit vier eigenen Layouts.
+
 Was ein Agent sendet, erscheint innerhalb weniger Sekunden in geöffneten Diagrammen.
 
 ## Ein Dashboard erstellen

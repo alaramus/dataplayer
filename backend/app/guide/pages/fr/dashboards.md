@@ -28,6 +28,9 @@ une semaine ; les moyennes sur cinq minutes et sur une heure le sont plus longte
   propriétaire active **Signalements** et choisit **Fréquence**, de toutes les 15 secondes à toutes les 5 minutes.
   Toute personne avec qui la connexion est partagée peut tracer ce qu'elle signale.
 
+Une connexion [Cloud Monitoring](source-cloud-monitoring.md) signale de même les
+propres mesures de Google sur un projet Google Cloud, avec quatre dispositions à elle.
+
 Ce qu'un agent envoie apparaît sur les graphiques ouverts en quelques secondes.
 
 ## Créer un tableau de bord

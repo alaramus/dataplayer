@@ -33,6 +33,9 @@ kept for longer.
   every 15 seconds to every 5 minutes. Anybody the connection is shared with
   can draw what it reports.
 
+A [Cloud Monitoring](source-cloud-monitoring.md) connection reports Google's
+own measures of a Google Cloud project the same way, with four layouts of its own.
+
 What an agent sends appears on open charts within a couple of seconds.
 
 ## Making a dashboard

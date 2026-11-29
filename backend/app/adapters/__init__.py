@@ -6,6 +6,7 @@ from app.adapters import (  # noqa: F401
     cassandra,
     clickhouse,
     cloud_logging,
+    cloud_monitoring,
     coinbase,
     docker,
     duckdb,

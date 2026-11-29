@@ -37,6 +37,7 @@ documentation.
 | DuckDB, the file it opens and how, the engine locked to the owner's storage, its catalog, values and pages, row edits, structure changes, the table designer, reports, search, export, catalog actions, copying tables, backups, its lab, a file in a file source, one made here, its console | [sources/duckdb.md](docs/architecture/sources/duckdb.md) |
 | BigQuery, its REST API and the Google Cloud account it signs in with, projects as folders and datasets as groupings, tables, views and snapshots, values, free pages by `tabledata.list`, a page's or a run's cost said before a query runs, the console's jobs and scripts, Stop, Explain, datasets, tables and columns changed from the catalog and rehearsed by a dry run, the table designer, routines and models read as DDL, the Jobs, Datasets and Locations reports, search, downloads, metrics, rows loaded in by load jobs, paid queries for convenience where a connection allows them, rows of a keyed table edited in the grid, the emulator as test stand | [sources/bigquery.md](docs/architecture/sources/bigquery.md) |
 | Cloud Logging, a project's log entries as rows, Logging's filter language built from the grid's filters, pages by tokens, the audit log of who did what | [sources/cloud-logging.md](docs/architecture/sources/cloud-logging.md) |
+| Cloud Monitoring, Google's measures of a project for dashboards, GKE, Cloud SQL, BigQuery and buckets, the readings a poll takes, its layouts, the REST session shared with Cloud Logging | [sources/cloud-monitoring.md](docs/architecture/sources/cloud-monitoring.md) |
 | ClickHouse, its HTTP interface, its catalog, values, pages, row edits, structure changes, the table designer, reports, search, export, catalog actions and console | [sources/clickhouse.md](docs/architecture/sources/clickhouse.md) |
 | ZooKeeper, the server it reaches, its znode tree, a znode's data, stat, ACL and children, making and deleting znodes, reports, metrics, search, export, its service and lab, zkCli | [sources/zookeeper.md](docs/architecture/sources/zookeeper.md) |
 | Kafka, the cluster it reaches, its topics and consumer groups, a topic's messages as rows, a group's positions and lag, sending messages, making and changing topics, moving a group's positions or deleting a group, reports, metrics, search, export, its service and lab, Kafka's tools in a terminal | [sources/kafka.md](docs/architecture/sources/kafka.md) |
@@ -163,6 +164,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/s3](docs/architecture/sources/s3.md) | D379–D382 |
 | [sources/gcs](docs/architecture/sources/gcs.md) | D493–D496 |
 | [sources/cloud-logging](docs/architecture/sources/cloud-logging.md) | D497–D499 |
+| [sources/cloud-monitoring](docs/architecture/sources/cloud-monitoring.md) | D500–D501 |
 | [sources/ftp](docs/architecture/sources/ftp.md) | D384–D386 |
 | [sources/duckdb](docs/architecture/sources/duckdb.md) | D387–D404 |
 | [sources/docker](docs/architecture/sources/docker.md) | D405–D418, D422, D423 |

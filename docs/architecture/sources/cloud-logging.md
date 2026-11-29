@@ -9,7 +9,7 @@ Decisions here: D497, D498, D499.
 ```
 backend/app/adapters/cloud_logging/
 ├── options.py   the form: account, project
-├── session.py   Logging API v2 with httpx and the account's token, refusals by status
+├── session.py   Logging API v2 on the REST session shared with Cloud Monitoring (D500)
 ├── entries.py   columns, filters said in Logging's language, rows, pages by tokens
 └── adapter.py   the reports and fetch, registered as `cloud-logging`
 ```

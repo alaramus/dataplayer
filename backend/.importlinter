@@ -1166,6 +1166,24 @@ forbidden_modules =
     app.adapters.ssh
     app.adapters.cloud.gcp
 
+# Cloud Monitoring is read over its API v3 on the shared Google REST session
+# (D500); google-auth stays in the cloud package.
+[importlinter:contract:other-drivers-stay-out-of-cloud-monitoring]
+name = the cloud_monitoring adapter imports no driver, nor google-auth
+type = forbidden
+source_modules =
+    app.adapters.cloud_monitoring
+forbidden_modules =
+    psycopg
+    asyncssh
+    docker
+    kubernetes
+    google
+    boto3
+    app.adapters.bigquery
+    app.adapters.gcs
+    app.adapters.cloud.gcp
+
 # Cloud Logging is read over its API v2 with httpx and the account's token
 # (D497); google-auth stays in the cloud package.
 [importlinter:contract:other-drivers-stay-out-of-cloud-logging]

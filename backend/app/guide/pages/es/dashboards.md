@@ -15,6 +15,8 @@ Las métricas se guardan en un almacén propio, una base de datos TimescaleDB. U
 - **Agentes**: un agente es un pequeño programa que informa de la máquina en la que se ejecuta, por ejemplo sus procesadores, su memoria y sus procesos. Escriba un **Nombre del agente** y pulse **Registrar**: la ventana muestra la clave del agente y un archivo de Docker Compose que lo inicia con esa clave en la máquina que se quiere vigilar. **Hosts** enumera lo que informan sus agentes, con el sistema, el hardware, el tiempo que lleva encendido cada uno y cuándo se oyó por última vez. **Emitir una clave nueva** invalida la clave anterior; eliminar un agente descarta desde entonces todo lo que envía.
 - **Conexiones**: una conexión PostgreSQL, MySQL o Redis puede informar de sus propios contadores. Su propietario activa **Informes** y elige **Con qué frecuencia**, de cada 15 segundos a cada 5 minutos. Cualquiera con quien se comparta la conexión puede dibujar lo que informa.
 
+Una conexión [Cloud Monitoring](source-cloud-monitoring.md) informa del mismo modo de las propias mediciones de Google sobre un proyecto de Google Cloud, con cuatro diseños propios.
+
 Lo que envía un agente aparece en los gráficos abiertos en un par de segundos.
 
 ## Crear un cuadro de mando

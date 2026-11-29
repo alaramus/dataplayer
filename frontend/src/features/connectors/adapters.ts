@@ -39,6 +39,7 @@ const ICONS: Record<string, string> = {
   kubernetes: "img:/icons/services/kubernetes.svg",
   bigquery: "img:/icons/services/bigquery.svg",
   "cloud-logging": "img:/icons/services/cloud-logging.svg",
+  "cloud-monitoring": "img:/icons/services/cloud-monitoring.svg",
   mail: "img:/icons/services/mail.svg",
   // A card of the `mail` type (D373).
   gmail: "img:/icons/services/gmail.svg",
