@@ -298,16 +298,31 @@ function dropped(field: FieldSpec, event: DragEvent) {
           :update="(value: unknown) => update(field.name, value)"
         />
         <!-- The one control with no line under it: a toggle's label is
-             already the whole statement — "Replace it if it already exists" —
-             and a model that wants to say more says it there. -->
-        <AppToggle
+             already the whole statement — "Replace it if it already exists".
+             What it does when that is not enough, its description says
+             behind an icon beside it, as a field sharing a line does. -->
+        <div
           v-else-if="field.kind === 'boolean'"
-          :data-testid="`field-${field.name}`"
-          :model-value="Boolean(modelValue[field.name])"
-          :label="field.label"
-          :disable="disable"
-          @update:model-value="update(field.name, $event)"
-        />
+          class="schema-fields__toggle"
+        >
+          <AppToggle
+            :data-testid="`field-${field.name}`"
+            :model-value="Boolean(modelValue[field.name])"
+            :label="field.label"
+            :disable="disable"
+            @update:model-value="update(field.name, $event)"
+          />
+          <q-icon
+            v-if="field.description"
+            :name="appIcons.info"
+            class="schema-fields__tip"
+            tabindex="0"
+            :aria-label="field.description"
+            :data-testid="`field-${field.name}-tip`"
+          >
+            <AppTooltip>{{ field.description }}</AppTooltip>
+          </q-icon>
+        </div>
 
         <!-- choices is optional on FieldSpec, and the untyped q-select used to
            accept undefined without a word. A select shows no example: what a
@@ -485,6 +500,11 @@ function dropped(field: FieldSpec, event: DragEvent) {
 }
 .schema-fields__picker {
   display: none;
+}
+.schema-fields__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--dp-space-1);
 }
 .schema-fields__tip {
   font-size: var(--dp-icon-sm);

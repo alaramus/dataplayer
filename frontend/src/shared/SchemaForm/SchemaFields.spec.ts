@@ -197,6 +197,28 @@ describe("SchemaFields", () => {
     const wrapper = mountFields()
 
     expect(wrapper.find("[data-testid='field-ssl'] .q-toggle__inner").exists()).toBe(true)
+    // A toggle with nothing more to say draws no icon beside it.
+    expect(wrapper.find("[data-testid='field-ssl-tip']").exists()).toBe(false)
+  })
+
+  it("puts a toggle's description behind an icon beside it", () => {
+    const wrapper = mount(SchemaFields, {
+      global: { plugins: [Quasar] },
+      props: {
+        fields: schemaToFields({
+          type: "object",
+          properties: {
+            paid: { type: "boolean", title: "Allow paid queries", description: "Each query bills at least 10 MB" },
+          },
+        }),
+        modelValue: { paid: false },
+        errors: {},
+      },
+    })
+
+    const tip = wrapper.get("[data-testid='field-paid-tip']")
+    expect(tip.attributes("aria-label")).toBe("Each query bills at least 10 MB")
+    expect(wrapper.find("[data-testid='field-paid'] .q-toggle__inner").exists()).toBe(true)
   })
 
   it("shows the error text for a field", () => {
