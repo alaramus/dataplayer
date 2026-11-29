@@ -1,6 +1,9 @@
 """A cluster measured from metrics.k8s.io, searched by name and a kind's
 table exported (D475, D476)."""
 
+import asyncio
+import time
+
 import pytest
 
 from app.adapters.export import ExportRequest
@@ -16,6 +19,7 @@ from app.adapters.kubernetes.metrics import (
     top_rows,
     usages,
 )
+from app.adapters.metrics import MetricSample
 from app.adapters.search import NodeSearchRequest, SearchBounds
 from tests.adapters import kubernetes_stand as stand
 
@@ -63,12 +67,22 @@ async def adapter() -> KubernetesAdapter:
     return KubernetesAdapter(stand.admin_options())
 
 
+def _measures_web(samples: list[MetricSample]) -> bool:
+    return any(one.metric == "pod" and one.label.startswith(f"{stand.NAMESPACE}/web-") for one in samples)
+
+
 async def test_the_stand_is_measured(adapter: KubernetesAdapter) -> None:
+    # A test before this one restarts `web`, and metrics-server lists a new pod
+    # only after its second scrape, well after the pod is ready.
+    deadline = time.monotonic() + 120
     samples = await adapter.metric_samples()
+    while not _measures_web(samples) and time.monotonic() < deadline:
+        await asyncio.sleep(3)
+        samples = await adapter.metric_samples()
     if not samples:
         pytest.skip("metrics-server on the k3s stand has nothing to serve yet")
     assert {one.label for one in samples if one.metric == "node"} == {"k3s"}
-    assert any(one.metric == "pod" and one.label.startswith(f"{stand.NAMESPACE}/web-") for one in samples)
+    assert _measures_web(samples)
     top = await adapter.fetch(FetchRequest(node_id="cluster/top", limit=100))
     assert top.rows[0][:3] == ["Node", None, "k3s"]
 
