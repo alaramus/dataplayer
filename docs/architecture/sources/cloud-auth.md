@@ -416,7 +416,8 @@ Known deviations:
   from the application's container to Cloud SQL for PostgreSQL 16 and MySQL
   8.0 over public IPs with this server among the authorised networks, Verify
   CA on each instance's server CA; without the role both were refused with
-  the sentence above. The tests mock Google's endpoints with `responses` and
+  the sentence above. Checked every ten minutes for seventy, both kept
+  signing in after the first token's hour had run out. The tests mock Google's endpoints with `responses` and
   fake the refusals; no instance is reached by CI. Impersonation, Secret
   Manager, private IP and the Auth Proxy were not tried live.
 
