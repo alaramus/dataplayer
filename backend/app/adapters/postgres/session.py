@@ -57,6 +57,10 @@ _AUTH_MARKERS = (
 _CONFIG_MARKERS = ("does not exist",)
 # libpq's words for TLS that did not hold, each answered by what to check (D446).
 _TLS_REFUSALS = (
+    (
+        "sslrootcert=system",
+        N_("With the system's authorities choose Verify full, or paste the server's CA for Verify CA"),
+    ),
     ("does not support ssl", N_("The server does not offer TLS, which this connection requires")),
     ("certificate verify failed", N_("The server's certificate could not be verified")),
     ("does not match host name", N_("The server's certificate is for another name")),
@@ -512,6 +516,8 @@ class PostgresSession:
             )
         except Exception as exc:
             error_kind, message = classify(exc)
+            if error_kind == "auth" and self._options.auth_refusal is not None:
+                message = say(self._options.auth_refusal)
             return ConnectionCheckResult(
                 ok=False, message=message, error_kind=error_kind
             )

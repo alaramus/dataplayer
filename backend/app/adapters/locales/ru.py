@@ -257,4 +257,6 @@ MESSAGES: dict[str, str] = {
     "Say where it leads": "Сообщать, куда ведёт",
     "Google denied listing clusters; the account needs a Kubernetes Engine role": "Google отказал в списке кластеров: аккаунту нужна роль Kubernetes Engine",
     "This account names no project to look in": "Этот аккаунт не называет проект, в котором искать",
+    "Cloud SQL refused the IAM sign-in; the account needs the Cloud SQL Instance User role, and the instance an IAM user of this name": "Cloud SQL отклонил вход через IAM: аккаунту нужна роль Cloud SQL Instance User, а экземпляру — IAM-пользователь с этим именем",
+    "With the system's authorities choose Verify full, or paste the server's CA for Verify CA": "С центрами сертификации системы выберите «Проверять полностью» или вставьте CA сервера для «Проверять CA»",
 }

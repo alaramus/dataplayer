@@ -357,6 +357,9 @@ def ssl_context(settings: TlsSettings, server_name: str | None = None) -> ssl.SS
     """
     if not settings.enabled:
         return None
+    # Not `ssl.create_default_context`: since Python 3.13 it sets
+    # VERIFY_X509_STRICT, which refuses Cloud SQL's per-instance server CA for
+    # its missing Authority Key Identifier (D455).
     context = _NamedContext(ssl.PROTOCOL_TLS_CLIENT)
     context.server_name = server_name
     if settings.verifies:

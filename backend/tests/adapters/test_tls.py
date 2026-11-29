@@ -33,6 +33,7 @@ from app.adapters.tls import (
     TlsFiles,
     TlsOptions,
     TlsOptionsWithFallback,
+    TlsSettings,
     name_not_verifiable,
     program_paths,
     ssl_context,
@@ -388,3 +389,29 @@ def test_zkcli_refuses_what_it_cannot_do() -> None:
     with pytest.raises(AdapterError):
         tls_flags(TlsOptions(tls_mode="required").tls())
     assert "hostnameVerification=true" in tls_flags(TlsOptions(tls_mode="verify_full").tls())
+
+
+def test_a_context_does_not_refuse_a_ca_without_an_authority_key_identifier() -> None:
+    # Python 3.13's default context is strict X.509, and Cloud SQL's
+    # per-instance server CA has no Authority Key Identifier.
+    settings = TlsSettings(mode="verify_ca", ca=None, client_certificate=None, client_key=None)
+
+    context = ssl_context(settings)
+
+    assert context is not None
+    assert not context.verify_flags & ssl.VERIFY_X509_STRICT
+
+
+def test_libpq_refusing_verify_ca_on_the_system_store_is_said_plainly() -> None:
+    import psycopg
+
+    from app.adapters.postgres.session import classify
+
+    refused = psycopg.OperationalError(
+        'connection is bad: weak sslmode "verify-ca" may not be used with sslrootcert=system (use "verify-full")'
+    )
+
+    assert classify(refused) == (
+        "config",
+        "With the system's authorities choose Verify full, or paste the server's CA for Verify CA",
+    )

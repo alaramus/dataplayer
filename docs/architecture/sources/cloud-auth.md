@@ -377,8 +377,19 @@ by the account (a key file or this server's credentials, acting as another
 service account when one is named) and good for an hour; the user is the IAM
 principal as the instance names it — a service account's email without
 `.gserviceaccount.com` for PostgreSQL, its name before the `@` for MySQL.
-MySQL sends it with the cleartext plugin, so only over Verify CA or Verify
-full; PostgreSQL refuses it without TLS.
+A full email typed in is cut to that form, since PostgreSQL would cut it at
+63 bytes into a user the instance has not got. MySQL sends it with the
+cleartext plugin, so only over Verify CA or Verify full; PostgreSQL refuses
+it without TLS.
+
+A refused sign-in is answered with what Cloud SQL needs — the Cloud SQL
+Instance User role and an IAM user of that name on the instance — because
+MySQL says "access denied" for either. PostgreSQL's Verify CA with the system's
+authorities is refused by libpq itself (`sslrootcert=system` needs
+`verify-full`) and is said so rather than as an unreachable server. TLS
+contexts are not `ssl.create_default_context`: Python 3.13 made it strict
+X.509, which refuses Cloud SQL's per-instance server CA for its missing
+Authority Key Identifier.
 
 The address is the instance's own (public or private IP, the instance's
 server CA pasted on the TLS page, Verify CA, since the certificate names the
@@ -401,10 +412,13 @@ Known deviations:
 - **No ephemeral client certificate.** An instance that requires trusted
   client certificates takes one downloaded from the console in the TLS block;
   the Connector's per-hour certificate is not made here.
-- **Proven only against mocked endpoints.** Google's token, impersonation
-  and Secret Manager endpoints answer through `responses` in the test
-  process, with a key file signing its assertion for real; no Cloud SQL
-  instance was reached.
+- **Proven live once, by hand.** On 2026-11-29 a service account signed in
+  from the application's container to Cloud SQL for PostgreSQL 16 and MySQL
+  8.0 over public IPs with this server among the authorised networks, Verify
+  CA on each instance's server CA; without the role both were refused with
+  the sentence above. The tests mock Google's endpoints with `responses` and
+  fake the refusals; no instance is reached by CI. Impersonation, Secret
+  Manager, private IP and the Auth Proxy were not tried live.
 
 Spec: [More ways to sign in to a connection](../../decisions/2026-11-22-connection-auth-design.md)
 

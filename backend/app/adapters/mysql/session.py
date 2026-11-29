@@ -645,6 +645,8 @@ class MysqlSession:
             )
         except Exception as exc:
             error_kind, message = classify(exc)
+            if error_kind == "auth" and self._options.auth_refusal is not None:
+                message = say(self._options.auth_refusal)
             return ConnectionCheckResult(ok=False, message=message, error_kind=error_kind)
         profile = read_profile(str(version), str(comment or ""))
         if not profile.supported:

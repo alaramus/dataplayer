@@ -664,8 +664,10 @@ async function check() {
     }
   } catch (error) {
     const serverErrors = fieldErrorsFrom(error)
-    if (serverErrors) applyServerErrors(serverErrors)
-    else toast.error(messageOf(error, t("connectors.window.unreachable")))
+    if (serverErrors) {
+      const unplaced = applyServerErrors(serverErrors)
+      if (unplaced.length > 0) toast.error(unplaced.join(" "))
+    } else toast.error(messageOf(error, t("connectors.window.unreachable")))
   }
 }
 
@@ -715,8 +717,10 @@ async function apply(): Promise<boolean> {
     return true
   } catch (error) {
     const serverErrors = fieldErrorsFrom(error)
-    if (serverErrors) applyServerErrors(serverErrors)
-    else toast.error(messageOf(error, t("connectors.window.unreachable")))
+    if (serverErrors) {
+      const unplaced = applyServerErrors(serverErrors)
+      if (unplaced.length > 0) toast.error(unplaced.join(" "))
+    } else toast.error(messageOf(error, t("connectors.window.unreachable")))
     return false
   }
 }

@@ -23,13 +23,14 @@ worded by the route that hands the schema out (D226).
 """
 
 from collections.abc import Mapping
-from typing import Annotated, Any, Literal, Self
+from typing import Annotated, Any, ClassVar, Literal, Self
 
-from pydantic import ConfigDict, Field, SecretStr, model_validator
+from pydantic import ConfigDict, Field, SecretStr, field_validator, model_validator
 
 from app.adapters.cloud import CloudAccess
 from app.adapters.cloud.signin import (
     AZURE_DATABASE_SCOPE,
+    CLOUDSQL_REFUSAL,
     SignIn,
     aws_account_field,
     azure_account_field,
@@ -94,6 +95,10 @@ class _PostgresBase(TlsOptionsWithFallback):
     )
     # The SSH connection this server is reached through, if any (D282).
     ssh_tunnel: str = ssh_tunnel_field()
+
+    # The sentence a refused sign-in is answered with, where the server's own
+    # "authentication failed" leaves out what to fix.
+    auth_refusal: ClassVar[str | None] = None
 
 
 class PostgresUserPassword(_PostgresBase):
@@ -164,6 +169,15 @@ class PostgresGcpIam(_PostgresBase):
         json_schema_extra=layout(),
     )
     account: str = gcp_account_field()
+
+    auth_refusal: ClassVar[str | None] = CLOUDSQL_REFUSAL
+
+    @field_validator("user")
+    @classmethod
+    def _instance_name(cls, value: str) -> str:
+        # A service account's full email is what people paste, and PostgreSQL
+        # cuts it at 63 bytes into a user the instance does not have (D455).
+        return value.strip().removesuffix(".gserviceaccount.com")
 
     @model_validator(mode="after")
     def _encrypted(self) -> Self:

@@ -12,11 +12,12 @@ says where the catalog opens rather than what it is confined to.
 from collections.abc import Mapping
 from typing import Annotated, Any, ClassVar, Literal, Self
 
-from pydantic import ConfigDict, Field, SecretStr, model_validator
+from pydantic import ConfigDict, Field, SecretStr, field_validator, model_validator
 
 from app.adapters.cloud import CloudAccess
 from app.adapters.cloud.signin import (
     AZURE_DATABASE_SCOPE,
+    CLOUDSQL_REFUSAL,
     SignIn,
     aws_account_field,
     azure_account_field,
@@ -78,6 +79,10 @@ class _MysqlBase(TlsOptionsWithFallback):
     )
     # The SSH connection this server is reached through, if any (D282).
     ssh_tunnel: str = ssh_tunnel_field()
+
+    # The sentence a refused sign-in is answered with, where the server's own
+    # "authentication failed" leaves out what to fix.
+    auth_refusal: ClassVar[str | None] = None
 
 
 class MysqlUserPassword(_MysqlBase):
@@ -154,6 +159,13 @@ class MysqlGcpIam(_MysqlBase):
     account: str = gcp_account_field()
 
     cleartext: ClassVar[bool] = True
+    auth_refusal: ClassVar[str | None] = CLOUDSQL_REFUSAL
+
+    @field_validator("user")
+    @classmethod
+    def _instance_name(cls, value: str) -> str:
+        # Cloud SQL for MySQL names an IAM user by what comes before the @ (D455).
+        return value.strip().partition("@")[0]
 
     @model_validator(mode="after")
     def _verified(self) -> Self:

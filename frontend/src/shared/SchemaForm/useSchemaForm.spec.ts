@@ -55,13 +55,17 @@ describe("useSchemaForm", () => {
     expect(form.errors.value.host).toBe("Host is unreachable")
   })
 
-  it("ignores server errors that do not point at a field", () => {
+  it("returns server errors that do not point at a field on the form", () => {
     const form = useSchemaForm()
     form.reset(schemaToFields(SCHEMA))
 
-    form.applyServerErrors([{ loc: ["body"], msg: "Invalid body", type: "value_error" }])
+    const unplaced = form.applyServerErrors([
+      { loc: ["body"], msg: "Invalid body", type: "value_error" },
+      { loc: ["body", "options", "gcp_iam"], msg: "Choose Verify CA", type: "value_error" },
+    ])
 
     expect(form.errors.value).toEqual({})
+    expect(unplaced).toEqual(["Invalid body", "Choose Verify CA"])
   })
 
   it("applies supplied initial values on top of the defaults", () => {

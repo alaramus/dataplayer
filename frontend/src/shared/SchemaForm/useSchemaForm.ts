@@ -43,17 +43,22 @@ export function useSchemaForm() {
     return false
   }
 
-  function applyServerErrors(detail: ServerError[]) {
+  /** Puts each error under its field and returns the messages no field on
+   * the form owns: a rule over several fields ends its path with the
+   * variant's tag (`["body", "options", "gcp_iam"]`), and is otherwise lost. */
+  function applyServerErrors(detail: ServerError[]): string[] {
     const collected: Record<string, string> = {}
+    const unplaced: string[] = []
     for (const error of detail) {
-      // The path looks like ["body", "options", "<field>"]; anything shorter
-      // does not address a field.
       const name = error.loc.at(-1)
-      if (typeof name === "string" && error.loc.length > 2) {
+      if (typeof name === "string" && error.loc.length > 2 && name in values.value) {
         collected[name] = error.msg
+      } else {
+        unplaced.push(error.msg)
       }
     }
     errors.value = collected
+    return unplaced
   }
 
   return { values, errors, reset, validate, applyServerErrors }

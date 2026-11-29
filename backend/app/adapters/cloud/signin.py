@@ -172,6 +172,14 @@ async def rds_sign_in(
     return SignIn(user=user, password=secret.value)
 
 
+# What a refused Cloud SQL IAM sign-in is answered with: MySQL says only
+# "access denied" for a missing role and a missing user alike.
+CLOUDSQL_REFUSAL = N_(
+    "Cloud SQL refused the IAM sign-in; the account needs the Cloud SQL Instance User "
+    "role, and the instance an IAM user of this name"
+)
+
+
 async def cloudsql_sign_in(cloud: CloudAccess | None, account: str, user: str) -> SignIn:
     """Cloud SQL's IAM database sign-in: the account's access token is the
     password, the user the IAM principal as the instance names it (D455)."""

@@ -224,3 +224,37 @@ async def test_mysql_sends_the_token_in_the_clear_and_only_over_verified_tls() -
     assert credentials["auth_plugin"] == "mysql_clear_password" and credentials["password"] == "ya29.sql"
     with pytest.raises(ValueError, match="in the clear"):
         MysqlGcpIam(host="h", database="d", user="u", account=ACCOUNT, tls_mode="preferred")
+
+
+def test_a_full_service_account_email_becomes_the_name_the_instance_knows() -> None:
+    # PostgreSQL cuts a name at 63 bytes; the full email of a real service
+    # account went past it and signed in as a user the instance had not got.
+    postgres = PostgresGcpIam(host="h", database="d", user=f" {EMAIL} ", account=ACCOUNT)
+    mysql = MysqlGcpIam(host="h", database="d", user=EMAIL, account=ACCOUNT, tls_mode="verify_ca")
+
+    assert postgres.user == "reader@orders-prod.iam"
+    assert mysql.user == "reader"
+
+
+async def test_a_refused_iam_sign_in_says_what_cloud_sql_needs(monkeypatch: pytest.MonkeyPatch) -> None:
+    import psycopg
+    import pymysql
+
+    async def postgres_refused() -> Any:
+        raise psycopg.OperationalError(
+            'FATAL:  Cloud SQL IAM service account authentication failed for user "reader@orders-prod.iam"'
+        )
+
+    async def mysql_refused() -> Any:
+        raise pymysql.err.OperationalError(1045, "Access denied for user 'reader'@'10.0.0.1' (using password: YES)")
+
+    postgres = PostgresSession(PostgresGcpIam(host="h", database="d", user="u", account=ACCOUNT), cloud=_Cloud())
+    mysql = MysqlSession(
+        MysqlGcpIam(host="h", database="d", user="u", account=ACCOUNT, tls_mode="verify_ca"), cloud=_Cloud()
+    )
+    monkeypatch.setattr(postgres, "_connect_directly", postgres_refused)
+    monkeypatch.setattr(mysql, "_direct", mysql_refused)
+
+    for result in (await postgres.check(), await mysql.check()):
+        assert result.error_kind == "auth"
+        assert "Cloud SQL Instance User" in result.message
