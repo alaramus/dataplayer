@@ -119,6 +119,9 @@ export const catalog: Messages["catalog"] = {
     rows_failed: "无法将该数据源作为行读取",
   },
   action_dialog: {
+    copy_made: "复制",
+    made_copied: "已复制",
+    made_not_copied: "浏览器不允许页面复制；请选中文本后复制",
     preview_failed: "无法读取此操作会产生的效果",
     delete_question: "确定要删除 {name} 吗？",
     choose_file: "请先选择一个文件",

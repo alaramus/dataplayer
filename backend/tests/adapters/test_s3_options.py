@@ -230,7 +230,7 @@ def test_every_card_is_one_form_filled_in_and_starts_nothing() -> None:
         "backblaze-b2",
         "wasabi",
         "digitalocean-spaces",
-        "gcs",
+        "gcs-hmac",
         "yandex-object-storage",
         "vk-cloud",
         "selectel",

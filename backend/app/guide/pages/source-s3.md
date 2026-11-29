@@ -46,7 +46,7 @@ the region too; `s3://reports/2026` fills the bucket and folder. The bucket
 and folder are not repeated in the URL, and the keys are never part of it.
 
 The catalog of types shows a card for each provider: Amazon S3, MinIO, RustFS,
-Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Google Cloud Storage,
+Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Google Cloud Storage (HMAC),
 Yandex Object Storage, VK Cloud, Selectel and Hetzner Object Storage. Every
 card is this same form: it fills in what the provider always names the same and
 says where to find the rest. None of them starts a server.

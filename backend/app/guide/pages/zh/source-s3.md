@@ -41,7 +41,7 @@ Amazon S3，或任何兼容其 API 的存储。你可以浏览存储桶和文件
 存储桶和文件夹不会在 URL 中重复，密钥也永远不在其中。
 
 类型目录为每个提供商显示一张卡片：Amazon S3、MinIO、RustFS、Cloudflare R2、Backblaze B2、
-Wasabi、DigitalOcean Spaces、Google Cloud Storage、Yandex Object Storage、VK Cloud、
+Wasabi、DigitalOcean Spaces、Google Cloud Storage（HMAC）、Yandex Object Storage、VK Cloud、
 Selectel 和 Hetzner Object Storage。每张卡片都是同一个表单：它填入提供商始终相同的
 内容，并说明其余内容在哪里找到。它们都不会启动服务器。
 

@@ -35,7 +35,7 @@ Amazon S3, या उसका API समझने वाला कोई भी
 
 **URL** दिखाता है कि स्टोर कहाँ है: उसका एंडपॉइंट, या क्षेत्र में Amazon S3 का पता। उसमें चिपकाया गया पता एंडपॉइंट भरता है, और Amazon S3 URL क्षेत्र भी; `s3://reports/2026` बकेट और फ़ोल्डर भरता है। बकेट और फ़ोल्डर URL में दोहराए नहीं जाते, और कुंजियाँ कभी इसका हिस्सा नहीं होतीं।
 
-प्रकारों का कैटलॉग हर प्रदाता के लिए एक कार्ड दिखाता है: Amazon S3, MinIO, RustFS, Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Google Cloud Storage, Yandex Object Storage, VK Cloud, Selectel और Hetzner Object Storage। हर कार्ड यही एक फ़ॉर्म है: वह भरता है जो प्रदाता हमेशा एक जैसा रखता है और बताता है कि बाकी कहाँ मिलेगा। कोई भी कार्ड सर्वर शुरू नहीं करता।
+प्रकारों का कैटलॉग हर प्रदाता के लिए एक कार्ड दिखाता है: Amazon S3, MinIO, RustFS, Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Google Cloud Storage (HMAC), Yandex Object Storage, VK Cloud, Selectel और Hetzner Object Storage। हर कार्ड यही एक फ़ॉर्म है: वह भरता है जो प्रदाता हमेशा एक जैसा रखता है और बताता है कि बाकी कहाँ मिलेगा। कोई भी कार्ड सर्वर शुरू नहीं करता।
 
 ## कैटलॉग और ऑब्जेक्ट
 

@@ -120,6 +120,9 @@ export const catalog: Messages["catalog"] = {
     rows_failed: "Cette source n'a pas pu être lue comme lignes",
   },
   action_dialog: {
+    copy_made: "Copier",
+    made_copied: "Copié",
+    made_not_copied: "Le navigateur n’a pas laissé la page copier ; sélectionnez le texte et copiez-le",
     preview_failed: "Ce que ceci ferait n'a pas pu être lu",
     delete_question: "Voulez-vous vraiment supprimer {name} ?",
     choose_file: "Choisissez d'abord un fichier",

@@ -54,6 +54,7 @@ documentation.
 | A source action too long for a request: its plan, review and outcomes | [sources/operations.md](docs/architecture/sources/operations.md) |
 | A source made of files, the storage it brings, the explorer over it, the limit on a person's storage | [sources/explorer.md](docs/architecture/sources/explorer.md) |
 | Amazon S3 and stores that speak its API, a bucket and its keys as folders and files, keys left out of a listing, the client and its failures, conditional and multipart writes, rename as copy and delete, making and removing buckets, the form, addresses, the cards per provider, the test server | [sources/s3.md](docs/architecture/sources/s3.md) |
+| Google Cloud Storage on its JSON API, a Google Cloud account's token, writes under generations, storage classes, old versions as entries, signed links | [sources/gcs.md](docs/architecture/sources/gcs.md) |
 | An FTP or FTPS server, its pool of connections, MLSD and LIST, names not in UTF-8, reading at an offset, writes under a temporary name, copies through here, explicit and implicit TLS, the form and its address, the test server | [sources/ftp.md](docs/architecture/sources/ftp.md) |
 | A Docker daemon on another machine through an SSH connection, the Engine API client shared with services, its containers, images, volumes and networks, a container's logs and processes, the System reports, who refused, starting, stopping, removing and pruning, pull and commit as jobs, a terminal inside a container, live logs and levels, metrics, search, a database's container opened as a connection, a daemon on TCP with TLS, the overview of a container, image, volume or network | [sources/docker.md](docs/architecture/sources/docker.md) |
 | Kubernetes, one type for every cluster and a managed one as a way in, a kubeconfig read as data and what it may not hold, a token or a client certificate, the catalog built from discovery, a kind as the cluster's own table, an object's overview, YAML, events, pods and logs, a Secret kept back, a refusal said by what was asked, menus filtered by RBAC, scaling, restarting, cordoning, suspending, deleting rehearsed, YAML edited and applied, draining a node, a terminal in a pod, live logs, a port of the cluster as a tunnel and a database in it opened as a connection, metrics and the Top report, search, export, a GKE cluster reached with a Google Cloud account and its GKE report | [sources/kubernetes.md](docs/architecture/sources/kubernetes.md) |
@@ -159,6 +160,7 @@ file; `D247–D262` is every number between, all in that file.
 | [mcp](docs/architecture/mcp.md) | D357, D358, D360, D361 |
 | [sources/mail](docs/architecture/sources/mail.md) | D366–D376 |
 | [sources/s3](docs/architecture/sources/s3.md) | D379–D382 |
+| [sources/gcs](docs/architecture/sources/gcs.md) | D493–D496 |
 | [sources/ftp](docs/architecture/sources/ftp.md) | D384–D386 |
 | [sources/duckdb](docs/architecture/sources/duckdb.md) | D387–D404 |
 | [sources/docker](docs/architecture/sources/docker.md) | D405–D418, D422, D423 |

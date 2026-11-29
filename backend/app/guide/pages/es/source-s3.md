@@ -49,7 +49,7 @@ forman parte de ella.
 
 El catálogo de tipos muestra una tarjeta por proveedor: Amazon S3, MinIO,
 RustFS, Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Google Cloud
-Storage, Yandex Object Storage, VK Cloud, Selectel y Hetzner Object Storage.
+Storage (HMAC), Yandex Object Storage, VK Cloud, Selectel y Hetzner Object Storage.
 Cada tarjeta es este mismo formulario: rellena lo que el proveedor siempre
 nombra igual y dice dónde encontrar el resto. Ninguna inicia un servidor.
 

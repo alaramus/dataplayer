@@ -98,6 +98,7 @@ export const summary: Messages["summary"] = {
     created: "创建时间",
     opened: "打开时间",
     permissions: "权限",
+    storage_class: "存储类别",
     opens_as: "打开方式",
     encoding: "编码",
     lines: "行数",
@@ -142,6 +143,12 @@ export const summary: Messages["summary"] = {
     materialization_hypertable: "物化超表",
     materialized_only: "仅物化",
     timescale_metadata: "TimescaleDB 元数据",
+  },
+  storage_classes: {
+    STANDARD: "Standard",
+    NEARLINE: "Nearline",
+    COLDLINE: "Coldline",
+    ARCHIVE: "Archive",
   },
   values: {
     permission_read: "读",

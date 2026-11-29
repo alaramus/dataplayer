@@ -285,3 +285,19 @@ def test_alloydb_s_token_is_asked_for_alloydb_s_scope(key_file: str, google_api:
 
     assert token.value == "ya29.own"
     assert _scope_asked(google_api) == ALLOYDB_LOGIN
+
+
+def test_a_key_file_signs_a_payload_and_says_whose_signature_it_is(key_file: str) -> None:
+    """For a signed link (D496); checked against the key's public half."""
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import padding
+
+    from app.adapters.cloud.requests import GoogleSignature, GoogleSignerIdentity
+
+    identity = GcpIssuer().issue(_account(key_file), GoogleSignerIdentity())
+    signed = GcpIssuer().issue(_account(key_file), GoogleSignature(b"payload"))
+
+    private = serialization.load_pem_private_key(json.loads(key_file)["private_key"].encode(), None)
+    private.public_key().verify(bytes.fromhex(signed.value), b"payload", padding.PKCS1v15(), hashes.SHA256())  # type: ignore[union-attr, call-arg]  # an RSA key
+    assert identity.value == EMAIL
+    assert signed.expires_at is not None and signed.expires_at <= time.time()

@@ -30,6 +30,9 @@ backend/app/adapters/
 ├── s3/
 │   ├── storage.py      S3Storage: a bucket's keys as files and folders (s3.md)
 │   └── adapter.py      S3Adapter(Explorer)
+├── gcs/
+│   ├── storage.py      GcsStorage: Google Cloud Storage on its JSON API (gcs.md)
+│   └── adapter.py      GcsAdapter(Explorer) with classes, versions and links
 └── ftp/
     ├── storage.py      FtpStorage: a server's files over FTP or FTPS (ftp.md)
     └── adapter.py      FtpAdapter(Explorer) without ConnectFolder

@@ -240,13 +240,13 @@ def _text(value: object) -> str:
             note_link="https://docs.digitalocean.com/products/spaces/how-to/manage-access/",
         ),
         CatalogFace(
-            key="gcs",
-            title=N_("Google Cloud Storage"),
+            key="gcs-hmac",
+            title=N_("Google Cloud Storage (HMAC)"),
             options={"endpoint": "https://storage.googleapis.com", "region": "auto"},
             note=N_(
                 "Through its S3-compatible API, with HMAC keys made under "
-                "Settings, Interoperability. Service account sign-in is not "
-                "supported."
+                "Settings, Interoperability. To sign in with a Google Cloud "
+                "account, use the Google Cloud Storage type."
             ),
             note_link="https://cloud.google.com/storage/docs/authentication/hmackeys",
         ),

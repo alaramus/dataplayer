@@ -262,4 +262,5 @@ MESSAGES: dict[str, str] = {
     "Google Cloud IAM (AlloyDB)": "Google Cloud IAM (AlloyDB)",
     "AlloyDB refused the IAM sign-in; the account needs the AlloyDB Database User role, and the cluster an IAM user of this name": "AlloyDB ने IAM साइन-इन अस्वीकार किया; खाते को AlloyDB Database User भूमिका चाहिए, और क्लस्टर को इसी नाम का IAM उपयोगकर्ता",
     "The server is not set up for this; a module or setting it needs is off": "सर्वर इसके लिए तैयार नहीं है; इसके लिए ज़रूरी मॉड्यूल या सेटिंग बंद है",
+    "This account cannot sign links; use a key file or act as a service account": "यह खाता लिंक पर हस्ताक्षर नहीं कर सकता; कुंजी फ़ाइल उपयोग करें या सेवा खाते के रूप में काम करें",
 }

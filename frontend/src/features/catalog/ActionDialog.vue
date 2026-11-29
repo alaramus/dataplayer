@@ -49,6 +49,7 @@ import {
   useConfirm,
   useToast,
 } from "@/shared/ui"
+import { copyText } from "@/shared/clipboard"
 import { saveNativeDownload } from "@/shared/download"
 import { WindowDialog } from "@/shared/windows"
 
@@ -89,6 +90,12 @@ const { values, errors, reset, applyServerErrors } = useSchemaForm()
  */
 const files = ref<File[]>([])
 const failure = ref("")
+/**
+ * Text the action made to be copied, such as a signed link (D496). Shown in
+ * the dialog rather than put on the clipboard at once: the answer arrives
+ * after the click, when a browser may no longer let a page write there.
+ */
+const made = ref<string | null>(null)
 const conflict = ref(false)
 const visibleFields = computed(
   () => props.command?.fields.filter((field) => field.kind !== "hidden") ?? []
@@ -358,7 +365,19 @@ watch(
 onBeforeUnmount(forgetPreview)
 
 function close() {
+  made.value = null
   emit("update:command", null)
+}
+
+async function copyMade() {
+  if (made.value === null) return
+  try {
+    // A secret: a signed link reads a file without signing in (D460).
+    await copyText(made.value, { secret: true })
+    toast.success(t("catalog.action_dialog.made_copied"))
+  } catch {
+    toast.error(t("catalog.action_dialog.made_not_copied"))
+  }
 }
 
 /**
@@ -463,6 +482,11 @@ async function submit() {
     // has just been moved away from where it was picked up.
     if (needsClipboard(command) && unfinished.length === 0) forgetClipboard()
     emit("done", outcome)
+    const text = outcome.done.find((one) => one.copy_text)?.copy_text
+    if (text) {
+      made.value = text
+      return
+    }
     close()
   } catch (cause) {
     // One request was sent, so its refusal arrives as an exception rather
@@ -872,6 +896,14 @@ async function runReviewed(value: {
         {{ failure }}
       </AppBanner>
 
+      <div
+        v-if="made !== null"
+        class="action-dialog__made"
+        data-testid="action-made"
+      >
+        {{ made }}
+      </div>
+
       <AppFileInput
         v-if="command.takesFile"
         :model-value="files"
@@ -967,41 +999,64 @@ async function runReviewed(value: {
     </AppForm>
 
     <template #actions>
-      <AppButton
-        variant="quiet"
-        :label="runAction.isPending.value ? t('catalog.common.hide') : t('catalog.common.cancel')"
-        @click="close"
-      />
-      <AppButton
-        v-if="conflict"
-        variant="secondary"
-        :label="t('catalog.action_dialog.keep_both')"
-        data-testid="action-keep-both"
-        @click="retryConflict('rename')"
-      />
-      <AppButton
-        v-if="conflict"
-        variant="danger"
-        :label="t('catalog.action_dialog.replace')"
-        data-testid="action-replace"
-        @click="retryConflict('replace')"
-      />
-      <!-- A preview that says the source would refuse turns the button off:
+      <template v-if="made !== null">
+        <AppButton
+          variant="quiet"
+          :label="t('catalog.common.close')"
+          @click="close"
+        />
+        <AppButton
+          variant="primary"
+          :label="t('catalog.action_dialog.copy_made')"
+          data-testid="action-copy-made"
+          @click="copyMade"
+        />
+      </template>
+      <template v-else>
+        <AppButton
+          variant="quiet"
+          :label="runAction.isPending.value ? t('catalog.common.hide') : t('catalog.common.cancel')"
+          @click="close"
+        />
+        <AppButton
+          v-if="conflict"
+          variant="secondary"
+          :label="t('catalog.action_dialog.keep_both')"
+          data-testid="action-keep-both"
+          @click="retryConflict('rename')"
+        />
+        <AppButton
+          v-if="conflict"
+          variant="danger"
+          :label="t('catalog.action_dialog.replace')"
+          data-testid="action-replace"
+          @click="retryConflict('replace')"
+        />
+        <!-- A preview that says the source would refuse turns the button off:
            the answer to "what would happen" was "nothing, and here is why". -->
-      <AppButton
-        v-else
-        :variant="command.destructive ? 'danger' : 'primary'"
-        :label="command.label"
-        :loading="runAction.isPending.value || downloadAction.isPending.value || startJob.isPending.value"
-        :disable="preview?.blocked === true || reviewMissing"
-        data-testid="action-submit"
-        @click="submit"
-      />
+        <AppButton
+          v-else
+          :variant="command.destructive ? 'danger' : 'primary'"
+          :label="command.label"
+          :loading="runAction.isPending.value || downloadAction.isPending.value || startJob.isPending.value"
+          :disable="preview?.blocked === true || reviewMissing"
+          data-testid="action-submit"
+          @click="submit"
+        />
+      </template>
     </template>
   </WindowDialog>
 </template>
 
 <style scoped>
+.action-dialog__made {
+  padding: var(--dp-space-2);
+  border: 1px solid var(--dp-border);
+  border-radius: var(--dp-radius-control);
+  font-family: var(--dp-font-mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 .action-dialog__waiting {
   margin: 0;
   color: var(--dp-text-muted);

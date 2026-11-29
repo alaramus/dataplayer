@@ -438,6 +438,8 @@ class NodeSummary(BaseModel):
     created_at: datetime | None = None
     # The POSIX spelling, as `ls` writes it.
     permissions: str | None = None
+    # An object store's class, as it spells it: STANDARD, NEARLINE (D494).
+    storage_class: str | None = None
     contents: NodeContents | None = None
     notice: str | None = None
     related_views: list[RelatedView] = Field(default_factory=list, max_length=16)

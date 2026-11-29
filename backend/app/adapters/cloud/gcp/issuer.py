@@ -8,6 +8,7 @@ from the exception's class and the HTTP status, never from Google's text.
 
 import base64
 import json
+import time
 from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
@@ -15,7 +16,7 @@ from typing import Any
 import google.auth
 import requests
 from google.auth import impersonated_credentials
-from google.auth.credentials import Credentials
+from google.auth.credentials import Credentials, Signing
 from google.auth.exceptions import DefaultCredentialsError, RefreshError, TransportError
 from google.auth.transport.requests import AuthorizedSession, Request
 from google.oauth2 import service_account
@@ -27,6 +28,8 @@ from app.adapters.cloud.requests import (
     AlloyDbToken,
     CloudSqlToken,
     GoogleAccessToken,
+    GoogleSignature,
+    GoogleSignerIdentity,
     StoredSecret,
 )
 from app.adapters.cloud.stored import read_secret
@@ -61,6 +64,12 @@ class GcpIssuer:
                 return replace(issued, project=_own_project(settings))
             if isinstance(request, StoredSecret):
                 return _stored(settings, request)
+            if isinstance(request, GoogleSignerIdentity):
+                return IssuedSecret(value=_signer(settings).signer_email, expires_at=None)
+            if isinstance(request, GoogleSignature):
+                signature = _signer(settings).sign_bytes(request.payload)
+                # Spent at once: an expiry of now keeps it out of the cache.
+                return IssuedSecret(value=signature.hex(), expires_at=time.time())
         except (RefreshError, DefaultCredentialsError, TransportError, requests.RequestException) as failure:
             raise _reduced(failure) from None
         raise AdapterError("config", say("An account of Google Cloud cannot be asked for this"))
@@ -132,6 +141,19 @@ def _credentials(settings: GcpSettings, scope: str) -> Credentials:
         target_scopes=[scope],
         lifetime=IMPERSONATED_SECONDS,
     )
+
+
+def _signer(settings: GcpSettings) -> Signing:
+    """The account's credentials as a signer: a key file's own key, or IAM
+    `signBlob` as the account it acts as; this server's own credentials only
+    where they can sign."""
+    credentials = _credentials(settings, CLOUD_PLATFORM)
+    if not isinstance(credentials, Signing):
+        raise AdapterError(
+            "config",
+            say("This account cannot sign links; use a key file or act as a service account"),
+        )
+    return credentials
 
 
 def _project(settings: GcpSettings) -> str:

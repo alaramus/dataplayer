@@ -118,6 +118,9 @@ export const catalog: Messages["catalog"] = {
     rows_failed: "Не удалось прочитать источник как строки",
   },
   action_dialog: {
+    copy_made: "Копировать",
+    made_copied: "Скопировано",
+    made_not_copied: "Браузер не дал странице скопировать; выделите текст и скопируйте его",
     preview_failed: "Не удалось узнать, что это сделает",
     delete_question: "Удалить {name}?",
     choose_file: "Сначала выберите файл",

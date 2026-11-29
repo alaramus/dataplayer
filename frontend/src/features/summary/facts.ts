@@ -71,6 +71,9 @@ function nodeFacts(summary: NodeSummary): Fact[] {
   if (summary.permissions !== null && summary.permissions !== undefined) {
     facts.push({ label: t("summary.facts.permissions"), value: summary.permissions })
   }
+  if (summary.storage_class !== null && summary.storage_class !== undefined) {
+    facts.push({ label: t("summary.facts.storage_class"), value: storageClassName(summary.storage_class) })
+  }
   // A folder is walked into rather than opened, so it is not asked what it
   // opens as; anything else says so even when the answer is nothing.
   if (!isFolderKind(summary.kind)) {
@@ -81,6 +84,19 @@ function nodeFacts(summary: NodeSummary): Fact[] {
     })
   }
   return facts
+}
+
+const STORAGE_CLASSES: Record<string, MessageKey> = {
+  STANDARD: "summary.storage_classes.STANDARD",
+  NEARLINE: "summary.storage_classes.NEARLINE",
+  COLDLINE: "summary.storage_classes.COLDLINE",
+  ARCHIVE: "summary.storage_classes.ARCHIVE",
+}
+
+/** An object store's class by its name; an older one as the store spells it (D494). */
+function storageClassName(value: string): string {
+  const key = STORAGE_CLASSES[value]
+  return key === undefined ? value : t(key)
 }
 
 function addMoment(facts: Fact[], label: string, moment: string | null | undefined) {

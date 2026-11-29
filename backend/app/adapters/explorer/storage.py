@@ -102,6 +102,8 @@ class Entry:
     accessed_at: datetime | None = None
     created_at: datetime | None = None
     permissions: str | None = None
+    # An object store's class of storage, as it spells it (D494).
+    storage_class: str | None = None
 
     @property
     def name(self) -> str:

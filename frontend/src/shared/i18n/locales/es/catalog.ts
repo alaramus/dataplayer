@@ -119,6 +119,9 @@ export const catalog: Messages["catalog"] = {
     rows_failed: "No se pudo leer esa fuente como filas",
   },
   action_dialog: {
+    copy_made: "Copiar",
+    made_copied: "Copiado",
+    made_not_copied: "El navegador no dejó copiar a la página; seleccione el texto y cópielo",
     preview_failed: "No se pudo leer qué haría esto",
     delete_question: "¿Seguro que quieres eliminar {name}?",
     choose_file: "Elige un archivo primero",

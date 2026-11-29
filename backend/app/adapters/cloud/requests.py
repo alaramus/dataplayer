@@ -68,6 +68,21 @@ class AlloyDbToken(SecretRequest):
 
 
 @dataclass(frozen=True)
+class GoogleSignerIdentity(SecretRequest):
+    """The address a Google account signs as: a key file's service account, or
+    the one it acts as (D496). Its `value` is the address."""
+
+
+@dataclass(frozen=True)
+class GoogleSignature(SecretRequest):
+    """A payload signed with the account's key, or by IAM `signBlob` for an
+    account that acts as another (D496). Its `value` is the signature in hex,
+    never kept: each payload is signed once."""
+
+    payload: bytes
+
+
+@dataclass(frozen=True)
 class GoogleAccessToken(SecretRequest):
     """A Google OAuth 2 access token of scope `cloud-platform`, valid an hour:
     what `gke-gcloud-auth-plugin` hands kubectl for a GKE cluster (D477)."""

@@ -97,3 +97,59 @@ def test_a_changed_version_is_found_by_asking_first(
     with pytest.raises(VersionChanged):
         _publish(made, tmp_path, b"mine", replace=True, expected=read_as)
     assert store.objects["notes.txt"][0] == b"meanwhile"
+
+
+class _SilentStore(_OldStore):
+    """Google Cloud Storage's S3 API: a conditional PUT is answered 200 and
+    the condition is not applied."""
+
+    def put_object(self, *, Bucket: str, Key: str, Body: bytes, **conditions: str) -> Any:
+        self.objects[Key] = (Body, f'"{len(self.objects)}-{len(Body)}"')
+        return {}
+
+    def create_bucket(self, **arguments: Any) -> Any:
+        self.made = arguments
+        return {}
+
+
+def test_google_s_endpoint_is_asked_first_because_it_ignores_conditions(tmp_path: Path) -> None:
+    made = S3Storage(
+        S3AccessKey.model_validate(
+            {
+                "endpoint": "https://storage.googleapis.com",
+                "region": "auto",
+                "access_key_id": "key",
+                "secret_access_key": "secret",
+                "bucket": "data",
+            }
+        )
+    )
+    store = _SilentStore()
+    made._client = store  # type: ignore[assignment]  # a stand-in for Google's S3 API
+
+    _publish(made, tmp_path, b"one", replace=False, expected=None)
+    with pytest.raises(FileExistsError):
+        _publish(made, tmp_path, b"two", replace=False, expected=None)
+    with pytest.raises(VersionChanged):
+        _publish(made, tmp_path, b"three", replace=True, expected='"stale"')
+    assert store.objects["notes.txt"][0] == b"one"
+
+
+def test_a_bucket_made_in_region_auto_names_no_location() -> None:
+    """Google refuses `auto` as a LocationConstraint."""
+    made = S3Storage(
+        S3AccessKey.model_validate(
+            {
+                "endpoint": "https://storage.googleapis.com",
+                "region": "auto",
+                "access_key_id": "key",
+                "secret_access_key": "secret",
+            }
+        )
+    )
+    store = _SilentStore()
+    made._client = store  # type: ignore[assignment]  # a stand-in for Google's S3 API
+
+    made._make_bucket("new-bucket")
+
+    assert store.made == {"Bucket": "new-bucket"}

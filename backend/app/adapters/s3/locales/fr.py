@@ -64,4 +64,6 @@ MESSAGES: dict[str, str] = {
     "Sign in with an account's keys, made in the Object Storage section.": "Connectez-vous avec les clés d'un compte, créées dans la section Object Storage.",
     "The endpoint and region are the pool's, shown in the bucket's settings, such as https://s3.ru-1.storage.selcloud.ru and ru-1. Sign in with a service user's S3 keys.": "Le point d'accès et la région sont ceux du pool, affichés dans les paramètres du bucket, par exemple https://s3.ru-1.storage.selcloud.ru et ru-1. Connexion par les clés S3 d'un utilisateur de service.",
     "The endpoint is the location's, such as https://fsn1.your-objectstorage.com, and the region is the location. Make S3 credentials in the project's Security section.": "Le point d'accès est celui de l'emplacement, par exemple https://fsn1.your-objectstorage.com, et la région est l'emplacement. Créez des identifiants S3 dans la section Security du projet.",
+    "Google Cloud Storage (HMAC)": "Google Cloud Storage (HMAC)",
+    "Through its S3-compatible API, with HMAC keys made under Settings, Interoperability. To sign in with a Google Cloud account, use the Google Cloud Storage type.": "Par son API compatible S3, avec des clés HMAC créées sous Settings, Interoperability. Pour se connecter avec un compte Google Cloud, utilisez le type Google Cloud Storage.",
 }

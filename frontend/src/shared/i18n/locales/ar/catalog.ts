@@ -119,6 +119,9 @@ export const catalog: Messages["catalog"] = {
     rows_failed: "تعذّرت قراءة ذلك المصدر كصفوف",
   },
   action_dialog: {
+    copy_made: "نسخ",
+    made_copied: "تم النسخ",
+    made_not_copied: "لم يسمح المتصفح للصفحة بالنسخ؛ حدّد النص وانسخه",
     preview_failed: "تعذّرت قراءة ما سيفعله هذا",
     delete_question: "هل تريد حذف {name} بالتأكيد؟",
     choose_file: "اختر ملفًا أولًا",

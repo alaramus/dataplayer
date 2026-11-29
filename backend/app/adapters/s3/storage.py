@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any, BinaryIO, TypeVar
+from urllib.parse import urlsplit
 
 from botocore.exceptions import BotoCoreError, ClientError
 
@@ -61,6 +62,13 @@ MAX_OBJECTS = 10_000
 DELETE_BATCH = 1000
 # CopyObject's own ceiling; above it a copy is made of parts.
 LARGEST_SINGLE_COPY = 5 * 1024 * 1024 * 1024
+# Google Cloud Storage's S3 API answers a PUT with If-None-Match or If-Match
+# as though they were not there: the name is taken and the version replaced
+# with a 200. Its writes are asked about first instead (D380).
+_IGNORES_CONDITIONS = ("storage.googleapis.com",)
+# A region name some stores take for "wherever": sent as a bucket's location
+# Google answers InvalidLocationConstraint, so none is sent.
+_ANY_REGION = "auto"
 
 
 class S3Storage(PathPlaces):
@@ -71,6 +79,8 @@ class S3Storage(PathPlaces):
         self._client = client_for(options, keys)
         # Whose copies these are: the store, the key and where it stands.
         self._owner = f"s3:{identity_of(options)}"
+        host = urlsplit(options.endpoint).hostname or ""
+        self._conditions = host.lower() not in _IGNORES_CONDITIONS
 
     # --- where a node is ---------------------------------------------------------
 
@@ -537,6 +547,8 @@ class S3Storage(PathPlaces):
         elif expected_version is not None:
             conditions = {"IfMatch": expected_version}
         try:
+            if conditions and not self._conditions:
+                raise _ConditionsUnsupported
             upload.finish(conditions)
         except _PreconditionFailed:
             if replace:
@@ -564,6 +576,8 @@ class S3Storage(PathPlaces):
         bucket, key = self._object(place)
         upload = Upload(self._asked, bucket, f"{key}/")
         try:
+            if claim and not self._conditions:
+                raise _ConditionsUnsupported
             upload.finish({"IfNoneMatch": "*"} if claim else {})
         except _PreconditionFailed:
             raise FileExistsError(place.key) from None
@@ -662,7 +676,7 @@ class S3Storage(PathPlaces):
             )
         region = self._options.region_name
         arguments: dict[str, Any] = {"Bucket": name}
-        if region != DEFAULT_REGION:
+        if region not in (DEFAULT_REGION, _ANY_REGION):
             arguments["CreateBucketConfiguration"] = {"LocationConstraint": region}
         try:
             self._client.create_bucket(**arguments)

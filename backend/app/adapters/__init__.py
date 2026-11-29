@@ -10,6 +10,7 @@ from app.adapters import (  # noqa: F401
     duckdb,
     file,
     ftp,
+    gcs,
     kafka,
     kubernetes,
     mail,

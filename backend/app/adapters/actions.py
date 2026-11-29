@@ -71,6 +71,10 @@ class ActionResult(BaseModel):
     # Nodes of a selection left as they were, each with its reason: a set is
     # carried out as far as it goes and says what it could not do.
     refused: list[NodeRefusal] = Field(default_factory=list)
+    # Text the action made for the person to copy, shown with a Copy button
+    # and kept out of the copy history (D460): a signed link reads a file
+    # without signing in (D496).
+    copy_text: str | None = None
 
 
 class ActionDownloadMetadata(BaseModel):

@@ -307,6 +307,10 @@ export type ActionResult = {
    * Refused
    */
   refused?: Array<NodeRefusal>
+  /**
+   * Copy Text
+   */
+  copy_text?: string | null
 }
 
 /**
@@ -10624,6 +10628,10 @@ export type NodeSummary = {
    * Permissions
    */
   permissions?: string | null
+  /**
+   * Storage Class
+   */
+  storage_class?: string | null
   /**
    * Contents
    */

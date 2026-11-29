@@ -1166,6 +1166,26 @@ forbidden_modules =
     app.adapters.ssh
     app.adapters.cloud.gcp
 
+# Google Cloud Storage is spoken to over its JSON API with httpx and the
+# account's token (D493): no client library, and google-auth stays in the
+# cloud package.
+[importlinter:contract:other-drivers-stay-out-of-gcs]
+name = the gcs adapter imports no other source's driver or package, nor google-auth
+type = forbidden
+source_modules =
+    app.adapters.gcs
+forbidden_modules =
+    psycopg
+    asyncssh
+    docker
+    kubernetes
+    google
+    boto3
+    botocore
+    app.adapters.s3
+    app.adapters.bigquery
+    app.adapters.cloud.gcp
+
 # BigQuery is spoken to over its REST API with the application's own HTTP
 # client and the account's token (D480): no client library, and google-auth
 # stays in the cloud package.

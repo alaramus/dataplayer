@@ -119,6 +119,9 @@ export const catalog: Messages["catalog"] = {
     rows_failed: "वह स्रोत पंक्तियों के रूप में पढ़ा नहीं जा सका",
   },
   action_dialog: {
+    copy_made: "कॉपी करें",
+    made_copied: "कॉपी हो गया",
+    made_not_copied: "ब्राउज़र ने पेज को कॉपी नहीं करने दिया; टेक्स्ट चुनकर कॉपी करें",
     preview_failed: "यह क्या करेगा यह पढ़ा नहीं जा सका",
     delete_question: "क्या आप वाकई {name} हटाना चाहते हैं?",
     choose_file: "पहले एक फ़ाइल चुनें",

@@ -98,6 +98,7 @@ export const summary: Messages["summary"] = {
     created: "Créé",
     opened: "Ouvert",
     permissions: "Autorisations",
+    storage_class: "Classe de stockage",
     opens_as: "S'ouvre comme",
     encoding: "Encodage",
     lines: "Lignes",
@@ -142,6 +143,12 @@ export const summary: Messages["summary"] = {
     materialization_hypertable: "Hypertable de matérialisation",
     materialized_only: "Matérialisé uniquement",
     timescale_metadata: "Métadonnées TimescaleDB",
+  },
+  storage_classes: {
+    STANDARD: "Standard",
+    NEARLINE: "Nearline",
+    COLDLINE: "Coldline",
+    ARCHIVE: "Archive",
   },
   values: {
     permission_read: "lecture",

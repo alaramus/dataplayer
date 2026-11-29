@@ -117,6 +117,9 @@ export const catalog = {
     rows_failed: "Could not read that source as rows",
   },
   action_dialog: {
+    copy_made: "Copy",
+    made_copied: "Copied",
+    made_not_copied: "The browser did not let the page copy; select the text and copy it",
     preview_failed: "Could not read what this would do",
     delete_question: "Are you sure you want to delete {name}?",
     choose_file: "Choose a file first",

@@ -96,6 +96,7 @@ export const summary = {
     created: "Created",
     opened: "Opened",
     permissions: "Permissions",
+    storage_class: "Storage class",
     opens_as: "Opens as",
     encoding: "Encoding",
     lines: "Lines",
@@ -140,6 +141,12 @@ export const summary = {
     materialization_hypertable: "Materialization hypertable",
     materialized_only: "Materialized only",
     timescale_metadata: "TimescaleDB metadata",
+  },
+  storage_classes: {
+    STANDARD: "Standard",
+    NEARLINE: "Nearline",
+    COLDLINE: "Coldline",
+    ARCHIVE: "Archive",
   },
   values: {
     permission_read: "read",

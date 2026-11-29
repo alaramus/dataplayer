@@ -112,6 +112,7 @@ def _file(storage: Storage, entry: Entry, node_id: str) -> NodeSummary:
         accessed_at=entry.accessed_at,
         created_at=entry.created_at,
         permissions=entry.permissions,
+        storage_class=entry.storage_class,
         contents=contents,
         notice=notice,
     )
@@ -130,6 +131,7 @@ def _directory(storage: Storage, entry: Entry, node_id: str) -> NodeSummary:
         accessed_at=entry.accessed_at,
         created_at=entry.created_at,
         permissions=entry.permissions,
+        storage_class=entry.storage_class,
         contents=_directory_contents(storage, entry),
     )
 

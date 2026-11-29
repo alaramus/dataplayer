@@ -98,6 +98,7 @@ export const summary: Messages["summary"] = {
     created: "बनाया गया",
     opened: "खोला गया",
     permissions: "अनुमतियाँ",
+    storage_class: "स्टोरेज क्लास",
     opens_as: "इस रूप में खुलता है",
     encoding: "एन्कोडिंग",
     lines: "पंक्तियाँ",
@@ -142,6 +143,12 @@ export const summary: Messages["summary"] = {
     materialization_hypertable: "मटीरियलाइज़ेशन हाइपरटेबल",
     materialized_only: "केवल मटीरियलाइज़्ड",
     timescale_metadata: "TimescaleDB मेटाडेटा",
+  },
+  storage_classes: {
+    STANDARD: "Standard",
+    NEARLINE: "Nearline",
+    COLDLINE: "Coldline",
+    ARCHIVE: "Archive",
   },
   values: {
     permission_read: "पढ़ना",

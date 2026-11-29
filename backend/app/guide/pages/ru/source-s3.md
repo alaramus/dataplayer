@@ -47,7 +47,7 @@ Amazon S3 — ещё и регион; `s3://reports/2026` заполняет б�
 
 В каталоге типов у каждого провайдера своя карточка: Amazon S3, MinIO,
 RustFS, Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Google Cloud
-Storage, Yandex Object Storage, VK Cloud, Selectel и Hetzner Object Storage.
+Storage (HMAC), Yandex Object Storage, VK Cloud, Selectel и Hetzner Object Storage.
 Любая карточка — это та же форма: она заполняет то, что у провайдера всегда
 одинаково, и подсказывает, где взять остальное. Ни одна не запускает сервер.
 
