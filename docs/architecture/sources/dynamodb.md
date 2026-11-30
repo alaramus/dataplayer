@@ -5,7 +5,7 @@ DynamoDB Local at its own address. A table states its key and nothing else, so
 its columns are found from its items. Tried on DynamoDB Local 3.1.0 and on
 moto; no real account has been used yet.
 
-Decisions here: D511, D512, D513, D514, D515, D516, D517.
+Decisions here: D511, D512, D513, D514, D515, D516, D517, D518.
 
 ```
 backend/app/adapters/
@@ -24,6 +24,8 @@ backend/app/adapters/
     ├── reports.py         the Region section: tables, capacity, indexes, limits
     ├── actions.py         tables, global indexes and TTL, previewed as requests
     ├── search.py          names searched, every item of a read exported
+    ├── metrics.py         items and size per table, capacity from CloudWatch
+    ├── samples.py         the lab of a DynamoDB Local started here
     ├── catalog.py, relation.py, content.py
     └── adapter.py         the facade, registered as `dynamodb`
 ```
@@ -199,5 +201,32 @@ reports by their title; attributes are not searched, since each table's
 would be a sample that bills (D517). An export walks a read to its end, Query
 or Scan as the page would, with no depth ceiling: it bills like the page. A
 column of an export is any attribute; an item without it gives an empty cell.
+
+Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
+
+## D518. Metrics and DynamoDB Local started here
+
+A poll reads each table's items and size from `DescribeTable` (50 tables at
+most) and the region's count of tables. With an AWS account it also asks
+CloudWatch's `GetMetricData` for the last minute's consumed read and write
+capacity and throttled requests of each table, as CloudWatch Metrics'
+DynamoDB layout reads them (D508), per second; CloudWatch refusing leaves the
+table readings standing. One layout, *DynamoDB tables*.
+
+A service template starts `amazon/dynamodb-local:3.1.0` with `-sharedDb
+-inMemory`; it checks no key, so it has no credential, and its port is
+published on the loopback only (D86). Its connection is the *DynamoDB Local*
+way in at the service's `host:port`, read as plain HTTP. The lab is two
+tables made by the adapter's own calls: `lab_orders` (customer and time, a
+global index on status, a local one on the total, items of every type) and
+`lab_events` (an id, items expiring by TTL).
+
+Known deviations:
+
+- **The service keeps nothing.** The image's user cannot write a mounted
+  volume, so the tables live in memory and a restart empties them.
+- **No backup and no copy.** DynamoDB's backups and exports to S3 are AWS's
+  own and need a real account; copying tables between connections is not
+  offered.
 
 Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)

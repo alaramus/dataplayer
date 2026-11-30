@@ -2,8 +2,8 @@
 
 Die Tabellen einer AWS-Region oder von DynamoDB Local auf Ihrem eigenen
 Rechner. Elemente werden als Zeilen gelesen, ihre Spalten aus den Elementen
-selbst ermittelt. Wie Verbindungen allgemein funktionieren, steht auf der
-Seite [Verbindungen](connections.md).
+selbst ermittelt, und über ihren Schlüssel geändert. Wie Verbindungen
+allgemein funktionieren, steht auf der Seite [Verbindungen](connections.md).
 
 ## Was Sie sehen können
 
@@ -13,6 +13,17 @@ Seite [Verbindungen](connections.md).
 - Schlüssel, globale und lokale Indizes, TTL und Kapazitätsmodus einer Tabelle
 - Die Definition einer Tabelle, wie DescribeTable sie liefert
 - Berichte zu Tabellen, Kapazität, Indizes und den Limits des Kontos
+- PartiQL-Anweisungen und ihre Ergebnisse in der Konsole
+- Alle Elemente eines Lesevorgangs, als Datei heruntergeladen
+- Elemente, Größe und verbrauchte Kapazität jeder Tabelle im Dashboard
+
+## Was Sie ändern können
+
+- Elemente: Attribute bearbeiten, Blöcke einfügen, hinzufügen und löschen
+- Tabellen: mit Schlüssel und Kapazitätsmodus anlegen, löschen
+- Globale Indizes: anlegen und löschen
+- TTL: für ein Attribut einschalten oder ausschalten
+- Alles, was PartiQL ändern kann, in der Konsole
 
 ## Verbinden
 
@@ -20,12 +31,17 @@ Die Seite **Verbindung** des Fensters bietet zwei Wege an:
 
 - **AWS-Konto**: eines Ihrer [Cloud-Konten](cloud-accounts.md) und eine
   **Region**, leer für die des Kontos. Zum Lesen braucht es
-  AmazonDynamoDBReadOnlyAccess;
+  AmazonDynamoDBReadOnlyAccess, zum Ändern AmazonDynamoDBFullAccess und für
+  die Kapazität im Dashboard CloudWatchReadOnlyAccess;
 - **DynamoDB Local**: sein **Endpoint**, etwa `http://localhost:8000`, eine
   **Region** und ein **Zugriffsschlüssel**. Ein Konto ist nicht nötig. Ohne
   `-sharedDb` hält DynamoDB Local die Tabellen jedes Schlüssels und jeder
   Region getrennt; nehmen Sie also den Schlüssel, mit dem die Tabellen
   angelegt wurden.
+
+Die Seite [Dienste](services.md) startet ein eigenes DynamoDB Local mit einem
+Labor aus zwei Tabellen, `lab_orders` und `lab_events`. Seine Tabellen liegen
+im Speicher und sind weg, wenn es stoppt.
 
 ## Elemente als Zeilen
 
@@ -46,9 +62,49 @@ Die Seite **Verbindung** des Fensters bietet zwei Wege an:
   liest und für jedes gelesene Element zahlt, passend oder nicht. Der Hinweis
   unter dem Raster sagt, wie viele Elemente er las und wie viel Kapazität er
   verbrauchte.
-- Seiten reichen bis zu 10.000 Elemente tief.
+- Seiten reichen bis zu 10.000 Elemente tief. Ein Download liest bis zum Ende
+  und kostet wie die Seite.
+
+## Elemente ändern
+
+- Eine Zelle ist ein Attribut eines Elements. Was Sie eingeben, wird im Typ
+  der Spalte gespeichert: eine Zahl als Zahl, eine Menge, Liste oder Map als
+  JSON in der Form, die die Zelle zeigt. Eine Mixed-Spalte nimmt die Eingabe
+  als String.
+- Eine geleerte Zelle entfernt das Attribut. Der Schlüssel lässt sich nicht
+  ändern: Ein Element wird durch ihn benannt.
+- Ein Element, das jemand seit dem Lesen der Seite geändert hat, wird nicht
+  überschrieben: Sie erfahren es, und die Seite wird neu gelesen.
+- Ein neues Element braucht seinen ganzen Schlüssel und ersetzt nie ein
+  Element mit demselben Schlüssel. Ein eingefügter Block neuer Elemente kommt
+  ganz hinein oder gar nicht.
+- Eine Liste oder Map, die eine Menge oder Bytes enthält, lässt sich nicht in
+  der Zelle bearbeiten: Ändern Sie sie mit PartiQL.
+
+## Tabellen und Indizes
+
+- **Neue Tabelle** ganz oben fragt nach Namen, Partitionsschlüssel, einem
+  optionalen Sortierschlüssel, deren Typen und dem Kapazitätsmodus. Die
+  Vorschau zeigt die Anfrage, die gesendet wird.
+- **Neuer globaler Index** und **Globalen Index löschen** stehen im Menü einer
+  Tabelle. AWS baut einen Index nach der Antwort auf; der Bericht **Indizes**
+  zeigt, wann er aktiv ist.
+- **Lebensdauer (TTL)** schaltet TTL für ein Number-Attribut mit Sekunden seit
+  1970 ein oder aus.
+- **Löschen** verlangt den Namen der Tabelle und wird verweigert, solange der
+  Löschschutz an ist.
+
+## PartiQL
+
+- Die Konsole führt SELECT, INSERT, UPDATE und DELETE nacheinander aus. Eine
+  Anweisung, die etwas ändert, läuft allein: DynamoDB behält sie sofort und
+  hat keine Transaktion, um sie rückgängig zu machen.
+- Werte stehen in der Anweisung; `?`-Parameter werden nicht angenommen.
+- Eine Anweisung, die DynamoDB ablehnt, wird mit DynamoDBs eigenen Worten
+  erklärt.
 
 ## Was DynamoDB hier noch nicht hat
 
-- Elemente ändern, Tabellen und Indizes anlegen, PartiQL, Suche, Export und
-  Metriken kommen in späteren Versionen.
+- Tabellen kopieren, Sicherungen und Exporte nach S3, PartiQL-Transaktionen.
+- Kapazität, Streams oder Löschschutz ändern: Das geschieht in AWS.
+- Nichts hier wurde bisher mit einem echten AWS-Konto ausprobiert.

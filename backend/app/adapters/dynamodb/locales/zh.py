@@ -91,4 +91,10 @@ MESSAGES: dict[str, str] = {
     '{table} already has an index named "{name}"': '{table} 已有名为“{name}”的索引',
     '{table} has no global index named "{name}"': '{table} 没有名为“{name}”的全局索引',
     'A search starts at the top or among the reports': '搜索从顶层或报告中开始',
+    'Table size': '表大小',
+    'Tables {orders} and {events}, with their items': '表 {orders} 和 {events} 及其项目',
+    'Throttled requests per second': '每秒被限流的请求',
+    "Amazon's DynamoDB Local, started on this machine, with a lab of two tables to read. Its tables live in memory and go when it stops.": '在本机启动的 Amazon DynamoDB Local，附带两张可读取的实验表。其表保存在内存中，停止后即消失。',
+    'DynamoDB keeps a change the moment it is made and cannot undo it, so a change cannot share a run with other statements; run it on its own': 'DynamoDB 在更改完成时立即保存且无法撤销，因此更改不能与其他语句一起运行；请单独运行',
+    'Items and size of each table; with an AWS account, read and write capacity consumed and requests throttled, from CloudWatch.': '每张表的项目数和大小；使用 AWS 账户时，还有来自 CloudWatch 的已用读写容量和被限流的请求。',
 }

@@ -34,7 +34,7 @@ file holds which decision.
 | [coinbase.md](coinbase.md) | change how Coinbase Exchange is reached and its requests counted, what its catalog shows of its spot products, how its feeds are read as rows, read on by a link and watched live, or its reports, metrics and search |
 | [okx.md](okx.md) | change how OKX is reached and each path's limit counted, what its catalog shows of spot, linear and inverse contracts, how its feeds are read as rows, or its reports, metrics and search |
 | [kafka.md](kafka.md) | change how a Kafka cluster is reached, what its catalog shows of topics and consumer groups, or how a topic's messages and a group's positions are read, messages sent, topics and groups changed, its reports, metrics, search and export, its service and lab, or its console |
-| [dynamodb.md](dynamodb.md) | change how DynamoDB is signed in to or reached locally, how a table's columns are found from its items, how values cross as text, when a page is a Query or a Scan and what it cost, or how items are changed by their key |
+| [dynamodb.md](dynamodb.md) | change how DynamoDB is signed in to or reached locally, how a table's columns are found from its items, how values cross as text, when a page is a Query or a Scan and what it cost, how items are changed by their key, its tables and indexes, PartiQL console, reports, search, export, metrics or lab |
 | [mongodb.md](mongodb.md) | change how a MongoDB server is reached, what its catalog shows, how a collection becomes columns, or how its documents are read and changed, its fields and indexes, its reports, search or catalog actions, or how its collections are copied, backed up and measured |
 | [mail.md](mail.md) | change how a mailbox is reached over IMAP and SMTP, what its Mail tab shows, how a letter is read, written, answered, forwarded and deleted, who may open it, or where an attachment is kept |
 | [ssh.md](ssh.md) | change how an SSH connection signs in, what server key it trusts, what its System reports show, or where SSH keys and passphrases are kept |
@@ -289,7 +289,11 @@ whose columns are the key, the index keys and the attributes a sample of
 items holds, every typed value as text (D512), read by Query when a filter
 fixes a partition key and by Scan otherwise, every name and value a
 placeholder, pages walked by LastEvaluatedKey and each page's read capacity
-said (D513). Four reports in a Region section.
+said (D513). Items changed, added and deleted by their key, only while they
+are the item read (D514); tables, global indexes and TTL by actions
+previewed as their requests (D515); a PartiQL console (D516); four reports in
+a Region section, names searched, every item of a read exported (D517); each
+table measured, and DynamoDB Local started here with a lab (D518).
 
 **ZooKeeper** — one server through kazoo, a session per operation in the
 thread pool, under an optional root path (D297): the znode tree expanded in
@@ -446,7 +450,9 @@ backend/app/adapters/
 │                       sample), values.py (typed values as text),
 │                       expressions.py (placeholders only), fetch.py (Query
 │                       or Scan, the cost), rows.py + update.py (an item by
-│                       its key and digest), reports.py (Region), catalog.py,
+│                       its key and digest), query.py (PartiQL), actions.py,
+│                       reports.py (Region), search.py (+ export),
+│                       metrics.py, samples.py (the lab), catalog.py,
 │                       relation.py, content.py, adapter.py
 ├── mongodb/            session.py (pymongo's client, its errors, addresses),
 │                       values.py (BSON as text, fields from documents),

@@ -91,4 +91,10 @@ MESSAGES: dict[str, str] = {
     '{table} already has an index named "{name}"': '{table} ya tiene un índice llamado «{name}»',
     '{table} has no global index named "{name}"': '{table} no tiene un índice global llamado «{name}»',
     'A search starts at the top or among the reports': 'Una búsqueda empieza arriba o entre los informes',
+    'Table size': 'Tamaño de la tabla',
+    'Tables {orders} and {events}, with their items': 'Las tablas {orders} y {events}, con sus elementos',
+    'Throttled requests per second': 'Solicitudes limitadas por segundo',
+    "Amazon's DynamoDB Local, started on this machine, with a lab of two tables to read. Its tables live in memory and go when it stops.": 'DynamoDB Local de Amazon, iniciado en esta máquina, con un laboratorio de dos tablas para leer. Sus tablas viven en memoria y se pierden al detenerlo.',
+    'DynamoDB keeps a change the moment it is made and cannot undo it, so a change cannot share a run with other statements; run it on its own': 'DynamoDB guarda un cambio en cuanto se hace y no puede deshacerlo, así que no puede compartir una ejecución con otras sentencias; ejecútelo solo',
+    'Items and size of each table; with an AWS account, read and write capacity consumed and requests throttled, from CloudWatch.': 'Elementos y tamaño de cada tabla; con una cuenta de AWS, capacidad de lectura y escritura consumida y solicitudes limitadas, desde CloudWatch.',
 }

@@ -91,4 +91,10 @@ MESSAGES: dict[str, str] = {
     '{table} already has an index named "{name}"': 'لدى {table} فهرس باسم "{name}" بالفعل',
     '{table} has no global index named "{name}"': 'ليس لدى {table} فهرس عام باسم "{name}"',
     'A search starts at the top or among the reports': 'يبدأ البحث من الأعلى أو بين التقارير',
+    'Table size': 'حجم الجدول',
+    'Tables {orders} and {events}, with their items': 'الجدولان {orders} و{events} مع عناصرهما',
+    'Throttled requests per second': 'الطلبات المقيّدة في الثانية',
+    "Amazon's DynamoDB Local, started on this machine, with a lab of two tables to read. Its tables live in memory and go when it stops.": 'DynamoDB Local من Amazon، يعمل على هذا الجهاز، مع مختبر من جدولين للقراءة. جداوله في الذاكرة وتزول عند توقفه.',
+    'DynamoDB keeps a change the moment it is made and cannot undo it, so a change cannot share a run with other statements; run it on its own': 'يحفظ DynamoDB التغيير فور حدوثه ولا يمكنه التراجع عنه، لذا لا يشارك التغيير تشغيلًا مع عبارات أخرى؛ شغّله وحده',
+    'Items and size of each table; with an AWS account, read and write capacity consumed and requests throttled, from CloudWatch.': 'عناصر كل جدول وحجمه؛ ومع حساب AWS، سعة القراءة والكتابة المستهلكة والطلبات المقيّدة من CloudWatch.',
 }

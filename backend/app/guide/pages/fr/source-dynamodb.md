@@ -2,8 +2,8 @@
 
 Les tables d'une région AWS, ou de DynamoDB Local sur votre propre machine.
 Les éléments se lisent comme des lignes, leurs colonnes déduites des éléments
-eux-mêmes. Le fonctionnement général des connexions est décrit sur la page
-[Connexions](connections.md).
+eux-mêmes, et se modifient par leur clé. Le fonctionnement général des
+connexions est décrit sur la page [Connexions](connections.md).
 
 ## Ce que vous pouvez voir
 
@@ -13,6 +13,17 @@ eux-mêmes. Le fonctionnement général des connexions est décrit sur la page
 - La clé d'une table, ses index globaux et locaux, son TTL et son mode de capacité
 - La définition d'une table, telle que DescribeTable la donne
 - Des rapports sur les tables, la capacité, les index et les limites du compte
+- Des instructions PartiQL et leurs résultats, dans la console
+- Tous les éléments d'une lecture, téléchargés dans un fichier
+- Éléments, taille et capacité consommée de chaque table, sur un tableau de bord
+
+## Ce que vous pouvez modifier
+
+- Les éléments : modifier des attributs, coller des blocs, ajouter, supprimer
+- Les tables : en créer une avec sa clé et son mode de capacité, en supprimer
+- Les index globaux : les créer et les supprimer
+- Le TTL : l'activer pour un attribut ou le désactiver
+- Tout ce que PartiQL peut modifier, dans la console
 
 ## Se connecter
 
@@ -20,11 +31,16 @@ La page **Connexion** de la fenêtre propose l'un de deux accès :
 
 - **Compte AWS** : l'un de vos [comptes cloud](cloud-accounts.md) et une
   **Région**, vide pour celle du compte. La lecture demande
-  AmazonDynamoDBReadOnlyAccess ;
+  AmazonDynamoDBReadOnlyAccess, la modification AmazonDynamoDBFullAccess, et la
+  capacité du tableau de bord CloudWatchReadOnlyAccess ;
 - **DynamoDB Local** : son **Endpoint**, par exemple `http://localhost:8000`,
   une **Région** et une **Clé d'accès**. Aucun compte n'est nécessaire. Sans
   `-sharedDb`, DynamoDB Local sépare les tables de chaque clé et région :
   utilisez la clé avec laquelle les tables ont été créées.
+
+La page [Services](services.md) démarre votre propre DynamoDB Local avec un
+labo de deux tables, `lab_orders` et `lab_events`. Ses tables vivent en
+mémoire : elles disparaissent à l'arrêt.
 
 ## Les éléments en lignes
 
@@ -44,9 +60,50 @@ La page **Connexion** de la fenêtre propose l'un de deux accès :
 - Sans un tel filtre, la page est un Scan, qui lit la table depuis le début et
   facture chaque élément lu, qu'il corresponde ou non. La note sous la grille
   dit combien d'éléments il a lus et quelle capacité il a consommée.
-- Les pages vont jusqu'à 10 000 éléments de profondeur.
+- Les pages vont jusqu'à 10 000 éléments de profondeur. Un téléchargement lit
+  jusqu'au bout et coûte comme la page.
+
+## Modifier les éléments
+
+- Une cellule est un attribut d'un élément. Ce que vous tapez est enregistré
+  dans le type de la colonne : un nombre comme nombre, un ensemble, une liste
+  ou une map en JSON sous la forme que montre la cellule. Une colonne Mixed
+  prend la saisie comme String.
+- Vider une cellule supprime l'attribut. La clé ne se modifie pas : un élément
+  est désigné par elle.
+- Un élément modifié par quelqu'un d'autre depuis la lecture de la page n'est
+  pas écrasé : vous en êtes averti et la page est relue.
+- Un nouvel élément a besoin de toute sa clé et ne remplace jamais un élément
+  de même clé. Un bloc collé de nouveaux éléments entre en entier ou pas du
+  tout.
+- Une liste ou une map contenant un ensemble ou des octets ne se modifie pas
+  dans sa cellule : passez par PartiQL.
+
+## Tables et index
+
+- **Nouvelle table**, en haut, demande un nom, la clé de partition, une clé de
+  tri facultative, leurs types et le mode de capacité. L'aperçu montre la
+  requête qui sera envoyée.
+- **Nouvel index global** et **Supprimer l'index global** sont dans le menu
+  d'une table. AWS construit l'index après la réponse ; le rapport **Index**
+  montre quand il est actif.
+- **Durée de vie (TTL)** active le TTL pour un attribut Number de secondes
+  depuis 1970, ou le désactive.
+- **Supprimer** demande de taper le nom de la table et refuse tant que la
+  protection contre la suppression est active.
+
+## PartiQL
+
+- La console exécute SELECT, INSERT, UPDATE et DELETE l'un après l'autre. Une
+  instruction qui modifie quelque chose s'exécute seule : DynamoDB la garde
+  aussitôt et n'a pas de transaction pour l'annuler.
+- Les valeurs s'écrivent dans l'instruction ; les paramètres `?` ne sont pas
+  acceptés.
+- Une instruction refusée par DynamoDB est expliquée avec les mots de
+  DynamoDB.
 
 ## Ce que DynamoDB n'a pas encore ici
 
-- La modification des éléments, la création de tables et d'index, PartiQL, la
-  recherche, l'export et les métriques viendront dans des versions ultérieures.
+- La copie de tables, les sauvegardes et exports vers S3, les transactions PartiQL.
+- La modification de la capacité, des flux ou de la protection : cela se fait dans AWS.
+- Rien ici n'a encore été essayé sur un vrai compte AWS.

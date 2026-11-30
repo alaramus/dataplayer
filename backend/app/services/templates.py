@@ -1234,6 +1234,33 @@ ALLOYDB_OMNI = ServiceTemplate(
 )
 
 
+# DynamoDB Local (D518). It checks no key, so there is no credential; its port
+# is published on the loopback only (D86), as an unprotected Redis's is. Its
+# tables are kept in memory: the image's user cannot write a mounted volume,
+# so the volume at `data_path` stays empty and a restart empties the server.
+DYNAMODB = ServiceTemplate(
+    key="dynamodb",
+    title=N_("DynamoDB Local"),
+    description=N_(
+        "Amazon's DynamoDB Local, started on this machine, with a lab of two "
+        "tables to read. Its tables live in memory and go when it stops."
+    ),
+    image="amazon/dynamodb-local:3.1.0",
+    container_port=8000,
+    data_path="/home/dynamodblocal/data",
+    credentials={},
+    choosable=frozenset(),
+    environment={},
+    command=(Fixed("-jar"), Fixed("DynamoDBLocal.jar"), Fixed("-sharedDb"), Fixed("-inMemory")),
+    adapter_type="dynamodb",
+    connector_options={
+        "auth_method": Fixed("local"),
+        "endpoint": ADDRESS,
+    },
+    startup_timeout_seconds=60,
+)
+
+
 SERVICE_TEMPLATES: tuple[ServiceTemplate, ...] = (
     POSTGRES,
     TIMESCALE,
@@ -1257,6 +1284,7 @@ SERVICE_TEMPLATES: tuple[ServiceTemplate, ...] = (
     ALLOYDB_OMNI,
     DRAGONFLY,
     TIDB,
+    DYNAMODB,
 )
 
 _BY_KEY = {template.key: template for template in SERVICE_TEMPLATES}

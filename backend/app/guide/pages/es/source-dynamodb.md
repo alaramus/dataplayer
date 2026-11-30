@@ -1,9 +1,9 @@
 # Amazon DynamoDB
 
 Las tablas de una región de AWS, o de DynamoDB Local en tu propia máquina. Los
-elementos se leen como filas y sus columnas se deducen de los propios
-elementos. Cómo funcionan las conexiones en general se explica en la página
-[Conexiones](connections.md).
+elementos se leen como filas, sus columnas se deducen de los propios
+elementos y se cambian por su clave. Cómo funcionan las conexiones en general
+se explica en la página [Conexiones](connections.md).
 
 ## Qué puedes ver
 
@@ -13,6 +13,17 @@ elementos. Cómo funcionan las conexiones en general se explica en la página
 - La clave de una tabla, sus índices globales y locales, TTL y modo de capacidad
 - La definición de una tabla, tal como la devuelve DescribeTable
 - Informes de tablas, capacidad, índices y límites de la cuenta
+- Sentencias PartiQL y sus resultados, en la consola
+- Todos los elementos de una lectura, descargados como archivo
+- Elementos, tamaño y capacidad usada de cada tabla, en un panel
+
+## Qué puedes cambiar
+
+- Elementos: editar atributos, pegar bloques, añadir y eliminar elementos
+- Tablas: crear una con su clave y modo de capacidad, eliminarla
+- Índices globales: crearlos y eliminarlos
+- TTL: activarlo para un atributo o desactivarlo
+- Todo lo que PartiQL puede cambiar, en la consola
 
 ## Conectar
 
@@ -20,11 +31,16 @@ La página **Conexión** de la ventana ofrece una de dos formas de entrar:
 
 - **Cuenta de AWS**: una de tus [cuentas en la nube](cloud-accounts.md) y una
   **Región**, vacía para la de la cuenta. Leer necesita
-  AmazonDynamoDBReadOnlyAccess;
+  AmazonDynamoDBReadOnlyAccess, cambiar AmazonDynamoDBFullAccess, y la
+  capacidad del panel CloudWatchReadOnlyAccess;
 - **DynamoDB Local**: su **Endpoint**, como `http://localhost:8000`, una
   **Región** y una **Clave de acceso**. No hace falta cuenta. Sin `-sharedDb`,
   DynamoDB Local guarda aparte las tablas de cada clave y región, así que usa
   la clave con la que se crearon las tablas.
+
+La página [Servicios](services.md) inicia tu propio DynamoDB Local con un
+laboratorio de dos tablas, `lab_orders` y `lab_events`. Sus tablas viven en
+memoria: desaparecen cuando se detiene.
 
 ## Elementos como filas
 
@@ -44,9 +60,47 @@ La página **Conexión** de la ventana ofrece una de dos formas de entrar:
 - Sin ese filtro, la página es un Scan, que lee la tabla desde el principio y
   cobra por cada elemento que lee, coincida o no. La nota bajo la tabla dice
   cuántos elementos leyó y cuánta capacidad usó.
-- Las páginas llegan hasta 10.000 elementos de profundidad.
+- Las páginas llegan hasta 10.000 elementos de profundidad. Una descarga lee
+  hasta el final y cuesta como la página.
+
+## Cambiar elementos
+
+- Una celda es un atributo de un elemento. Lo que escribes se guarda en el
+  tipo de la columna: un número como número, un conjunto, una lista o un mapa
+  como JSON en la forma que muestra la celda. Una columna Mixed toma lo
+  escrito como String.
+- Vaciar una celda elimina el atributo. La clave no se puede cambiar: un
+  elemento se nombra por ella.
+- Un elemento que otra persona cambió desde que se leyó la página no se
+  sobrescribe: se te avisa y la página se vuelve a leer.
+- Un elemento nuevo necesita toda su clave y nunca reemplaza a otro con la
+  misma clave. Un bloque pegado de elementos nuevos entra entero o no entra.
+- Una lista o un mapa con un conjunto o bytes dentro no se puede editar en su
+  celda: cámbialo con PartiQL.
+
+## Tablas e índices
+
+- **Nueva tabla**, arriba, pide un nombre, la clave de partición, una clave de
+  ordenación opcional, sus tipos y el modo de capacidad. La vista previa
+  muestra la solicitud que se enviará.
+- **Nuevo índice global** y **Eliminar índice global** están en el menú de una
+  tabla. AWS construye el índice después de responder; el informe **Índices**
+  muestra cuándo está activo.
+- **Tiempo de vida (TTL)** activa el TTL para un atributo Number de segundos
+  desde 1970, o lo desactiva.
+- **Eliminar** pide escribir el nombre de la tabla y se rechaza mientras la
+  protección contra eliminación esté activa.
+
+## PartiQL
+
+- La consola ejecuta SELECT, INSERT, UPDATE y DELETE uno tras otro. Una
+  sentencia que cambia algo se ejecuta sola: DynamoDB la guarda al instante y
+  no tiene transacción para deshacerla.
+- Los valores se escriben en la sentencia; no se admiten parámetros `?`.
+- Una sentencia que DynamoDB rechaza se explica con las palabras de DynamoDB.
 
 ## Lo que DynamoDB todavía no tiene aquí
 
-- Cambiar elementos, crear tablas e índices, PartiQL, la búsqueda, la
-  exportación y las métricas llegarán en versiones posteriores.
+- Copiar tablas, copias de seguridad y exportaciones a S3, transacciones PartiQL.
+- Cambiar capacidad, flujos o protección contra eliminación: se hace en AWS.
+- Nada de esto se ha probado todavía con una cuenta real de AWS.

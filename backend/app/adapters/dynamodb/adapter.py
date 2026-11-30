@@ -17,10 +17,13 @@ from app.adapters.dynamodb.actions import DYNAMODB_ACTION_TYPES, DynamodbActions
 from app.adapters.dynamodb.catalog import DynamodbCatalog
 from app.adapters.dynamodb.content import DynamodbContent
 from app.adapters.dynamodb.fetch import DynamodbFetch
+from app.adapters.dynamodb.metrics import PRESETS as METRIC_PRESETS
+from app.adapters.dynamodb.metrics import DynamodbMetrics
 from app.adapters.dynamodb.options import DynamodbOptions
 from app.adapters.dynamodb.query import DynamodbExecution, DynamodbQuery
 from app.adapters.dynamodb.relation import DynamodbRelation
 from app.adapters.dynamodb.reports import in_section, report_for, report_page
+from app.adapters.dynamodb.samples import DynamodbSamples
 from app.adapters.dynamodb.search import DynamodbExport, DynamodbSearch
 from app.adapters.dynamodb.session import DynamodbSession, draft_endpoint
 from app.adapters.dynamodb.tables import DynamodbTables
@@ -28,6 +31,7 @@ from app.adapters.dynamodb.update import DynamodbUpdate
 from app.adapters.export import ExportBatch, ExportRequest
 from app.adapters.features import SourceFeatures
 from app.adapters.fetch import FetchRequest, FetchResult
+from app.adapters.metrics import MetricPreset, MetricSample
 from app.adapters.protocol import AdapterError, ConnectionCheckResult, NodeNotFound
 from app.adapters.query import PreparedScript, QueryProfile, QueryRequest
 from app.adapters.registry import AdapterContext, CatalogFace, register
@@ -70,6 +74,8 @@ class DynamodbAdapter:
         self._update = DynamodbUpdate(self._session, self._relation)
         self._actions = DynamodbActions(self._session, self._tables)
         self._search = DynamodbSearch(self._tables)
+        self._metrics = DynamodbMetrics(self._session, self._tables)
+        self._samples = DynamodbSamples(self._session, self._tables)
         self._export = DynamodbExport(self._session, self._tables, self._fetch)
 
     @classmethod
@@ -181,6 +187,18 @@ class DynamodbAdapter:
         """Names are one listing; attributes are not searched (D517)."""
         return "cheap" if field == "names" else "costly"
 
+    async def metric_samples(self) -> list[MetricSample]:
+        """Each table's items and size; with an account, capacity from CloudWatch (D518)."""
+        return await self._metrics.metric_samples()
+
+    @classmethod
+    def metric_presets(cls) -> tuple[MetricPreset, ...]:
+        return METRIC_PRESETS
+
+    async def install_sample_data(self) -> str:
+        """The lab of a DynamoDB Local started here (D518)."""
+        return await self._samples.install_sample_data()
+
     async def aclose(self) -> None:
         return None
 
@@ -200,6 +218,7 @@ class DynamodbAdapter:
         CatalogFace(
             key="dynamodb",
             title=N_("Amazon DynamoDB"),
+            templates=("dynamodb",),
             note=N_(
                 "A Scan reads the whole table and bills read capacity for every item it "
                 "reads; a filter on the partition key reads by Query instead. DynamoDB "

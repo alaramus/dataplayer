@@ -1,8 +1,9 @@
 # Amazon DynamoDB
 
 The tables of an AWS region, or of DynamoDB Local on your own machine. Items
-are read as rows, their columns found from the items themselves. How
-connections work in general is on the [Connections](connections.md) page.
+are read as rows, their columns found from the items themselves, and changed
+by their key. How connections work in general is on the
+[Connections](connections.md) page.
 
 ## What you can see
 
@@ -12,6 +13,17 @@ connections work in general is on the [Connections](connections.md) page.
 - A table's key, its global and local indexes, TTL and capacity mode
 - A table's definition, as DescribeTable answers it
 - Reports of tables, capacity, indexes and the account's limits
+- PartiQL statements and their results, in the console
+- Every item of a read, downloaded as a file
+- Items, size and capacity used of each table, on a dashboard
+
+## What you can change
+
+- Items: edit attributes, paste blocks, add and delete items
+- Tables: make one with its key and capacity mode, drop one
+- Global indexes: make and drop them
+- TTL: turn it on for an attribute, or off
+- Anything PartiQL can change, in the console
 
 ## Connecting
 
@@ -19,11 +31,16 @@ The **Connection** page of the window asks for one of two ways in:
 
 - **AWS account**: one of your [cloud accounts](cloud-accounts.md) and a
   **Region**, empty for the account's. Reading needs
-  AmazonDynamoDBReadOnlyAccess;
+  AmazonDynamoDBReadOnlyAccess, changing AmazonDynamoDBFullAccess, and the
+  dashboard's capacity CloudWatchReadOnlyAccess;
 - **DynamoDB Local**: its **Endpoint**, such as `http://localhost:8000`, a
   **Region** and an **Access key**. No account is needed. Without `-sharedDb`
   DynamoDB Local keeps the tables of each key and region apart, so use the key
   the tables were made with.
+
+The [Services](services.md) page starts a DynamoDB Local of your own with a lab
+of two tables, `lab_orders` and `lab_events`. Its tables live in memory: they
+are gone when it stops.
 
 ## Items as rows
 
@@ -41,9 +58,46 @@ The **Connection** page of the window asks for one of two ways in:
 - Without such a filter the page is a Scan, which reads the table from the
   start and bills for every item it reads, matching or not. The note under the
   grid says how many items it read and how much capacity it used.
-- Pages go up to 10,000 items deep.
+- Pages go up to 10,000 items deep. A download reads to the end and bills
+  like the page.
+
+## Changing items
+
+- A cell is one attribute of one item. What you type is stored as the column's
+  type: a number as a number, a set, list or map as JSON in the form the cell
+  shows. A Mixed column takes what you type as a String.
+- Emptying a cell removes the attribute. The key cannot be changed: an item is
+  named by it.
+- An item changed by somebody else since the page was read is not overwritten:
+  you are told, and the page is read again.
+- A new item needs its whole key and never replaces an item with the same key.
+  A pasted block of new items goes in whole or not at all.
+- A list or map holding a set or bytes inside cannot be edited in its cell:
+  change it with PartiQL.
+
+## Tables and indexes
+
+- **New table** at the top asks for a name, the partition key, an optional
+  sort key, their types and the capacity mode. The preview shows the request
+  that will be sent.
+- **New global index** and **Drop global index** are on a table's menu. AWS
+  builds an index after the answer; the **Indexes** report shows when it is
+  active.
+- **Time to live** turns TTL on for a Number attribute of seconds since 1970,
+  or off.
+- **Drop** asks you to type the table's name, and is refused while deletion
+  protection is on.
+
+## PartiQL
+
+- The console runs SELECT, INSERT, UPDATE and DELETE, one after another. A
+  statement that changes something runs on its own: DynamoDB keeps it at once
+  and has no transaction to undo it.
+- Values are written into the statement; `?` parameters are not taken.
+- A statement DynamoDB refuses is told in DynamoDB's own words.
 
 ## What DynamoDB does not have here yet
 
-- Changing items, making tables and indexes, PartiQL, search, export and
-  metrics come in later versions.
+- Copying tables, backups and exports to S3, and PartiQL transactions.
+- Changing capacity, streams or deletion protection: do that in AWS.
+- Nothing here has been tried against a real AWS account yet.
