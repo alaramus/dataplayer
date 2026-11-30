@@ -101,4 +101,7 @@ MESSAGES: dict[str, str] = {
     'An item is a JSON object of attributes': 'Ein Element ist ein JSON-Objekt aus Attributen',
     'An item is changed by its whole text': 'Ein Element wird über seinen ganzen Text geändert',
     'Without a WHERE that fixes the partition key ({key}), this is a Scan of the whole table, billed for every item read': 'Ohne ein WHERE, das den Partitionsschlüssel ({key}) festlegt, ist das ein Scan der ganzen Tabelle, berechnet für jedes gelesene Element',
+    'AWS made no session keys for the terminal': 'AWS hat keine Sitzungsschlüssel für das Terminal ausgestellt',
+    'The AWS CLI is set up for DynamoDB Local at {endpoint}. Try: aws dynamodb list-tables · aws dynamodb describe-table --table-name NAME · aws dynamodb scan --table-name NAME --max-items 10': 'Die AWS CLI ist für DynamoDB Local unter {endpoint} eingerichtet. Probieren Sie: aws dynamodb list-tables · aws dynamodb describe-table --table-name NAME · aws dynamodb scan --table-name NAME --max-items 10',
+    "The AWS CLI is signed in to the connection's account in {region} for an hour. Try: aws dynamodb list-tables · aws dynamodb describe-table --table-name NAME · aws dynamodb scan --table-name NAME --max-items 10": 'Die AWS CLI ist für eine Stunde beim Konto der Verbindung in {region} angemeldet. Probieren Sie: aws dynamodb list-tables · aws dynamodb describe-table --table-name NAME · aws dynamodb scan --table-name NAME --max-items 10',
 }

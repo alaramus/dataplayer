@@ -23,6 +23,7 @@ from app.adapters.documents import (
 )
 from app.adapters.dynamodb.actions import DYNAMODB_ACTION_TYPES, DynamodbActions
 from app.adapters.dynamodb.catalog import DynamodbCatalog
+from app.adapters.dynamodb.console import console_program
 from app.adapters.dynamodb.content import DynamodbContent
 from app.adapters.dynamodb.documents import DynamodbDocuments
 from app.adapters.dynamodb.fetch import DynamodbFetch
@@ -61,6 +62,7 @@ from app.adapters.search import (
     SourceCost,
 )
 from app.adapters.summary import NodeSummary
+from app.adapters.terminal import ConsoleProgram
 from app.adapters.update import (
     DeleteRowsRequest,
     DeleteRowsResult,
@@ -157,6 +159,10 @@ class DynamodbAdapter:
 
     def open_query(self, request: QueryRequest) -> DynamodbExecution:
         return self._query.open(request)
+
+    async def console_program(self) -> ConsoleProgram:
+        """The AWS CLI in Amazon's image, signed in for this connection (D521)."""
+        return await console_program(self._session)
 
     async def generate_query(self, request: GenerateQueryRequest) -> GeneratedQuery:
         """A table as PartiQL, its Scan said in a comment above it (D520)."""

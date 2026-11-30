@@ -5,7 +5,7 @@ DynamoDB Local at its own address. A table states its key and nothing else, so
 its columns are found from its items. Tried on DynamoDB Local 3.1.0 and on
 moto; no real account has been used yet.
 
-Decisions here: D511, D512, D513, D514, D515, D516, D517, D518, D519, D520.
+Decisions here: D511, D512, D513, D514, D515, D516, D517, D518, D519, D520, D521.
 
 ```
 backend/app/adapters/
@@ -19,6 +19,7 @@ backend/app/adapters/
     ├── expressions.py     filters and conditions of placeholders only
     ├── fetch.py           Query or Scan, pages by LastEvaluatedKey, the cost
     ├── query.py           the PartiQL console, a table opened as a query
+    ├── console.py         the AWS CLI as the terminal
     ├── rows.py            an item's handle: its key and a digest
     ├── update.py          items changed, added and deleted by their key
     ├── documents.py       items whole, in DynamoDB's own JSON
@@ -279,3 +280,29 @@ Known deviation:
   documentation, not seen on an account.
 
 Spec: [A DynamoDB table opened as a query](../../decisions/2026-11-30-dynamodb-open-as-query-design.md)
+
+## D521. The AWS CLI as the terminal
+
+A connection's terminal is bash in `amazon/aws-cli:2.42.7` (D286), the image's
+entrypoint `aws` replaced by `sh` (`ConsoleProgram.entrypoint`). DynamoDB
+Local's way gives `AWS_ENDPOINT_URL_DYNAMODB`, what `--endpoint-url` says for
+every DynamoDB command, and the connection's access key. An account's way
+gives the account's keys when they are already a session's, else an hour's
+made from them by STS `GetSessionToken`, so a key that never expires stays on
+this server; the region is the connection's, else the account's.
+
+The keys reach the container in its environment, are written into
+`~/.aws/credentials` under `umask 077` before bash starts and are unset, so
+`env` in the terminal does not show them. `HISTFILE` and `LESSHISTFILE` are unset and the CLI's
+`cli_history` disabled. `ConsoleProgram`'s `repr` names environment keys only,
+so the server's log never holds a value.
+
+Known deviations:
+
+- **The container's environment holds the keys.** `docker inspect` on the
+  daemon shows them while the terminal is open, as for every console (D286).
+- **An hour, then refused.** Keys are not renewed in a running terminal.
+- **Not tried against AWS.** `GetSessionToken` is answered by moto; the CLI
+  was run against DynamoDB Local 3.1.0.
+
+Spec: [The AWS CLI as a DynamoDB terminal](../../decisions/2026-11-30-dynamodb-terminal-design.md)

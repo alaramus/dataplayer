@@ -15,6 +15,7 @@ by their key. How connections work in general is on the
 - Every item whole, in DynamoDB JSON, with each value's type
 - Reports of tables, capacity, indexes and the account's limits
 - PartiQL statements and their results, in the console
+- The AWS CLI in a terminal, signed in for the connection
 - Every item of a read, downloaded as a file
 - Items, size and capacity used of each table, on a dashboard
 
@@ -111,6 +112,21 @@ are gone when it stops.
 - **Open as a query** above a table writes `SELECT * FROM` it, with a
   comment saying that without a WHERE on the partition key it is a Scan of
   the whole table.
+
+## Terminal
+
+The terminal of a DynamoDB connection is bash with the AWS CLI, run in a
+container of Amazon's own image, so `aws dynamodb …` works as it would on your
+machine. The server must be able to start containers.
+
+- With DynamoDB Local it reaches the connection's endpoint, as
+  `--endpoint-url` would, with the connection's access key.
+- With an AWS account it is signed in to the account and region for an hour,
+  with keys made for that hour. After that, close it and open a new one.
+- The keys are not shown by `env`, and neither the shell's history nor the
+  CLI's is kept.
+- The endpoint is reached from the container: an address on `localhost` is the
+  container itself.
 
 ## What DynamoDB does not have here yet
 

@@ -15,6 +15,7 @@ allgemein funktionieren, steht auf der Seite [Verbindungen](connections.md).
 - Jedes Element ganz, in DynamoDB-JSON, mit dem Typ jedes Werts
 - Berichte zu Tabellen, Kapazität, Indizes und den Limits des Kontos
 - PartiQL-Anweisungen und ihre Ergebnisse in der Konsole
+- Die AWS CLI in einem Terminal, für die Verbindung angemeldet
 - Alle Elemente eines Lesevorgangs, als Datei heruntergeladen
 - Elemente, Größe und verbrauchte Kapazität jeder Tabelle im Dashboard
 
@@ -121,6 +122,22 @@ im Speicher und sind weg, wenn es stoppt.
 - **Als Abfrage öffnen** über einer Tabelle schreibt `SELECT * FROM` für sie,
   mit einem Kommentar: ohne WHERE auf dem Partitionsschlüssel ist das ein
   Scan der ganzen Tabelle.
+
+## Terminal
+
+Das Terminal einer DynamoDB-Verbindung ist bash mit der AWS CLI in einem
+Container aus Amazons eigenem Image, sodass `aws dynamodb …` wie auf Ihrem
+Rechner funktioniert. Der Server muss Container starten können.
+
+- Mit DynamoDB Local erreicht es den Endpunkt der Verbindung, wie
+  `--endpoint-url` es täte, mit dem Zugriffsschlüssel der Verbindung.
+- Mit einem AWS-Konto ist es für eine Stunde beim Konto und in der Region
+  angemeldet, mit Schlüsseln für diese Stunde. Danach schließen Sie es und
+  öffnen ein neues.
+- `env` zeigt die Schlüssel nicht, und weder der Verlauf der Shell noch der der
+  CLI wird behalten.
+- Der Endpunkt wird aus dem Container erreicht: `localhost` ist der Container
+  selbst.
 
 ## Was DynamoDB hier noch nicht hat
 

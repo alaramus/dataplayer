@@ -73,6 +73,8 @@ def console_body(program: ConsoleProgram, labels: Mapping[str, str]) -> dict[str
             "PidsLimit": settings.SERVICE_PIDS_LIMIT,
         },
     }
+    if program.entrypoint is not None:
+        body["Entrypoint"] = list(program.entrypoint)
     if settings.SERVICE_NETWORK:
         body["NetworkingConfig"] = {"EndpointsConfig": {settings.SERVICE_NETWORK: {}}}
     return body

@@ -89,6 +89,9 @@ class ConsoleProgram:
     image: str
     argv: tuple[str, ...]
     environment: Mapping[str, str]
+    # In place of the image's own, where that is the program and not a shell:
+    # amazon/aws-cli's is `aws` (D521).
+    entrypoint: tuple[str, ...] | None = None
 
     def __repr__(self) -> str:
         keys = ", ".join(sorted(self.environment))

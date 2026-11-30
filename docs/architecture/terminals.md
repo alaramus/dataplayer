@@ -16,7 +16,8 @@ backend/app/
 │   ├── postgres/console.py psql, its password in PGPASSWORD
 │   ├── redis/console.py   redis-cli, its password in REDISCLI_AUTH
 │   ├── zookeeper/console.py zkCli, digest signed in by hand (D299)
-│   └── kafka/console.py   Kafka's tools, each set up for the connection (D307)
+│   ├── kafka/console.py   Kafka's tools, each set up for the connection (D307)
+│   └── dynamodb/console.py the AWS CLI, its keys in a file it writes (D521)
 ├── services/consoles.py   a program in a container, attached as a terminal
 └── terminals/
     ├── consoles.py        ConsoleRunner: what runs a program, as the socket sees it
@@ -41,7 +42,7 @@ WS     /api/v1/terminals
 ```
 
 SSH has a shell; MongoDB has `mongosh`, Redis `redis-cli`, PostgreSQL
-`psql`, ZooKeeper `zkCli` (D299) and Kafka its own tools (D307), client programs the server runs in a container (D286). MySQL, MariaDB
+`psql`, ZooKeeper `zkCli` (D299), Kafka its own tools (D307) and DynamoDB the AWS CLI (D521), client programs the server runs in a container (D286). MySQL, MariaDB
 and ClickHouse have none, by choice: each would need a second client or a port
 the connection does not know, and their query console covers what is typed. A terminal on personal storage was asked for and postponed;
 it would be a second driver implementing `SupportsTerminal`, and nothing above

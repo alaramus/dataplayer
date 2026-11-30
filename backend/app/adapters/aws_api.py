@@ -112,6 +112,11 @@ class AwsApi:
             self._region = keys.region or DEFAULT_REGION
         return self._region
 
+    async def keys(self) -> IssuedSecret:
+        """The keys the calls are signed with, for a program that signs its
+        own (D521); renewed as the calls' are."""
+        return await self._signed()
+
     async def _signed(self) -> IssuedSecret:
         if self._fixed is not None:
             return self._fixed

@@ -101,4 +101,7 @@ MESSAGES: dict[str, str] = {
     'An item is a JSON object of attributes': '项目是由属性组成的 JSON 对象',
     'An item is changed by its whole text': '项目通过其完整文本修改',
     'Without a WHERE that fixes the partition key ({key}), this is a Scan of the whole table, billed for every item read': '没有固定分区键（{key}）的 WHERE，这就是对整张表的 Scan，每读取一个项目都计费',
+    'AWS made no session keys for the terminal': 'AWS 未为终端签发会话密钥',
+    'The AWS CLI is set up for DynamoDB Local at {endpoint}. Try: aws dynamodb list-tables · aws dynamodb describe-table --table-name NAME · aws dynamodb scan --table-name NAME --max-items 10': 'AWS CLI 已为位于 {endpoint} 的 DynamoDB Local 配置好。试试：aws dynamodb list-tables · aws dynamodb describe-table --table-name NAME · aws dynamodb scan --table-name NAME --max-items 10',
+    "The AWS CLI is signed in to the connection's account in {region} for an hour. Try: aws dynamodb list-tables · aws dynamodb describe-table --table-name NAME · aws dynamodb scan --table-name NAME --max-items 10": 'AWS CLI 已在 {region} 以连接的账户登录，有效一小时。试试：aws dynamodb list-tables · aws dynamodb describe-table --table-name NAME · aws dynamodb scan --table-name NAME --max-items 10',
 }

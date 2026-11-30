@@ -15,6 +15,7 @@ connexions est décrit sur la page [Connexions](connections.md).
 - Chaque élément entier, en JSON DynamoDB, avec le type de chaque valeur
 - Des rapports sur les tables, la capacité, les index et les limites du compte
 - Des instructions PartiQL et leurs résultats, dans la console
+- L'AWS CLI dans un terminal, connectée pour la connexion
 - Tous les éléments d'une lecture, téléchargés dans un fichier
 - Éléments, taille et capacité consommée de chaque table, sur un tableau de bord
 
@@ -120,6 +121,22 @@ mémoire : elles disparaissent à l'arrêt.
 - **Ouvrir comme requête** au-dessus d'une table écrit `SELECT * FROM` pour
   elle, avec un commentaire : sans WHERE sur la clé de partition, c'est un
   Scan de toute la table.
+
+## Terminal
+
+Le terminal d'une connexion DynamoDB est bash avec l'AWS CLI, dans un conteneur
+de l'image d'Amazon, donc `aws dynamodb …` marche comme sur votre machine. Le
+serveur doit pouvoir démarrer des conteneurs.
+
+- Avec DynamoDB Local, il joint l'adresse de la connexion, comme le ferait
+  `--endpoint-url`, avec la clé d'accès de la connexion.
+- Avec un compte AWS, il est connecté au compte et à la région pour une heure,
+  avec des clés faites pour cette heure. Ensuite, fermez-le et ouvrez-en un
+  autre.
+- `env` ne montre pas les clés, et ni l'historique du shell ni celui de la CLI
+  ne sont gardés.
+- L'adresse est jointe depuis le conteneur : `localhost` est le conteneur
+  lui-même.
 
 ## Ce que DynamoDB n'a pas encore ici
 

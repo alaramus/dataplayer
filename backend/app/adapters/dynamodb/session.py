@@ -27,7 +27,7 @@ WORDS = Words(
 )
 
 # What DynamoDB Local is given for a secret: it checks none.
-_LOCAL_SECRET = "local"
+LOCAL_SECRET = "local"
 
 
 class DynamodbSession:
@@ -39,7 +39,7 @@ class DynamodbSession:
         elif isinstance(options, DynamodbAccount):
             self._api = AwsApi(options.account, options.region, WORDS, cloud)
         else:
-            keys = IssuedSecret(value=_LOCAL_SECRET, user=options.access_key_id, expires_at=None)
+            keys = IssuedSecret(value=LOCAL_SECRET, user=options.access_key_id, expires_at=None)
             region = options.region or LOCAL_REGION
             self._api = AwsApi("", region, WORDS, None, endpoint=options.endpoint, keys=keys)
 

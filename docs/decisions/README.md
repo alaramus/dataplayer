@@ -18,6 +18,7 @@ nothing in this repository depends on either.
 
 | Date | Spec | What it settled |
 | --- | --- | --- |
+| 2026-11-30 | [The AWS CLI as a DynamoDB terminal](2026-11-30-dynamodb-terminal-design.md) | D521: a DynamoDB terminal is bash with the AWS CLI in Amazon's image, DynamoDB Local's address as the endpoint or an account's keys for an hour; the keys out of the environment, the server's log and any history |
 | 2026-11-30 | [A DynamoDB table opened as a query](2026-11-30-dynamodb-open-as-query-design.md) | D520: *Open as a query* writes `SELECT *` of the table under a comment saying that without a WHERE on the partition key it is a Scan of the whole table |
 | 2026-11-30 | [DynamoDB items as documents](2026-11-30-dynamodb-documents-design.md) | D519: a DynamoDB table opens as documents in DynamoDB's own JSON, every value's type drawn in the tree, edited whole and written attribute by attribute under D514's condition; the documents contract gains a notation, a title and a notice |
 | 2026-11-30 | [Amazon DynamoDB as a source](2026-11-30-dynamodb-design.md) | D511–D518: a `dynamodb` type signed in with an AWS account or pointed at DynamoDB Local; items as rows with attributes found from a sample; Query when a filter names the key, Scan otherwise, each page's capacity said; items changed by key under conditions; tables and global indexes by actions; PartiQL; reports, search, export and metrics. Tried on DynamoDB Local and moto, not on AWS |
