@@ -26,6 +26,8 @@
 - S3: حساب AWS بدلًا من مفتاح.
 - Kubernetes: حساب Google Cloud (GKE) أو حساب AWS ‏(EKS) بدلًا من kubeconfig.
 - BigQuery: حساب Google Cloud، أو محاكيه بلا حساب.
+- CloudWatch Logs وCloudWatch Metrics: حساب AWS.
+- المساعد: Claude على Amazon Bedrock عبر حساب AWS، وGemini على Vertex AI عبر حساب Google Cloud.
 
 يسمّي **مخزن الأسرار** السرّ حيث يُحفظ: في AWS باسمه أو ARN الخاص به؛ وفي Google بصيغة `projects/P/secrets/S`، أو باسمه وحده في مشروع ملف المفتاح؛ وفي Azure بصيغة `VAULT/NAME`؛ وفي Vault بصيغة `MOUNT/PATH`. يُقرأ السرّ المكتوب بصيغة JSON بمفتاحَي `password` و`username` اللذين يمكن تغيير اسميهما؛ وأي سرّ آخر هو كلمة المرور نفسها.
 

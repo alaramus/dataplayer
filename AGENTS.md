@@ -51,6 +51,7 @@ documentation.
 | Email, a mailbox over IMAP and SMTP, its Mail tab instead of a catalog, folders and their roles, a page of letters, search, reading a letter and its HTML, writing, answering, forwarding, deleting to Trash, an attachment downloaded or kept in the owner's folder, who may open it, new letters announced, a Gmail card, a file attached from one's folder, drafts, moving letters | [sources/mail.md](docs/architecture/sources/mail.md) |
 | MongoDB, the server it reaches, its catalog, its query console, how a collection becomes columns, how documents are read and changed, fields and indexes, reports, search, export, catalog actions, copying collections, backups, metrics, its service and lab | [sources/mongodb.md](docs/architecture/sources/mongodb.md) |
 | Connection options, connection strings, pools, read cache | [sources/connecting.md](docs/architecture/sources/connecting.md) |
+| CloudWatch Logs, CloudTrail and CloudWatch Metrics, an AWS API asked with an account's keys, pages walked by tokens | [sources/cloudwatch.md](docs/architecture/sources/cloudwatch.md) |
 | TLS on a connection, a CA or client certificate, key files on disk, the name checked through a tunnel, a cloud account, a password issued per new connection, signing in as this server, RDS, ElastiCache and MSK IAM, Cloud SQL IAM, Microsoft Entra, a password from a secret store, Vault's dynamic credentials, Kafka OIDC, MongoDB X.509, an AWS region chosen from Amazon's list | [sources/cloud-auth.md](docs/architecture/sources/cloud-auth.md) |
 | TimescaleDB, extension discovery, hypertables, chunks and policies | [sources/timescale.md](docs/architecture/sources/timescale.md) |
 | A source action too long for a request: its plan, review and outcomes | [sources/operations.md](docs/architecture/sources/operations.md) |
@@ -92,7 +93,7 @@ documentation.
 | Sockets, topics, server-pushed state | [realtime.md](docs/architecture/realtime.md) |
 | The agent, its tools, sending data to a third party, quick chat, the agent reading the user's guide | [ai.md](docs/architecture/ai.md) |
 | An agent outside DataPlayer working through `/mcp`, its access tokens, outside MCP servers the agent calls | [mcp.md](docs/architecture/mcp.md) |
-| Models, provider keys, Gemini on Vertex AI through a Google Cloud account, Jev | [ai-models.md](docs/architecture/ai-models.md) |
+| Models, provider keys, Gemini on Vertex AI through a Google Cloud account, Claude on Amazon Bedrock through an AWS account, Jev | [ai-models.md](docs/architecture/ai-models.md) |
 | One search over everything, its providers, the field in the header | [search.md](docs/architecture/search.md) |
 | A connection's names and files' text kept for search, search by meaning and its model, the search-keeper process, the Search index window | [search-kept.md](docs/architecture/search-kept.md) |
 | Any code | [ENGINEERING.md](ENGINEERING.md) |
@@ -108,7 +109,7 @@ file; `D247–D262` is every number between, all in that file.
 
 | Home | Decisions |
 | --- | --- |
-| [sources/contract](docs/architecture/sources/contract.md) | D1, D2, D2a, D2b, D2c, D2d, D8, D13, D20, D21, D98, D183, D264, D377, D378 |
+| [sources/contract](docs/architecture/sources/contract.md) | D1, D2, D2a, D2b, D2c, D2d, D8, D13, D20, D21, D98, D183, D264, D377, D378, D510 |
 | [backend](docs/architecture/backend.md) | D3–D5, D33, D34, D124, D184 |
 | [frontend](docs/architecture/frontend.md) | D6, D7, D50, D99, D131 |
 | [sources/actions](docs/architecture/sources/actions.md) | D9, D46, D56, D68, D74, D79, D118, D162, D209, D210 |
@@ -139,7 +140,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/operations](docs/architecture/sources/operations.md) | D123 |
 | [dashboards](docs/architecture/dashboards.md) | D125–D130 |
 | [ai](docs/architecture/ai.md) | D133–D139, D141, D142, D158, D159, D223, D359 |
-| [ai-models](docs/architecture/ai-models.md) | D140, D156, D157, D502 |
+| [ai-models](docs/architecture/ai-models.md) | D140, D156, D157, D502, D509 |
 | [sources/ssh](docs/architecture/sources/ssh.md) | D144–D147, D153, D154, D266, D282, D479 |
 | [terminals](docs/architecture/terminals.md) | D148, D149, D286 |
 | [sources/explorer](docs/architecture/sources/explorer.md) | D150–D152, D324 |
@@ -165,6 +166,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/gcs](docs/architecture/sources/gcs.md) | D493–D496 |
 | [sources/cloud-logging](docs/architecture/sources/cloud-logging.md) | D497–D499 |
 | [sources/cloud-monitoring](docs/architecture/sources/cloud-monitoring.md) | D500–D501 |
+| [sources/cloudwatch](docs/architecture/sources/cloudwatch.md) | D505–D508 |
 | [sources/ftp](docs/architecture/sources/ftp.md) | D384–D386 |
 | [sources/duckdb](docs/architecture/sources/duckdb.md) | D387–D404 |
 | [sources/docker](docs/architecture/sources/docker.md) | D405–D418, D422, D423 |

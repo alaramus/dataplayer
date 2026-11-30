@@ -20,6 +20,7 @@ from app.ai.providers.credentials import (
     IssuedToken,
 )
 from app.ai.providers.failures import FailureKind, from_parts
+from app.core.translation import say
 
 # How long a thread of the SDK waits for the account to issue a new token.
 RENEW_SECONDS = 30.0
@@ -42,6 +43,8 @@ class GeminiModels:
                 include_thoughts=model.reasoning,
                 output_version="v1",
             )
+        if not isinstance(credential, GoogleCloudAccess):
+            raise ValueError(say("This model provider signs in with an API key or a Google Cloud account"))
         return ChatGoogleGenerativeAI(
             model=model.id,
             vertexai=True,

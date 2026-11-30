@@ -12733,7 +12733,8 @@ export type ProviderAccountPublic = {
 /**
  * ProviderAccountWrite
  *
- * A Google Cloud account to reach the provider through (D502).
+ * A cloud account to reach the provider through: Google Cloud with a
+ * Vertex AI location and a project (D502), or AWS with a region (D509).
  */
 export type ProviderAccountWrite = {
   /**
@@ -12784,6 +12785,10 @@ export type ProviderKeyState = {
    * Takes Account
    */
   takes_account?: boolean
+  /**
+   * Account Kind
+   */
+  account_kind?: "gcp" | "aws" | null
   account?: ProviderAccountPublic | null
 }
 

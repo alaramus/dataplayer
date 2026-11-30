@@ -51,7 +51,8 @@ def test_a_salted_hash_reads_the_password_and_escapes_for_a_shell() -> None:
 def test_both_cards_offer_their_own_server() -> None:
     faces = {face.key: face.templates for face in registry.get("cassandra").faces}
 
-    assert faces == {"cassandra": ("cassandra",), "scylladb": ("scylladb",)}
+    # Keyspaces is hosted by Amazon and starts nothing here (D510).
+    assert faces == {"cassandra": ("cassandra",), "scylladb": ("scylladb",), "aws-keyspaces": ()}
     for key in ("cassandra", "scylladb"):
         template = template_for(key)
         assert template.adapter_type == "cassandra"

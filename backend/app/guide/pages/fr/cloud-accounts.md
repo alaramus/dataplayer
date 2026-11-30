@@ -46,6 +46,8 @@ page de chaque source indique quels modes de connexion utilisent un compte :
 - S3 : un compte AWS au lieu d’une clé.
 - Kubernetes : un compte Google Cloud (GKE) ou AWS (EKS) au lieu d’un kubeconfig.
 - BigQuery : un compte Google Cloud, ou son émulateur sans compte.
+- CloudWatch Logs et CloudWatch Metrics : un compte AWS.
+- L’assistant : Claude sur Amazon Bedrock par un compte AWS, Gemini sur Vertex AI par un compte Google Cloud.
 
 Un **Coffre de secrets** nomme le secret là où il est conservé : chez AWS par
 son nom ou son ARN ; chez Google comme `projects/P/secrets/S`, ou par son seul

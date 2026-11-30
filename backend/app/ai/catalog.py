@@ -39,8 +39,11 @@ PROVIDER_KEY_PAGES: dict[Provider, str] = {
 
 PROVIDERS: tuple[Provider, ...] = tuple(PROVIDER_TITLES)
 CHAT_PROVIDERS: tuple[ChatProvider, ...] = ("openai", "anthropic", "deepseek", "gemini")
-# Reached through a Google Cloud account on Vertex AI as well as by a key (D502).
-ACCOUNT_PROVIDERS: frozenset[Provider] = frozenset({"gemini"})
+# Reached through a cloud account as well as by a key, and the account's
+# kind: Gemini on Vertex AI (D502), Claude on Amazon Bedrock (D509).
+AccountKindOf = Literal["gcp", "aws"]
+ACCOUNT_KINDS: dict[Provider, AccountKindOf] = {"gemini": "gcp", "anthropic": "aws"}
+ACCOUNT_PROVIDERS: frozenset[Provider] = frozenset(ACCOUNT_KINDS)
 
 # Jev's automatic choice: one provider, or every provider with a key (D157).
 # Stored as text like the fallback model key, so `all` is a release rather

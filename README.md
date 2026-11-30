@@ -40,9 +40,10 @@ are encrypted at rest and never leave the backend.
   the same and says where the rest is found:
   <img src="frontend/public/icons/services/supabase.svg" height="20" alt=""> **Supabase** and
   <img src="frontend/public/icons/services/neon.svg" height="20" alt=""> **Neon** for PostgreSQL, and
-  <img src="frontend/public/icons/services/aws.svg" height="20" alt=""> **Amazon RDS**,
+  <img src="frontend/public/icons/services/aws.svg" height="20" alt=""> **Amazon RDS** and **Aurora**,
   <img src="frontend/public/icons/services/azure.svg" height="20" alt=""> **Azure Database** and
-  <img src="frontend/public/icons/services/googlecloud.svg" height="20" alt=""> **Cloud SQL** for PostgreSQL and for MySQL.
+  <img src="frontend/public/icons/services/googlecloud.svg" height="20" alt=""> **Cloud SQL** for PostgreSQL and for MySQL,
+  and Amazon's **DocumentDB** for MongoDB and **Keyspaces** for Cassandra.
 - <img src="frontend/public/icons/services/sqlite.svg" height="20" alt=""> **SQLite**: open a database file and browse and edit its tables.
 - <img src="frontend/public/icons/services/duckdb.svg" height="20" alt=""> **DuckDB**: open a database file, browse and edit its
   tables, design them, run its SQL and back the file up, with the engine confined to your own storage.
@@ -53,6 +54,10 @@ are encrypted at rest and never leave the backend.
   project's log entries as rows, every log or one, and the audit log of who did what, filtered by time, severity and text.
 - <img src="frontend/public/icons/services/cloud-monitoring.svg" height="20" alt=""> **Cloud Monitoring**: Google's own
   measures of a project on your dashboards — GKE nodes and namespaces, Cloud SQL, BigQuery and buckets — with four layouts.
+- <img src="frontend/public/icons/services/aws.svg" height="20" alt=""> **CloudWatch Logs**: an AWS region's log
+  groups as rows, filtered by time, stream and words, and CloudTrail's history of who did what.
+- <img src="frontend/public/icons/services/aws.svg" height="20" alt=""> **CloudWatch Metrics**: Amazon's own measures
+  of a region on your dashboards — EC2, RDS and Aurora, Lambda, EKS, S3 and DynamoDB — with six layouts.
 - <img src="frontend/public/icons/services/bigquery.svg" height="20" alt=""> **BigQuery**: projects, datasets, tables, routines and models
   over Google's REST API, signed in to with a Google Cloud account — every query's cost said before it runs
   under a ceiling Google enforces, free pages without a filter, a GoogleSQL console, datasets, tables and
@@ -147,7 +152,8 @@ it is saved.
 
 - A chat that can list, read and change your sources through tools, asking
   before every change by default. Works with several model providers; you
-  bring your own API key.
+  bring your own API key, or reach Claude on Amazon Bedrock and Gemini on
+  Vertex AI through your cloud account.
 
 **Everywhere**
 

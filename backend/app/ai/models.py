@@ -310,9 +310,11 @@ class ProviderKeyState(BaseModel):
     set: bool
     # Where the provider issues keys.
     key_page: str
-    # Whether a Google Cloud account may stand in for the key (D502), and the
-    # one that does, if any.
+    # Whether a cloud account may stand in for the key, of which kind — Google
+    # Cloud for Vertex AI (D502), AWS for Bedrock (D509) — and the one that
+    # does, if any.
     takes_account: bool = False
+    account_kind: Literal["gcp", "aws"] | None = None
     account: ProviderAccountPublic | None = None
 
 
@@ -361,7 +363,8 @@ PROJECT_PATTERN = r"^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
 
 
 class ProviderAccountWrite(BaseModel):
-    """A Google Cloud account to reach the provider through (D502)."""
+    """A cloud account to reach the provider through: Google Cloud with a
+    Vertex AI location and a project (D502), or AWS with a region (D509)."""
 
     model_config = ConfigDict(extra="forbid")
 

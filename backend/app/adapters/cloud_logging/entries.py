@@ -7,7 +7,6 @@ way the API pages.
 """
 
 import json
-from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -23,6 +22,7 @@ from app.adapters.fetch import (
     NullFilter,
 )
 from app.adapters.listed import RANGE_OPS, column
+from app.adapters.page_tokens import Tokens, walk
 from app.core.translation import say
 
 # Google's severities, in order.
@@ -247,29 +247,6 @@ def audit_row(entry: dict[str, Any]) -> list[str | None]:
 # --- pages ------------------------------------------------------------------------
 
 
-class Tokens:
-    """The token of the page after each one read, per question: a deeper
-    page walks from the nearest one kept (D498)."""
-
-    def __init__(self, kept: int = 256) -> None:
-        self._kept: OrderedDict[tuple[str, bool, int, int], str] = OrderedDict()
-        self._at_most = kept
-
-    def nearest(self, question: str, descending: bool, size: int, offset: int) -> tuple[int, str]:
-        best = (0, "")
-        for (asked, order, step, at), token in self._kept.items():
-            if (asked, order, step) == (question, descending, size) and best[0] < at <= offset:
-                best = (at, token)
-        return best
-
-    def keep(self, question: str, descending: bool, size: int, at: int, token: str) -> None:
-        key = (question, descending, size, at)
-        self._kept[key] = token
-        self._kept.move_to_end(key)
-        while len(self._kept) > self._at_most:
-            self._kept.popitem(last=False)
-
-
 async def read_page(
     session: CloudLoggingSession,
     tokens: Tokens,
@@ -291,33 +268,16 @@ async def read_page(
             say("Pages reach {count} entries deep; narrow the time instead", count=DEPTH_CEILING)
         )
     question = filters.text()
-    at, token = tokens.nearest(question, descending, size, request.offset)
-    rows: list[dict[str, Any]] = []
-    ended = False
-    # Walk to the page asked; a page Google answers may be short, so where a
-    # page begins is counted in entries read, not in pages.
-    while at < request.offset and not ended:
-        found, token = await _page(session, question, descending, size, token)
-        if at + len(found) > request.offset:
-            rows = found[request.offset - at :]
-        at += len(found)
-        ended = not token
-        if token and at <= request.offset:
-            tokens.keep(question, descending, size, at, token)
-    # Then fill it.
-    first = at == request.offset and not rows and not ended
-    while (first or (token and not ended)) and len(rows) < size:
-        found, token = await _page(session, question, descending, size - len(rows), token)
-        rows += found
-        first = False
-        ended = not token
-    if token:
-        tokens.keep(question, descending, size, request.offset + min(len(rows), size), token)
+
+    async def page(asked: int, token: str) -> tuple[list[dict[str, Any]], str]:
+        return await _page(session, question, descending, asked, token)
+
+    rows, has_more = await walk(tokens, (question, descending), request.offset, size, page)
     to_row = audit_row if shape.audit else entry_row
     return FetchResult(
         columns=shape.columns,
-        rows=[to_row(entry) for entry in rows[:size]],
-        has_more=bool(token) or len(rows) > size,
+        rows=[to_row(entry) for entry in rows],
+        has_more=has_more,
     )
 
 

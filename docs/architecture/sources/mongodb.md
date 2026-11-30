@@ -334,13 +334,15 @@ Spec: [MongoDB queries in the query console](../../decisions/2026-10-31-mongodb-
 
 ## D457. A DNS seed list reaches a replica set, as Atlas gives it
 
-The form's "DNS seed list (mongodb+srv)" makes the host a name whose DNS
-records list the members of a replica set — MongoDB Atlas's address. The
+The option `srv` makes the host a name whose DNS records list the members of
+a replica set — MongoDB Atlas's address. The form does not show it (D510): the
+Atlas card, a pasted `mongodb+srv://` address, or a host that is an Atlas
+cluster's name (`cluster0.ab1cd.mongodb.net`, not a member's `-shard-` name)
+sets it. The
 client is made from `mongodb+srv://host/` without `directConnection` and the
 port; the driver resolves the list as it first connects, finds the members
 and writes to the primary. A seed list is not reached through an SSH tunnel,
-and the form refuses both. A pasted `mongodb+srv://` address turns the switch
-on, fills Verify full unless it says `tls=false`, and fills `admin` as the
+and the form refuses both. A pasted `mongodb+srv://` address turns it on, fills Verify full unless it says `tls=false`, and fills `admin` as the
 authentication database unless it names another, as Atlas's own record does.
 Every address composed from the form — for a person, the console, a backup —
 is a seed list's too, with `tls=false` written when TLS is off, since a seed

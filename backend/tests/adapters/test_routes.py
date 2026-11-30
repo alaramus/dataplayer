@@ -213,6 +213,7 @@ async def test_the_products_of_stage_one_are_cards_of_their_types(
         "supabase",
         "neon",
         "aws-rds-postgres",
+        "aws-aurora-postgres",
         "azure-postgres",
         "cloudsql-postgres",
     ]
@@ -220,6 +221,7 @@ async def test_the_products_of_stage_one_are_cards_of_their_types(
         "percona",
         "tidb",
         "aws-rds-mysql",
+        "aws-aurora-mysql",
         "azure-mysql",
         "cloudsql-mysql",
     ]

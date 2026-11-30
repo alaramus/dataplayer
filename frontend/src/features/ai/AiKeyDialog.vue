@@ -5,7 +5,7 @@ import { computed, ref, watch } from "vue"
 import type { CloudAccountPublic, ProviderKeyState } from "@/client"
 import CloudAccountDialog from "@/features/cloudAccounts/CloudAccountDialog.vue"
 import CloudAccountField from "@/features/cloudAccounts/CloudAccountField.vue"
-import { useCloudAccounts, useVertexLocations } from "@/features/cloudAccounts/api"
+import { useAwsRegions, useCloudAccounts, useVertexLocations } from "@/features/cloudAccounts/api"
 import { t } from "@/shared/i18n"
 import { DEFAULT_GROUP } from "@/shared/SchemaForm/jsonSchema"
 import type { FieldSpec } from "@/shared/SchemaForm/jsonSchema"
@@ -45,12 +45,15 @@ const state = computed(() => settings.data.value?.keys.find((one) => one.provide
 const keyPage = computed(() => state.value?.key_page)
 const keyPageHost = computed(() => (keyPage.value ? new URL(keyPage.value).host : ""))
 
-// Gemini is reached by its key or, on Vertex AI, as a Google Cloud account (D502).
+// Gemini is reached by its key or, on Vertex AI, as a Google Cloud account
+// (D502); Claude by its key or, on Amazon Bedrock, as an AWS account (D509).
 const takesAccount = computed(() => state.value?.takes_account === true)
+const onAws = computed(() => state.value?.account_kind === "aws")
+const defaultLocation = computed(() => (onAws.value ? "us-east-1" : "global"))
 const way = ref<Way>("key")
 const wayOptions = computed<RadioOption[]>(() => [
   { value: "key", label: t("ai.key.way_key") },
-  { value: "account", label: t("ai.key.way_account") },
+  { value: "account", label: onAws.value ? t("ai.key.way_aws_account") : t("ai.key.way_account") },
 ])
 const accountId = ref<string | null>(null)
 const location = ref("global")
@@ -58,11 +61,11 @@ const project = ref("")
 const accounts = useCloudAccounts(computed(() => props.modelValue && takesAccount.value))
 const accountField = computed<FieldSpec>(() => ({
   name: "account",
-  label: t("ai.key.account_label"),
+  label: onAws.value ? t("ai.key.aws_account_label") : t("ai.key.account_label"),
   kind: "select",
   required: true,
   purpose: "cloud-account",
-  accountKinds: ["gcp"],
+  accountKinds: [onAws.value ? "aws" : "gcp"],
   group: DEFAULT_GROUP,
 }))
 // Where Vertex AI answers, asked of Google for the account's project or the
@@ -74,18 +77,31 @@ function listProject() {
   const typed = project.value.trim()
   listedProject.value = PROJECT_ID.test(typed) ? typed : null
 }
-const locations = useVertexLocations(accountId, listedProject)
+const locations = useVertexLocations(computed(() => (onAws.value ? null : accountId.value)), listedProject)
+// Bedrock is reached in one of the account's regions (D461, D509).
+const regions = useAwsRegions(
+  computed(() => accountId.value ?? undefined),
+  computed(() => props.modelValue && onAws.value && way.value === "account"),
+)
 const locationOptions = computed<SelectOption[]>(() => {
-  const names = (locations.data.value ?? []).map((one) => one.name)
-  if (names.length === 0) return []
+  const listed = onAws.value
+    ? (regions.data.value ?? []).map((one) => ({ value: one.name, label: one.title ? `${one.name} · ${one.title}` : one.name }))
+    : (locations.data.value ?? []).map((one) => ({ value: one.name, label: one.name }))
+  if (listed.length === 0) return []
   const held = location.value.trim()
-  const unseen = held !== "" && !names.includes(held) ? [held] : []
-  return [...names, ...unseen].map((name) => ({ value: name, label: name }))
+  const unseen = held !== "" && !listed.some((one) => one.value === held) ? [{ value: held, label: held }] : []
+  return [...listed, ...unseen]
 })
 const makingAccount = ref(false)
 const editingAccount = ref<CloudAccountPublic | null>(null)
 const chosenAccount = computed(() =>
-  accountId.value ? { account_id: accountId.value, location: location.value.trim() || "global", project: project.value.trim() || null } : null
+  accountId.value
+    ? {
+        account_id: accountId.value,
+        location: location.value.trim() || defaultLocation.value,
+        project: onAws.value ? null : project.value.trim() || null,
+      }
+    : null
 )
 
 watch(() => props.modelValue, (open) => {
@@ -95,7 +111,7 @@ watch(() => props.modelValue, (open) => {
   const stored = state.value?.account
   way.value = stored ? "account" : "key"
   accountId.value = stored?.account_id ?? null
-  location.value = stored?.location ?? "global"
+  location.value = stored?.location ?? defaultLocation.value
   project.value = stored?.project ?? ""
   listProject()
 })
@@ -104,7 +120,11 @@ const canSave = computed(() => (way.value === "key" ? draft.value.trim() !== "" 
 const canCheck = computed(() => (way.value === "key" ? props.keySet || draft.value.trim() !== "" : chosenAccount.value !== null))
 const subtitle = computed(() => {
   if (props.provider === JEV_PROVIDER) return t("ai.key.jev_subtitle")
-  if (way.value === "account") return t("ai.key.account_subtitle", { provider: props.providerLabel })
+  if (way.value === "account") {
+    return onAws.value
+      ? t("ai.key.aws_subtitle", { provider: props.providerLabel })
+      : t("ai.key.account_subtitle", { provider: props.providerLabel })
+  }
   return t("ai.key.subtitle", { provider: props.providerLabel })
 })
 
@@ -216,6 +236,7 @@ async function clear() {
           @edit="editingAccount = $event"
         />
         <AppInput
+          v-if="!onAws"
           v-model="project"
           :label="t('ai.key.project_label')"
           :placeholder="t('ai.key.project_placeholder')"
@@ -227,16 +248,16 @@ async function clear() {
           v-if="locationOptions.length > 0"
           :model-value="location"
           :options="locationOptions"
-          :label="t('ai.key.location_label')"
-          :hint="t('ai.key.location_hint')"
+          :label="onAws ? t('ai.key.region_label') : t('ai.key.location_label')"
+          :hint="onAws ? t('ai.key.region_hint') : t('ai.key.location_hint')"
           data-testid="ai-key-location"
           @update:model-value="location = String($event)"
         />
         <AppInput
           v-else
           v-model="location"
-          :label="t('ai.key.location_label')"
-          :hint="t('ai.key.location_hint')"
+          :label="onAws ? t('ai.key.region_label') : t('ai.key.location_label')"
+          :hint="onAws ? t('ai.key.region_hint') : t('ai.key.location_hint')"
           data-testid="ai-key-location"
         />
       </template>

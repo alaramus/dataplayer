@@ -44,6 +44,8 @@ Credentials Google, управляемое удостоверение Azure. П�
 - S3: учётная запись AWS вместо ключа.
 - Kubernetes: учётная запись Google Cloud (GKE) или AWS (EKS) вместо kubeconfig.
 - BigQuery: учётная запись Google Cloud или её эмулятор без неё.
+- CloudWatch Logs и CloudWatch Metrics: учётная запись AWS.
+- Ассистент: Claude в Amazon Bedrock через учётную запись AWS, Gemini в Vertex AI через учётную запись Google Cloud.
 
 **Хранилище секретов** называет секрет там, где он хранится: в AWS — именем
 или ARN; в Google — как `projects/P/secrets/S` или одним именем в проекте файла

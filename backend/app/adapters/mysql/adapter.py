@@ -491,11 +491,23 @@ class MysqlAdapter:
             # RDS's own authorities, which IAM sign-in needs verified (D453).
             options={"user": "admin", "tls_mode": "verify_full", "tls_trust": "amazon_rds"},
             note=N_(
-                "Aurora MySQL too. Sign in with a database password, or with AWS "
-                "IAM through one of your cloud accounts. The instance has to be "
-                "reachable from this server, publicly or through an SSH tunnel."
+                "Sign in with a database password, or with AWS IAM through one of "
+                "your cloud accounts. The instance has to be reachable from this "
+                "server, publicly or through an SSH tunnel."
             ),
             note_link="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ConnectToInstance.html",
+        ),
+        CatalogFace(
+            key="aws-aurora-mysql",
+            title=N_("Amazon Aurora MySQL"),
+            options={"user": "admin", "tls_mode": "verify_full", "tls_trust": "amazon_rds"},
+            note=N_(
+                "Use the cluster's writer endpoint, or its reader endpoint to read only. "
+                "Sign in with a database password, or with AWS IAM through one of your "
+                "cloud accounts. The cluster has to be reachable from this server, "
+                "publicly or through an SSH tunnel."
+            ),
+            note_link="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Connecting.html",
         ),
         CatalogFace(
             key="azure-mysql",

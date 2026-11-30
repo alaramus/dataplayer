@@ -7,6 +7,8 @@ from app.adapters import (  # noqa: F401
     clickhouse,
     cloud_logging,
     cloud_monitoring,
+    cloudwatch_logs,
+    cloudwatch_metrics,
     coinbase,
     docker,
     duckdb,

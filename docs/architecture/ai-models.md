@@ -6,7 +6,7 @@ tools, its runs and the chat window — is in [ai.md](ai.md). Read this before
 adding a model or a provider, or before changing how a key is stored or a model
 is chosen.
 
-Decisions here: D140, D156, D157, D502.
+Decisions here: D140, D156, D157, D502, D509.
 
 ## What exists today
 
@@ -156,3 +156,32 @@ Known deviation:
   account's `used_by` names connections, and the agent is not one.
 
 Spec: [Gemini on Vertex AI through a Google Cloud account](../decisions/2026-11-29-gemini-vertex-design.md)
+
+## D509. Claude on Amazon Bedrock as an AWS account
+
+Anthropic's key window offers an API key or one of the person's AWS accounts
+(D451) with a region, as Gemini's offers a Google Cloud account (D502).
+`ACCOUNT_KINDS` says which kind each provider takes — `gemini` a Google Cloud
+account, `anthropic` an AWS account — and `ProviderKeyState.account_kind`
+tells the window, which offers the account's regions (D461) and no project.
+The row is the same `provideraccount`, its location the region; a region that
+is not an AWS one is refused when stored.
+
+At every answer the provider asks the account `BedrockAccess(region)`: its
+keys (`CloudCredentials`) and the Claude ids Bedrock offers it there — system
+inference profiles and foundation models, from `ListInferenceProfiles` and
+`ListFoundationModels`. `AwsBedrockAccess` holds both. A catalog model is
+called as its global inference profile, else its geography's (`us`, `eu`,
+`apac`, …, by the region), else the model in the region; one Bedrock does not
+offer is said before the call. The chat model is ChatAnthropic over
+Anthropic's own Bedrock client (`AnthropicBedrock`), the same Messages API
+signed with the keys, `_llm_type` naming Bedrock so cache control goes on the
+blocks. Bedrock's 403 reads as the account lacking `bedrock:InvokeModel` or
+access to the model in the region.
+
+Known deviation:
+
+- **Keys are not renewed inside an answer.** A role's keys last an hour from
+  their issue; an answer longer than what is left of it fails.
+
+Spec: [AWS beside Google Cloud](../decisions/2026-11-30-aws-sources-design.md)

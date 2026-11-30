@@ -44,7 +44,7 @@ def _openai_error(status: int, body: object | None) -> openai.APIStatusError:
 
 def test_every_kind_has_a_sentence_without_provider_text() -> None:
     assert set(SENTENCES) == {
-        "key_refused", "account_refused", "no_credits", "rate_limited", "not_found", "unavailable"
+        "key_refused", "account_refused", "bedrock_refused", "no_credits", "rate_limited", "not_found", "unavailable"
     }
     assert UNKNOWN_FAILURE
     for sentence in (*SENTENCES.values(), UNKNOWN_FAILURE):

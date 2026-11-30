@@ -38,6 +38,9 @@ class IssuedSecret:
     # The project a Google account belongs to, where it names one: what a
     # BigQuery connection bills when it names none (D480).
     project: str | None = None
+    # The region an AWS account's keys were issued for: the account's own
+    # when the connection names none (`CloudCredentials`, D505).
+    region: str | None = None
     # A managed cluster's description as its provider gives it, JSON-safe,
     # beside the token that signs in to it (EKS's DescribeCluster, D503).
     described: dict[str, Any] | None = None

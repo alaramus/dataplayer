@@ -125,4 +125,13 @@ MESSAGES: dict[str, str] = {
     "Only the newest {count} chats of each kind are searched": "Solo se buscan los {count} chats más recientes de cada tipo",
     "Token revoked": "Token revocado",
     "MCP server removed": "Servidor MCP eliminado",
+    "AWS denied listing Bedrock's models; the account needs bedrock:ListFoundationModels and bedrock:ListInferenceProfiles": 'AWS denegó listar los modelos de Bedrock; la cuenta necesita bedrock:ListFoundationModels y bedrock:ListInferenceProfiles',
+    'AWS refused the account; it needs bedrock:InvokeModel, and access to the model granted in this region': 'AWS rechazó la cuenta; necesita bedrock:InvokeModel y acceso concedido al modelo en esta región',
+    'Bedrock offers no {model} to this account in {region}': 'Bedrock no ofrece {model} a esta cuenta en {region}',
+    'Choose one of your AWS accounts': 'Elige una de tus cuentas de AWS',
+    'Choose the AWS region Bedrock answers in': 'Elige la región de AWS en la que responde Bedrock',
+    'The account works with {model} on {service}': 'La cuenta funciona con {model} en {service}',
+    'This model provider signs in with an API key or a Google Cloud account': 'Este proveedor de modelos inicia sesión con una clave de API o una cuenta de Google Cloud',
+    'This model provider signs in with an API key or an AWS account': 'Este proveedor de modelos inicia sesión con una clave de API o una cuenta de AWS',
+    '{name} is not an account of Amazon Web Services': '{name} no es una cuenta de Amazon Web Services',
 }

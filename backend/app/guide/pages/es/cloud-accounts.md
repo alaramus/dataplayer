@@ -44,6 +44,8 @@ dice qué formas de iniciar sesión usan una cuenta:
 - S3: una cuenta de AWS en lugar de una clave.
 - Kubernetes: una cuenta de Google Cloud (GKE) o de AWS (EKS) en lugar de un kubeconfig.
 - BigQuery: una cuenta de Google Cloud, o su emulador sin ella.
+- CloudWatch Logs y CloudWatch Metrics: una cuenta de AWS.
+- El asistente: Claude en Amazon Bedrock mediante una cuenta de AWS, Gemini en Vertex AI mediante una de Google Cloud.
 
 Un **Almacén de secretos** nombra el secreto donde se guarda: en AWS por su
 nombre o ARN; en Google como `projects/P/secrets/S`, o solo por su nombre en el

@@ -440,6 +440,20 @@ class MongodbAdapter:
             ),
             note_link="https://cloud.mongodb.com/",
         ),
+        CatalogFace(
+            key="aws-documentdb",
+            title=N_("Amazon DocumentDB"),
+            # Signed by RDS's authorities; its refusal of retryable writes is
+            # read from its address (D510).
+            options={"port": 27017, "tls_mode": "verify_full", "tls_trust": "amazon_rds"},
+            note=N_(
+                "Use the cluster endpoint, reachable from this server only inside its "
+                "VPC: through an SSH tunnel to a machine there. Sign in with a database "
+                "user or a password kept in Secrets Manager. DocumentDB speaks most of "
+                "MongoDB's API; what it lacks is refused with the server's reason."
+            ),
+            note_link="https://docs.aws.amazon.com/documentdb/latest/developerguide/connect_programmatically.html",
+        ),
     ),
 )
 def _build(options: MongodbOptions, context: AdapterContext) -> MongodbAdapter:

@@ -46,6 +46,8 @@ Seite jeder Quelle sagt, welche ihrer Anmeldearten ein Konto nehmen:
 - S3: ein AWS-Konto statt eines Schlüssels.
 - Kubernetes: ein Google-Cloud-Konto (GKE) oder ein AWS-Konto (EKS) statt einer kubeconfig.
 - BigQuery: ein Google-Cloud-Konto oder dessen Emulator ohne eines.
+- CloudWatch Logs und CloudWatch Metrics: ein AWS-Konto.
+- Der Assistent: Claude auf Amazon Bedrock über ein AWS-Konto, Gemini auf Vertex AI über ein Google-Cloud-Konto.
 
 Ein **Geheimnisspeicher** nennt das Geheimnis dort, wo es liegt: bei AWS mit
 Name oder ARN; bei Google als `projects/P/secrets/S` oder nur mit dem Namen im

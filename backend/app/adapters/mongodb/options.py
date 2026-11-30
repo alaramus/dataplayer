@@ -5,6 +5,7 @@ optional: it says where the catalog opens, and one connection reaches every
 database its user may see.
 """
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal, Self
@@ -71,6 +72,10 @@ class MongodbSignIn:
         return f"MongodbSignIn({self.user!r}, <hidden>)"
 
 
+# `cluster0.ab1cd.mongodb.net`: a name Atlas lists its members under. A
+# member's own name has `-shard-` in it and is dialled directly.
+ATLAS_SEED_LIST = re.compile(r"^(?!.*-shard-)[a-z0-9-]+\.[a-z0-9]+\.mongodb\.net$")
+
 class _MongodbBase(TlsOptionsRds):
     host: str = Field(
         default="localhost",
@@ -85,17 +90,23 @@ class _MongodbBase(TlsOptionsRds):
         le=65535,
         json_schema_extra=layout(row="address"),
     )
-    # A DNS name listing a replica set's members, as Atlas gives (D457).
+    # A DNS name listing a replica set's members, as Atlas gives (D457). Not
+    # shown: set by the Atlas card, by a pasted mongodb+srv:// address, or by
+    # an Atlas cluster's own name (D510).
     srv: bool = Field(
         default=False,
         title=N_("DNS seed list (mongodb+srv)"),
-        description=N_(
-            "The host is a name whose DNS records list the servers, as MongoDB Atlas gives it; the port is not used"
-        ),
-        json_schema_extra=layout(),
+        json_schema_extra={**layout(), "x-ui-hidden": True},
     )
     # The SSH connection this server is reached through, if any (D282).
     ssh_tunnel: str = ssh_tunnel_field()
+
+    @model_validator(mode="after")
+    def _atlas_names_a_seed_list(self) -> Self:
+        """An Atlas cluster's name is a seed list; its members' names are not."""
+        if not self.srv and not self.ssh_tunnel and ATLAS_SEED_LIST.match(self.host.strip().lower()):
+            self.srv = True
+        return self
 
     @model_validator(mode="after")
     def _srv_not_tunnelled(self) -> Self:

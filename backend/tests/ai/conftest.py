@@ -27,7 +27,7 @@ from langchain_core.runnables import Runnable
 from pydantic import ConfigDict
 
 from app.ai.catalog import ModelInfo
-from app.ai.providers.credentials import ApiKey, Credential
+from app.ai.providers.credentials import ApiKey, AwsBedrockAccess, Credential
 from app.ai.runner import AgentRunner
 from app.core.config import settings
 from app.main import app
@@ -165,12 +165,14 @@ class ScriptedModels:
         self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
     ) -> BaseChatModel:
         # A key is recorded as itself, an account's token by its project and
-        # location, so a test reads which way the provider was called (D502).
-        called = (
-            credential.value
-            if isinstance(credential, ApiKey)
-            else f"vertex:{credential.project}:{credential.location}:{credential.token.value}"
-        )
+        # location, an AWS account's keys by region (D509), so a test reads which way
+        # the provider was called (D502).
+        if isinstance(credential, ApiKey):
+            called = credential.value
+        elif isinstance(credential, AwsBedrockAccess):
+            called = f"bedrock:{credential.region}:{credential.access_key}:{','.join(credential.models)}"
+        else:
+            called = f"vertex:{credential.project}:{credential.location}:{credential.token.value}"
         self.script.built.append((model.key, called, max_output_tokens))
         return ScriptedChatModel(script=self.script)
 

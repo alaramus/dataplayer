@@ -26,6 +26,8 @@
 - S3：用 AWS 账号代替密钥。
 - Kubernetes：用 Google Cloud 账号（GKE）或 AWS 账号（EKS）代替 kubeconfig。
 - BigQuery：Google Cloud 账号，或无需账号的模拟器。
+- CloudWatch Logs 和 CloudWatch Metrics：AWS 账号。
+- 助手：通过 AWS 账号使用 Amazon Bedrock 上的 Claude，通过 Google Cloud 账号使用 Vertex AI 上的 Gemini。
 
 **密钥存储**按密钥所在位置为其命名：在 AWS 上用名称或 ARN；在 Google 上写成 `projects/P/secrets/S`，或在密钥文件所属项目中只写名称；在 Azure 上写成 `VAULT/NAME`；在 Vault 中写成 `MOUNT/PATH`。JSON 格式的密钥按 `password` 和 `username` 键读取，键名可以修改；其他任何密钥本身就是密码。
 

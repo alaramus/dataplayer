@@ -13,7 +13,6 @@ from app.adapters.catalog import CatalogNode, ReportNode
 from app.adapters.cloud_logging.entries import (
     AUDIT,
     ENTRIES,
-    Tokens,
     audit_filter,
     log_filter,
     log_id,
@@ -23,6 +22,7 @@ from app.adapters.cloud_logging.options import CloudLoggingOptions
 from app.adapters.cloud_logging.session import CloudLoggingSession
 from app.adapters.content import NodeRepresentation
 from app.adapters.fetch import FetchRequest, FetchResult
+from app.adapters.page_tokens import Tokens
 from app.adapters.protocol import AdapterError, ConnectionCheckResult, NodeNotFound
 from app.adapters.registry import AdapterContext, register
 from app.adapters.words import worded_titles

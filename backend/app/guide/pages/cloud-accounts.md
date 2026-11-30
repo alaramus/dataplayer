@@ -44,6 +44,8 @@ which of its ways of signing in take an account:
 - S3: an AWS account instead of a key.
 - Kubernetes: a Google Cloud account (GKE) or an AWS account (EKS) instead of a kubeconfig.
 - BigQuery: a Google Cloud account, or its emulator without one.
+- CloudWatch Logs and CloudWatch Metrics: an AWS account.
+- The assistant: Claude on Amazon Bedrock through an AWS account, Gemini on Vertex AI through a Google Cloud one.
 
 A **Secret store** names the secret where it is kept: on AWS by its name or
 ARN; on Google as `projects/P/secrets/S`, or by its name alone in the key

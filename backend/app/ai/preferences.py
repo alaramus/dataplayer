@@ -2,11 +2,13 @@
 
 A key is written, replaced, removed and checked, and never read back by anyone
 but the runner that calls the provider with it. Gemini may be reached through
-one of the person's Google Cloud accounts instead (D502).
+one of the person's Google Cloud accounts instead (D502), and Claude through
+one of their AWS accounts on Amazon Bedrock (D509).
 """
 
 import asyncio
 import logging
+import re
 import uuid
 
 from langchain_core.tools import tool
@@ -15,10 +17,11 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.adapters.cloud import IssuedSecret
-from app.adapters.cloud.requests import GoogleAccessToken
+from app.adapters.cloud.requests import BedrockAccess, GoogleAccessToken
 from app.adapters.protocol import AdapterError
 from app.ai.attachments import RULES as ATTACHMENT_RULES
 from app.ai.catalog import (
+    ACCOUNT_KINDS,
     ACCOUNT_PROVIDERS,
     CHAT_PROVIDERS,
     PROVIDER_KEY_PAGES,
@@ -47,6 +50,7 @@ from app.ai.models import (
 from app.ai.providers import ChatModels
 from app.ai.providers.credentials import (
     ApiKey,
+    AwsBedrockAccess,
     Credential,
     GoogleCloudAccess,
     IssuedToken,
@@ -62,6 +66,8 @@ CHECK_TIMEOUT_SECONDS = 60.0
 # Enough for a model that thinks before it answers, and little enough to cost
 # nothing worth mentioning.
 CHECK_OUTPUT_TOKENS = 2048
+# An AWS region, as Bedrock is reached in one (D509).
+AWS_REGION = re.compile(r"^[a-z]{2}(-[a-z]+)+-\d$")
 
 
 async def _keys(session: AsyncSession, user_id: uuid.UUID) -> dict[str, ProviderKey]:
@@ -135,23 +141,33 @@ class CredentialRefused(Exception):
         self.message = message
 
 
-async def _own_google_account(
-    session: AsyncSession, user_id: uuid.UUID, account_id: uuid.UUID
+async def _own_account(
+    session: AsyncSession, user_id: uuid.UUID, provider: Provider, way: ProviderAccountWrite
 ) -> None:
-    row = await get_own(session, account_id, user_id)
+    """The account is the person's and of the kind the provider takes."""
+    kind = ACCOUNT_KINDS[provider]
+    row = await get_own(session, account_id=way.account_id, owner_id=user_id)
+    if kind == "gcp":
+        if row is None:
+            raise CredentialRefused(say("Choose one of your Google Cloud accounts"))
+        if row.kind != "gcp":
+            raise CredentialRefused(say("{name} is not an account of Google Cloud", name=row.name))
+        return
     if row is None:
-        raise CredentialRefused(say("Choose one of your Google Cloud accounts"))
-    if row.kind != "gcp":
-        raise CredentialRefused(say("{name} is not an account of Google Cloud", name=row.name))
+        raise CredentialRefused(say("Choose one of your AWS accounts"))
+    if row.kind != "aws":
+        raise CredentialRefused(say("{name} is not an account of Amazon Web Services", name=row.name))
+    if not AWS_REGION.match(way.location):
+        raise CredentialRefused(say("Choose the AWS region Bedrock answers in"))
 
 
 async def set_account(
     session: AsyncSession, user_id: uuid.UUID, provider: Provider, way: ProviderAccountWrite
 ) -> None:
-    """Reach the provider through a Google Cloud account, in place of its key (D502)."""
+    """Reach the provider through a cloud account, in place of its key (D502, D509)."""
     if provider not in ACCOUNT_PROVIDERS:
         raise CredentialRefused(say("This model provider signs in with an API key only"))
-    await _own_google_account(session, user_id, way.account_id)
+    await _own_account(session, user_id, provider, way)
     key = await session.get(ProviderKey, (user_id, provider))
     if key is not None:
         await session.delete(key)
@@ -162,7 +178,7 @@ async def set_account(
         )
     row.account_id = way.account_id
     row.location = way.location
-    row.project = way.project
+    row.project = way.project if ACCOUNT_KINDS[provider] == "gcp" else None
     row.updated_at = get_datetime_utc()
     session.add(row)
     await session.commit()
@@ -195,6 +211,33 @@ async def _vertex_access(user_id: uuid.UUID, way: ProviderAccountWrite) -> Googl
     )
 
 
+async def _bedrock_access(user_id: uuid.UUID, way: ProviderAccountWrite) -> AwsBedrockAccess:
+    """The account's keys for this answer, and the Claude Bedrock offers it in
+    the region; a refusing account stops the answer before it starts."""
+    try:
+        issued = await OwnerCloud(user_id).issue(way.account_id, ("aws",), BedrockAccess(way.location))
+    except AdapterError as error:
+        raise CredentialRefused(error.message) from None
+    if issued.user is None:
+        raise CredentialRefused(say("This server has no AWS credentials of its own to sign in with"))
+    models = (issued.described or {}).get("models") or []
+    return AwsBedrockAccess(
+        region=way.location,
+        access_key=issued.user,
+        secret_key=issued.value,
+        session_token=issued.session_token,
+        models=tuple(str(one) for one in models),
+    )
+
+
+async def _account_access(
+    user_id: uuid.UUID, provider: Provider, way: ProviderAccountWrite
+) -> GoogleCloudAccess | AwsBedrockAccess:
+    if ACCOUNT_KINDS[provider] == "aws":
+        return await _bedrock_access(user_id, way)
+    return await _vertex_access(user_id, way)
+
+
 async def credential_for(
     session: AsyncSession, user_id: uuid.UUID, provider: ChatProvider
 ) -> Credential | None:
@@ -203,9 +246,10 @@ async def credential_for(
     Raises `CredentialRefused` when the account it is reached through refuses.
     """
     account = await session.get(ProviderAccount, (user_id, provider))
-    if account is not None:
-        return await _vertex_access(
+    if account is not None and provider in ACCOUNT_PROVIDERS:
+        return await _account_access(
             user_id,
+            provider,
             ProviderAccountWrite(
                 account_id=account.account_id, location=account.location, project=account.project
             ),
@@ -237,6 +281,7 @@ async def settings_of(
                 set=p in keys or p in accounts,
                 key_page=PROVIDER_KEY_PAGES[p],
                 takes_account=p in ACCOUNT_PROVIDERS,
+                account_kind=ACCOUNT_KINDS.get(p),
                 account=(
                     ProviderAccountPublic(
                         account_id=accounts[p].account_id,
@@ -445,8 +490,8 @@ async def check_key(
                 return ProviderKeyCheck(
                     ok=False, message=say("This model provider signs in with an API key only")
                 )
-            await _own_google_account(session, user_id, account.account_id)
-            credential = await _vertex_access(user_id, account)
+            await _own_account(session, user_id, provider, account)
+            credential = await _account_access(user_id, provider, account)
         elif candidate is not None:
             credential = ApiKey(candidate)
         else:
@@ -476,7 +521,8 @@ async def check_key(
         logger.info("A key check failed: %s", type(error).__name__)
         sentence = chat_models.sentence(model, error)
         return ProviderKeyCheck(ok=False, message=say(sentence))
-    through_account = isinstance(credential, GoogleCloudAccess)
+    through_account = isinstance(credential, GoogleCloudAccess | AwsBedrockAccess)
+    service = "Amazon Bedrock" if isinstance(credential, AwsBedrockAccess) else "Vertex AI"
     if not getattr(chat_answer, "tool_calls", None):
         return ProviderKeyCheck(
             ok=True,
@@ -489,7 +535,7 @@ async def check_key(
     return ProviderKeyCheck(
         ok=True,
         message=(
-            say("The account works with {model} on Vertex AI", model=model.name)
+            say("The account works with {model} on {service}", model=model.name, service=service)
             if through_account
             else say("The key works with {model}", model=model.name)
         ),

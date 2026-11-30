@@ -85,6 +85,7 @@ def test_the_type_is_registered_with_a_card_for_each_product() -> None:
     assert [(face.key, face.title) for face in kind.faces] == [
         ("cassandra", "Apache Cassandra"),
         ("scylladb", "ScyllaDB"),
+        ("aws-keyspaces", "Amazon Keyspaces"),
     ]
 
 

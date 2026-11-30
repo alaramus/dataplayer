@@ -109,10 +109,13 @@ def _gemini(settings_: dict[str, Any]) -> dict[str, Any]:
     return found
 
 
-async def test_only_gemini_takes_an_account(client: AsyncClient, person: dict[str, str]) -> None:
+async def test_gemini_and_claude_take_an_account_of_their_cloud(client: AsyncClient, person: dict[str, str]) -> None:
     keys = (await client.get(f"{AI}/settings", headers=person)).json()["keys"]
 
-    assert {one["provider"] for one in keys if one["takes_account"]} == {"gemini"}
+    assert {one["provider"]: one["account_kind"] for one in keys if one["takes_account"]} == {
+        "gemini": "gcp",
+        "anthropic": "aws",
+    }
 
 
 @pytest.mark.usefixtures("google")

@@ -125,4 +125,13 @@ MESSAGES: dict[str, str] = {
     "Only the newest {count} chats of each kind are searched": "每种类型仅搜索最新的 {count} 个对话",
     "Token revoked": "令牌已撤销",
     "MCP server removed": "已移除 MCP 服务器",
+    "AWS denied listing Bedrock's models; the account needs bedrock:ListFoundationModels and bedrock:ListInferenceProfiles": 'AWS 拒绝列出 Bedrock 的模型；该账号需要 bedrock:ListFoundationModels 和 bedrock:ListInferenceProfiles 权限',
+    'AWS refused the account; it needs bedrock:InvokeModel, and access to the model granted in this region': 'AWS 拒绝了该账号；它需要 bedrock:InvokeModel 权限，并在此区域开通该模型的访问',
+    'Bedrock offers no {model} to this account in {region}': 'Bedrock 在 {region} 没有向该账号提供 {model}',
+    'Choose one of your AWS accounts': '请选择你的一个 AWS 账号',
+    'Choose the AWS region Bedrock answers in': '请选择 Bedrock 应答的 AWS 区域',
+    'The account works with {model} on {service}': '该账号可在 {service} 上使用 {model}',
+    'This model provider signs in with an API key or a Google Cloud account': '此模型提供商使用 API 密钥或 Google Cloud 账号登录',
+    'This model provider signs in with an API key or an AWS account': '此模型提供商使用 API 密钥或 AWS 账号登录',
+    '{name} is not an account of Amazon Web Services': '{name} 不是 Amazon Web Services 账号',
 }

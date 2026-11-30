@@ -97,6 +97,15 @@ class EksAccess(SecretRequest):
 
 
 @dataclass(frozen=True)
+class BedrockAccess(SecretRequest):
+    """The account's keys for Amazon Bedrock in a region, as `CloudCredentials`,
+    and in `described["models"]` the ids of Claude the account may call there:
+    inference profiles and foundation models (D509)."""
+
+    region: str
+
+
+@dataclass(frozen=True)
 class EntraToken(SecretRequest):
     """A Microsoft Entra access token for one resource's scope, valid about
     an hour: Azure's databases and Azure Cache for Redis take it for a password."""

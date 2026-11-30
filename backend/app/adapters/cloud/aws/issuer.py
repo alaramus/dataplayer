@@ -13,7 +13,7 @@ import json
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 from urllib.parse import urlencode
 
@@ -36,6 +36,7 @@ from app.adapters.cloud import IssuedSecret, ManagedCluster, Region, SecretReque
 from app.adapters.cloud.accounts import AwsAccessKey, AwsDefaultChain
 from app.adapters.cloud.aws.regions import account_regions, published_regions
 from app.adapters.cloud.requests import (
+    BedrockAccess,
     CloudCredentials,
     EksAccess,
     ElastiCacheToken,
@@ -156,6 +157,8 @@ class AwsIssuer:
             return _credentials(_session(settings, request.region))
         if isinstance(request, EksAccess):
             return _eks(settings, request.cluster)
+        if isinstance(request, BedrockAccess):
+            return _bedrock(_session(settings, request.region))
         raise AdapterError("config", say("An account of Amazon Web Services cannot be asked for this"))
 
 
@@ -340,6 +343,31 @@ def _eks_token(session: boto3.session.Session, region: str, cluster: str) -> str
     return "k8s-aws-v1." + base64.urlsafe_b64encode(str(url).encode()).decode().rstrip("=")
 
 
+def _bedrock(signed: _Signed) -> IssuedSecret:
+    """The keys, and the Claude models Bedrock offers the account in its region."""
+    client = signed.session.client("bedrock", config=_CONFIG)
+    try:
+        profiles = [
+            str(one.get("inferenceProfileId") or "")
+            for page in client.get_paginator("list_inference_profiles").paginate(typeOfInferenceProfile="SYSTEM_DEFINED")
+            for one in page.get("inferenceProfileSummaries", [])
+        ]
+        models = [
+            str(one.get("modelId") or "")
+            for one in client.list_foundation_models(byProvider="Anthropic").get("modelSummaries", [])
+        ]
+    except ClientError as failure:
+        if _code(failure) in _DENIED:
+            raise AdapterError(
+                "auth",
+                say("AWS denied listing Bedrock's models; the account needs bedrock:ListFoundationModels and bedrock:ListInferenceProfiles"),
+            ) from None
+        raise
+    keys = _credentials(signed)
+    found = sorted({one for one in (*profiles, *models) if "anthropic." in one})
+    return replace(keys, described={"models": found})
+
+
 def _credentials(signed: _Signed) -> IssuedSecret:
     """The keys a driver signs with itself. Temporary ones expire with the
     role's session; a static key is read again within minutes."""
@@ -357,6 +385,7 @@ def _credentials(signed: _Signed) -> IssuedSecret:
         user=frozen.access_key,
         session_token=frozen.token,
         expires_at=expires_at,
+        region=session.region_name,
     )
 
 

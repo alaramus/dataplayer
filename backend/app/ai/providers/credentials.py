@@ -1,6 +1,7 @@
-"""What a provider is called with: a person's API key, or a Google Cloud
-account's token for Vertex AI (D502). Driver-free, so the runner and the
-preferences hold one without importing a provider's SDK."""
+"""What a provider is called with: a person's API key, a Google Cloud
+account's token for Vertex AI (D502), or an AWS account's keys for Amazon
+Bedrock (D509). Driver-free, so the runner and the preferences hold one
+without importing a provider's SDK."""
 
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass, field
@@ -44,7 +45,23 @@ class GoogleCloudAccess:
         return f"GoogleCloudAccess({self.project}, {self.location})"
 
 
-type Credential = ApiKey | GoogleCloudAccess
+@dataclass(frozen=True)
+class AwsBedrockAccess:
+    """Claude on Amazon Bedrock in a region, as one of the person's AWS
+    accounts: its keys, issued for this answer, and the ids of Claude Bedrock
+    offers the account there (D509)."""
+
+    region: str
+    access_key: str
+    secret_key: str
+    session_token: str | None
+    models: tuple[str, ...]
+
+    def __repr__(self) -> str:
+        return f"AwsBedrockAccess({self.region})"
+
+
+type Credential = ApiKey | GoogleCloudAccess | AwsBedrockAccess
 
 
 def api_key_of(credential: Credential) -> str:

@@ -400,6 +400,25 @@ class CassandraAdapter:
             key="cassandra", title=N_("Apache Cassandra"), templates=("cassandra",)
         ),
         CatalogFace(key="scylladb", title=N_("ScyllaDB"), templates=("scylladb",)),
+        # Keyspaces by its service-specific credentials over TLS; SigV4 is not
+        # spoken (D510).
+        CatalogFace(
+            key="aws-keyspaces",
+            title=N_("Amazon Keyspaces"),
+            options={
+                "host": "cassandra.us-east-1.amazonaws.com",
+                "port": 9142,
+                "tls_mode": "verify_full",
+                "consistency": "LOCAL_QUORUM",
+            },
+            note=N_(
+                "Put your region in the host. Sign in with service-specific credentials "
+                "made for an IAM user under Security credentials. Keyspaces writes at "
+                "LOCAL_QUORUM only, and keeps no materialized views, secondary indexes "
+                "or server metrics."
+            ),
+            note_link="https://docs.aws.amazon.com/keyspaces/latest/devguide/programmatic.credentials.ssc.html",
+        ),
     ),
 )
 def _build(options: CassandraOptions, context: AdapterContext) -> CassandraAdapter:

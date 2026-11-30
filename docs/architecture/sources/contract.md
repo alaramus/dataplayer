@@ -9,7 +9,7 @@ identity, an instance-level feature answer alongside D13, and typed relation
 specialisations. That file states what is implemented; this one does not keep a
 second copy of it.
 
-Decisions here: D1, D13, D183, D264, D377, D378, D2, D2b, D2a, D98, D21, D2c, D8, D2d, D20.
+Decisions here: D1, D13, D183, D264, D377, D378, D510, D2, D2b, D2a, D98, D21, D2c, D8, D2d, D20.
 
 ## D1. A source type is registered in code
 
@@ -200,6 +200,29 @@ Known deviations:
 
 Spec: [Stage two of the sources roadmap: Dragonfly and TiDB](../../decisions/2026-11-17-stage-two-quirks-design.md)
 
+
+## D510. Amazon's databases are cards of the types that speak to them
+
+Aurora PostgreSQL and Aurora MySQL are cards of `postgres` and `mysql`: RDS's
+authorities verified, a password or AWS IAM (D453), and a note on the writer
+and reader endpoints; the RDS cards no longer say "Aurora too". DocumentDB is
+a card of `mongodb` with RDS's authorities. DocumentDB refuses the retryable
+writes every MongoDB driver turns on, so `retryWrites` is off for a host named
+`*.docdb.amazonaws.com` or `*.docdb-elastic.amazonaws.com`, read from the
+address rather than asked: the host is the cluster's own name through a tunnel
+too. For the same reason the form no longer shows MongoDB's DNS seed list
+(D457); the card, a pasted address or an Atlas cluster's name sets it. Keyspaces is a card of `cassandra` on
+`cassandra.<region>.amazonaws.com:9142` over verified TLS at `LOCAL_QUORUM`,
+signed in with an IAM user's service-specific credentials.
+
+Known deviations:
+
+- **No SigV4 for Keyspaces, no IAM for DocumentDB.** Both need their own
+  plugin or mechanism; the cards sign in with a password.
+- **Not tried against AWS.** The cards are checked against their forms and
+  DocumentDB's client options only.
+
+Spec: [AWS beside Google Cloud](../../decisions/2026-11-30-aws-sources-design.md)
 ## D2. Capabilities are optional protocols
 
 A queue has no columns and an object store has no SQL, so a contract demanding

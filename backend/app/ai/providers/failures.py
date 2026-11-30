@@ -5,7 +5,13 @@ from typing import Any, Literal
 from app.core.translation import N_
 
 FailureKind = Literal[
-    "key_refused", "account_refused", "no_credits", "rate_limited", "not_found", "unavailable"
+    "key_refused",
+    "account_refused",
+    "bedrock_refused",
+    "no_credits",
+    "rate_limited",
+    "not_found",
+    "unavailable",
 ]
 
 SENTENCES: dict[FailureKind, str] = {
@@ -13,6 +19,10 @@ SENTENCES: dict[FailureKind, str] = {
     # Vertex AI's 403: the account lacks a role or the project the API (D502).
     "account_refused": N_(
         "Google Cloud refused the account; it needs the Vertex AI User role, and the project the Vertex AI API"
+    ),
+    # Bedrock's 403: the account may not invoke the model there (D509).
+    "bedrock_refused": N_(
+        "AWS refused the account; it needs bedrock:InvokeModel, and access to the model granted in this region"
     ),
     "no_credits": N_(
         "The provider reported insufficient credits or quota — add funds, check the plan, or try another model"

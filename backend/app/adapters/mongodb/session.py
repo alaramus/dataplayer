@@ -283,6 +283,16 @@ def options_from_url(url: str) -> dict[str, Any]:
 type Client = AsyncMongoClient[dict[str, Any]]
 
 
+# Amazon DocumentDB's cluster and instance names; it refuses retryable writes,
+# which every MongoDB driver turns on (D510).
+_DOCUMENTDB = re.compile(r"\.docdb(-elastic)?\.amazonaws\.com(\.cn)?$")
+
+
+def retries_writes(host: str) -> bool:
+    """Whether a write is retried once on a lost connection: not on DocumentDB."""
+    return _DOCUMENTDB.search(host.strip().lower().rstrip(".")) is None
+
+
 def make_client(
     host: str, port: int, options: MongodbOptions, signed: MongodbSignIn, *, pool_size: int
 ) -> Client:
@@ -322,6 +332,7 @@ def make_client(
             tz_aware=True,
             uuidRepresentation="standard",
             appname="DataPlayer",
+            retryWrites=retries_writes(options.host),
             maxPoolSize=pool_size,
             connect=False,
             **_tls_arguments(options.tls(), files),
