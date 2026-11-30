@@ -46,7 +46,7 @@ DataPlayer соединяет источники, с которыми вы ра�
 
 - о виде источника — на его собственной странице: [PostgreSQL](source-postgres.md),
   [MySQL и MariaDB](source-mysql.md), [SQLite](source-sqlite.md), [DuckDB](source-duckdb.md),
-  [ClickHouse](source-clickhouse.md), [BigQuery](source-bigquery.md), [Cloud Logging](source-cloud-logging.md), [Cloud Monitoring](source-cloud-monitoring.md), [Cassandra и ScyllaDB](source-cassandra.md),
+  [ClickHouse](source-clickhouse.md), [BigQuery](source-bigquery.md), [Cloud Logging](source-cloud-logging.md), [Cloud Monitoring](source-cloud-monitoring.md), [CloudWatch Logs](source-cloudwatch-logs.md), [CloudWatch Metrics](source-cloudwatch-metrics.md), [Cassandra и ScyllaDB](source-cassandra.md),
   [MongoDB](source-mongodb.md), [Redis](source-redis.md),
   [ZooKeeper](source-zookeeper.md), [Kafka](source-kafka.md),
   [RabbitMQ](source-rabbitmq.md), [Binance](source-binance.md), [Bybit](source-bybit.md), [OKX](source-okx.md),

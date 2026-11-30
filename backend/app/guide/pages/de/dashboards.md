@@ -34,6 +34,9 @@ Woche aufbewahrt; Mittelwerte über fünf Minuten und über eine Stunde länger.
 Eine [Cloud-Monitoring](source-cloud-monitoring.md)-Verbindung meldet ebenso Googles
 eigene Messwerte eines Google-Cloud-Projekts, mit vier eigenen Layouts.
 
+Eine [CloudWatch-Metrics](source-cloudwatch-metrics.md)-Verbindung tut dasselbe
+für eine AWS-Region, mit sechs eigenen Layouts.
+
 Was ein Agent sendet, erscheint innerhalb weniger Sekunden in geöffneten Diagrammen.
 
 ## Ein Dashboard erstellen

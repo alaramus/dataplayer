@@ -10,6 +10,12 @@ répondre à vos questions sur DataPlayer lui-même. Une modification qu'il veut
 L'agent fonctionne avec votre propre clé d'un fournisseur de modèles : Anthropic, OpenAI, Google, DeepSeek et
 d'autres.
 
+Claude et Gemini peuvent aussi être joints par l’un de vos
+[comptes cloud](cloud-accounts.md) au lieu d’une clé : Claude sur Amazon Bedrock
+avec un compte AWS et une région, Gemini sur Vertex AI avec un compte Google
+Cloud. La fenêtre de clé du fournisseur propose ce choix, et le compte paie les
+réponses.
+
 1. Ouvrez l'espace IA et **Préférences**.
 2. Choisissez un modèle. L'icône de clé à côté ouvre la clé du fournisseur : collez-la, cliquez sur **Vérifier**,
    puis enregistrez. Une seule clé sert à tous les modèles de ce fournisseur.

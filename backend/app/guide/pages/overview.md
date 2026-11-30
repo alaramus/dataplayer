@@ -44,7 +44,7 @@ Switching spaces keeps what was open: coming back to Data finds the same tabs.
 
 - a kind of source — its own page: [PostgreSQL](source-postgres.md),
   [MySQL and MariaDB](source-mysql.md), [SQLite](source-sqlite.md), [DuckDB](source-duckdb.md),
-  [ClickHouse](source-clickhouse.md), [BigQuery](source-bigquery.md), [Cloud Logging](source-cloud-logging.md), [Cloud Monitoring](source-cloud-monitoring.md), [Cassandra and ScyllaDB](source-cassandra.md),
+  [ClickHouse](source-clickhouse.md), [BigQuery](source-bigquery.md), [Cloud Logging](source-cloud-logging.md), [Cloud Monitoring](source-cloud-monitoring.md), [CloudWatch Logs](source-cloudwatch-logs.md), [CloudWatch Metrics](source-cloudwatch-metrics.md), [Cassandra and ScyllaDB](source-cassandra.md),
   [MongoDB](source-mongodb.md), [Redis](source-redis.md),
   [ZooKeeper](source-zookeeper.md), [Kafka](source-kafka.md),
   [RabbitMQ](source-rabbitmq.md), [Binance](source-binance.md), [Bybit](source-bybit.md), [OKX](source-okx.md),

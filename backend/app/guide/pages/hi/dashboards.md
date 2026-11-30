@@ -17,6 +17,8 @@
 
 [Cloud Monitoring](source-cloud-monitoring.md) कनेक्शन इसी तरह किसी Google Cloud प्रोजेक्ट के Google के अपने माप रिपोर्ट करता है, अपने चार लेआउट के साथ।
 
+[CloudWatch Metrics](source-cloudwatch-metrics.md) कनेक्शन किसी AWS क्षेत्र के लिए यही करता है, अपने छह लेआउट के साथ।
+
 एजेंट जो भेजता है वह खुले चार्ट पर कुछ सेकंड में दिखता है।
 
 ## डैशबोर्ड बनाना

@@ -6,6 +6,12 @@ El agente responde en el espacio **IA** del interruptor de la parte superior de 
 
 El agente funciona con su propia clave de un proveedor de modelos: Anthropic, OpenAI, Google, DeepSeek y otros.
 
+Claude y Gemini también se pueden usar con una de tus
+[cuentas en la nube](cloud-accounts.md) en lugar de una clave: Claude en Amazon
+Bedrock con una cuenta de AWS y una región, Gemini en Vertex AI con una cuenta de
+Google Cloud. La ventana de la clave del proveedor ofrece la opción, y la cuenta
+paga las respuestas.
+
 1. Abra el espacio AI y **Ajustes**.
 2. Elija un modelo. El icono de llave junto a él abre la clave del proveedor: péguela, pulse **Comprobar** y guárdela. Una clave sirve para todos los modelos de ese proveedor.
 3. El modelo elegido en Settings es con el que empieza un chat nuevo. Cada chat puede elegir otro en su propio cuadro de redacción.

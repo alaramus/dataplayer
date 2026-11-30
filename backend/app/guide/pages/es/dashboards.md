@@ -17,6 +17,8 @@ Las métricas se guardan en un almacén propio, una base de datos TimescaleDB. U
 
 Una conexión [Cloud Monitoring](source-cloud-monitoring.md) informa del mismo modo de las propias mediciones de Google sobre un proyecto de Google Cloud, con cuatro diseños propios.
 
+Una conexión [CloudWatch Metrics](source-cloudwatch-metrics.md) hace lo mismo con una región de AWS, con seis diseños propios.
+
 Lo que envía un agente aparece en los gráficos abiertos en un par de segundos.
 
 ## Crear un cuadro de mando

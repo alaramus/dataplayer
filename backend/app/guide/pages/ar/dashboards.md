@@ -17,6 +17,8 @@
 
 يبلّغ اتصال [Cloud Monitoring](source-cloud-monitoring.md) بالطريقة نفسها عن قياسات Google الخاصة لمشروع Google Cloud، مع أربعة تخطيطات خاصة به.
 
+يفعل اتصال [CloudWatch Metrics](source-cloudwatch-metrics.md) الشيء نفسه لمنطقة AWS، مع ستة تخطيطات خاصة به.
+
 ما يرسله الوكيل يظهر على المخططات المفتوحة خلال ثوانٍ.
 
 ## إنشاء لوحة معلومات

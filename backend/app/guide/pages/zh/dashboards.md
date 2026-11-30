@@ -17,6 +17,8 @@
 
 [Cloud Monitoring](source-cloud-monitoring.md) 连接以同样方式报告 Google 对 Google Cloud 项目的自有测量，并带有四个自己的布局。
 
+[CloudWatch Metrics](source-cloudwatch-metrics.md) 连接对一个 AWS 区域做同样的事，并带有六个自己的布局。
+
 代理发送的内容会在几秒钟内出现在已打开的图表上。
 
 ## 创建仪表盘

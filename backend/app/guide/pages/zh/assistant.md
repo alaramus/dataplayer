@@ -6,6 +6,10 @@
 
 代理使用你自己的模型提供商密钥，提供商包括 Anthropic、OpenAI、Google、DeepSeek 等。
 
+Claude 和 Gemini 也可以通过你的某个[云账号](cloud-accounts.md)而不是密钥来使用：
+Amazon Bedrock 上的 Claude 使用 AWS 账号和区域，Vertex AI 上的 Gemini 使用 Google Cloud
+账号。提供商的密钥窗口提供此选项，回答的费用由该账号支付。
+
 1. 打开 AI 空间和 **设置**。
 2. 选择一个模型。旁边的钥匙图标会打开提供商的密钥设置：粘贴密钥，点按 **检查**，然后保存。同一个密钥可用于该提供商的所有模型。
 3. 在设置中选择的模型，是新聊天默认使用的模型。每个聊天可在其自己的输入框中选择其他模型。

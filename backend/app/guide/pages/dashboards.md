@@ -36,6 +36,9 @@ kept for longer.
 A [Cloud Monitoring](source-cloud-monitoring.md) connection reports Google's
 own measures of a Google Cloud project the same way, with four layouts of its own.
 
+A [CloudWatch Metrics](source-cloudwatch-metrics.md) connection does the same
+for an AWS region, with six layouts of its own.
+
 What an agent sends appears on open charts within a couple of seconds.
 
 ## Making a dashboard

@@ -11,6 +11,12 @@ abgestimmt.
 Der Agent arbeitet mit Ihrem eigenen Schlüssel eines Modellanbieters: Anthropic, OpenAI, Google,
 DeepSeek und andere.
 
+Claude und Gemini lassen sich statt mit einem Schlüssel auch über eines Ihrer
+[Cloud-Konten](cloud-accounts.md) erreichen: Claude auf Amazon Bedrock mit einem
+AWS-Konto und einer Region, Gemini auf Vertex AI mit einem Google-Cloud-Konto.
+Das Schlüsselfenster des Anbieters bietet die Wahl, und das Konto bezahlt die
+Antworten.
+
 1. Öffnen Sie den Bereich AI und **Einstellungen**.
 2. Wählen Sie ein Modell. Das Schlüsselsymbol daneben öffnet den Schlüssel des Anbieters: einfügen,
    **Prüfen**, speichern. Ein Schlüssel gilt für alle Modelle dieses Anbieters.

@@ -11,6 +11,12 @@ itself. A change it wants to make is asked about first.
 The agent works with your own key of a model provider: Anthropic, OpenAI,
 Google, DeepSeek and others.
 
+Claude and Gemini can also be reached through one of your
+[cloud accounts](cloud-accounts.md) instead of a key: Claude on Amazon Bedrock
+with an AWS account and a region, Gemini on Vertex AI with a Google Cloud
+account. The provider's key window offers the choice, and the account pays for
+the answers.
+
 1. Open the AI space and **Settings**.
 2. Choose a model. The key icon beside it opens the provider's key: paste it,
    **Check** it, save it. One key serves every model of that provider.

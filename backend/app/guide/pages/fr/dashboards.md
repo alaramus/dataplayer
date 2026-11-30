@@ -31,6 +31,9 @@ une semaine ; les moyennes sur cinq minutes et sur une heure le sont plus longte
 Une connexion [Cloud Monitoring](source-cloud-monitoring.md) signale de même les
 propres mesures de Google sur un projet Google Cloud, avec quatre dispositions à elle.
 
+Une connexion [CloudWatch Metrics](source-cloudwatch-metrics.md) fait de même
+pour une région AWS, avec six dispositions qui lui sont propres.
+
 Ce qu'un agent envoie apparaît sur les graphiques ouverts en quelques secondes.
 
 ## Créer un tableau de bord
