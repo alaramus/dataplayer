@@ -30,6 +30,7 @@ import {
   AppIconButton,
   AppSelect,
   AppSpinner,
+  AppToolbarRule,
   AppTooltip,
   appIcons,
   useConfirm,
@@ -287,22 +288,9 @@ useClosable(props.panelId, leaveEdit)
   <div class="documents-panel">
     <div class="documents-panel__head">
       <span class="documents-panel__details">
-        {{ range }}
-        <template v-if="fromTable"> · {{ t("content.documents.from_table") }}</template>
+        <template v-if="fromTable">{{ t("content.documents.from_table") }}</template>
       </span>
       <div class="documents-panel__commands">
-        <!-- A mark with the words on hover, as in the grid's pager: a line over
-             the documents was read on every page turn. -->
-        <q-icon
-          v-if="page?.notice"
-          :name="appIcons.info"
-          class="documents-panel__notice"
-          tabindex="0"
-          :aria-label="page.notice"
-          data-testid="documents-notice"
-        >
-          <AppTooltip>{{ page.notice }}</AppTooltip>
-        </q-icon>
         <AppIconButton
           v-if="page?.insert_supported === true"
           :icon="appIcons.add"
@@ -316,29 +304,7 @@ useClosable(props.panelId, leaveEdit)
           data-testid="documents-definition"
           @click="showDefinition"
         />
-        <AppSelect
-          :model-value="pageSize"
-          :options="pageSizeOptions"
-          :label="t('content.documents.per_page')"
-          compact
-          class="documents-panel__page-size"
-          data-testid="documents-page-size"
-          @update:model-value="choosePageSize"
-        />
-        <AppIconButton
-          :icon="appIcons.chevronLeft"
-          :tooltip="t('content.documents.previous')"
-          :disable="offset === 0"
-          data-testid="documents-previous"
-          @click="turn(-1)"
-        />
-        <AppIconButton
-          :icon="appIcons.chevronRight"
-          :tooltip="t('content.documents.next')"
-          :disable="page?.has_more !== true"
-          data-testid="documents-next"
-          @click="turn(1)"
-        />
+        <AppToolbarRule />
         <PanelCommands
           :panel-id="panelId"
           :reveal="{ connectorId, nodeId, label: title }"
@@ -519,6 +485,51 @@ useClosable(props.panelId, leaveEdit)
         </template>
       </section>
     </div>
+
+    <!-- The pager at the foot, the way the grid's is, so a node read as rows
+         and as documents turns its pages in one place. -->
+    <div
+      class="documents-panel__pager"
+      data-testid="documents-pager"
+    >
+      <!-- A mark with the words on hover: a line over the documents was read
+           on every page turn. -->
+      <q-icon
+        v-if="page?.notice"
+        :name="appIcons.info"
+        class="documents-panel__notice"
+        tabindex="0"
+        :aria-label="page.notice"
+        data-testid="documents-notice"
+      >
+        <AppTooltip>{{ page.notice }}</AppTooltip>
+      </q-icon>
+      <span class="documents-panel__pager-start" />
+      <AppSelect
+        :model-value="pageSize"
+        :options="pageSizeOptions"
+        :label="t('content.documents.per_page')"
+        compact
+        class="documents-panel__page-size"
+        data-testid="documents-page-size"
+        @update:model-value="choosePageSize"
+      />
+      <span data-testid="documents-range">{{ range }}</span>
+      <AppIconButton
+        :icon="appIcons.chevronLeft"
+        :tooltip="t('content.documents.previous')"
+        :disable="offset === 0"
+        data-testid="documents-previous"
+        @click="turn(-1)"
+      />
+      <AppIconButton
+        :icon="appIcons.chevronRight"
+        :tooltip="t('content.documents.next')"
+        :disable="page?.has_more !== true"
+        data-testid="documents-next"
+        @click="turn(1)"
+      />
+    </div>
   </div>
 </template>
 
@@ -589,6 +600,20 @@ useClosable(props.panelId, leaveEdit)
   font-size: var(--dp-font-size-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.documents-panel__pager {
+  display: flex;
+  flex: none;
+  min-height: var(--dp-toolbar-height);
+  align-items: center;
+  gap: var(--dp-space-1);
+  /* At the foot while a page loads or fails too, not under the head. */
+  margin-top: auto;
+  border-top: 1px solid var(--dp-border-faint);
+  color: var(--dp-text-muted);
+}
+.documents-panel__pager-start {
+  flex: 1;
 }
 .documents-panel__page-size {
   width: max-content;
