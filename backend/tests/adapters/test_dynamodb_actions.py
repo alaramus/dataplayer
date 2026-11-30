@@ -92,7 +92,71 @@ async def test_actions_are_offered_where_they_apply(stand: Stand, local: Dynamod
         "create_global_index",
         "drop_global_index",
         "set_time_to_live",
+        "set_capacity",
         "describe_model",
         "drop_relation",
     }
     assert await local.available("\\region/tables") == []
+
+
+async def test_a_table_is_made_with_a_local_index_protection_and_class(stand: Stand, local: DynamodbAdapter) -> None:
+    name = stand.name("guarded")
+    action = local.action("create_table")
+    params = {
+        "name": name,
+        "partition_key": "id",
+        "sort_key": "at",
+        "sort_type": "N",
+        "local_index": "by_score",
+        "local_sort_key": "score",
+        "local_sort_type": "N",
+        "local_projection": "KEYS_ONLY",
+        "table_class": "STANDARD_INFREQUENT_ACCESS",
+        "deletion_protection": True,
+    }
+    request = json.loads((await action.preview(None, params)).items[0])
+    assert request["TableClass"] == "STANDARD_INFREQUENT_ACCESS" and request["DeletionProtectionEnabled"] is True
+    assert {"AttributeName": "score", "AttributeType": "N"} in request["AttributeDefinitions"]
+    await action.perform(None, params)
+    made = stand.client.describe_table(TableName=name)["Table"]
+    assert [index["IndexName"] for index in made["LocalSecondaryIndexes"]] == ["by_score"]
+    assert made["DeletionProtectionEnabled"] is True
+    with pytest.raises(ActionRefused, match="protection"):
+        await local.action("drop_relation").perform(name, {"confirm_name": name})
+    off = await local.action("set_capacity").preview(name, {"deletion_protection": "off"})
+    assert json.loads(off.items[0]) == {"TableName": name, "DeletionProtectionEnabled": False}
+    await local.action("set_capacity").perform(name, {"deletion_protection": "off"})
+    assert stand.client.describe_table(TableName=name)["Table"]["DeletionProtectionEnabled"] is False
+
+
+async def test_a_local_index_needs_a_sort_key_and_an_attribute_of_its_own(local: DynamodbAdapter) -> None:
+    action = local.action("create_table")
+    with pytest.raises(ValueError):
+        await action.preview(None, {"name": "lonely", "partition_key": "id", "local_index": "by_x", "local_sort_key": "x"})
+    with pytest.raises(ValueError):
+        await action.preview(
+            None,
+            {"name": "same", "partition_key": "id", "sort_key": "at", "local_index": "by_at", "local_sort_key": "at"},
+        )
+
+
+async def test_capacity_turns_provisioned_with_the_global_indexes_and_back(stand: Stand, local: DynamodbAdapter) -> None:
+    orders = stand.orders()
+    action = local.action("set_capacity")
+    preview = await action.preview(orders, {"capacity": "PROVISIONED", "read_units": 4, "write_units": 2})
+    assert "on-demand" in preview.summary
+    request = json.loads(preview.items[0])
+    assert request["BillingMode"] == "PROVISIONED"
+    assert request["ProvisionedThroughput"] == {"ReadCapacityUnits": 4, "WriteCapacityUnits": 2}
+    assert [one["Update"]["IndexName"] for one in request["GlobalSecondaryIndexUpdates"]] == ["by_status"]
+    await action.perform(orders, {"capacity": "PROVISIONED", "read_units": 4, "write_units": 2})
+    table = stand.client.describe_table(TableName=orders)["Table"]
+    assert table["ProvisionedThroughput"]["ReadCapacityUnits"] == 4
+    with pytest.raises(ActionRefused, match="Nothing would change"):
+        await action.preview(orders, {"read_units": 4, "write_units": 2})
+    units = json.loads((await action.preview(orders, {"read_units": 8})).items[0])
+    assert units == {"TableName": orders, "ProvisionedThroughput": {"ReadCapacityUnits": 8, "WriteCapacityUnits": 2}}
+    await action.perform(orders, {"capacity": "PAY_PER_REQUEST"})
+    assert stand.client.describe_table(TableName=orders)["Table"]["BillingModeSummary"]["BillingMode"] == "PAY_PER_REQUEST"
+    with pytest.raises(ActionRefused, match="provisioned"):
+        await action.preview(orders, {"read_units": 3})

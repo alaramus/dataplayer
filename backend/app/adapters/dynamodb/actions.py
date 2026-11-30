@@ -8,6 +8,7 @@ deletion protection is on.
 """
 
 import json
+import re
 from collections.abc import Mapping
 from typing import Any, ClassVar, Literal, Protocol, Self
 
@@ -35,6 +36,7 @@ from app.core.translation import N_, say
 KeyType = Literal["S", "N", "B"]
 Capacity = Literal["PAY_PER_REQUEST", "PROVISIONED"]
 Projection = Literal["ALL", "KEYS_ONLY"]
+TableClass = Literal["STANDARD", "STANDARD_INFREQUENT_ACCESS"]
 _NAME = r"^[A-Za-z0-9_.-]{3,255}$"
 _IN_USE = "ResourceInUseException"
 
@@ -91,16 +93,71 @@ class CreateTableParams(_KeyParams):
     capacity: Capacity = Field(default="PAY_PER_REQUEST", title=N_("Capacity mode"))
     read_units: int = Field(default=5, ge=1, le=40_000, title=N_("Read capacity units"))
     write_units: int = Field(default=5, ge=1, le=40_000, title=N_("Write capacity units"))
+    # A local index exists only from a table's creation (D524).
+    local_index: str = Field(
+        default="",
+        title=N_("Local index"),
+        description=N_("Empty for none; the table needs a sort key"),
+    )
+    local_sort_key: str = Field(default="", title=N_("Local index sort key"))
+    local_sort_type: KeyType = Field(default="S", title=N_("Local index sort key type"))
+    local_projection: Projection = Field(default="ALL", title=N_("Local index projection"))
+    table_class: TableClass = Field(
+        default="STANDARD",
+        title=N_("Table class"),
+        json_schema_extra={
+            "x-ui-choices": [
+                {"value": "STANDARD", "label": N_("Standard")},
+                {"value": "STANDARD_INFREQUENT_ACCESS", "label": N_("Standard-Infrequent Access")},
+            ]
+        },
+    )
+    deletion_protection: bool = Field(default=False, title=N_("Deletion protection"))
+
+    @field_validator("local_index")
+    @classmethod
+    def _index_name(cls, value: str) -> str:
+        if value and not re.fullmatch(_NAME, value):
+            raise ValueError(say("An index name is 3 to 255 letters, digits, _, - and ."))
+        return value
+
+    @model_validator(mode="after")
+    def _local(self) -> Self:
+        if not self.local_index:
+            return self
+        if not self.sort_key:
+            raise ValueError(say("A local index needs the table to have a sort key"))
+        _attribute(self.local_sort_key)
+        if self.local_sort_key in (self.partition_key, self.sort_key):
+            raise ValueError(say("The local index sorts by another attribute than the table's key"))
+        return self
 
     def request(self) -> dict[str, Any]:
+        definitions = self.definitions()
         made: dict[str, Any] = {
             "TableName": self.name,
             "KeySchema": self.key_schema(),
-            "AttributeDefinitions": self.definitions(),
+            "AttributeDefinitions": definitions,
             "BillingMode": self.capacity,
         }
         if self.capacity == "PROVISIONED":
             made["ProvisionedThroughput"] = {"ReadCapacityUnits": self.read_units, "WriteCapacityUnits": self.write_units}
+        if self.local_index:
+            definitions.append({"AttributeName": self.local_sort_key, "AttributeType": self.local_sort_type})
+            made["LocalSecondaryIndexes"] = [
+                {
+                    "IndexName": self.local_index,
+                    "KeySchema": [
+                        {"AttributeName": self.partition_key, "KeyType": "HASH"},
+                        {"AttributeName": self.local_sort_key, "KeyType": "RANGE"},
+                    ],
+                    "Projection": {"ProjectionType": self.local_projection},
+                }
+            ]
+        if self.table_class != "STANDARD":
+            made["TableClass"] = self.table_class
+        if self.deletion_protection:
+            made["DeletionProtectionEnabled"] = True
         return made
 
 
@@ -349,6 +406,108 @@ class SetTimeToLive(_DynamodbAction[TimeToLiveParams]):
         )
 
 
+class CapacityParams(BaseModel):
+    """What stays empty or `keep` is left as the table has it (D524)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    capacity: Literal["keep", "PAY_PER_REQUEST", "PROVISIONED"] = Field(
+        default="keep",
+        title=N_("Capacity mode"),
+        json_schema_extra={
+            "x-ui-choices": [
+                {"value": "keep", "label": N_("As it is")},
+                {"value": "PAY_PER_REQUEST", "label": N_("On-demand")},
+                {"value": "PROVISIONED", "label": N_("Provisioned")},
+            ]
+        },
+    )
+    read_units: int = Field(
+        default=0, ge=0, le=40_000, title=N_("Read capacity units"), description=N_("0 keeps what the table has")
+    )
+    write_units: int = Field(
+        default=0, ge=0, le=40_000, title=N_("Write capacity units"), description=N_("0 keeps what the table has")
+    )
+    deletion_protection: Literal["keep", "on", "off"] = Field(
+        default="keep",
+        title=N_("Deletion protection"),
+        json_schema_extra={
+            "x-ui-choices": [
+                {"value": "keep", "label": N_("As it is")},
+                {"value": "on", "label": N_("On")},
+                {"value": "off", "label": N_("Off")},
+            ]
+        },
+    )
+
+
+def _now(facts: TableFacts) -> str:
+    """The table's capacity and protection as they stand, for the preview."""
+    mode = (
+        say("provisioned, {read} reads and {write} writes a second", read=facts.read_units, write=facts.write_units)
+        if facts.billing == "PROVISIONED"
+        else say("on-demand")
+    )
+    protected = say("deletion protection on") if facts.deletion_protection else say("deletion protection off")
+    return f"{mode}; {protected}"
+
+
+class SetCapacity(_DynamodbAction[CapacityParams]):
+    """Capacity mode, provisioned units and deletion protection, changed by
+    `UpdateTable` and previewed as it (D524)."""
+
+    name: ClassVar[str] = "set_capacity"
+    title: ClassVar[str] = N_("Capacity")
+    applies_to: ClassVar[frozenset[NodeKind]] = frozenset({"table"})
+    acts_on: ClassVar[ActsOn] = "node"
+    requires: ClassVar[Access] = "structure"
+    params_model = CapacityParams
+
+    @staticmethod
+    def request(facts: TableFacts, params: CapacityParams) -> dict[str, Any]:
+        """Only what changes: DynamoDB refuses units equal to the current ones."""
+        mode = facts.billing if params.capacity == "keep" else params.capacity
+        made: dict[str, Any] = {"TableName": facts.name}
+        if mode != facts.billing:
+            made["BillingMode"] = mode
+        if mode == "PROVISIONED":
+            read = params.read_units or facts.read_units or 5
+            write = params.write_units or facts.write_units or 5
+            units = {"ReadCapacityUnits": read, "WriteCapacityUnits": write}
+            if mode != facts.billing or (read, write) != (facts.read_units, facts.write_units):
+                made["ProvisionedThroughput"] = units
+            # A table turned provisioned needs units for each global index too.
+            globals_ = [index for index in facts.indexes if index.kind == "global"]
+            if mode != facts.billing and globals_:
+                made["GlobalSecondaryIndexUpdates"] = [
+                    {"Update": {"IndexName": index.name, "ProvisionedThroughput": units}} for index in globals_
+                ]
+        elif params.read_units or params.write_units:
+            raise ActionRefused("not_applicable", say("Read and write units are for provisioned capacity"))
+        if params.deletion_protection != "keep" and (params.deletion_protection == "on") != facts.deletion_protection:
+            made["DeletionProtectionEnabled"] = params.deletion_protection == "on"
+        if len(made) == 1:
+            raise ActionRefused("not_applicable", say("Nothing would change: the table is {now}", now=_now(facts)))
+        return made
+
+    async def preview(self, node_id: str | None, raw: Mapping[str, Any]) -> ActionPreview:
+        facts = await _table(self._tables, node_id)
+        return ActionPreview(
+            summary=say("The table is {now}. UpdateTable will be sent as:", now=_now(facts)),
+            items=_shown(self.request(facts, self._validated(raw))),
+        )
+
+    async def run(self, node_id: str | None, params: CapacityParams) -> ActionResult:
+        facts = await _table(self._tables, node_id)
+        await self._send(
+            "update_table",
+            self.request(facts, params),
+            say("The table is busy with another change; try again once it is active"),
+        )
+        self._tables.forget(facts.name)
+        return ActionResult(message=say("Capacity of {name} changed", name=facts.name), reload_node_ids=[])
+
+
 class DynamodbActionType(ActionType, Protocol):
     def __call__(self, session: DynamodbSession, tables: DynamodbTables) -> Action[Any]: ...
 
@@ -358,6 +517,7 @@ DYNAMODB_ACTION_TYPES: tuple[DynamodbActionType, ...] = (
     CreateGlobalIndex,
     DropGlobalIndex,
     SetTimeToLive,
+    SetCapacity,
     DescribeModel,
     LoadCsv,
     DropTable,

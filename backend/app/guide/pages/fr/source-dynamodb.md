@@ -23,6 +23,7 @@ connexions est décrit sur la page [Connexions](connections.md).
 
 - Les éléments : modifier des attributs, coller des blocs, ajouter, supprimer
 - Les tables : en créer une avec sa clé et son mode de capacité, en supprimer
+- Le mode de capacité, les unités et la protection d'une table
 - Les tables et leurs éléments, copiées vers une autre connexion DynamoDB
 - Une table faite d'un fichier CSV, avec sa première colonne pour clé
 - Les index globaux : les créer et les supprimer
@@ -111,6 +112,21 @@ mémoire : elles disparaissent à l'arrêt.
 - **Supprimer** demande de taper le nom de la table et refuse tant que la
   protection contre la suppression est active.
 
+## Capacité et protection
+
+- **Nouvelle table** prend aussi un index local, trié selon un attribut à lui
+  sous la clé de partition de la table, avec sa projection ; une classe de
+  table ; et la protection contre la suppression. Un index local ne se crée
+  qu'avec la table, et la table doit avoir une clé de tri.
+- **Capacité** dans le menu d'une table passe de la facturation à la requête à
+  la capacité provisionnée et inversement, règle les unités de lecture et
+  d'écriture, et active ou désactive la protection contre la suppression. Ce
+  qui reste à *Tel quel* ou 0 ne change pas. L'aperçu montre la table telle
+  qu'elle est et la requête `UpdateTable` ; une table passée en capacité
+  provisionnée donne les mêmes unités à ses index globaux.
+- AWS ne laisse changer le mode de capacité d'une table que de temps en temps ;
+  son refus est montré tel quel.
+
 ## PartiQL
 
 - La console exécute SELECT, INSERT, UPDATE et DELETE l'un après l'autre. Une
@@ -172,5 +188,5 @@ la requête `CreateTable` qui crée chaque copie.
 ## Ce que DynamoDB n'a pas encore ici
 
 - Les sauvegardes et exports vers S3, les transactions PartiQL.
-- La modification de la capacité, des flux ou de la protection : cela se fait dans AWS.
+- La modification des flux ou de la classe de table : cela se fait dans AWS.
 - Rien ici n'a encore été essayé sur un vrai compte AWS.

@@ -5,7 +5,7 @@ DynamoDB Local at its own address. A table states its key and nothing else, so
 its columns are found from its items. Tried on DynamoDB Local 3.1.0 and on
 moto; no real account has been used yet.
 
-Decisions here: D511, D512, D513, D514, D515, D516, D517, D518, D519, D520, D521, D522, D523.
+Decisions here: D511, D512, D513, D514, D515, D516, D517, D518, D519, D520, D521, D522, D523, D524.
 
 ```
 backend/app/adapters/
@@ -160,9 +160,9 @@ index builds — is a conflict said in the action's words.
 
 Known deviation:
 
-- **No local index, no capacity change.** A local index exists only from a
-  table's creation; capacity, streams, table class and deletion protection
-  are changed in AWS.
+- **Streams and table class are changed in AWS.** A local index, a table
+  class and deletion protection at creation, and capacity and protection
+  afterwards, came later (D524).
 
 Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
 
@@ -362,3 +362,32 @@ Known deviations:
   by copying the table into one made by *New table*, or by PartiQL.
 
 Spec: [A file loaded into DynamoDB, tables as code](../../decisions/2026-11-30-dynamodb-files-design.md)
+
+## D524. A local index, table class and protection at birth; Capacity
+
+*New table* (D515) also takes one local index — its sort key, a String,
+Number or Binary attribute other than the table's key, under the table's
+partition key, and its projection — a table class and deletion protection. A
+local index exists only from a table's creation, so it is refused without a
+sort key on the table.
+
+*Capacity*, on a table, changes its capacity mode, provisioned read and write
+units and deletion protection by `UpdateTable`, previewed as the request with
+the table as it stands. A field left *As it is*, or units at 0, keeps the table's own.
+Only what differs is sent: DynamoDB refuses units equal to the current ones,
+and an empty change is refused before it is sent. A table turned provisioned
+gives each global index the table's units, which DynamoDB requires; units on
+an on-demand table are refused. `ResourceInUseException` is the busy table's
+conflict, as for every action here.
+
+Known deviations:
+
+- **One local index.** The form takes one; AWS allows five.
+- **Table class unseen locally.** DynamoDB Local 3.1.0 accepts a table class
+  and never reports it; that AWS keeps it is its documentation.
+- **AWS's limits on switching** — a mode changed at most so often — are
+  AWS's refusal, shown as it comes; DynamoDB Local has none.
+- **No change of class or streams.** `UpdateTable` takes them; they are left
+  to AWS.
+
+Spec: [DynamoDB capacity and a new table's options](../../decisions/2026-11-30-dynamodb-capacity-design.md)

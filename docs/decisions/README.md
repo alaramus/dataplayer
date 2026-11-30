@@ -18,6 +18,7 @@ nothing in this repository depends on either.
 
 | Date | Spec | What it settled |
 | --- | --- | --- |
+| 2026-11-30 | [DynamoDB capacity and a new table's options](2026-11-30-dynamodb-capacity-design.md) | D524: *New table* takes a local index, a table class and deletion protection; *Capacity* changes the mode, the provisioned units and deletion protection by `UpdateTable`, previewed with the table as it stands, sending only what differs |
 | 2026-11-30 | [A file loaded into DynamoDB, tables as code](2026-11-30-dynamodb-files-design.md) | D523: a CSV or TSV file becomes an on-demand DynamoDB table keyed by its first column, every value a String, a key missing or repeated refused first; tables written as SQLAlchemy, Django or DBML; the upload window asks for no schema where a connection has none |
 | 2026-11-30 | [DynamoDB tables copied between connections](2026-11-30-dynamodb-table-copy-design.md) | D522: DynamoDB copies tables into another DynamoDB with their key, global and local indexes and capacity, items by Scan and BatchWriteItem, made tables deleted on failure; the copy window offers a top level where there are no schemas |
 | 2026-11-30 | [The AWS CLI as a DynamoDB terminal](2026-11-30-dynamodb-terminal-design.md) | D521: a DynamoDB terminal is bash with the AWS CLI in Amazon's image, DynamoDB Local's address as the endpoint or an account's keys for an hour; the keys out of the environment, the server's log and any history |

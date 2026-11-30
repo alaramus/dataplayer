@@ -292,7 +292,7 @@ placeholder, pages walked by LastEvaluatedKey and each page's read capacity
 said (D513). Items changed, added and deleted by their key, only while they
 are the item read (D514); tables, global indexes and TTL by actions
 previewed as their requests (D515); a PartiQL console (D516) a table opens
-in (D520), the AWS CLI as a terminal (D521), tables copied (D522), a file loaded and tables as code (D523); four reports in
+in (D520), the AWS CLI as a terminal (D521), tables copied (D522), a file loaded and tables as code (D523), capacity (D524); four reports in
 a Region section, names searched, every item of a read exported (D517); each
 table measured, and DynamoDB Local started here with a lab (D518).
 

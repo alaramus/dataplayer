@@ -23,6 +23,7 @@ se explica en la página [Conexiones](connections.md).
 
 - Elementos: editar atributos, pegar bloques, añadir y eliminar elementos
 - Tablas: crear una con su clave y modo de capacidad, eliminarla
+- El modo de capacidad, las unidades y la protección de una tabla
 - Tablas con sus elementos, copiadas a otra conexión DynamoDB
 - Una tabla hecha de un archivo CSV, con su primera columna como clave
 - Índices globales: crearlos y eliminarlos
@@ -110,6 +111,21 @@ memoria: desaparecen cuando se detiene.
 - **Eliminar** pide escribir el nombre de la tabla y se rechaza mientras la
   protección contra eliminación esté activa.
 
+## Capacidad y protección
+
+- **Nueva tabla** admite también un índice local, ordenado por un atributo
+  propio bajo la clave de partición de la tabla, con su proyección; una clase
+  de tabla; y protección contra eliminación. Un índice local solo se crea con la
+  tabla, y la tabla necesita una clave de ordenación.
+- **Capacidad** en el menú de una tabla cambia entre pago por solicitud y
+  capacidad aprovisionada, fija las unidades de lectura y escritura y activa o
+  desactiva la protección contra eliminación. Lo que deje en *Como está* o 0 queda
+  como está. La vista previa muestra la tabla tal como está y la petición
+  `UpdateTable`; una tabla pasada a capacidad aprovisionada da las mismas
+  unidades a sus índices globales.
+- AWS solo deja cambiar el modo de capacidad de una tabla de vez en cuando; su
+  rechazo se muestra tal cual.
+
 ## PartiQL
 
 - La consola ejecuta SELECT, INSERT, UPDATE y DELETE uno tras otro. Una
@@ -167,5 +183,5 @@ una cuenta de AWS o un DynamoDB Local. La ventana muestra la petición
 ## Lo que DynamoDB todavía no tiene aquí
 
 - Copias de seguridad y exportaciones a S3, transacciones PartiQL.
-- Cambiar capacidad, flujos o protección contra eliminación: se hace en AWS.
+- Cambiar flujos o la clase de tabla: se hace en AWS.
 - Nada de esto se ha probado todavía con una cuenta real de AWS.

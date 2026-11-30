@@ -23,6 +23,7 @@ allgemein funktionieren, steht auf der Seite [Verbindungen](connections.md).
 
 - Elemente: Attribute bearbeiten, Blöcke einfügen, hinzufügen und löschen
 - Tabellen: mit Schlüssel und Kapazitätsmodus anlegen, löschen
+- Kapazitätsmodus, Einheiten und Löschschutz einer Tabelle
 - Tabellen samt Elementen in eine andere DynamoDB-Verbindung kopieren
 - Eine Tabelle aus einer CSV-Datei, nach ihrer ersten Spalte geschlüsselt
 - Globale Indizes: anlegen und löschen
@@ -113,6 +114,21 @@ im Speicher und sind weg, wenn es stoppt.
 - **Löschen** verlangt den Namen der Tabelle und wird verweigert, solange der
   Löschschutz an ist.
 
+## Kapazität und Schutz
+
+- **Neue Tabelle** nimmt auch einen lokalen Index, sortiert nach einem eigenen
+  Attribut unter dem Partitionsschlüssel der Tabelle, mit seiner Projektion;
+  eine Tabellenklasse; und Löschschutz. Ein lokaler Index entsteht nur mit der
+  Tabelle, und die Tabelle braucht einen Sortierschlüssel.
+- **Kapazität** im Menü einer Tabelle wechselt zwischen Abrechnung pro Anfrage
+  und bereitgestellter Kapazität, setzt Lese- und Schreibeinheiten und schaltet
+  den Löschschutz ein oder aus. Was auf *Wie bisher* oder 0 bleibt, bleibt, wie es
+  ist. Die Vorschau zeigt die Tabelle, wie sie ist, und die
+  `UpdateTable`-Anfrage; eine auf bereitgestellte Kapazität umgestellte Tabelle
+  gibt ihren globalen Indizes dieselben Einheiten.
+- AWS lässt den Kapazitätsmodus einer Tabelle nur ab und zu wechseln; seine
+  Ablehnung wird gezeigt, wie sie kommt.
+
 ## PartiQL
 
 - Die Konsole führt SELECT, INSERT, UPDATE und DELETE nacheinander aus. Eine
@@ -174,5 +190,5 @@ Fenster zeigt die `CreateTable`-Anfrage, mit der jede Kopie angelegt wird.
 ## Was DynamoDB hier noch nicht hat
 
 - Sicherungen und Exporte nach S3, PartiQL-Transaktionen.
-- Kapazität, Streams oder Löschschutz ändern: Das geschieht in AWS.
+- Streams oder die Tabellenklasse ändern: Das geschieht in AWS.
 - Nichts hier wurde bisher mit einem echten AWS-Konto ausprobiert.

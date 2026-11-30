@@ -24,6 +24,7 @@ by their key. How connections work in general is on the
 
 - Items: edit attributes, paste blocks, add and delete items
 - Tables: make one with its key and capacity mode, drop one
+- A table's capacity mode, units and deletion protection
 - Tables copied with their items into another DynamoDB connection
 - A table made from a CSV file, keyed by its first column
 - Global indexes: make and drop them
@@ -105,6 +106,20 @@ are gone when it stops.
 - **Drop** asks you to type the table's name, and is refused while deletion
   protection is on.
 
+## Capacity and protection
+
+- **New table** also takes a local index, sorted by an attribute of its own
+  under the table's partition key, with its projection; a table class; and
+  deletion protection. A local index can only be made with the table, and
+  needs the table to have a sort key.
+- **Capacity** on a table's menu switches between on-demand and provisioned,
+  sets the read and write units, and turns deletion protection on or off. What
+  you leave at *As it is* or 0 stays as it is. The preview shows the table as it
+  is now and the `UpdateTable` request; a table turned provisioned gives its
+  global indexes the same units.
+- AWS lets a table change its capacity mode only now and then; its refusal is
+  shown as it comes.
+
 ## PartiQL
 
 - The console runs SELECT, INSERT, UPDATE and DELETE, one after another. A
@@ -162,5 +177,5 @@ request each copy is made by.
 ## What DynamoDB does not have here yet
 
 - Backups and exports to S3, and PartiQL transactions.
-- Changing capacity, streams or deletion protection: do that in AWS.
+- Changing streams or the table class of a table: do that in AWS.
 - Nothing here has been tried against a real AWS account yet.
