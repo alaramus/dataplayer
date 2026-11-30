@@ -402,7 +402,7 @@ function takeAccount(id: string) {
 // Amazon's regions, asked only by a form with a field naming one (D461): the
 // account's own once the form names an AWS account.
 const wantsRegions = computed(() => activeFields.value.some((field) => field.purpose === "aws-region"))
-// The clusters the form's Google Cloud account may see (D477).
+// The clusters the form's Google Cloud or AWS account may see (D477, D503).
 const clusters = useCloudClusters(computed(() => clusterAccount(activeFields.value, optionValues.value)))
 const regions = useAwsRegions(
   computed(() => regionAccount(activeFields.value, optionValues.value)),

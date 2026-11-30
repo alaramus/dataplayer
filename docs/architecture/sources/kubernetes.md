@@ -11,13 +11,14 @@ pod's container (D472), a container's logs told as they grow (D473), and a
 port of the cluster carried for another connection, a database in it opened
 as one (D474), metrics from `metrics.k8s.io` and the Top report (D475),
 search and export (D476), a GKE cluster reached with a Google Cloud account
-(D477) and what only GKE says of it (D478).
+(D477) and what only GKE says of it (D478), an EKS cluster reached with an
+AWS account (D503) and what only EKS says of it (D504).
 The contract every source type follows is in [contract.md](contract.md); the
 SSH tunnel it may ride is D282 in [ssh.md](ssh.md), and the TLS helpers it
 builds its context with are D446–D448 in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `kubernetes` adapter.
 
-Decisions here: D463, D464, D465, D466, D467, D468, D469, D470, D471, D472, D473, D474, D475, D476, D477, D478.
+Decisions here: D463, D464, D465, D466, D467, D468, D469, D470, D471, D472, D473, D474, D475, D476, D477, D478, D503, D504.
 
 ## D463. One type, with a managed cluster as a way in
 
@@ -360,3 +361,48 @@ Known deviation from the spec: the form does not turn such a kubeconfig into
 the `gke` way in by itself; the refusal names the cluster to choose.
 
 Spec: [2026-11-28-kubernetes-source-design.md](../../decisions/2026-11-28-kubernetes-source-design.md)
+
+## D503. An EKS cluster is read with an AWS account at every session
+
+The `eks` way in (`EksOptions`) names one of the owner's AWS accounts (D451)
+and a cluster by its ARN, `arn:PARTITION:eks:REGION:ACCOUNT:cluster/NAME`,
+chosen in the form from those the account may see in every region it has
+enabled (the AWS issuer's `ClusterLister`, regions asked in parallel, one
+refusing or switched off skipped) or typed. The field is the same
+`managed-cluster` purpose as GKE's. The provider answers `EksAccess` with what
+`aws eks get-token` hands kubectl — a presigned `sts:GetCallerIdentity` for the
+cluster's region with `x-k8s-aws-id` among the signed headers, as
+`k8s-aws-v1.` and unpadded base64url, taken for fourteen minutes — and
+DescribeCluster's answer, made JSON-safe, in `IssuedSecret.described`; boto3
+stays in `cloud/aws`. `eks.py` takes the cluster's `endpoint` and CA from it;
+the session reads it again when five minutes are left, as GKE's (D477). An
+endpoint without public access is refused before dialling unless the
+connection has an SSH tunnel, which resolves the private name inside the VPC.
+A refusal is AWS's code in a sentence: no such cluster in its region, or
+`eks:DescribeCluster` denied. What RBAC sees is the IAM identity mapped by
+the cluster's access entries or `aws-auth`; an identity mapped by neither is
+the API server's 401, said as credentials not accepted. A kubeconfig running
+`aws` or `aws-iam-authenticator` whose context is an EKS ARN — what
+`aws eks update-kubeconfig` writes — is refused naming that cluster to choose.
+**Amazon EKS** is a card (`eks`).
+
+*Not yet checked* against a real cluster: DescribeCluster, ListClusters and
+node groups answer through moto, and the token is checked by its shape.
+
+Spec: [2026-11-30-eks-design.md](../../decisions/2026-11-30-eks-design.md)
+
+## D504. What only EKS says is a report
+
+**EKS** in the Cluster section, listed for an `eks` connection only, is the
+DescribeCluster answer the session holds: name, ARN, status, Kubernetes and
+platform versions, support policy, Auto Mode, the endpoint and whether it
+takes public traffic (and from which ranges) and private traffic, the
+authentication mode, VPC, subnets, security groups, the service range and IP
+family, the control plane logs switched on, the cluster role, when it was
+made, and a line per managed node group — instance types, capacity type,
+scaling bounds, version, status. Node groups are read with the cluster; when
+the account may not list them they are left out rather than refusing the
+report. A cluster report is listed by the way in it belongs to
+(`ClusterReport.way_in`), so GKE's and EKS's never show for another.
+
+Spec: [2026-11-30-eks-design.md](../../decisions/2026-11-30-eks-design.md)

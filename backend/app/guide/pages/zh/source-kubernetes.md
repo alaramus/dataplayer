@@ -46,6 +46,12 @@ Google Kubernetes Engine，或由其他云平台运行的集群。你可以以�
   允许来自 Google Cloud 之外的流量时使用的 **DNS 名称**。其地址、CA 和新的
   令牌会在每个会话中从 Google 读取；账号的 IAM 角色（例如 Kubernetes Engine
   Developer）决定集群允许它做什么。
+- **AWS 账号 (EKS)**：你的一个 AWS 账号以及它在任一区域中可看到的集群，
+  从列表中选择或以 ARN 输入，`arn:aws:eks:REGION:ACCOUNT:cluster/NAME`。每次
+  会话都会从 AWS 读取其地址、CA 和新的令牌。该账号的 IAM 身份需要在集群上有
+  访问条目，其访问策略决定它能做什么。API 服务器为私有的集群，通过进入其 VPC
+  的 **SSH 隧道**访问。由 `aws eks update-kubeconfig` 写出的 kubeconfig 会被
+  拒绝，并给出应在此选择的集群。
 
 只有当通过令牌或客户端证书登录的服务器证书由公共机构签发时，才可以将 **CA
 证书** 留空。将 **命名空间** 留空可查看你有权列出的所有命名空间；如果你的账号
@@ -104,6 +110,9 @@ Kubernetes 1.27 或更高版本。
 - **GKE**，仅用于 GKE 连接：位置、发布渠道、Autopilot 或 Standard、控制平面
   与节点版本、端点、Workload Identity，以及每个节点池一行——机器类型、每区节点数
   或自动扩缩边界、Spot、版本和状态。
+- **EKS**，仅用于 EKS 连接：状态、Kubernetes 与平台版本、支持策略、
+  Auto Mode、端点访问、身份验证模式、VPC、子网、安全组、服务地址范围、控制平面
+  日志，以及每个节点组一行——实例类型、容量类型、伸缩、版本和状态。
 - **API 资源**：集群提供的每种类型及其组、版本、作用域和动词。
 
 ## 被拒绝时

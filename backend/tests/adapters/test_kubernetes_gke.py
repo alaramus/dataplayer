@@ -14,9 +14,12 @@ from pydantic import ValidationError
 
 from app.adapters.cloud import AccountKind, IssuedSecret, SecretRequest
 from app.adapters.cloud.requests import GoogleAccessToken
-from app.adapters.kubernetes.endpoint import from_kubeconfig, gke_cluster_of
+from app.adapters.kubernetes.endpoint import (
+    CloudCluster,
+    from_kubeconfig,
+    gke_cluster_of,
+)
 from app.adapters.kubernetes.gke import (
-    GkeCluster,
     address_of,
     read_cluster,
     report_rows,
@@ -160,20 +163,20 @@ async def test_a_session_renews_a_token_about_to_run_out(monkeypatch: pytest.Mon
     cloud = FakeCloud(seconds=60)
     transport = google([])
 
-    async def read(cloud_: Any, options_: GkeOptions) -> GkeCluster:
+    async def read(cloud_: Any, options_: GkeOptions) -> CloudCluster:
         return await read_cluster(cloud_, options_, transport)
 
-    monkeypatch.setattr("app.adapters.kubernetes.session.read_cluster", read)
+    monkeypatch.setattr("app.adapters.kubernetes.gke.read_cluster", read)
     session = KubernetesSession(options(), None, cloud=cloud)
-    assert await session._read_gke() is True
+    assert await session._read_managed() is True
     assert session.endpoint().token == "token-1"
     # A minute left is inside the five minutes the session renews within.
-    assert await session._read_gke() is True
+    assert await session._read_managed() is True
     assert session.endpoint().token == "token-2"
-    assert session.gke_cluster is not None and session.gke_cluster["name"] == "dataplayer-test"
+    assert session.managed_cluster is not None and session.managed_cluster["name"] == "dataplayer-test"
     cloud.seconds = 3600
-    assert await session._read_gke() is True
-    assert await session._read_gke() is False
+    assert await session._read_managed() is True
+    assert await session._read_managed() is False
 
 
 def test_a_google_key_in_the_kubeconfig_field_is_sent_to_the_gke_way_in() -> None:

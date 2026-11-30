@@ -89,6 +89,14 @@ class GoogleAccessToken(SecretRequest):
 
 
 @dataclass(frozen=True)
+class EksAccess(SecretRequest):
+    """An EKS cluster, by its ARN: the token `aws eks get-token` hands kubectl,
+    valid fourteen minutes, and DescribeCluster's answer in `described` (D503)."""
+
+    cluster: str
+
+
+@dataclass(frozen=True)
 class EntraToken(SecretRequest):
     """A Microsoft Entra access token for one resource's scope, valid about
     an hour: Azure's databases and Azure Cache for Redis take it for a password."""

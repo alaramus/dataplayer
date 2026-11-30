@@ -25,9 +25,14 @@ from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import InvalidHandshake, InvalidStatus
 
 from app.adapters.cloud import CloudAccess
-from app.adapters.kubernetes.endpoint import Endpoint, endpoint_of
-from app.adapters.kubernetes.gke import GkeCluster, read_cluster
-from app.adapters.kubernetes.options import GkeOptions, KubernetesConnection
+from app.adapters.kubernetes import eks, gke
+from app.adapters.kubernetes.endpoint import CloudCluster, Endpoint, endpoint_of
+from app.adapters.kubernetes.options import (
+    MANAGED,
+    GkeOptions,
+    KubernetesConnection,
+    ManagedOptions,
+)
 from app.adapters.protocol import AdapterError, ConnectionCheckResult, NodeNotFound
 from app.adapters.tls import TlsSettings, ssl_context
 from app.adapters.tunnels import TunnelAccess, tunnel_of
@@ -111,6 +116,13 @@ def _invalid_fields(body: Any) -> list[str]:
     return found[:10]
 
 
+async def read_managed(cloud: CloudAccess | None, options: ManagedOptions) -> CloudCluster:
+    """A managed cluster as its cloud describes it now (D477, D503)."""
+    if isinstance(options, GkeOptions):
+        return await gke.read_cluster(cloud, options)
+    return await eks.read_cluster(cloud, options)
+
+
 def _tls_failure(cause: BaseException | None) -> ssl.SSLError | None:
     seen: set[int] = set()
     while cause is not None and id(cause) not in seen:
@@ -134,8 +146,8 @@ class KubernetesSession:
         self._options = options
         self._tunnels = tunnels
         self._cloud = cloud
-        # A GKE cluster as Google last described it (D477).
-        self._gke: GkeCluster | None = None
+        # A GKE or EKS cluster as its cloud last described it (D477, D503).
+        self._managed: CloudCluster | None = None
         # A test answers with what the stand recorded.
         self._transport = transport
         self._endpoint: Endpoint | None = None
@@ -159,28 +171,28 @@ class KubernetesSession:
         return self._git_version
 
     def endpoint(self) -> Endpoint:
-        """Where the API server is and how to be trusted; a GKE cluster's is
-        known once `client()` has read it (D477)."""
+        """Where the API server is and how to be trusted; a managed cluster's
+        is known once `client()` has read it (D477, D503)."""
         if self._endpoint is None:
-            if isinstance(self._options, GkeOptions):
+            if isinstance(self._options, MANAGED):
                 raise AdapterError("config", say("The cluster has not been read yet"))
             self._endpoint = endpoint_of(self._options)
         return self._endpoint
 
     @property
-    def gke_cluster(self) -> dict[str, Any] | None:
-        """The Container API's answer for a GKE cluster, as last read (D478)."""
-        return None if self._gke is None else self._gke.cluster
+    def managed_cluster(self) -> dict[str, Any] | None:
+        """The cloud's answer for a managed cluster, as last read (D478, D504)."""
+        return None if self._managed is None else self._managed.cluster
 
-    async def _read_gke(self) -> bool:
-        """A GKE cluster read again when there is none or its token is about to
-        run out; whether the endpoint changed."""
-        if not isinstance(self._options, GkeOptions):
+    async def _read_managed(self) -> bool:
+        """A managed cluster read again when there is none or its token is
+        about to run out; whether the endpoint changed."""
+        if not isinstance(self._options, MANAGED):
             return False
-        if self._gke is not None and not self._gke.stale():
+        if self._managed is not None and not self._managed.stale():
             return False
-        self._gke = await read_cluster(self._cloud, self._options)
-        self._endpoint = self._gke.endpoint
+        self._managed = await read_managed(self._cloud, self._options)
+        self._endpoint = self._managed.endpoint
         return True
 
     def _server_parts(self) -> tuple[str, int, str]:
@@ -221,7 +233,7 @@ class KubernetesSession:
         closed tunnel or a refused certificate is said there."""
         async with self._lock:
             before = self._endpoint
-            if await self._read_gke() and self._client is not None and before is not None:
+            if await self._read_managed() and self._client is not None and before is not None:
                 after = self.endpoint()
                 if (after.server, after.ca) == (before.server, before.ca) and after.token:
                     # Only the token was renewed: requests in flight keep the client.

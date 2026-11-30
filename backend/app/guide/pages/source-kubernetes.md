@@ -52,6 +52,14 @@ and the cluster's reports. How connections work in general is on the
   Cloud. Its address, CA and a fresh token are read from Google at every
   session; the account's IAM role, Kubernetes Engine Developer for one,
   decides what the cluster lets it do.
+- **An AWS account (EKS)**: one of your AWS accounts and a cluster it may
+  see in any of its regions, chosen from the list or typed as its ARN,
+  `arn:aws:eks:REGION:ACCOUNT:cluster/NAME`. Its address, CA and a fresh token
+  are read from AWS at every session. The account's IAM identity needs an
+  access entry on the cluster, whose access policy decides what it may do. A
+  cluster whose API server is private is reached through an **SSH tunnel**
+  into its VPC. A kubeconfig `aws eks update-kubeconfig` wrote is refused with
+  the cluster to choose here.
 
 Leave **CA certificate** empty only for a token or a client certificate on a
 server whose certificate a public authority signed. **Namespace** stays empty
@@ -119,6 +127,10 @@ from inside another network. The cluster must run Kubernetes 1.27 or newer.
   Standard, control plane and node versions, endpoints, Workload Identity and
   a line per node pool — machine type, nodes per zone or autoscaling bounds,
   Spot, version and status.
+- **EKS**, for an EKS connection: its status, Kubernetes and platform
+  versions, support policy, Auto Mode, endpoint access, authentication mode,
+  VPC, subnets, security groups, service range, control plane logs, and a line
+  per node group — instance types, capacity type, scaling, version and status.
 - **API resources**: every kind the cluster serves, its group, version, scope
   and verbs.
 

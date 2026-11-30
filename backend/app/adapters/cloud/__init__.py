@@ -38,6 +38,9 @@ class IssuedSecret:
     # The project a Google account belongs to, where it names one: what a
     # BigQuery connection bills when it names none (D480).
     project: str | None = None
+    # A managed cluster's description as its provider gives it, JSON-safe,
+    # beside the token that signs in to it (EKS's DescribeCluster, D503).
+    described: dict[str, Any] | None = None
 
     def __repr__(self) -> str:
         return "IssuedSecret(<hidden>)"
@@ -92,7 +95,8 @@ class Region:
 @dataclass(frozen=True)
 class ManagedCluster:
     """A Kubernetes cluster a provider runs, by the name its API gives it
-    (`projects/P/locations/L/clusters/N`), and how a person recognises it."""
+    (`projects/P/locations/L/clusters/N`, an EKS ARN), and how a person
+    recognises it."""
 
     name: str
     title: str
@@ -101,7 +105,7 @@ class ManagedCluster:
 @runtime_checkable
 class ClusterLister(Protocol):
     """A provider that can say which Kubernetes clusters an account may see,
-    for the field that names one (D477). Raises `AdapterError` worded for a
+    for the field that names one (D477, D503). Raises `AdapterError` worded for a
     person; synchronous, as an issuer is."""
 
     def clusters(self, account: BaseModel) -> list[ManagedCluster]: ...

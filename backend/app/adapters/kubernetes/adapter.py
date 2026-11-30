@@ -72,7 +72,6 @@ from app.adapters.kubernetes.jobs import Drain
 from app.adapters.kubernetes.metrics import PRESETS as METRIC_PRESETS
 from app.adapters.kubernetes.metrics import samples as metric_samples
 from app.adapters.kubernetes.options import (
-    GkeOptions,
     KubernetesConnection,
     KubernetesOptions,
 )
@@ -220,8 +219,8 @@ class KubernetesAdapter:
         named = parse(node_id)
         if named.top == "cluster":
             if named.report is None:
-                gke = isinstance(self._session.options, GkeOptions)
-                return [report_node(report) for report in REPORTS if gke or not report.gke_only]
+                auth = self._session.options.auth
+                return [report_node(report) for report in REPORTS if report.way_in in (None, auth)]
             if report_for(node_id) is None:
                 raise NodeNotFound(node_id)
             return []
@@ -605,6 +604,17 @@ class KubernetesAdapter:
                 "The account's IAM role, Kubernetes Engine Developer for one, decides what it may do."
             ),
             note_link="https://cloud.google.com/kubernetes-engine/docs/how-to/api-server-authentication",
+        ),
+        CatalogFace(
+            key="eks",
+            title=N_("Amazon EKS"),
+            options={"auth": "eks"},
+            note=N_(
+                "Sign in with one of your AWS accounts and choose the cluster; its address, CA and "
+                "a fresh token are read from AWS at every session. The account's IAM identity needs "
+                "an access entry on the cluster, whose access policy decides what it may do."
+            ),
+            note_link="https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html",
         ),
     ),
 )

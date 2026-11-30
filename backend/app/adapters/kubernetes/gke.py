@@ -13,46 +13,19 @@ The Container API is REST and JSON, read with httpx: google-auth stays in
 `app.adapters.cloud.gcp`.
 """
 
-import base64
-import binascii
-import time
-from dataclasses import dataclass
 from typing import Any
 
 import httpx
 
 from app.adapters.cloud import CloudAccess, issue
 from app.adapters.cloud.requests import GoogleAccessToken
-from app.adapters.kubernetes.endpoint import Endpoint
+from app.adapters.kubernetes.endpoint import CloudCluster, Endpoint, pem_of
 from app.adapters.kubernetes.options import GkeOptions
 from app.adapters.protocol import AdapterError
 from app.core.translation import say
 
 CONTAINER = "https://container.googleapis.com/v1"
 _SECONDS = 20.0
-# A token this close to its end is asked for again before a request.
-RENEW_SECONDS = 300.0
-
-
-@dataclass(frozen=True)
-class GkeCluster:
-    endpoint: Endpoint
-    # The Container API's answer, for the GKE report (D478).
-    cluster: dict[str, Any]
-    # Seconds since the epoch; None when the account's token does not say.
-    expires_at: float | None
-
-    def stale(self) -> bool:
-        return self.expires_at is not None and self.expires_at - time.time() < RENEW_SECONDS
-
-
-def _pem(data: Any) -> str | None:
-    """`masterAuth.clusterCaCertificate`, base64 of a PEM, as PEM."""
-    try:
-        text = base64.b64decode(str(data or ""), validate=True).decode("ascii")
-    except (binascii.Error, UnicodeDecodeError):
-        return None
-    return text if "BEGIN CERTIFICATE" in text else None
 
 
 def address_of(cluster: dict[str, Any], chosen: str) -> tuple[str, str | None]:
@@ -64,7 +37,7 @@ def address_of(cluster: dict[str, Any], chosen: str) -> tuple[str, str | None]:
     config = cluster.get("controlPlaneEndpointsConfig") or {}
     ip = config.get("ipEndpointsConfig") or {}
     private = cluster.get("privateClusterConfig") or {}
-    ca = _pem((cluster.get("masterAuth") or {}).get("clusterCaCertificate"))
+    ca = pem_of((cluster.get("masterAuth") or {}).get("clusterCaCertificate"))
     if chosen == "dns":
         dns = config.get("dnsEndpointConfig") or {}
         host = str(dns.get("endpoint") or "")
@@ -92,7 +65,7 @@ def address_of(cluster: dict[str, Any], chosen: str) -> tuple[str, str | None]:
 
 async def read_cluster(
     cloud: CloudAccess | None, options: GkeOptions, transport: httpx.AsyncBaseTransport | None = None
-) -> GkeCluster:
+) -> CloudCluster:
     """The cluster as Google describes it now, and how to reach and sign in to it."""
     token = await issue(cloud, options.account, ("gcp",), GoogleAccessToken())
     try:
@@ -118,7 +91,7 @@ async def read_cluster(
         raise AdapterError("unknown", say("Google did not answer with JSON"))
     host, ca = address_of(cluster, options.endpoint)
     shown = f"[{host}]" if ":" in host else host
-    return GkeCluster(
+    return CloudCluster(
         endpoint=Endpoint(
             server=f"https://{shown}",
             ca=ca,

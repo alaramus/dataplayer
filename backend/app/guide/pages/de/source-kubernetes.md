@@ -55,6 +55,15 @@ funktionieren, steht auf der Seite [Verbindungen](connections.md).
   außerhalb Google Cloud annimmt. Adresse, CA und ein frisches Token werden in
   jeder Sitzung von Google gelesen; die IAM-Rolle des Kontos, etwa Kubernetes
   Engine Developer, entscheidet, was der Cluster ihm erlaubt.
+- **Ein AWS-Konto (EKS)**: eines Ihrer AWS-Konten und ein Cluster, den es in
+  einer seiner Regionen sehen darf, aus der Liste gewählt oder als ARN
+  eingegeben, `arn:aws:eks:REGION:ACCOUNT:cluster/NAME`. Adresse, CA und ein
+  frisches Token werden bei jeder Sitzung von AWS gelesen. Die IAM-Identität
+  des Kontos braucht einen Zugriffseintrag im Cluster, dessen
+  Zugriffsrichtlinie bestimmt, was sie darf. Einen Cluster mit privatem
+  API-Server erreichen Sie über einen **SSH-Tunnel** in seine VPC. Eine
+  kubeconfig, die `aws eks update-kubeconfig` geschrieben hat, wird mit dem
+  hier zu wählenden Cluster abgelehnt.
 
 Lassen Sie **CA-Zertifikat** nur leer, wenn das Zertifikat des Servers, an dem
 Sie sich mit einem Token oder Client-Zertifikat anmelden, von einer
@@ -129,6 +138,11 @@ Netz erreichbar ist. Der Cluster muss Kubernetes 1.27 oder neuer ausführen.
   Standard, Versionen der Steuerungsebene und der Knoten, Endpunkte, Workload
   Identity und eine Zeile je Knotenpool — Maschinentyp, Knoten pro Zone oder
   Autoscaling-Grenzen, Spot, Version und Status.
+- **EKS**, für eine EKS-Verbindung: Status, Kubernetes- und
+  Plattformversion, Support-Richtlinie, Auto Mode, Endpoint-Zugriff,
+  Authentifizierungsmodus, VPC, Subnetze, Sicherheitsgruppen, Servicebereich,
+  Control-Plane-Logs und eine Zeile je Knotengruppe — Instanztypen,
+  Kapazitätstyp, Skalierung, Version und Status.
 - **API-Ressourcen**: jede Art, die der Cluster bereitstellt, mit Gruppe,
   Version, Geltungsbereich und Verben.
 

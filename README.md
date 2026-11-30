@@ -89,9 +89,10 @@ are encrypted at rest and never leave the backend.
   networks of a daemon on another machine, reached through one of your SSH connections — a container's logs,
   processes and inspect, its start, stop, restart, pause and kill, a terminal inside it, and the daemon's own
   reports.
-- <img src="frontend/public/icons/services/kubernetes.svg" height="20" alt=""> **Kubernetes** and
-  <img src="frontend/public/icons/services/gke.svg" height="20" alt=""> **Google Kubernetes Engine**: a cluster
-  signed in to with a kubeconfig, a token, a client certificate or a Google Cloud account — namespaces and every
+- <img src="frontend/public/icons/services/kubernetes.svg" height="20" alt=""> **Kubernetes**,
+  <img src="frontend/public/icons/services/gke.svg" height="20" alt=""> **Google Kubernetes Engine** and
+  <img src="frontend/public/icons/services/eks.svg" height="20" alt=""> **Amazon EKS**: a cluster
+  signed in to with a kubeconfig, a token, a client certificate, a Google Cloud account or an AWS account — namespaces and every
   kind it serves as the cluster's own tables, an object's overview, YAML, events, pods and live logs; scaling,
   restarting, cordoning, draining and deleting rehearsed by the cluster first, YAML edited and applied, a
   terminal in a pod's container, a database in the cluster opened as a connection through a port forward,

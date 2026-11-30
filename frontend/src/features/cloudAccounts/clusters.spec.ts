@@ -13,7 +13,7 @@ const account: FieldSpec = {
   accountKinds: ["gcp"],
   group: "general",
 }
-const cluster: FieldSpec = { name: "cluster", label: "Cluster", kind: "text", required: true, purpose: "gke-cluster", group: "general" }
+const cluster: FieldSpec = { name: "cluster", label: "Cluster", kind: "text", required: true, purpose: "managed-cluster", group: "general" }
 const CLUSTERS = [{ name: "projects/p/locations/l/clusters/a", title: "a · l · p" }]
 
 describe("withClusterChoices", () => {

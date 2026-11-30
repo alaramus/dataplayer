@@ -9,13 +9,16 @@ refused with a sentence that says what to do instead.
 
 import base64
 import binascii
+import re
+import time
 from dataclasses import dataclass
 from typing import Any
 
 import yaml
 
 from app.adapters.kubernetes.options import (
-    GkeOptions,
+    EKS_CLUSTER,
+    MANAGED,
     KubeconfigOptions,
     KubernetesConnection,
     TokenOptions,
@@ -33,6 +36,9 @@ _CLOUD_PLUGINS = {
     "aws-iam-authenticator": "aws",
     "kubelogin": "azure",
 }
+# A token this close to its end is asked for again before a request.
+RENEW_SECONDS = 300.0
+_EKS_CLUSTER = re.compile(EKS_CLUSTER)
 # Fields that name a file on the machine kubectl runs on.
 _PATHS = ("certificate-authority", "client-certificate", "client-key", "tokenFile")
 
@@ -56,6 +62,30 @@ class Endpoint:
         return f"Endpoint(server={self.server!r})"
 
 
+@dataclass(frozen=True)
+class CloudCluster:
+    """A managed cluster as its cloud last described it, and how to reach it
+    (D477, D503)."""
+
+    endpoint: Endpoint
+    # The provider's answer, for the cluster's report (D478, D504).
+    cluster: dict[str, Any]
+    # Seconds since the epoch; None when the account's token does not say.
+    expires_at: float | None
+
+    def stale(self) -> bool:
+        return self.expires_at is not None and self.expires_at - time.time() < RENEW_SECONDS
+
+
+def pem_of(data: Any) -> str | None:
+    """A cloud's CA certificate, base64 of a PEM, as PEM."""
+    try:
+        text = base64.b64decode(str(data or ""), validate=True).decode("ascii")
+    except (binascii.Error, UnicodeDecodeError):
+        return None
+    return text if "BEGIN CERTIFICATE" in text else None
+
+
 def endpoint_of(options: KubernetesConnection) -> Endpoint:
     if isinstance(options, KubeconfigOptions):
         return from_kubeconfig(options.kubeconfig.get_secret_value(), options.context)
@@ -68,7 +98,7 @@ def endpoint_of(options: KubernetesConnection) -> Endpoint:
             client_certificate=None,
             client_key=None,
         )
-    if isinstance(options, GkeOptions):
+    if isinstance(options, MANAGED):
         raise AdapterError("config", say("The cluster has not been read yet"))
     return Endpoint(
         server=options.server,
@@ -143,6 +173,15 @@ def _program_refusal(user: dict[str, Any], context: str = "") -> AdapterError | 
             say(
                 "This kubeconfig signs in through gcloud, which this server does not run; "
                 "sign in to the cluster with a Google Cloud account instead"
+            )
+        )
+    if cloud == "aws" and _EKS_CLUSTER.match(context):
+        # The context `aws eks update-kubeconfig` writes is the cluster's ARN.
+        return _refused(
+            say(
+                "This kubeconfig signs in through the AWS CLI, which this server does not run; "
+                "sign in with an AWS account instead and choose the cluster {cluster}",
+                cluster=context,
             )
         )
     if cloud is not None:

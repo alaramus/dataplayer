@@ -261,4 +261,8 @@ MESSAGES: dict[str, str] = {
     "AlloyDB refused the IAM sign-in; the account needs the AlloyDB Database User role, and the cluster an IAM user of this name": "رفض AlloyDB تسجيل الدخول عبر IAM؛ يحتاج الحساب إلى دور AlloyDB Database User، ويحتاج العنقود إلى مستخدم IAM بهذا الاسم",
     "The server is not set up for this; a module or setting it needs is off": "الخادم غير مهيأ لهذا؛ وحدة أو إعداد يحتاجه متوقف",
     "This account cannot sign links; use a key file or act as a service account": "لا يستطيع هذا الحساب توقيع الروابط؛ استخدم ملف مفتاح أو اعمل بصفة حساب خدمة",
+    'AWS denied listing clusters; the account needs eks:ListClusters': 'رفضت AWS سرد العناقيد؛ يحتاج الحساب إلى eks:ListClusters',
+    'AWS denied reading the cluster; the account needs eks:DescribeCluster': 'رفضت AWS قراءة العنقود؛ يحتاج الحساب إلى eks:DescribeCluster',
+    'AWS has no such cluster in its region; choose it again': 'لا يوجد لدى AWS عنقود كهذا في منطقته؛ اختره مرة أخرى',
+    'An EKS cluster is named by its ARN: arn:aws:eks:REGION:ACCOUNT:cluster/NAME': 'يُسمّى عنقود EKS بمعرّف ARN الخاص به: arn:aws:eks:REGION:ACCOUNT:cluster/NAME',
 }

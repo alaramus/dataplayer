@@ -74,7 +74,7 @@ class OwnerTunnels:
                 AdapterContext(
                     home_dir=storage.home_dir(self._owner_id),
                     keys=OwnerKeys(self._owner_id),
-                    # A GKE cluster signs in with its owner's account (D477).
+                    # A GKE or EKS cluster signs in with its owner's account (D477, D503).
                     cloud=OwnerCloud(self._owner_id),
                 ),
             )

@@ -332,8 +332,8 @@ for the cluster it names.
 
 ## Not planned
 
-- **EKS and AKS** — the same move as D477 with the AWS and Azure accounts;
-  next, when wanted.
+- **AKS** — the same move as D477 with an Azure account; next, when wanted.
+  EKS followed in [its own spec](2026-11-30-eks-design.md) (D503, D504).
 - **Helm releases** as their own nodes, watching the catalog live, editing a
   CRD's schema, `kubectl apply` of a folder or a kustomization.
 - **A lab.** A cluster started here is a privileged container, which D86

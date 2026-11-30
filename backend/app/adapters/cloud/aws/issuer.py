@@ -1,4 +1,4 @@
-"""What an AWS account is asked for, answered through boto3 (D449, D453, D454, D461).
+"""What an AWS account is asked for, answered through boto3 (D449, D453, D454, D461, D503).
 
 Synchronous: the caller runs every method in a thread. Every refusal is worded
 here from botocore's error code, never from its message, which can quote a
@@ -9,7 +9,10 @@ the test stand points them at LocalStack, and nothing a person types can.
 """
 
 import base64
+import json
+import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlencode
@@ -29,11 +32,12 @@ from botocore.exceptions import (
 )
 from pydantic import BaseModel
 
-from app.adapters.cloud import IssuedSecret, Region, SecretRequest
+from app.adapters.cloud import IssuedSecret, ManagedCluster, Region, SecretRequest
 from app.adapters.cloud.accounts import AwsAccessKey, AwsDefaultChain
 from app.adapters.cloud.aws.regions import account_regions, published_regions
 from app.adapters.cloud.requests import (
     CloudCredentials,
+    EksAccess,
     ElastiCacheToken,
     MskToken,
     RdsAuthToken,
@@ -46,6 +50,13 @@ from app.core.translation import say
 DEFAULT_REGION = "us-east-1"
 # What RDS, ElastiCache and MSK accept a signed token for.
 TOKEN_SECONDS = 900
+# What `aws eks get-token` signs its URL for and says its token lives (D503).
+EKS_URL_SECONDS = 60
+EKS_TOKEN_SECONDS = 14 * 60
+# arn:PARTITION:eks:REGION:ACCOUNT:cluster/NAME
+_EKS_ARN = re.compile(r"^arn:(aws[a-z-]*):eks:([a-z0-9-]+):(\d{12}):cluster/([0-9A-Za-z][A-Za-z0-9_-]{0,99})$")
+# Regions asked for their clusters at once.
+_EKS_WORKERS = 8
 _CONFIG = Config(connect_timeout=10, read_timeout=20, retries={"max_attempts": 2, "mode": "standard"})
 
 # Error codes by what a person should check. Codes, not messages: a message
@@ -81,6 +92,39 @@ class AwsIssuer:
             raise _reduced(failure) from None
         return say("Signed in as {identity}", identity=str(found.get("Arn", "")))
 
+    def clusters(self, account: BaseModel) -> list[ManagedCluster]:
+        """The EKS clusters of every region the account has enabled (D503).
+
+        A region that refuses or is switched off is skipped; only when every
+        region refuses is the refusal said.
+        """
+        settings = _aws(account)
+        try:
+            session = _session(settings).session
+            identity = session.client("sts", config=_CONFIG).get_caller_identity()
+            partition = str(identity["Arn"]).split(":")[1]
+            served = set(session.get_available_regions("eks", partition_name=partition))
+            names = [one.name for one in account_regions(session, _CONFIG) if one.name in served]
+            # A client is safe across threads; the session making one is not.
+            clients = [session.client("eks", region_name=name, config=_CONFIG) for name in names]
+        except (ClientError, BotoCoreError) as failure:
+            raise _reduced(failure) from None
+        with ThreadPoolExecutor(max_workers=_EKS_WORKERS) as pool:
+            answers = list(pool.map(_cluster_names, clients))
+        if names and not any(isinstance(one, list) for one in answers):
+            if any(isinstance(one, ClientError) and _code(one) in _DENIED for one in answers):
+                raise AdapterError("auth", say("AWS denied listing clusters; the account needs eks:ListClusters"))
+        found = [
+            ManagedCluster(
+                name=f"arn:{partition}:eks:{region}:{identity['Account']}:cluster/{name}",
+                title=f"{name} · {region}",
+            )
+            for region, answer in zip(names, answers, strict=True)
+            if isinstance(answer, list)
+            for name in answer
+        ]
+        return sorted(found, key=lambda one: one.title)
+
     def regions(self, account: BaseModel | None) -> list[Region]:
         if account is None:
             return published_regions()
@@ -110,6 +154,8 @@ class AwsIssuer:
             return _msk(_session(settings, request.region).session, _region(request.region, settings))
         if isinstance(request, CloudCredentials):
             return _credentials(_session(settings, request.region))
+        if isinstance(request, EksAccess):
+            return _eks(settings, request.cluster)
         raise AdapterError("config", say("An account of Amazon Web Services cannot be asked for this"))
 
 
@@ -215,6 +261,83 @@ def _msk(session: boto3.session.Session, region: str) -> IssuedSecret:
     signed += "&" + urlencode({"User-Agent": "dataplayer"})
     token = base64.urlsafe_b64encode(signed.encode()).decode().rstrip("=")
     return IssuedSecret(value=token, expires_at=time.time() + TOKEN_SECONDS)
+
+
+def _cluster_names(client: Any) -> list[str] | ClientError | BotoCoreError:
+    """The clusters of one region, or why the region did not say."""
+    try:
+        return [
+            str(name)
+            for page in client.get_paginator("list_clusters").paginate()
+            for name in page.get("clusters", [])
+        ]
+    except (ClientError, BotoCoreError) as failure:
+        return failure
+
+
+def eks_parts(arn: str) -> tuple[str, str]:
+    """An EKS cluster's region and name, from its ARN."""
+    found = _EKS_ARN.match(arn)
+    if found is None:
+        raise AdapterError(
+            "config", say("An EKS cluster is named by its ARN: arn:aws:eks:REGION:ACCOUNT:cluster/NAME")
+        )
+    return found.group(2), found.group(4)
+
+
+def _eks(settings: AwsAccessKey | AwsDefaultChain, arn: str) -> IssuedSecret:
+    region, name = eks_parts(arn)
+    session = _session(settings, region).session
+    client = session.client("eks", region_name=region, config=_CONFIG)
+    try:
+        cluster = client.describe_cluster(name=name)["cluster"]
+    except ClientError as failure:
+        if _code(failure) == "ResourceNotFoundException":
+            raise AdapterError("config", say("AWS has no such cluster in its region; choose it again")) from None
+        if _code(failure) in _DENIED:
+            raise AdapterError(
+                "auth", say("AWS denied reading the cluster; the account needs eks:DescribeCluster")
+            ) from None
+        raise
+    cluster["nodegroups"] = _node_groups(client, name)
+    # DescribeCluster's times are datetimes; the session keeps JSON.
+    described = json.loads(json.dumps(cluster, default=str))
+    return IssuedSecret(
+        value=_eks_token(session, region, name),
+        expires_at=time.time() + EKS_TOKEN_SECONDS,
+        described=described,
+    )
+
+
+def _node_groups(client: Any, cluster: str) -> list[dict[str, Any]]:
+    """The cluster's managed node groups; none when the account may not list them."""
+    try:
+        names = [
+            str(name)
+            for page in client.get_paginator("list_nodegroups").paginate(clusterName=cluster)
+            for name in page.get("nodegroups", [])
+        ]
+        return [
+            client.describe_nodegroup(clusterName=cluster, nodegroupName=name)["nodegroup"] for name in names
+        ]
+    except ClientError:
+        return []
+
+
+def _eks_token(session: boto3.session.Session, region: str, cluster: str) -> str:
+    """What `aws eks get-token` makes: a presigned `sts:GetCallerIdentity`
+    with the cluster's name among the signed headers, base64url after a
+    prefix. Signed here; nothing is sent."""
+    client = session.client("sts", region_name=region, config=_CONFIG)
+
+    def named(request: AWSRequest, **_: Any) -> None:
+        request.headers["x-k8s-aws-id"] = cluster
+
+    client.meta.events.register("before-sign.sts.GetCallerIdentity", named)
+    url = client.generate_presigned_url(
+        "get_caller_identity", Params={}, ExpiresIn=EKS_URL_SECONDS, HttpMethod="GET"
+    )
+    return "k8s-aws-v1." + base64.urlsafe_b64encode(str(url).encode()).decode().rstrip("=")
 
 
 def _credentials(signed: _Signed) -> IssuedSecret:

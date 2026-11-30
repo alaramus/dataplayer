@@ -12,9 +12,9 @@ from typing import Any
 from app.adapters.catalog import ReportNode
 from app.adapters.content import NodeRepresentation
 from app.adapters.fetch import FetchRequest, FetchResult
+from app.adapters.kubernetes import eks, gke
 from app.adapters.kubernetes.catalog import CLUSTER
 from app.adapters.kubernetes.discovery import Discovery
-from app.adapters.kubernetes.gke import report_rows
 from app.adapters.kubernetes.metrics import read_top
 from app.adapters.kubernetes.session import (
     METADATA,
@@ -244,20 +244,31 @@ async def _nodes(context: Context, request: FetchRequest) -> FetchResult:
     return page(request, NODE_COLUMNS, rows, refresh_seconds=30)
 
 
-async def _gke(context: Context, request: FetchRequest) -> FetchResult:
+async def _managed(
+    context: Context, request: FetchRequest, title: str, rows: Callable[[dict[str, Any]], list[tuple[str, str]]]
+) -> FetchResult:
+    """What only the cloud running the cluster says of it (D478, D504)."""
     await context.session.client()
-    cluster = context.session.gke_cluster
+    cluster = context.session.managed_cluster
     if cluster is None:
         raise NodeNotFound(request.node_id)
     return report_page(
         request,
-        report_rows(cluster),
+        rows(cluster),
         name_column=say(SETTING_COLUMN),
         value_column=say(VALUE_COLUMN),
-        read_only_reason=say('"{title}" is a report and holds no rows of its own', title="GKE"),
+        read_only_reason=say('"{title}" is a report and holds no rows of its own', title=title),
         refresh_seconds=60,
         page_commands=["download", "share"],
     )
+
+
+async def _gke(context: Context, request: FetchRequest) -> FetchResult:
+    return await _managed(context, request, "GKE", gke.report_rows)
+
+
+async def _eks(context: Context, request: FetchRequest) -> FetchResult:
+    return await _managed(context, request, "EKS", eks.report_rows)
 
 
 async def _top(context: Context, request: FetchRequest) -> FetchResult:
@@ -290,8 +301,8 @@ class ClusterReport:
     title: str
     description: str
     read: Callable[[Context, FetchRequest], Awaitable[FetchResult]]
-    # Listed only for a cluster reached as GKE (D478).
-    gke_only: bool = False
+    # Listed only for a cluster reached this way in, `gke` or `eks` (D478, D504).
+    way_in: str | None = None
 
     @property
     def node_id(self) -> str:
@@ -316,7 +327,14 @@ REPORTS: tuple[ClusterReport, ...] = (
         N_("GKE"),
         N_("Location, release channel, versions, node pools and endpoints, as Google describes the cluster"),
         _gke,
-        gke_only=True,
+        way_in="gke",
+    ),
+    ClusterReport(
+        "eks",
+        N_("EKS"),
+        N_("Versions, endpoint access, authentication mode, network and node groups, as AWS describes the cluster"),
+        _eks,
+        way_in="eks",
     ),
     ClusterReport(
         "top",

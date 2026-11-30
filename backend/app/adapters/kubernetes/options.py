@@ -235,7 +235,10 @@ class CertificateOptions(_Common):
 
 # `projects/P/locations/L/clusters/N`, as the Container API names a cluster.
 GKE_CLUSTER = r"^projects/[a-z][-a-z0-9]{4,28}[a-z0-9]/locations/[a-z0-9-]{1,63}/clusters/[a-z]([-a-z0-9]{0,38}[a-z0-9])?$"
-GKE_CLUSTER_PURPOSE = "gke-cluster"
+# `arn:PARTITION:eks:REGION:ACCOUNT:cluster/NAME`, as EKS names a cluster.
+EKS_CLUSTER = r"^arn:aws(-cn|-us-gov)?:eks:[a-z]{2}(-[a-z]+)+-\d:\d{12}:cluster/[0-9A-Za-z][A-Za-z0-9_-]{0,99}$"
+# A field naming a cluster the form's account may see, of either cloud.
+MANAGED_CLUSTER_PURPOSE = "managed-cluster"
 
 GkeEndpoint = Literal["public", "private", "dns"]
 
@@ -257,7 +260,7 @@ class GkeOptions(_Common):
         max_length=300,
         title=N_("Cluster"),
         description=N_("One the account may see; projects/PROJECT/locations/LOCATION/clusters/NAME"),
-        json_schema_extra=layout(purpose=GKE_CLUSTER_PURPOSE),
+        json_schema_extra=layout(purpose=MANAGED_CLUSTER_PURPOSE),
     )
     endpoint: GkeEndpoint = Field(
         default="public",
@@ -279,9 +282,36 @@ class GkeOptions(_Common):
     ssh_tunnel: str = ssh_tunnel_field()
 
 
-type KubernetesConnection = KubeconfigOptions | TokenOptions | CertificateOptions | GkeOptions
+class EksOptions(_Common):
+    """An EKS cluster read again at every session through DescribeCluster,
+    signed in to with the token its AWS account signs (D503)."""
+
+    model_config = ConfigDict(extra="forbid", title=N_("An AWS account (EKS)"))
+
+    auth: Literal["eks"] = _auth_field("eks")
+    account: str = account_field(
+        "aws",
+        title=N_("AWS account"),
+        description=N_("Its IAM identity needs an access entry on the cluster: that is who RBAC sees"),
+    )
+    cluster: str = Field(
+        pattern=EKS_CLUSTER,
+        max_length=300,
+        title=N_("Cluster"),
+        description=N_("One the account may see, by its ARN: arn:aws:eks:REGION:ACCOUNT:cluster/NAME"),
+        json_schema_extra=layout(purpose=MANAGED_CLUSTER_PURPOSE),
+    )
+    namespace: str = _namespace_field()
+    ssh_tunnel: str = ssh_tunnel_field()
+
+
+# A way in whose cluster is read from its cloud at every session.
+type ManagedOptions = GkeOptions | EksOptions
+MANAGED = (GkeOptions, EksOptions)
+
+type KubernetesConnection = KubeconfigOptions | TokenOptions | CertificateOptions | GkeOptions | EksOptions
 
 KubernetesOptions = Annotated[
-    KubeconfigOptions | TokenOptions | CertificateOptions | GkeOptions,
+    KubeconfigOptions | TokenOptions | CertificateOptions | GkeOptions | EksOptions,
     Field(discriminator="auth"),
 ]

@@ -55,6 +55,15 @@ en general está en la página [Conexiones](connections.md).
   Cloud. Su dirección, su CA y un token nuevo se leen de Google en cada sesión;
   el rol de IAM de la cuenta, Kubernetes Engine Developer por ejemplo, decide
   qué le permite el clúster.
+- **Una cuenta de AWS (EKS)**: una de tus cuentas de AWS y un clúster que
+  puede ver en cualquiera de sus regiones, elegido de la lista o escrito como
+  su ARN, `arn:aws:eks:REGION:ACCOUNT:cluster/NAME`. Su dirección, su CA y un
+  token nuevo se leen de AWS en cada sesión. La identidad de IAM de la cuenta
+  necesita una entrada de acceso en el clúster, cuya política de acceso decide
+  lo que puede hacer. A un clúster con servidor de API privado se llega por un
+  **túnel SSH** dentro de su VPC. Un kubeconfig escrito por
+  `aws eks update-kubeconfig` se rechaza indicando el clúster que hay que
+  elegir aquí.
 
 Deja **Certificado de la CA** vacío solo para un servidor al que te conectas
 con un token o un certificado de cliente y cuyo certificado firmó una autoridad
@@ -126,6 +135,11 @@ red. El clúster debe ejecutar Kubernetes 1.27 o posterior.
   Standard, versiones del plano de control y de los nodos, endpoints, Workload
   Identity y una línea por grupo de nodos — tipo de máquina, nodos por zona o
   límites de autoescalado, Spot, versión y estado.
+- **EKS**, para una conexión EKS: su estado, versiones de Kubernetes y de
+  plataforma, política de soporte, Auto Mode, acceso al endpoint, modo de
+  autenticación, VPC, subredes, grupos de seguridad, rango de servicios,
+  registros del plano de control y una línea por grupo de nodos — tipos de
+  instancia, tipo de capacidad, escalado, versión y estado.
 - **Recursos de API**: cada tipo que sirve el clúster, su grupo, versión,
   alcance y verbos.
 

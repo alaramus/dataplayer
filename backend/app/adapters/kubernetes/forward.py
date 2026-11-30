@@ -32,7 +32,7 @@ from websockets.exceptions import ConnectionClosed
 
 from app.adapters.cloud import CloudAccess
 from app.adapters.kubernetes.endpoint import endpoint_of
-from app.adapters.kubernetes.options import GkeOptions, KubernetesConnection
+from app.adapters.kubernetes.options import MANAGED, KubernetesConnection
 from app.adapters.kubernetes.session import Forbidden, KubernetesSession, segment
 from app.adapters.protocol import AdapterError
 from app.adapters.tunnels import TunnelAccess, TunnelTarget
@@ -284,7 +284,7 @@ async def _carry(
 
 def _identity(options: KubernetesConnection) -> str:
     """Which cluster and as whom, without keeping a credential as a key."""
-    if isinstance(options, GkeOptions):
+    if isinstance(options, MANAGED):
         # No secret in these: the account is named, its key kept elsewhere.
         return hashlib.sha256(options.model_dump_json().encode()).hexdigest()
     endpoint = endpoint_of(options)

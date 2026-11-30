@@ -264,4 +264,8 @@ MESSAGES: dict[str, str] = {
     "AlloyDB refused the IAM sign-in; the account needs the AlloyDB Database User role, and the cluster an IAM user of this name": "AlloyDB rechazó el inicio de sesión con IAM; la cuenta necesita el rol AlloyDB Database User y el clúster un usuario de IAM con este nombre",
     "The server is not set up for this; a module or setting it needs is off": "El servidor no está preparado para esto; un módulo o ajuste que necesita está desactivado",
     "This account cannot sign links; use a key file or act as a service account": "Esta cuenta no puede firmar enlaces; use un archivo de clave o actúe como una cuenta de servicio",
+    'AWS denied listing clusters; the account needs eks:ListClusters': 'AWS denegó listar los clústeres; la cuenta necesita eks:ListClusters',
+    'AWS denied reading the cluster; the account needs eks:DescribeCluster': 'AWS denegó leer el clúster; la cuenta necesita eks:DescribeCluster',
+    'AWS has no such cluster in its region; choose it again': 'AWS no tiene ese clúster en su región; elíjalo de nuevo',
+    'An EKS cluster is named by its ARN: arn:aws:eks:REGION:ACCOUNT:cluster/NAME': 'Un clúster de EKS se indica por su ARN: arn:aws:eks:REGION:ACCOUNT:cluster/NAME',
 }

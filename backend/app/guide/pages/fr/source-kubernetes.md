@@ -54,6 +54,15 @@ décrit à la page [Connexions](connections.md).
   Google Cloud. Son adresse, son AC et un jeton frais sont lus auprès de Google
   à chaque session ; le rôle IAM du compte, Kubernetes Engine Developer par
   exemple, décide de ce que le cluster lui permet.
+- **Un compte AWS (EKS)** : l'un de vos comptes AWS et un cluster qu'il peut
+  voir dans l'une de ses régions, choisi dans la liste ou saisi par son ARN,
+  `arn:aws:eks:REGION:ACCOUNT:cluster/NAME`. Son adresse, son autorité de
+  certification et un jeton neuf sont lus auprès d'AWS à chaque session.
+  L'identité IAM du compte a besoin d'une entrée d'accès sur le cluster, dont
+  la stratégie d'accès décide de ce qu'elle peut faire. Un cluster dont le
+  serveur d'API est privé s'atteint par un **tunnel SSH** dans son VPC. Un
+  kubeconfig écrit par `aws eks update-kubeconfig` est refusé en nommant le
+  cluster à choisir ici.
 
 Laissez **Certificat de l'AC** vide seulement pour un serveur auquel vous vous
 connectez par jeton ou certificat client et dont le certificat est signé par
@@ -132,6 +141,12 @@ récent.
   Autopilot ou Standard, les versions du plan de contrôle et des nœuds, les
   points d'accès, Workload Identity et une ligne par pool de nœuds — type de
   machine, nœuds par zone ou bornes d'autoscaling, Spot, version et état.
+- **EKS**, pour une connexion EKS : son état, ses versions de Kubernetes et
+  de plateforme, sa politique de support, Auto Mode, l'accès au point de
+  terminaison, le mode d'authentification, le VPC, les sous-réseaux, les
+  groupes de sécurité, la plage des services, les journaux du plan de contrôle
+  et une ligne par groupe de nœuds — types d'instance, type de capacité,
+  mise à l'échelle, version et état.
 - **Ressources d'API** : chaque type que sert le cluster, son groupe, sa
   version, sa portée et ses verbes.
 
