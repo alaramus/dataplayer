@@ -1,4 +1,5 @@
-"""Amazon DynamoDB: a region's tables, their items as rows (D511–D513), PartiQL (D516).
+"""Amazon DynamoDB: a region's tables, their items as rows (D511–D513),
+changed by their key (D514), PartiQL (D516).
 
 A facade over the session and the capabilities built on it (D2b); what the
 type cannot do it does not claim.
@@ -20,6 +21,7 @@ from app.adapters.dynamodb.relation import DynamodbRelation
 from app.adapters.dynamodb.reports import in_section, report_for, report_page
 from app.adapters.dynamodb.session import DynamodbSession, draft_endpoint
 from app.adapters.dynamodb.tables import DynamodbTables
+from app.adapters.dynamodb.update import DynamodbUpdate
 from app.adapters.features import SourceFeatures
 from app.adapters.fetch import FetchRequest, FetchResult
 from app.adapters.protocol import AdapterError, ConnectionCheckResult, NodeNotFound
@@ -27,6 +29,18 @@ from app.adapters.query import PreparedScript, QueryProfile, QueryRequest
 from app.adapters.registry import AdapterContext, CatalogFace, register
 from app.adapters.relation import RelationModel, RelationModelsRequest
 from app.adapters.summary import NodeSummary
+from app.adapters.update import (
+    DeleteRowsRequest,
+    DeleteRowsResult,
+    InsertRowRequest,
+    InsertRowResult,
+    InsertRowsRequest,
+    InsertRowsResult,
+    UpdateCellRequest,
+    UpdateCellResult,
+    UpdateCellsRequest,
+    UpdateCellsResult,
+)
 from app.core.schemas import get_datetime_utc
 from app.core.translation import N_, say
 
@@ -40,6 +54,7 @@ class DynamodbAdapter:
         self._fetch = DynamodbFetch(self._session, self._relation)
         self._content = DynamodbContent(self._session, self._relation)
         self._query = DynamodbQuery(self._session)
+        self._update = DynamodbUpdate(self._session, self._relation)
 
     @classmethod
     def cache_ttl(cls, area: CacheArea) -> float:
@@ -104,6 +119,22 @@ class DynamodbAdapter:
 
     def open_query(self, request: QueryRequest) -> DynamodbExecution:
         return self._query.open(request)
+
+    async def update_cell(self, request: UpdateCellRequest) -> UpdateCellResult:
+        """One attribute of one item, if it is still the item read (D514)."""
+        return await self._update.update_cell(request)
+
+    async def update_cells(self, request: UpdateCellsRequest) -> UpdateCellsResult:
+        return await self._update.update_cells(request)
+
+    async def insert_row(self, request: InsertRowRequest) -> InsertRowResult:
+        return await self._update.insert_row(request)
+
+    async def insert_rows(self, request: InsertRowsRequest) -> InsertRowsResult:
+        return await self._update.insert_rows(request)
+
+    async def delete_rows(self, request: DeleteRowsRequest) -> DeleteRowsResult:
+        return await self._update.delete_rows(request)
 
     async def aclose(self) -> None:
         return None

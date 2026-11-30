@@ -5,7 +5,7 @@ DynamoDB Local at its own address. A table states its key and nothing else, so
 its columns are found from its items. Tried on DynamoDB Local 3.1.0 and on
 moto; no real account has been used yet.
 
-Decisions here: D511, D512, D513, D516, D517.
+Decisions here: D511, D512, D513, D514, D516, D517.
 
 ```
 backend/app/adapters/
@@ -20,6 +20,7 @@ backend/app/adapters/
     ├── fetch.py           Query or Scan, pages by LastEvaluatedKey, the cost
     ├── query.py           the PartiQL console
     ├── rows.py            an item's handle: its key and a digest
+    ├── update.py          items changed, added and deleted by their key
     ├── reports.py         the Region section: tables, capacity, indexes, limits
     ├── catalog.py, relation.py, content.py
     └── adapter.py         the facade, registered as `dynamodb`
@@ -97,6 +98,34 @@ eventually consistent, half the cost. Every page's cost note says what it
 used, in read capacity units summed over its requests; a Scan's also says how
 many items it read for how many shown, and which key to filter to Query
 instead.
+
+Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
+
+## D514. An item changed by its key, if it is still the item read
+
+A row's handle is the key as DynamoDB's own JSON (bytes as base64, sets
+sorted) and a digest of the whole item. A change reads the item again with a
+strongly consistent `GetItem`, goes on only if it digests the same, and writes
+with `UpdateItem` under a condition that every attribute read is still equal
+(`=` compares sets, lists and maps whole; checked on DynamoDB Local 3.1.0); an
+item of more than 150 attributes is held to the attributes the change touches,
+since a condition is at most 4 KB. A failed condition is a conflict, and the
+page is read again. A cell emptied `REMOVE`s the attribute. The key is never
+edited: an item is named by it. A list or map holding a set or bytes is not
+written back from its JSON, which lost them; the person is sent to PartiQL.
+
+A new item needs its whole key and is put with `attribute_not_exists` on the
+partition key, so it never replaces one. A block of new items goes by
+`TransactWriteItems`, a hundred at a time; if a later hundred is refused, the
+earlier ones are deleted again, so the block goes in whole or not at all. A
+delete is the same read, digest and condition as a change.
+
+Known deviations:
+
+- **An attribute added in between is not seen.** The condition holds the
+  attributes read; one somebody added meanwhile does not fail it.
+- **Undoing a block is not atomic.** Between a refused hundred and the
+  deletes, the earlier items are visible to other readers.
 
 Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
 
