@@ -277,6 +277,18 @@ services:
     ports:
       - "127.0.0.1:27018:27017"
 
+  # DynamoDB Local for the backend suite and for a person to point a DynamoDB
+  # connection at (D511): http://dynamodb:8000 from the backend,
+  # http://127.0.0.1:8010 from this machine. It takes any key and, with
+  # -sharedDb, shows every key and region the same tables; kept in memory, so
+  # a restart empties it. Behind the `tools` profile.
+  dynamodb:
+    image: amazon/dynamodb-local:3.1.0
+    profiles: ["tools"]
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory"]
+    ports:
+      - "127.0.0.1:8010:8000"
+
   # An S3 store for the backend suite and for a person to point an S3
   # connection at (D382): RustFS, open source, which answers the S3 API.
   # Access key `dataplayer`, secret `dataplayer-secret`, path-style, no TLS;

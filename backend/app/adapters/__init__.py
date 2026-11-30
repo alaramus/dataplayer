@@ -12,6 +12,7 @@ from app.adapters import (  # noqa: F401
     coinbase,
     docker,
     duckdb,
+    dynamodb,
     file,
     ftp,
     gcs,

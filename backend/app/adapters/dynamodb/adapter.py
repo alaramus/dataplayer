@@ -1,0 +1,124 @@
+"""Amazon DynamoDB: a region's tables, their items as rows (D511–D513).
+
+A facade over the session and the capabilities built on it (D2b); what the
+type cannot do it does not claim.
+"""
+
+from collections.abc import Mapping
+from typing import Any
+
+from app.adapters.aws_api import AwsApi
+from app.adapters.cache import CacheArea
+from app.adapters.catalog import CatalogNode
+from app.adapters.content import ContentRequest, ContentResult
+from app.adapters.dynamodb.catalog import DynamodbCatalog
+from app.adapters.dynamodb.content import DynamodbContent
+from app.adapters.dynamodb.fetch import DynamodbFetch
+from app.adapters.dynamodb.options import DynamodbOptions
+from app.adapters.dynamodb.relation import DynamodbRelation
+from app.adapters.dynamodb.reports import in_section, report_for, report_page
+from app.adapters.dynamodb.session import DynamodbSession, draft_endpoint
+from app.adapters.dynamodb.tables import DynamodbTables
+from app.adapters.features import SourceFeatures
+from app.adapters.fetch import FetchRequest, FetchResult
+from app.adapters.protocol import AdapterError, ConnectionCheckResult, NodeNotFound
+from app.adapters.registry import AdapterContext, CatalogFace, register
+from app.adapters.relation import RelationModel, RelationModelsRequest
+from app.adapters.summary import NodeSummary
+from app.core.schemas import get_datetime_utc
+from app.core.translation import N_, say
+
+
+class DynamodbAdapter:
+    def __init__(self, options: DynamodbOptions, context: AdapterContext, api: AwsApi | None = None) -> None:
+        self._session = DynamodbSession(options, context.cloud, api)
+        self._tables = DynamodbTables(self._session)
+        self._catalog = DynamodbCatalog(self._tables)
+        self._relation = DynamodbRelation(self._tables)
+        self._fetch = DynamodbFetch(self._session, self._relation)
+        self._content = DynamodbContent(self._session, self._relation)
+
+    @classmethod
+    def cache_ttl(cls, area: CacheArea) -> float:
+        """A table's shape changes rarely; its items are read fresh."""
+        if area in {"metadata", "relation"}:
+            return 60.0
+        return 30.0 if area == "catalog" else 5.0
+
+    def connection_string(self) -> str:
+        return self._session.connection_string()
+
+    @classmethod
+    def draft_connection_string(cls, options: Mapping[str, Any]) -> str | None:
+        return draft_endpoint(options)
+
+    async def check_connection(self) -> ConnectionCheckResult:
+        try:
+            await self._session.call("list_tables", {"Limit": 1})
+            region = await self._session.region()
+        except AdapterError as failure:
+            return ConnectionCheckResult(ok=False, message=failure.message, error_kind=failure.error_kind)
+        if self._session.local:
+            return ConnectionCheckResult(ok=True, message=say("DynamoDB Local answers at this address"))
+        return ConnectionCheckResult(ok=True, message=say("Reads the tables of {region}", region=region))
+
+    async def source_features(self) -> SourceFeatures:
+        version = "DynamoDB Local" if self._session.local else "Amazon DynamoDB"
+        return SourceFeatures(observed_at=get_datetime_utc(), server_version=version, features=[])
+
+    async def list_children(self, node_id: str | None) -> list[CatalogNode]:
+        return await self._catalog.list_children(node_id)
+
+    async def path_to(self, node_id: str) -> list[CatalogNode]:
+        return await self._catalog.path_to(node_id)
+
+    async def fetch(self, request: FetchRequest) -> FetchResult:
+        report = report_for(request.node_id)
+        if report is not None:
+            return await report_page(self._session, self._tables, report, request)
+        if in_section(request.node_id):
+            raise NodeNotFound(request.node_id)
+        return await self._fetch.fetch(request)
+
+    async def relation_model(self, node_id: str) -> RelationModel:
+        return await self._relation.relation_model(node_id)
+
+    async def relation_models_for_nodes(self, request: RelationModelsRequest) -> list[RelationModel]:
+        return await self._relation.relation_models_for_nodes(request.node_ids)
+
+    async def node_summary(self, node_id: str) -> NodeSummary:
+        return await self._content.node_summary(node_id)
+
+    async def read_content(self, request: ContentRequest) -> ContentResult:
+        return await self._content.read_content(request)
+
+    async def aclose(self) -> None:
+        return None
+
+
+@register(
+    name="dynamodb",
+    title=N_("Amazon DynamoDB"),
+    category="keyvalue",
+    description=N_(
+        "The tables of an AWS region, or of DynamoDB Local. Read items as rows, "
+        "their attributes found from the items themselves, by Query when a filter "
+        "names the key and by Scan otherwise, with what each page cost."
+    ),
+    options_schema=DynamodbOptions,
+    adapter_class=DynamodbAdapter,
+    faces=(
+        CatalogFace(
+            key="dynamodb",
+            title=N_("Amazon DynamoDB"),
+            note=N_(
+                "A Scan reads the whole table and bills read capacity for every item it "
+                "reads; a filter on the partition key reads by Query instead. DynamoDB "
+                "Local needs no account: choose it under Authentication."
+            ),
+            note_link="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html",
+        ),
+    ),
+)
+def _build(options: DynamodbOptions, context: AdapterContext) -> DynamodbAdapter:
+    return DynamodbAdapter(options, context)

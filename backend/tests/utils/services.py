@@ -91,6 +91,8 @@ _PROTOCOLS = {
     # CQL's OPTIONS in protocol 4, which a node answers before authentication
     # with SUPPORTED in a response frame of the same version.
     "cassandra": _Protocol(9042, b"\x04\x00\x00\x00\x05\x00\x00\x00\x00", (b"\x84",)),
+    # DynamoDB Local answers HTTP, if only with a refusal of an unsigned request.
+    "dynamodb": _Protocol(8000, b"GET / HTTP/1.0\r\n\r\n", (b"H",)),
     # An S3 store answers HTTP, if only with a refusal of an unsigned request.
     "s3": _Protocol(9000, b"GET / HTTP/1.0\r\n\r\n", (b"H",)),
     # An IMAP server speaks first, with its `* OK` greeting.
@@ -425,6 +427,15 @@ S3 = Server(
     ),
 )
 
+# DynamoDB Local (`dynamodb` in compose.override.yml), which takes any key
+# (D511). The address is its HTTP endpoint with the scheme the probe knows.
+DYNAMODB = Server(
+    name="DynamoDB Local",
+    variable="TEST_DYNAMODB_URL",
+    start="docker compose up -d dynamodb",
+    read=lambda: os.environ.get("TEST_DYNAMODB_URL", "dynamodb://127.0.0.1:8010"),
+)
+
 # Products that are a card of a type (D377), started by
 # `docker compose up -d valkey keydb redpanda percona citus paradedb`.
 VALKEY = Server(
@@ -529,6 +540,7 @@ SERVERS = (
     SCYLLA,
     MAIL,
     S3,
+    DYNAMODB,
     VAULT,
     VALKEY,
     KEYDB,

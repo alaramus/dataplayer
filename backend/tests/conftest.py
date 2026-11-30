@@ -25,6 +25,9 @@ from tests.utils import services
 from tests.utils.user import authentication_token_from_email
 from tests.utils.utils import get_superuser_token_headers
 
+# DynamoDB Local's tables of one test, for its adapter and route tests (D511).
+pytest_plugins = ["tests.adapters.dynamodb_stand"]
+
 
 def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption(

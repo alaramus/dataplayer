@@ -42,6 +42,7 @@ const ICONS: Record<string, string> = {
   "cloud-monitoring": "img:/icons/services/cloud-monitoring.svg",
   "cloudwatch-logs": "img:/icons/services/aws-cloudwatch.svg",
   "cloudwatch-metrics": "img:/icons/services/aws-cloudwatch.svg",
+  dynamodb: "img:/icons/services/aws-dynamodb.svg",
   mail: "img:/icons/services/mail.svg",
   // A card of the `mail` type (D373).
   gmail: "img:/icons/services/gmail.svg",

@@ -58,6 +58,9 @@ are encrypted at rest and never leave the backend.
   groups as rows, filtered by time, stream and words, and CloudTrail's history of who did what.
 - <img src="frontend/public/icons/services/aws-cloudwatch.svg" height="20" alt=""> **CloudWatch Metrics**: Amazon's own measures
   of a region on your dashboards — EC2, RDS and Aurora, Lambda, EKS, S3 and DynamoDB — with six layouts.
+- <img src="frontend/public/icons/services/aws-dynamodb.svg" height="20" alt=""> **Amazon DynamoDB**: a region's tables
+  with an AWS account, or DynamoDB Local with none — items as rows, read by Query when a filter names the key
+  and by Scan otherwise, with what each page cost in read capacity.
 - <img src="frontend/public/icons/services/bigquery.svg" height="20" alt=""> **BigQuery**: projects, datasets, tables, routines and models
   over Google's REST API, signed in to with a Google Cloud account — every query's cost said before it runs
   under a ceiling Google enforces, free pages without a filter, a GoogleSQL console, datasets, tables and

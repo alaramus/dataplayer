@@ -32,7 +32,7 @@ describe("the icon of a source type", () => {
   })
 
   it("draws each AWS service as its own icon, not the one AWS logo (D510)", () => {
-    const services = ["aws-rds-postgres", "aws-aurora-postgres", "aws-documentdb", "aws-keyspaces", "s3", "cloudwatch-logs", "eks"]
+    const services = ["aws-rds-postgres", "aws-aurora-postgres", "aws-documentdb", "aws-keyspaces", "s3", "cloudwatch-logs", "eks", "dynamodb"]
     expect(new Set(services.map(adapterIcon)).size).toBe(services.length)
     expect(adapterIcon("aws-aurora-mysql")).toBe(adapterIcon("aws-aurora-postgres"))
     expect(adapterIcon("cloudwatch-metrics")).toBe(adapterIcon("cloudwatch-logs"))

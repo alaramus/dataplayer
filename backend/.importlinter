@@ -538,6 +538,28 @@ forbidden_modules =
     app.adapters.sqlite
     app.adapters.clickhouse
 
+# DynamoDB is asked through the shared AWS API (D511): boto3 stays in aws_api,
+# and no other source's driver or package comes in.
+[importlinter:contract:other-drivers-stay-out-of-dynamodb]
+name = the dynamodb adapter imports no other source's driver or package, nor boto3
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    app.adapters.dynamodb
+forbidden_modules =
+    psycopg
+    psycopg_pool
+    pymongo
+    aiomysql
+    redis
+    asyncssh
+    boto3
+    botocore
+    app.adapters.postgres
+    app.adapters.mongodb
+    app.adapters.cassandra
+    app.adapters.s3
+
 # The same rule as the psycopg one, for the three libraries the file explorer
 # reads with: a format's library belongs to the module that owns the format, so
 # an upgrade has one place to change, and every source that is a tree of files
@@ -862,6 +884,7 @@ source_modules =
     app.adapters.ftp
     app.adapters.cloudwatch_logs
     app.adapters.cloudwatch_metrics
+    app.adapters.dynamodb
     app.adapters.cloud.accounts
     app.adapters.cloud.cache
     app.adapters.cloud.requests

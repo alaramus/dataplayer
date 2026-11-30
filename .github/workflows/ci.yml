@@ -193,6 +193,12 @@ jobs:
           RUSTFS_SECRET_KEY: dataplayer-secret
         ports:
           - 9010:9000
+      # DynamoDB Local for the DynamoDB source (D511). Its own command keeps the
+      # tables in memory, one set per key and region; the tests use one of each.
+      dynamodb:
+        image: amazon/dynamodb-local:3.1.0
+        ports:
+          - 8010:8000
       # Vault in dev mode for the cloud accounts' secret stores (D454); it is
       # configured by its environment alone, so a service container runs it.
       vault:

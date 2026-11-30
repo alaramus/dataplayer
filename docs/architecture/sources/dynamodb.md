@@ -1,0 +1,113 @@
+# DynamoDB
+
+Amazon DynamoDB, a region's tables read and changed with an AWS account, or
+DynamoDB Local at its own address. A table states its key and nothing else, so
+its columns are found from its items. Tried on DynamoDB Local 3.1.0 and on
+moto; no real account has been used yet.
+
+Decisions here: D511, D512, D513, D517.
+
+```
+backend/app/adapters/
+├── aws_api.py             an AWS API with an account's keys or an emulator's (D505, D511)
+├── page_tokens.py         pages walked by tokens (D506)
+└── dynamodb/
+    ├── options.py         the form: an AWS account and region, or DynamoDB Local
+    ├── session.py         the API asked, its words for refusals
+    ├── tables.py          DescribeTable, TTL and a sample, kept per table
+    ├── values.py          typed attribute values as text and back
+    ├── expressions.py     filters and conditions of placeholders only
+    ├── fetch.py           Query or Scan, pages by LastEvaluatedKey, the cost
+    ├── rows.py            an item's handle: its key and a digest
+    ├── reports.py         the Region section: tables, capacity, indexes, limits
+    ├── catalog.py, relation.py, content.py
+    └── adapter.py         the facade, registered as `dynamodb`
+```
+
+## D511. One type, an AWS account or DynamoDB Local
+
+The form is a discriminated union. *AWS account*: one of the owner's AWS
+accounts (D451) and a region, empty for the account's, asked through `AwsApi`
+as CloudWatch is (D505). *DynamoDB Local*: an endpoint (an http origin and
+nothing else), a region, and an access key that is a plain name, since without
+`-sharedDb` DynamoDB Local keeps a set of tables per key and region. No
+account is involved; `AwsApi` takes the endpoint and fixed keys that never
+expire. `AwsApi.call(..., passing=…)` raises `Refused` for codes the caller
+reads itself — a failed condition is DynamoDB's answer to a write, not a
+failure. Category *Key-Value Stores*, one card with AWS's DynamoDB icon (D510).
+
+The catalog is the region's tables by `ListTables` (2,000 at most), then a
+*Region* section of reports (D517). A table's node id is its name; a report's
+begins with a backslash, which no table name holds. The listing carries no
+counts — each would be a `DescribeTable`; the path, the summary and the
+*Tables* report do. A table's facts are `DescribeTable`, `DescribeTimeToLive`
+and a sample, kept thirty seconds per adapter. The definition is those two
+answers as a JSON tree; DynamoDB has no DDL.
+
+Known deviations:
+
+- **Not tried against AWS.** The account's path is exercised through moto;
+  IAM refusals, throttling and the six-hourly refresh of item counts are
+  read from AWS's documentation, not seen.
+
+Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
+
+## D512. Items as rows, attributes found from the items
+
+The columns are the key, then the keys of the secondary indexes, then every
+attribute met in the first 100 items a Scan answers, in the order met. A type
+is the one the sample agrees on (`S`, `N`, `B`, `BOOL`, the sets, `L`, `M`),
+else *Mixed*; an attribute only ever NULL has none. An attribute met only on a
+page is shown and offered for nothing, as MongoDB's (D284).
+
+A value crosses as text (D23): a number by its own digits, never through a
+float; bytes as base64; `true`/`false`; NULL and an absent attribute alike as
+an empty cell. A set, a list and a map cross as JSON with numbers unquoted,
+bytes as base64 and a set as an array. Typed back, text is read as the
+attribute's type: 38 digits and DynamoDB's exponent range for a number, a
+non-empty array of distinct elements for a set, JSON for a list or map (an
+array a list, an object a map). A mixed attribute takes text as a string:
+digits are not guessed into a number.
+
+Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
+
+## D513. Query when a filter names the key, Scan otherwise
+
+A filter fixing the table's partition key with `=` reads by Query; so does
+one fixing a global index's partition key, if the index projects `ALL`
+attributes and is active — an index projecting less would show items short
+of their attributes. With the table's partition key fixed and a filter on a
+local index's sort key but none on the table's, the local index is queried.
+The sort key's filters become the key condition: one of `=`, `<`, `<=`, `>`,
+`>=`, *starts with*, or a lower and an upper bound read as `BETWEEN`; anything
+else on it is refused with the operators it takes. Every other filter is the
+filter expression. Only a Query sorts, by its sort key (`ScanIndexForward`);
+sorting a Scan is refused with how to Query.
+
+Every attribute name reaches an expression as `#n0`, every value as `:v0`,
+after the name was found among the table's columns and the operator among
+its column's (D2). `is_null` is `attribute_not_exists` or a NULL value; `in`
+takes 100 values at most; *contains* on a set looks for an element.
+
+Pages are walked by `LastEvaluatedKey`, kept per question with `page_tokens`
+(D506), 10,000 items deep and 40 requests a page at most: `Limit` counts items
+read, not matched, so a filter matching little answers short pages. Reads are
+eventually consistent, half the cost. Every page's cost note says what it
+used, in read capacity units summed over its requests; a Scan's also says how
+many items it read for how many shown, and which key to filter to Query
+instead.
+
+Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
+
+## D517. Reports of the region's tables
+
+A *Region* section holds four reports, each read whole from calls that bill
+nothing and narrowed here (`listed`): *Tables* — key, status, capacity mode,
+items, size, the count of global and local indexes, the TTL attribute, table
+class, deletion protection, made when; *Capacity* — each table and global
+index, its mode and provisioned read and write units; *Indexes* — each
+secondary index, its key, projection, status, items and size; *Limits* —
+`DescribeLimits`. A report describes 200 tables at most, each a
+`DescribeTable`, kept thirty seconds as the catalog's are.
+
+Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)

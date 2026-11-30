@@ -140,6 +140,8 @@ async function main() {
     { name: "bybit", adapter_type: "bybit", options: { endpoint: "bybit" } },
     { name: "okx", adapter_type: "okx", options: { endpoint: "okx" } },
     { name: "coinbase", adapter_type: "coinbase", options: { endpoint: "coinbase" } },
+    // DynamoDB Local under the `tools` profile, as the backend reaches it (D511).
+    { name: "dynamodb-local", adapter_type: "dynamodb", options: { auth_method: "local", endpoint: "http://dynamodb:8000" } },
   ];
 
   let created = 0;
