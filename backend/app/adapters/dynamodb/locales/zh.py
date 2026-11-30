@@ -48,4 +48,8 @@ MESSAGES: dict[str, str] = {
     'Without -sharedDb, DynamoDB Local keeps the tables of each key apart': '未使用 -sharedDb 时，DynamoDB Local 按密钥分别保存表',
     'Write capacity of a table': '单表写入容量',
     'Write capacity of the account': '账户写入容量',
+    'A value is larger than one cell may be': '某个值超过了单元格允许的大小',
+    'PartiQL for DynamoDB takes SELECT, INSERT, UPDATE and DELETE': 'DynamoDB 的 PartiQL 接受 SELECT、INSERT、UPDATE 和 DELETE',
+    'Used {units} capacity units': '已用 {units} 个容量单位',
+    'Write the values into the statement; ? parameters are not taken here': '请把值直接写进语句；这里不接受 ? 参数',
 }

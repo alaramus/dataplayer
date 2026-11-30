@@ -5,7 +5,7 @@ DynamoDB Local at its own address. A table states its key and nothing else, so
 its columns are found from its items. Tried on DynamoDB Local 3.1.0 and on
 moto; no real account has been used yet.
 
-Decisions here: D511, D512, D513, D517.
+Decisions here: D511, D512, D513, D516, D517.
 
 ```
 backend/app/adapters/
@@ -18,6 +18,7 @@ backend/app/adapters/
     ├── values.py          typed attribute values as text and back
     ├── expressions.py     filters and conditions of placeholders only
     ├── fetch.py           Query or Scan, pages by LastEvaluatedKey, the cost
+    ├── query.py           the PartiQL console
     ├── rows.py            an item's handle: its key and a digest
     ├── reports.py         the Region section: tables, capacity, indexes, limits
     ├── catalog.py, relation.py, content.py
@@ -96,6 +97,35 @@ eventually consistent, half the cost. Every page's cost note says what it
 used, in read capacity units summed over its requests; a Scan's also says how
 many items it read for how many shown, and which key to filter to Query
 instead.
+
+Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
+
+## D516. A PartiQL console
+
+The console runs PartiQL through `ExecuteStatement`, one statement after
+another, each kept the moment it is answered. A statement is classed by its
+first word, past whole lines of `--` comment: `SELECT` reads; `INSERT`,
+`UPDATE` and `DELETE` write, `DELETE` marked destructive; anything else is
+refused before it is sent. Statements are split by `;` outside quoted strings
+and identifiers. A run that writes holds that one statement alone, as
+Cassandra's does (D343): DynamoDB has no transaction a run could hold open and
+no dry run, so there is no manual mode and no rehearsal. `?` parameters are
+refused; values are written into the statement.
+
+A `SELECT` reads its pages by `NextToken`, 100 at most, up to the run's row
+ceiling; columns are the attributes in the order met, typed as a page's are
+(D512). Each statement's notice says the capacity it used, as DynamoDB
+answered it (DynamoDB Local answers none for PartiQL). Cancel stops between
+pages; a request already sent is let finish.
+
+A statement DynamoDB refuses is told in DynamoDB's own message, with every
+ARN taken out (`AwsApi.message_of`): the person wrote it and needs to know what
+is wrong. Every other refusal stays reduced to a kind and a sentence (D505).
+
+Known deviation:
+
+- **No transactions.** `ExecuteTransaction` and `BatchExecuteStatement` are
+  not offered: a run's statements are separate requests.
 
 Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
 

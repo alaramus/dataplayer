@@ -173,7 +173,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/cloud-logging](docs/architecture/sources/cloud-logging.md) | D497–D499 |
 | [sources/cloud-monitoring](docs/architecture/sources/cloud-monitoring.md) | D500–D501 |
 | [sources/cloudwatch](docs/architecture/sources/cloudwatch.md) | D505–D508 |
-| [sources/dynamodb](docs/architecture/sources/dynamodb.md) | D511–D513, D517 |
+| [sources/dynamodb](docs/architecture/sources/dynamodb.md) | D511–D513, D516, D517 |
 | [sources/ftp](docs/architecture/sources/ftp.md) | D384–D386 |
 | [sources/duckdb](docs/architecture/sources/duckdb.md) | D387–D404 |
 | [sources/docker](docs/architecture/sources/docker.md) | D405–D418, D422, D423 |

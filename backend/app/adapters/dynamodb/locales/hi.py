@@ -48,4 +48,8 @@ MESSAGES: dict[str, str] = {
     'Without -sharedDb, DynamoDB Local keeps the tables of each key apart': '-sharedDb के बिना DynamoDB Local हर कुंजी की तालिकाएँ अलग रखता है',
     'Write capacity of a table': 'एक तालिका की राइट कैपेसिटी',
     'Write capacity of the account': 'खाते की राइट कैपेसिटी',
+    'A value is larger than one cell may be': 'एक मान एक सेल की सीमा से बड़ा है',
+    'PartiQL for DynamoDB takes SELECT, INSERT, UPDATE and DELETE': 'DynamoDB के लिए PartiQL SELECT, INSERT, UPDATE और DELETE लेता है',
+    'Used {units} capacity units': '{units} कैपेसिटी यूनिट खर्च हुईं',
+    'Write the values into the statement; ? parameters are not taken here': 'मान सीधे स्टेटमेंट में लिखें; यहाँ ? पैरामीटर नहीं लिए जाते',
 }

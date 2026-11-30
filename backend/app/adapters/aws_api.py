@@ -174,7 +174,7 @@ class AwsApi:
         """The answer, or the service's own message of a refused request.
 
         For a console, whose person wrote the statement and needs to know what
-        is wrong with it; the message is told without ARNs (D184).
+        is wrong with it; the message is told without ARNs (D516).
         """
         keys = await self._signed()
 

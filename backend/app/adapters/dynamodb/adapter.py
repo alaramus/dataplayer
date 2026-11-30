@@ -1,4 +1,4 @@
-"""Amazon DynamoDB: a region's tables, their items as rows (D511–D513).
+"""Amazon DynamoDB: a region's tables, their items as rows (D511–D513), PartiQL (D516).
 
 A facade over the session and the capabilities built on it (D2b); what the
 type cannot do it does not claim.
@@ -15,6 +15,7 @@ from app.adapters.dynamodb.catalog import DynamodbCatalog
 from app.adapters.dynamodb.content import DynamodbContent
 from app.adapters.dynamodb.fetch import DynamodbFetch
 from app.adapters.dynamodb.options import DynamodbOptions
+from app.adapters.dynamodb.query import DynamodbExecution, DynamodbQuery
 from app.adapters.dynamodb.relation import DynamodbRelation
 from app.adapters.dynamodb.reports import in_section, report_for, report_page
 from app.adapters.dynamodb.session import DynamodbSession, draft_endpoint
@@ -22,6 +23,7 @@ from app.adapters.dynamodb.tables import DynamodbTables
 from app.adapters.features import SourceFeatures
 from app.adapters.fetch import FetchRequest, FetchResult
 from app.adapters.protocol import AdapterError, ConnectionCheckResult, NodeNotFound
+from app.adapters.query import PreparedScript, QueryProfile, QueryRequest
 from app.adapters.registry import AdapterContext, CatalogFace, register
 from app.adapters.relation import RelationModel, RelationModelsRequest
 from app.adapters.summary import NodeSummary
@@ -37,6 +39,7 @@ class DynamodbAdapter:
         self._relation = DynamodbRelation(self._tables)
         self._fetch = DynamodbFetch(self._session, self._relation)
         self._content = DynamodbContent(self._session, self._relation)
+        self._query = DynamodbQuery(self._session)
 
     @classmethod
     def cache_ttl(cls, area: CacheArea) -> float:
@@ -91,6 +94,16 @@ class DynamodbAdapter:
 
     async def read_content(self, request: ContentRequest) -> ContentResult:
         return await self._content.read_content(request)
+
+    def query_profile(self) -> QueryProfile:
+        return self._query.profile()
+
+    def prepare_query(self, text: str) -> PreparedScript:
+        """PartiQL classed by its first word; a write runs alone (D516)."""
+        return self._query.prepare(text)
+
+    def open_query(self, request: QueryRequest) -> DynamodbExecution:
+        return self._query.open(request)
 
     async def aclose(self) -> None:
         return None
