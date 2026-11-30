@@ -171,5 +171,10 @@ template files to read.
   unless parsed with `parse_float=str`; read them as their text.
 - A quiet interval may have no candle at all: a read by spans ends after
   several empty ones rather than looping back to the beginning of time.
+- A source with no grouping between it and its tables (DynamoDB) is offered
+  its top level, `""`, by the copy-tables and Load-from-CSV windows; its
+  `CopiedTable.schema_name` is empty and its plan refuses any other place.
+- A console program whose image's entrypoint is the program itself
+  (`amazon/aws-cli`) sets `ConsoleProgram.entrypoint` to run a shell instead.
 - Look at what the screen shows before calling a slice done: a unit test does
   not prove a label, a button or a translation reaches the person.
