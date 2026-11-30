@@ -108,7 +108,7 @@ async def test_the_catalog_is_the_region_s_tables_then_its_reports(stand: Stand,
     orders = stand.orders()
     nodes = await local.list_children(None)
     names = [node.name for node in nodes]
-    assert orders in names and names[-1] == "Region"
+    assert orders in names and names[0] == "Region"
     reports = await local.list_children("\\region")
     assert [node.id for node in reports] == ["\\region/tables", "\\region/capacity", "\\region/indexes", "\\region/limits"]
     [found] = await local.path_to(orders)

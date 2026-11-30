@@ -66,7 +66,7 @@ async def test_an_account_reads_the_tables_of_its_own_region() -> None:
     adapter = _adapter(cloud)
     check = await adapter.check_connection()
     assert check.ok and REGION in check.message
-    assert [node.name for node in await adapter.list_children(None)] == ["events", "Region"]
+    assert [node.name for node in await adapter.list_children(None)] == ["Region", "events"]
     page = await adapter.fetch(FetchRequest(node_id="events", filters=[{"column": "id", "op": "eq", "value": "e3"}]))
     assert page.rows == [["e3", "3"]]
     assert cloud.asked == 1

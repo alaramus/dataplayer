@@ -42,8 +42,12 @@ expire. `AwsApi.call(..., passing=…)` raises `Refused` for codes the caller
 reads itself — a failed condition is DynamoDB's answer to a write, not a
 failure. Category *Key-Value Stores*, one card with AWS's DynamoDB icon (D510).
 
-The catalog is the region's tables by `ListTables` (2,000 at most), then a
-*Region* section of reports (D517). A table's node id is its name; a report's
+The catalog is a *Region* section of reports (D517), then the region's tables
+by `ListTables` (2,000 at most). The section comes first because the tables
+are plain nodes of the top level, not groupings: the screen lists plain nodes
+in the order given, before what ticked groupings hold, which is how another
+source's section, beside its databases, ends up first. A table's node id is
+its name; a report's
 begins with a backslash, which no table name holds. The listing carries no
 counts — each would be a `DescribeTable`; the path, the summary and the
 *Tables* report do. A table's facts are `DescribeTable`, `DescribeTimeToLive`

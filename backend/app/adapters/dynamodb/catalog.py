@@ -68,7 +68,10 @@ class DynamodbCatalog:
         if node_id is None or node_id == "":
             # Counts are not read here: each is a DescribeTable, and a region
             # may hold hundreds of tables. The summary and the report say them.
-            return [*(table_node(name) for name in sorted(await self._tables.names())), section_node()]
+            # The section first: the screen lists a level's plain nodes in the
+            # order given, and tables are plain here, not groupings that other
+            # sources' sections come before.
+            return [section_node(), *(table_node(name) for name in sorted(await self._tables.names()))]
         if is_section(node_id):
             return [report_node(report) for report in REPORTS]
         await self.path_to(node_id)
