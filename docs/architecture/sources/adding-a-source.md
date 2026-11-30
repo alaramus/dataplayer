@@ -113,9 +113,13 @@ template files to read.
 ## Checks and traps
 
 - Per slice: `uv run ruff check app tests`, `uv run mypy app`,
-  `uv run lint-imports`, the type's tests, `bash scripts/check-docs.sh`; at the
-  end of a slice the full `uv run pytest tests/ -q`, and the frontend checks
-  when the frontend changed.
+  `uv run lint-imports`, and pytest on the files that cover the slice — the
+  type's tests, the tests the slice added or changed, and the tests of any
+  shared module it edited — plus the frontend checks when the frontend changed.
+  The full backend suite takes about half an hour, so it is not run per slice.
+- After the last slice, before the branch is merged: the full
+  `uv run pytest tests/ -q` and `bash scripts/check-docs.sh`, once each. A
+  failure there is fixed on the branch like any other.
 - Never rebuild or restart the backend container while the full suite runs:
   prestart touches `app_test`, and about 140 tests fail at once.
 - On Windows give pytest its own `--basetemp` when it cannot remove
