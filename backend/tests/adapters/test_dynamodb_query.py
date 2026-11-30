@@ -2,9 +2,16 @@
 
 from typing import Any
 
+import pytest
+
 from app.adapters.dynamodb.adapter import DynamodbAdapter
 from app.adapters.dynamodb.query import prepare
-from app.adapters.query import QueryLimits, QueryRequest, StatementFinished
+from app.adapters.query import (
+    GenerateQueryRequest,
+    QueryLimits,
+    QueryRequest,
+    StatementFinished,
+)
 from tests.adapters.dynamodb_stand import Stand
 
 LIMITS = QueryLimits(
@@ -66,3 +73,21 @@ async def test_a_malformed_statement_is_told_in_dynamodb_s_words(stand: Stand, l
     [failed] = await _run(local, f"SELECT FROM \"{table}\" WHERE", "read")  # noqa: S608 - PartiQL the test writes, as a person would
     assert failed.status == "failed" and failed.diagnostic is not None
     assert "arn:aws" not in failed.diagnostic.message and failed.diagnostic.message
+
+
+async def test_a_table_opens_as_a_scan_said_in_a_comment(stand: Stand, local: DynamodbAdapter) -> None:
+    orders = stand.orders()
+    select = await local.generate_query(GenerateQueryRequest(node_id=orders))
+    comment, statement = select.text.split("\n")
+    assert comment.startswith("-- ") and "customer" in comment and "Scan" in comment
+    assert statement == f'SELECT * FROM "{orders}"'  # noqa: S608 - the expected text, not a query built
+    assert (await local.generate_query(GenerateQueryRequest(node_id=orders, kind="name"))).text == f'"{orders}"'
+    columns = (await local.generate_query(GenerateQueryRequest(node_id=orders, kind="columns"))).text
+    assert columns.startswith('"customer", "placed"')
+    [finished] = await _run(local, select.text, "read")
+    assert finished.status == "succeeded" and finished.row_count == 25
+
+
+async def test_a_report_is_not_opened_as_a_query(local: DynamodbAdapter) -> None:
+    with pytest.raises(ValueError):
+        await local.generate_query(GenerateQueryRequest(node_id="\\region\\tables"))

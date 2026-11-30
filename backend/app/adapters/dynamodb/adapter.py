@@ -42,7 +42,13 @@ from app.adapters.features import SourceFeatures
 from app.adapters.fetch import FetchRequest, FetchResult
 from app.adapters.metrics import MetricPreset, MetricSample
 from app.adapters.protocol import AdapterError, ConnectionCheckResult, NodeNotFound
-from app.adapters.query import PreparedScript, QueryProfile, QueryRequest
+from app.adapters.query import (
+    GeneratedQuery,
+    GenerateQueryRequest,
+    PreparedScript,
+    QueryProfile,
+    QueryRequest,
+)
 from app.adapters.registry import AdapterContext, CatalogFace, register
 from app.adapters.relation import RelationModel, RelationModelsRequest
 from app.adapters.search import (
@@ -79,7 +85,7 @@ class DynamodbAdapter:
         self._relation = DynamodbRelation(self._tables)
         self._fetch = DynamodbFetch(self._session, self._relation)
         self._content = DynamodbContent(self._session, self._relation)
-        self._query = DynamodbQuery(self._session)
+        self._query = DynamodbQuery(self._session, self._relation)
         self._update = DynamodbUpdate(self._session, self._relation)
         self._documents = DynamodbDocuments(self._relation, self._fetch, self._update, self._session.call)
         self._actions = DynamodbActions(self._session, self._tables)
@@ -151,6 +157,10 @@ class DynamodbAdapter:
 
     def open_query(self, request: QueryRequest) -> DynamodbExecution:
         return self._query.open(request)
+
+    async def generate_query(self, request: GenerateQueryRequest) -> GeneratedQuery:
+        """A table as PartiQL, its Scan said in a comment above it (D520)."""
+        return await self._query.generate(request)
 
     async def read_documents(self, request: DocumentsRequest) -> DocumentsPage:
         """Items whole, in DynamoDB's own JSON (D519)."""

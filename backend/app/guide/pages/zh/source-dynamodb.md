@@ -90,6 +90,8 @@ AWS 区域中的表，或你自己机器上 DynamoDB Local 中的表。项目以
   DynamoDB 立即保存它，没有可撤销它的事务。
 - 值直接写在语句中；不接受 `?` 参数。
 - DynamoDB 拒绝的语句会用 DynamoDB 自己的话说明原因。
+- 表上方的**作为查询打开**会为它写出 `SELECT * FROM`，并附一条注释：没有针对
+  分区键的 WHERE，这就是对整张表的 Scan。
 
 ## DynamoDB 在这里尚未具备的功能
 

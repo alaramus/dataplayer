@@ -5,7 +5,7 @@ DynamoDB Local at its own address. A table states its key and nothing else, so
 its columns are found from its items. Tried on DynamoDB Local 3.1.0 and on
 moto; no real account has been used yet.
 
-Decisions here: D511, D512, D513, D514, D515, D516, D517, D518, D519.
+Decisions here: D511, D512, D513, D514, D515, D516, D517, D518, D519, D520.
 
 ```
 backend/app/adapters/
@@ -18,7 +18,7 @@ backend/app/adapters/
     ├── values.py          typed attribute values as text and back
     ├── expressions.py     filters and conditions of placeholders only
     ├── fetch.py           Query or Scan, pages by LastEvaluatedKey, the cost
-    ├── query.py           the PartiQL console
+    ├── query.py           the PartiQL console, a table opened as a query
     ├── rows.py            an item's handle: its key and a digest
     ├── update.py          items changed, added and deleted by their key
     ├── documents.py       items whole, in DynamoDB's own JSON
@@ -261,3 +261,21 @@ change, are put so that they replace none. A change by paths
 (`FieldChanges`) is not taken: the client sends none.
 
 Spec: [DynamoDB items as documents](../../decisions/2026-11-30-dynamodb-documents-design.md)
+
+## D520. A table opened as a query, its Scan said
+
+*Open as a query* above a table writes `SELECT * FROM "<table>"` under a `--`
+line saying that without a WHERE fixing the partition key, named, it is a Scan
+of the whole table, billed for every item read. Every attribute rather than
+the sample's: DynamoDB bills by the item read, and the sample is not every
+attribute there is. The `columns` the editor completes are the sample's,
+quoted with double quotes as every identifier is; a report is refused. A `--`
+line is accepted by PartiQL on DynamoDB Local 3.1.0 and skipped by the
+console's classifier (D516).
+
+Known deviation:
+
+- **Not tried against AWS.** That AWS's PartiQL takes the comment is its
+  documentation, not seen on an account.
+
+Spec: [A DynamoDB table opened as a query](../../decisions/2026-11-30-dynamodb-open-as-query-design.md)

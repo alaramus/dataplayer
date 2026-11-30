@@ -114,6 +114,9 @@ memoria: desaparecen cuando se detiene.
   no tiene transacción para deshacerla.
 - Los valores se escriben en la sentencia; no se admiten parámetros `?`.
 - Una sentencia que DynamoDB rechaza se explica con las palabras de DynamoDB.
+- **Abrir como consulta** sobre una tabla escribe `SELECT * FROM` de ella, con
+  un comentario: sin un WHERE sobre la clave de partición es un Scan de toda
+  la tabla.
 
 ## Lo que DynamoDB todavía no tiene aquí
 

@@ -56,7 +56,7 @@ documentation.
 | Email, a mailbox over IMAP and SMTP, its Mail tab instead of a catalog, folders and their roles, a page of letters, search, reading a letter and its HTML, writing, answering, forwarding, deleting to Trash, an attachment downloaded or kept in the owner's folder, who may open it, new letters announced, a Gmail card, a file attached from one's folder, drafts, moving letters | [sources/mail.md](docs/architecture/sources/mail.md) |
 | MongoDB, the server it reaches, its catalog, its query console, how a collection becomes columns, how documents are read and changed, fields and indexes, reports, search, export, catalog actions, copying collections, backups, metrics, its service and lab | [sources/mongodb.md](docs/architecture/sources/mongodb.md) |
 | Connection options, connection strings, pools, read cache | [sources/connecting.md](docs/architecture/sources/connecting.md) |
-| Amazon DynamoDB, an AWS account or DynamoDB Local, its tables, items as rows with attributes found from a sample, Query when a filter names the key and Scan otherwise, what a page cost, items changed by their key, items as documents in DynamoDB JSON, tables, global indexes and TTL by actions, the PartiQL console, reports, search, export, metrics, DynamoDB Local started here with its lab | [sources/dynamodb.md](docs/architecture/sources/dynamodb.md) |
+| Amazon DynamoDB, an AWS account or DynamoDB Local, its tables, items as rows with attributes found from a sample, Query when a filter names the key and Scan otherwise, what a page cost, items changed by their key, items as documents in DynamoDB JSON, tables, global indexes and TTL by actions, the PartiQL console, reports, search, export, metrics, DynamoDB Local started here with its lab, a table opened as a query | [sources/dynamodb.md](docs/architecture/sources/dynamodb.md) |
 | CloudWatch Logs, CloudTrail and CloudWatch Metrics, an AWS API asked with an account's keys, pages walked by tokens | [sources/cloudwatch.md](docs/architecture/sources/cloudwatch.md) |
 | TLS on a connection, a CA or client certificate, key files on disk, the name checked through a tunnel, a cloud account, a password issued per new connection, signing in as this server, RDS, ElastiCache and MSK IAM, Cloud SQL IAM, Microsoft Entra, a password from a secret store, Vault's dynamic credentials, Kafka OIDC, MongoDB X.509, an AWS region chosen from Amazon's list | [sources/cloud-auth.md](docs/architecture/sources/cloud-auth.md) |
 | TimescaleDB, extension discovery, hypertables, chunks and policies | [sources/timescale.md](docs/architecture/sources/timescale.md) |
@@ -173,7 +173,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/cloud-logging](docs/architecture/sources/cloud-logging.md) | D497–D499 |
 | [sources/cloud-monitoring](docs/architecture/sources/cloud-monitoring.md) | D500–D501 |
 | [sources/cloudwatch](docs/architecture/sources/cloudwatch.md) | D505–D508 |
-| [sources/dynamodb](docs/architecture/sources/dynamodb.md) | D511–D519 |
+| [sources/dynamodb](docs/architecture/sources/dynamodb.md) | D511–D520 |
 | [sources/ftp](docs/architecture/sources/ftp.md) | D384–D386 |
 | [sources/duckdb](docs/architecture/sources/duckdb.md) | D387–D404 |
 | [sources/docker](docs/architecture/sources/docker.md) | D405–D418, D422, D423 |

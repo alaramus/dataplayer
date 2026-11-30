@@ -100,4 +100,5 @@ MESSAGES: dict[str, str] = {
     '"{name}" is not a value in DynamoDB JSON, such as {example}': '“{name}”不是 DynamoDB JSON 中的值，例如 {example}',
     'An item is a JSON object of attributes': '项目是由属性组成的 JSON 对象',
     'An item is changed by its whole text': '项目通过其完整文本修改',
+    'Without a WHERE that fixes the partition key ({key}), this is a Scan of the whole table, billed for every item read': '没有固定分区键（{key}）的 WHERE，这就是对整张表的 Scan，每读取一个项目都计费',
 }

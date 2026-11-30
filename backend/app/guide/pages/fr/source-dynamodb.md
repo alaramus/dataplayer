@@ -117,6 +117,9 @@ mémoire : elles disparaissent à l'arrêt.
   acceptés.
 - Une instruction refusée par DynamoDB est expliquée avec les mots de
   DynamoDB.
+- **Ouvrir comme requête** au-dessus d'une table écrit `SELECT * FROM` pour
+  elle, avec un commentaire : sans WHERE sur la clé de partition, c'est un
+  Scan de toute la table.
 
 ## Ce que DynamoDB n'a pas encore ici
 

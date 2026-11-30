@@ -100,4 +100,5 @@ MESSAGES: dict[str, str] = {
     '"{name}" is not a value in DynamoDB JSON, such as {example}': '«{name}» no es un valor en JSON de DynamoDB, como {example}',
     'An item is a JSON object of attributes': 'Un elemento es un objeto JSON de atributos',
     'An item is changed by its whole text': 'Un elemento se cambia por su texto completo',
+    'Without a WHERE that fixes the partition key ({key}), this is a Scan of the whole table, billed for every item read': 'Sin un WHERE que fije la clave de partición ({key}), esto es un Scan de toda la tabla, facturado por cada elemento leído',
 }

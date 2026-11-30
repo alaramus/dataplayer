@@ -108,6 +108,9 @@ are gone when it stops.
   and has no transaction to undo it.
 - Values are written into the statement; `?` parameters are not taken.
 - A statement DynamoDB refuses is told in DynamoDB's own words.
+- **Open as a query** above a table writes `SELECT * FROM` it, with a
+  comment saying that without a WHERE on the partition key it is a Scan of
+  the whole table.
 
 ## What DynamoDB does not have here yet
 

@@ -118,6 +118,9 @@ im Speicher und sind weg, wenn es stoppt.
 - Werte stehen in der Anweisung; `?`-Parameter werden nicht angenommen.
 - Eine Anweisung, die DynamoDB ablehnt, wird mit DynamoDBs eigenen Worten
   erklärt.
+- **Als Abfrage öffnen** über einer Tabelle schreibt `SELECT * FROM` für sie,
+  mit einem Kommentar: ohne WHERE auf dem Partitionsschlüssel ist das ein
+  Scan der ganzen Tabelle.
 
 ## Was DynamoDB hier noch nicht hat
 

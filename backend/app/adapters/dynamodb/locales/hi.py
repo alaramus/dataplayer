@@ -100,4 +100,5 @@ MESSAGES: dict[str, str] = {
     '"{name}" is not a value in DynamoDB JSON, such as {example}': '"{name}" DynamoDB JSON में कोई मान नहीं है, जैसे {example}',
     'An item is a JSON object of attributes': 'आइटम एट्रिब्यूट का एक JSON ऑब्जेक्ट होता है',
     'An item is changed by its whole text': 'आइटम अपने पूरे टेक्स्ट से बदला जाता है',
+    'Without a WHERE that fixes the partition key ({key}), this is a Scan of the whole table, billed for every item read': 'पार्टिशन की ({key}) तय करने वाले WHERE के बिना यह पूरी टेबल का Scan है, हर पढ़े गए आइटम का बिल लगता है',
 }

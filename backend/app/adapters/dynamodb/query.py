@@ -15,9 +15,12 @@ from collections.abc import AsyncIterator
 from decimal import Decimal
 from typing import Any
 
+from app.adapters.dynamodb.relation import DynamodbRelation
 from app.adapters.dynamodb.session import DynamodbSession
 from app.adapters.dynamodb.values import Tag, column_type, read_cell, tag_of
 from app.adapters.query import (
+    GeneratedQuery,
+    GenerateQueryRequest,
     MaterialisedResult,
     PreparedScript,
     PreparedStatement,
@@ -285,9 +288,31 @@ class DynamodbExecution:
         return int((time.monotonic() - began) * 1000)
 
 
+def quoted(name: str) -> str:
+    """A PartiQL identifier: double quotes, a quote inside doubled."""
+    return '"' + name.replace('"', '""') + '"'
+
+
 class DynamodbQuery:
-    def __init__(self, session: DynamodbSession) -> None:
+    def __init__(self, session: DynamodbSession, relation: DynamodbRelation) -> None:
         self._session = session
+        self._relation = relation
+
+    async def generate(self, request: GenerateQueryRequest) -> GeneratedQuery:
+        """A statement about a table (D520). `SELECT *` rather than the
+        sample's attributes: they are not all there are, and DynamoDB bills by
+        the item read, not by the attributes returned."""
+        facts = await self._relation.facts(request.node_id)
+        if request.kind == "name":
+            return GeneratedQuery(text=quoted(facts.name))
+        if request.kind == "columns":
+            return GeneratedQuery(text=", ".join(quoted(field.name) for field in facts.fields))
+        note = say(
+            "Without a WHERE that fixes the partition key ({key}), this is a Scan of the whole table, "
+            "billed for every item read",
+            key=facts.partition.name,
+        )
+        return GeneratedQuery(text=f"-- {note}\nSELECT * FROM {quoted(facts.name)}")  # noqa: S608 - the table's own name, quoted
 
     def profile(self) -> QueryProfile:
         return QueryProfile(
