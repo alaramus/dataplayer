@@ -24,6 +24,7 @@ connexions est décrit sur la page [Connexions](connections.md).
 - Les éléments : modifier des attributs, coller des blocs, ajouter, supprimer
 - Les tables : en créer une avec sa clé et son mode de capacité, en supprimer
 - Les tables et leurs éléments, copiées vers une autre connexion DynamoDB
+- Une table faite d'un fichier CSV, avec sa première colonne pour clé
 - Les index globaux : les créer et les supprimer
 - Le TTL : l'activer pour un attribut ou le désactiver
 - Tout ce que PartiQL peut modifier, dans la console
@@ -155,6 +156,18 @@ la requête `CreateTable` qui crée chaque copie.
   une table à capacité provisionnée peut ralentir les écritures.
 - Si quelque chose échoue ou si la copie est annulée, les tables qu'elle a
   créées sont supprimées.
+
+## Charger un fichier, modèle en code
+
+- **Charger depuis un CSV** en haut du catalogue crée une nouvelle table
+  facturée à la requête à partir d'un fichier CSV ou TSV de 5 000 lignes au
+  plus. La première colonne gardée est la clé de partition, de type String ;
+  chaque valeur est un String, une cellule vide n'est pas un attribut. Chaque
+  ligne a sa propre clé : un fichier où une clé manque ou revient est refusé
+  avant qu'une table soit créée.
+- **Modèle en code** sur des tables cochées les télécharge en SQLAlchemy,
+  Django ou DBML : la clé, les clés des index et les attributs trouvés dans les
+  cent premiers éléments.
 
 ## Ce que DynamoDB n'a pas encore ici
 

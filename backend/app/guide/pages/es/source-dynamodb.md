@@ -24,6 +24,7 @@ se explica en la página [Conexiones](connections.md).
 - Elementos: editar atributos, pegar bloques, añadir y eliminar elementos
 - Tablas: crear una con su clave y modo de capacidad, eliminarla
 - Tablas con sus elementos, copiadas a otra conexión DynamoDB
+- Una tabla hecha de un archivo CSV, con su primera columna como clave
 - Índices globales: crearlos y eliminarlos
 - TTL: activarlo para un atributo o desactivarlo
 - Todo lo que PartiQL puede cambiar, en la consola
@@ -150,6 +151,18 @@ una cuenta de AWS o un DynamoDB Local. La ventana muestra la petición
 - Los elementos se leen con Scan y se escriben de 25 en 25. Ambos se facturan,
   y una tabla con capacidad aprovisionada puede frenar las escrituras.
 - Si algo falla o se cancela la copia, las tablas que creó se eliminan.
+
+## Cargar un archivo y modelo como código
+
+- **Cargar desde CSV** arriba del catálogo crea una tabla nueva con pago por
+  solicitud a partir de un archivo CSV o TSV de hasta 5.000 líneas. La primera
+  columna que conserve es la clave de partición, un String; cada valor es un
+  String y una celda vacía no es atributo. Cada línea necesita su propia clave:
+  un archivo con una clave ausente o repetida se rechaza antes de crear la
+  tabla.
+- **Modelo como código** sobre tablas marcadas las descarga como SQLAlchemy,
+  Django o DBML: la clave, las claves de los índices y los atributos hallados en
+  los primeros cien elementos.
 
 ## Lo que DynamoDB todavía no tiene aquí
 

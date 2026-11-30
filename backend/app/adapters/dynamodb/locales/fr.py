@@ -115,4 +115,8 @@ MESSAGES: dict[str, str] = {
     'deletion protection': 'la protection contre la suppression',
     'the stream': 'le flux',
     'time to live on {attribute}': 'la durée de vie sur {attribute}',
+    'A file is loaded into the region itself': 'Un fichier se charge dans la région elle-même',
+    'Line {line} has no {key}, the partition key': "La ligne {line} n'a pas de {key}, la clé de partition",
+    '{name} created with {count} items, keyed by {key}': '{name} créée avec {count} éléments, clé {key}',
+    '{value} is the {key} of two lines; a partition key is held once': "{value} est la valeur {key} de deux lignes ; une clé de partition n'apparaît qu'une fois",
 }

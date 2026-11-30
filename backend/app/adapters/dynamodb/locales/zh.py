@@ -115,4 +115,8 @@ MESSAGES: dict[str, str] = {
     'deletion protection': '删除保护',
     'the stream': '流',
     'time to live on {attribute}': '基于 {attribute} 的生存时间',
+    'A file is loaded into the region itself': '文件加载到区域本身',
+    'Line {line} has no {key}, the partition key': '第 {line} 行没有分区键 {key}',
+    '{name} created with {count} items, keyed by {key}': '已创建 {name}，含 {count} 个项目，键为 {key}',
+    '{value} is the {key} of two lines; a partition key is held once': '{value} 是两行的 {key}；分区键只能出现一次',
 }

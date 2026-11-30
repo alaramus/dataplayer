@@ -24,6 +24,7 @@ allgemein funktionieren, steht auf der Seite [Verbindungen](connections.md).
 - Elemente: Attribute bearbeiten, Blöcke einfügen, hinzufügen und löschen
 - Tabellen: mit Schlüssel und Kapazitätsmodus anlegen, löschen
 - Tabellen samt Elementen in eine andere DynamoDB-Verbindung kopieren
+- Eine Tabelle aus einer CSV-Datei, nach ihrer ersten Spalte geschlüsselt
 - Globale Indizes: anlegen und löschen
 - TTL: für ein Attribut einschalten oder ausschalten
 - Alles, was PartiQL ändern kann, in der Konsole
@@ -157,6 +158,18 @@ Fenster zeigt die `CreateTable`-Anfrage, mit der jede Kopie angelegt wird.
   Schreiben bremsen.
 - Schlägt etwas fehl oder wird die Kopie abgebrochen, werden die angelegten
   Tabellen wieder gelöscht.
+
+## Eine Datei laden, Modell als Code
+
+- **Aus CSV laden** oben im Katalog legt aus einer CSV- oder TSV-Datei mit bis
+  zu 5.000 Zeilen eine neue Tabelle mit Abrechnung pro Anfrage an. Die erste
+  behaltene Spalte ist der Partitionsschlüssel, ein String; jeder Wert ist ein
+  String, eine leere Zelle ist kein Attribut. Jede Zeile braucht ihren eigenen
+  Schlüssel: Eine Datei mit fehlendem oder doppeltem Schlüssel wird abgelehnt,
+  bevor eine Tabelle entsteht.
+- **Modell als Code** lädt markierte Tabellen als SQLAlchemy, Django oder DBML
+  herunter: den Schlüssel, die Schlüssel der Indizes und die Attribute aus den
+  ersten hundert Elementen.
 
 ## Was DynamoDB hier noch nicht hat
 

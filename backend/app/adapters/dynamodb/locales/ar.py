@@ -115,4 +115,8 @@ MESSAGES: dict[str, str] = {
     'deletion protection': 'الحماية من الحذف',
     'the stream': 'التدفق',
     'time to live on {attribute}': 'مدة البقاء على {attribute}',
+    'A file is loaded into the region itself': 'يُحمَّل الملف إلى المنطقة نفسها',
+    'Line {line} has no {key}, the partition key': 'السطر {line} ليس فيه {key}، مفتاح التقسيم',
+    '{name} created with {count} items, keyed by {key}': 'أُنشئ {name} بـ {count} من العناصر، ومفتاحه {key}',
+    '{value} is the {key} of two lines; a partition key is held once': '{value} هي قيمة {key} في سطرين؛ مفتاح التقسيم يرد مرة واحدة',
 }

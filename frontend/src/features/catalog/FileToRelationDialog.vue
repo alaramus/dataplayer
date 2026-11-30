@@ -41,6 +41,11 @@ const emit = defineEmits<{
 
 const file = ref<File | null>(null)
 const schemas = ref<{ label: string; value: string }[]>([])
+/**
+ * A connection with no schemas keeps its tables at its top level (DynamoDB,
+ * D523): there is nothing to choose, and the file goes there.
+ */
+const flat = ref(false)
 /** Whether the connection calls its schemas databases, as MySQL does (D229). */
 const databases = ref(false)
 const WORDS = {
@@ -74,7 +79,7 @@ const tally = computed(() =>
 const ready = computed(
   () =>
     file.value !== null &&
-    schemaName.value.trim() !== "" &&
+    (flat.value || schemaName.value.trim() !== "") &&
     tableName.value.trim() !== "" &&
     selected.value.length > 0 &&
     selected.value.every((mapping) => mapping.target.trim() !== "")
@@ -106,6 +111,7 @@ onMounted(async () => {
     schemas.value = answer.data
       .filter((node) => node.kind === "schema" && node.is_system !== true)
       .map((node) => ({ label: node.name, value: node.id }))
+    flat.value = schemas.value.length === 0
     if (!schemas.value.some((schema) => schema.value === schemaName.value)) {
       schemaName.value = schemas.value[0]?.value ?? ""
     }
@@ -144,8 +150,8 @@ function run() {
     file: file.value,
     params: {
       name: tableName.value.trim(),
-      schema_name: schemaName.value.trim(),
-      create_schema: schemaMode.value === "new",
+      schema_name: flat.value ? "" : schemaName.value.trim(),
+      create_schema: !flat.value && schemaMode.value === "new",
       columns: selected.value.map(({ source, target }) => ({
         source,
         target: target.trim(),
@@ -185,30 +191,32 @@ function run() {
         accept=".csv,.tsv,text/csv,text/tab-separated-values"
         data-testid="load-file"
       />
-      <AppSelect
-        v-model="schemaMode"
-        :label="word('schema_choice')"
-        :options="[
-          { label: word('existing_schema'), value: 'existing' },
-          { label: word('new_schema_option'), value: 'new' },
-        ]"
-        data-testid="load-schema-mode"
-      />
-      <AppSelect
-        v-if="schemaMode === 'existing'"
-        v-model="schemaName"
-        :label="word('schema')"
-        :options="schemas"
-        data-testid="load-schema"
-      />
-      <AppInput
-        v-else
-        v-model="schemaName"
-        :label="word('new_schema')"
-        :hint="word('new_schema_hint')"
-        autocomplete="off"
-        data-testid="load-new-schema"
-      />
+      <template v-if="!flat">
+        <AppSelect
+          v-model="schemaMode"
+          :label="word('schema_choice')"
+          :options="[
+            { label: word('existing_schema'), value: 'existing' },
+            { label: word('new_schema_option'), value: 'new' },
+          ]"
+          data-testid="load-schema-mode"
+        />
+        <AppSelect
+          v-if="schemaMode === 'existing'"
+          v-model="schemaName"
+          :label="word('schema')"
+          :options="schemas"
+          data-testid="load-schema"
+        />
+        <AppInput
+          v-else
+          v-model="schemaName"
+          :label="word('new_schema')"
+          :hint="word('new_schema_hint')"
+          autocomplete="off"
+          data-testid="load-new-schema"
+        />
+      </template>
       <AppInput
         v-model="tableName"
         :label="t('catalog.file_to_relation.table_name')"

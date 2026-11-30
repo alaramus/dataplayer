@@ -115,4 +115,8 @@ MESSAGES: dict[str, str] = {
     'deletion protection': 'защита от удаления',
     'the stream': 'поток',
     'time to live on {attribute}': 'время жизни по {attribute}',
+    'A file is loaded into the region itself': 'Файл загружается в сам регион',
+    'Line {line} has no {key}, the partition key': 'В строке {line} нет {key} — ключа раздела',
+    '{name} created with {count} items, keyed by {key}': '{name} создана: элементов — {count}, ключ — {key}',
+    '{value} is the {key} of two lines; a partition key is held once': '{value} — значение {key} в двух строках; ключ раздела должен быть уникальным',
 }

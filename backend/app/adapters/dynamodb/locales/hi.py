@@ -115,4 +115,8 @@ MESSAGES: dict[str, str] = {
     'deletion protection': 'हटाने से सुरक्षा',
     'the stream': 'स्ट्रीम',
     'time to live on {attribute}': '{attribute} पर टाइम टू लिव',
+    'A file is loaded into the region itself': 'फ़ाइल रीजन में ही लोड होती है',
+    'Line {line} has no {key}, the partition key': 'पंक्ति {line} में पार्टिशन की {key} नहीं है',
+    '{name} created with {count} items, keyed by {key}': '{name} बनी, {count} आइटम, कुंजी {key}',
+    '{value} is the {key} of two lines; a partition key is held once': '{value} दो पंक्तियों की {key} है; पार्टिशन की एक ही बार होती है',
 }

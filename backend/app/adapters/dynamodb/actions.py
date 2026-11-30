@@ -25,6 +25,7 @@ from app.adapters.actions import (
 )
 from app.adapters.aws_api import Refused
 from app.adapters.catalog import NodeKind
+from app.adapters.dynamodb.files import DescribeModel, LoadCsv
 from app.adapters.dynamodb.reports import in_section
 from app.adapters.dynamodb.session import DynamodbSession
 from app.adapters.dynamodb.tables import DynamodbTables, TableFacts
@@ -357,6 +358,8 @@ DYNAMODB_ACTION_TYPES: tuple[DynamodbActionType, ...] = (
     CreateGlobalIndex,
     DropGlobalIndex,
     SetTimeToLive,
+    DescribeModel,
+    LoadCsv,
     DropTable,
 )
 
@@ -373,7 +376,7 @@ class DynamodbActions:
 
     async def available(self, node_id: str | None) -> list[Action[Any]]:
         if node_id is None:
-            return [self._actions.get(CreateTable.name)]
+            return [self._actions.get(CreateTable.name), self._actions.get(LoadCsv.name)]
         if in_section(node_id):
             return []
         return self._actions.for_kind("table")

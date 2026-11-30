@@ -17,6 +17,7 @@ by their key. How connections work in general is on the
 - PartiQL statements and their results, in the console
 - The AWS CLI in a terminal, signed in for the connection
 - Every item of a read, downloaded as a file
+- Tables written as code: SQLAlchemy, Django or DBML
 - Items, size and capacity used of each table, on a dashboard
 
 ## What you can change
@@ -24,6 +25,7 @@ by their key. How connections work in general is on the
 - Items: edit attributes, paste blocks, add and delete items
 - Tables: make one with its key and capacity mode, drop one
 - Tables copied with their items into another DynamoDB connection
+- A table made from a CSV file, keyed by its first column
 - Global indexes: make and drop them
 - TTL: turn it on for an attribute, or off
 - Anything PartiQL can change, in the console
@@ -145,6 +147,17 @@ request each copy is made by.
   table with provisioned capacity may slow the writes down.
 - If anything fails or the copy is cancelled, the tables it made are deleted
   again.
+
+## Loading a file, and model as code
+
+- **Load from CSV** at the top of the catalog makes a new on-demand table of a
+  CSV or TSV file of up to 5,000 rows. The first column you keep is the
+  partition key, a String; every value is a String, and an empty cell is no
+  attribute. Each line needs its own key: a file with a key missing or met
+  twice is refused before a table is made.
+- **Model as code** on ticked tables downloads them as SQLAlchemy, Django or
+  DBML: the key, the keys of the indexes and the attributes found in the
+  first hundred items.
 
 ## What DynamoDB does not have here yet
 

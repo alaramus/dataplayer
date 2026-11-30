@@ -87,11 +87,12 @@ async def test_a_table_is_dropped_only_with_its_name_typed(stand: Stand, local: 
 
 async def test_actions_are_offered_where_they_apply(stand: Stand, local: DynamodbAdapter) -> None:
     table = stand.plain()
-    assert [one.name for one in await local.available(None)] == ["create_table"]
+    assert [one.name for one in await local.available(None)] == ["create_table", "load_csv"]
     assert {one.name for one in await local.available(table)} == {
         "create_global_index",
         "drop_global_index",
         "set_time_to_live",
+        "describe_model",
         "drop_relation",
     }
     assert await local.available("\\region/tables") == []

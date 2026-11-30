@@ -13,16 +13,14 @@ read is billed. A failure, a refusal or a cancel deletes every table this
 copy made.
 """
 
-import asyncio
 import json
 import re
-import time
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from app.adapters.aws_api import Refused
+from app.adapters.dynamodb import writes
 from app.adapters.dynamodb.options import LOCAL_REGION, DynamodbLocal
 from app.adapters.dynamodb.reports import in_section
 from app.adapters.dynamodb.session import DynamodbSession
@@ -44,14 +42,10 @@ from app.core.translation import say
 
 DIALECT = "dynamodb"
 _NAME = re.compile(r"[A-Za-z0-9_.-]{3,255}")
-# What one BatchWriteItem takes.
-BATCH = 25
-# How often a batch's unprocessed items are sent again, waiting longer each time.
-RETRIES = 8
-# How long AWS may take to make a table and its global indexes.
-ACTIVE_SECONDS = 600.0
-_GONE = "ResourceNotFoundException"
-_IN_USE = "ResourceInUseException"
+
+
+def is_table_name(name: str) -> bool:
+    return _NAME.fullmatch(name) is not None
 
 
 def _key_schema(found: Any) -> list[dict[str, str]]:
@@ -205,7 +199,7 @@ class DynamodbTableCopy:
             if table.refusal is not None:
                 problem(table.node_id, f"{table.name}: {table.refusal}")
                 continue
-            if not _NAME.fullmatch(name):
+            if not is_table_name(name):
                 problem(
                     table.node_id,
                     say("A table's name is 3 to 255 letters, digits, _, - and ."),
@@ -245,56 +239,23 @@ class DynamodbTableCopy:
         try:
             for target in request.tables:
                 step = say("Create table {name}", name=target.name)
-                await self._create(_made(target.table, target.name))
+                await writes.create(self._session, _made(target.table, target.name))
                 made.append(target.name)
             for name in made:
                 step = say("Waiting for {name} to be active", name=name)
-                await self._active(name)
+                await writes.active(self._tables, name)
             for load in plan.loads:
                 step = say("Rows of {table}", table=load.name)
                 await self._load(load, rows_of, arrived)
         except BaseException as failure:
             for name in made:
-                await self._drop(name)
+                await writes.drop(self._session, name)
             self._tables.forget()
             if isinstance(failure, ValueError | AdapterError):
                 said = str(failure) if isinstance(failure, ValueError) else failure.message
                 raise ValueError(f"{step}: {said[:1].lower()}{said[1:]}") from None
             raise
         self._tables.forget()
-
-    async def _create(self, request: Mapping[str, Any]) -> None:
-        try:
-            await self._session.call("create_table", request, passing=(_IN_USE,))
-        except Refused:
-            raise ValueError(say("{name} is already there", name=request["TableName"])) from None
-
-    async def _active(self, name: str) -> None:
-        """A table takes items once it and every global index are active."""
-        began = time.monotonic()
-        while True:
-            table = await self._tables.described(name)
-            if table is not None and table.get("TableStatus") == "ACTIVE" and all(
-                index.get("IndexStatus") == "ACTIVE" for index in table.get("GlobalSecondaryIndexes") or []
-            ):
-                return
-            if time.monotonic() - began > ACTIVE_SECONDS:
-                raise ValueError(say("AWS has not made the table active in ten minutes"))
-            await asyncio.sleep(1.0)
-
-    async def _drop(self, name: str) -> None:
-        """Taken out again; a table still being made is waited for first."""
-        for _ in range(60):
-            try:
-                await self._session.call("delete_table", {"TableName": name}, passing=(_IN_USE, _GONE))
-            except Refused as refused:
-                if refused.code == _GONE:
-                    return
-                await asyncio.sleep(2.0)
-                continue
-            except AdapterError:
-                return
-            return
 
     async def _load(self, load: CopyLoad, rows_of: RowsOf, arrived: Arrived) -> None:
         counted = {"rows": 0, "bytes": 0}
@@ -307,28 +268,17 @@ class DynamodbTableCopy:
             for line in lines:
                 if line.strip():
                     batch.append(_item(line))
-                    if len(batch) == BATCH:
-                        await self._write(load.name, batch)
+                    if len(batch) == writes.BATCH:
+                        await writes.write(self._session, load.name, batch)
                         counted["rows"] += len(batch)
                         batch = []
             await arrived(load, counted["rows"], counted["bytes"])
         if held.strip():
             batch.append(_item(held))
         if batch:
-            await self._write(load.name, batch)
+            await writes.write(self._session, load.name, batch)
             counted["rows"] += len(batch)
         await arrived(load, counted["rows"], counted["bytes"])
-
-    async def _write(self, name: str, items: list[dict[str, Any]]) -> None:
-        requests: list[Any] = [{"PutRequest": {"Item": item}} for item in items]
-        for attempt in range(RETRIES):
-            answer = await self._session.call("batch_write_item", {"RequestItems": {name: requests}})
-            requests = list((answer.get("UnprocessedItems") or {}).get(name) or [])
-            if not requests:
-                return
-            await asyncio.sleep(min(0.1 * 2**attempt, 5.0))
-        raise ValueError(say("DynamoDB kept refusing some items for want of capacity"))
-
 
 def _made(table: CopiedTable, name: str) -> dict[str, Any]:
     described = json.loads(table.options or "{}")

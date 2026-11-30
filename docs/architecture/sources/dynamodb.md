@@ -5,7 +5,7 @@ DynamoDB Local at its own address. A table states its key and nothing else, so
 its columns are found from its items. Tried on DynamoDB Local 3.1.0 and on
 moto; no real account has been used yet.
 
-Decisions here: D511, D512, D513, D514, D515, D516, D517, D518, D519, D520, D521, D522.
+Decisions here: D511, D512, D513, D514, D515, D516, D517, D518, D519, D520, D521, D522, D523.
 
 ```
 backend/app/adapters/
@@ -21,6 +21,8 @@ backend/app/adapters/
     ├── query.py           the PartiQL console, a table opened as a query
     ├── console.py         the AWS CLI as the terminal
     ├── table_copy.py      both ends of a copy of tables
+    ├── writes.py          a table made, waited for, written in batches
+    ├── files.py           a CSV file loaded, tables written as code
     ├── rows.py            an item's handle: its key and a digest
     ├── update.py          items changed, added and deleted by their key
     ├── documents.py       items whole, in DynamoDB's own JSON
@@ -334,3 +336,29 @@ Known deviations:
   is active at once; AWS's minutes of `CREATING` are read from its documents.
 
 Spec: [DynamoDB tables copied between connections](../../decisions/2026-11-30-dynamodb-table-copy-design.md)
+
+## D523. A file loaded as a table, tables written as code
+
+*Load from CSV* at the top of the catalog makes an on-demand table of a
+delimited file, read by the shared `csv_load` with its ceilings (16 MB, 5,000
+rows). A file states no types and DynamoDB needs a key, so the first column
+kept is the partition key, a String, and every value is a String; an empty
+cell is no attribute. A key missing or met twice is refused before anything
+is made: `BatchWriteItem` would let a later line replace an earlier one. The
+table is made, waited for and written as a copy's is (`writes.py`, D522), and
+deleted again if a write fails. The upload window, finding no schema in the
+connection, asks for none.
+
+*Model as code* on ticked tables writes their relation models — the key, the
+indexes' keys and the sample's attributes (D512) — through the shared
+`model_code` as SQLAlchemy, Django or DBML (D73).
+
+Known deviations:
+
+- **No job for a larger file.** A file past the ceilings is refused: the job
+  that loads one elsewhere needs a source that makes relations from columns
+  and inserts rows into them, which DynamoDB is not.
+- **No composite key, no types.** A sort key or a Number is made afterwards
+  by copying the table into one made by *New table*, or by PartiQL.
+
+Spec: [A file loaded into DynamoDB, tables as code](../../decisions/2026-11-30-dynamodb-files-design.md)
