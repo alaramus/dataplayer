@@ -52,11 +52,15 @@ class DynamodbLocal(BaseModel):
         description=N_("Such as http://localhost:8000"),
         json_schema_extra=layout(row="where"),
     )
+    # Empty is us-east-1: switching the form from an account keeps that
+    # variant's empty region, and a region DynamoDB Local is given only
+    # chooses which tables it keeps apart.
     region: str = Field(
         default=LOCAL_REGION,
         max_length=64,
-        pattern=r"^[a-z0-9-]+$",
+        pattern=r"^[a-z0-9-]*$",
         title=N_("Region"),
+        description=N_("Empty is us-east-1"),
         json_schema_extra=layout(row="where"),
     )
     access_key_id: str = Field(

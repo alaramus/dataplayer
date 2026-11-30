@@ -199,3 +199,14 @@ async def test_the_check_says_dynamodb_local_answers(local: DynamodbAdapter) -> 
     assert result.ok
     nobody = await adapter("http://127.0.0.1:9").check_connection()
     assert not nobody.ok and nobody.error_kind == "network"
+
+
+async def test_an_empty_local_region_is_us_east_1(stand: Stand) -> None:
+    from pathlib import Path as _Path
+
+    from app.adapters.dynamodb.options import DynamodbLocal
+    from app.adapters.registry import AdapterContext
+
+    orders = stand.orders()
+    empty = DynamodbAdapter(DynamodbLocal(endpoint=stand.url, region=""), AdapterContext(home_dir=_Path(".")))
+    assert orders in [node.name for node in await empty.list_children(None)]

@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from app.adapters.aws_api import AwsApi, Words
 from app.adapters.cloud import CloudAccess, IssuedSecret
 from app.adapters.dynamodb.options import (
+    LOCAL_REGION,
     DynamodbAccount,
     DynamodbLocal,
     DynamodbOptions,
@@ -39,7 +40,8 @@ class DynamodbSession:
             self._api = AwsApi(options.account, options.region, WORDS, cloud)
         else:
             keys = IssuedSecret(value=_LOCAL_SECRET, user=options.access_key_id, expires_at=None)
-            self._api = AwsApi("", options.region, WORDS, None, endpoint=options.endpoint, keys=keys)
+            region = options.region or LOCAL_REGION
+            self._api = AwsApi("", region, WORDS, None, endpoint=options.endpoint, keys=keys)
 
     @property
     def api(self) -> AwsApi:
