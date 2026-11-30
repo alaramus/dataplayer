@@ -40,25 +40,26 @@ const ICONS: Record<string, string> = {
   bigquery: "img:/icons/services/bigquery.svg",
   "cloud-logging": "img:/icons/services/cloud-logging.svg",
   "cloud-monitoring": "img:/icons/services/cloud-monitoring.svg",
-  "cloudwatch-logs": "img:/icons/services/aws.svg",
-  "cloudwatch-metrics": "img:/icons/services/aws.svg",
+  "cloudwatch-logs": "img:/icons/services/aws-cloudwatch.svg",
+  "cloudwatch-metrics": "img:/icons/services/aws-cloudwatch.svg",
   mail: "img:/icons/services/mail.svg",
   // A card of the `mail` type (D373).
   gmail: "img:/icons/services/gmail.svg",
   // Cards of `postgres`, `mysql`, `redis` and `kafka` (D377). A hosted
-  // server's card wears its cloud's logo, whichever type it is of.
+  // server's card wears its cloud's logo, whichever type it is of; an AWS
+  // service wears its own icon from AWS's architecture set (D510).
   timescaledb: "img:/icons/services/timescale.svg",
   citus: "img:/icons/services/citus.svg",
   paradedb: "img:/icons/services/paradedb.svg",
   alloydb: "img:/icons/services/alloydb.svg",
   supabase: "img:/icons/services/supabase.svg",
   neon: "img:/icons/services/neon.svg",
-  "aws-rds-postgres": "img:/icons/services/aws.svg",
-  "aws-rds-mysql": "img:/icons/services/aws.svg",
-  "aws-aurora-postgres": "img:/icons/services/aws.svg",
-  "aws-aurora-mysql": "img:/icons/services/aws.svg",
-  "aws-documentdb": "img:/icons/services/aws.svg",
-  "aws-keyspaces": "img:/icons/services/aws.svg",
+  "aws-rds-postgres": "img:/icons/services/aws-rds.svg",
+  "aws-rds-mysql": "img:/icons/services/aws-rds.svg",
+  "aws-aurora-postgres": "img:/icons/services/aws-aurora.svg",
+  "aws-aurora-mysql": "img:/icons/services/aws-aurora.svg",
+  "aws-documentdb": "img:/icons/services/aws-documentdb.svg",
+  "aws-keyspaces": "img:/icons/services/aws-keyspaces.svg",
   "azure-postgres": "img:/icons/services/azure.svg",
   "azure-mysql": "img:/icons/services/azure.svg",
   "cloudsql-postgres": "img:/icons/services/googlecloud.svg",
@@ -72,8 +73,8 @@ const ICONS: Record<string, string> = {
   // Cards of `redis` and `mysql` with a list of what they lack (D378).
   dragonfly: "img:/icons/services/dragonfly.svg",
   tidb: "img:/icons/services/tidb.svg",
-  // The `s3` type and its cards (D382). Amazon S3 wears its cloud's logo.
-  s3: "img:/icons/services/aws.svg",
+  // The `s3` type and its cards (D382). Amazon S3 wears its own icon (D510).
+  s3: "img:/icons/services/aws-s3.svg",
   minio: "img:/icons/services/minio.svg",
   rustfs: "img:/icons/services/rustfs.svg",
   "cloudflare-r2": "img:/icons/services/cloudflare.svg",

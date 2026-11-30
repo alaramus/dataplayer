@@ -40,10 +40,10 @@ are encrypted at rest and never leave the backend.
   the same and says where the rest is found:
   <img src="frontend/public/icons/services/supabase.svg" height="20" alt=""> **Supabase** and
   <img src="frontend/public/icons/services/neon.svg" height="20" alt=""> **Neon** for PostgreSQL, and
-  <img src="frontend/public/icons/services/aws.svg" height="20" alt=""> **Amazon RDS** and **Aurora**,
+  <img src="frontend/public/icons/services/aws-rds.svg" height="20" alt=""> **Amazon RDS** and <img src="frontend/public/icons/services/aws-aurora.svg" height="20" alt=""> **Aurora**,
   <img src="frontend/public/icons/services/azure.svg" height="20" alt=""> **Azure Database** and
   <img src="frontend/public/icons/services/googlecloud.svg" height="20" alt=""> **Cloud SQL** for PostgreSQL and for MySQL,
-  and Amazon's **DocumentDB** for MongoDB and **Keyspaces** for Cassandra.
+  and Amazon's <img src="frontend/public/icons/services/aws-documentdb.svg" height="20" alt=""> **DocumentDB** for MongoDB and <img src="frontend/public/icons/services/aws-keyspaces.svg" height="20" alt=""> **Keyspaces** for Cassandra.
 - <img src="frontend/public/icons/services/sqlite.svg" height="20" alt=""> **SQLite**: open a database file and browse and edit its tables.
 - <img src="frontend/public/icons/services/duckdb.svg" height="20" alt=""> **DuckDB**: open a database file, browse and edit its
   tables, design them, run its SQL and back the file up, with the engine confined to your own storage.
@@ -54,9 +54,9 @@ are encrypted at rest and never leave the backend.
   project's log entries as rows, every log or one, and the audit log of who did what, filtered by time, severity and text.
 - <img src="frontend/public/icons/services/cloud-monitoring.svg" height="20" alt=""> **Cloud Monitoring**: Google's own
   measures of a project on your dashboards — GKE nodes and namespaces, Cloud SQL, BigQuery and buckets — with four layouts.
-- <img src="frontend/public/icons/services/aws.svg" height="20" alt=""> **CloudWatch Logs**: an AWS region's log
+- <img src="frontend/public/icons/services/aws-cloudwatch.svg" height="20" alt=""> **CloudWatch Logs**: an AWS region's log
   groups as rows, filtered by time, stream and words, and CloudTrail's history of who did what.
-- <img src="frontend/public/icons/services/aws.svg" height="20" alt=""> **CloudWatch Metrics**: Amazon's own measures
+- <img src="frontend/public/icons/services/aws-cloudwatch.svg" height="20" alt=""> **CloudWatch Metrics**: Amazon's own measures
   of a region on your dashboards — EC2, RDS and Aurora, Lambda, EKS, S3 and DynamoDB — with six layouts.
 - <img src="frontend/public/icons/services/bigquery.svg" height="20" alt=""> **BigQuery**: projects, datasets, tables, routines and models
   over Google's REST API, signed in to with a Google Cloud account — every query's cost said before it runs
@@ -102,7 +102,7 @@ are encrypted at rest and never leave the backend.
   restarting, cordoning, draining and deleting rehearsed by the cluster first, YAML edited and applied, a
   terminal in a pod's container, a database in the cluster opened as a connection through a port forward,
   CPU and memory from metrics-server, and menus that offer only what the cluster's RBAC allows.
-- <img src="frontend/public/icons/services/aws.svg" height="20" alt=""> **Amazon S3** and the stores that speak its API —
+- <img src="frontend/public/icons/services/aws-s3.svg" height="20" alt=""> **Amazon S3** and the stores that speak its API —
   <img src="frontend/public/icons/services/minio.svg" height="20" alt=""> **MinIO**,
   <img src="frontend/public/icons/services/rustfs.svg" height="20" alt=""> **RustFS**,
   <img src="frontend/public/icons/services/cloudflare.svg" height="20" alt=""> **Cloudflare R2**,

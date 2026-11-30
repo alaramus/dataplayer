@@ -31,12 +31,20 @@ describe("the icon of a source type", () => {
     expect(adapterIcon("cloudsql-postgres")).toBe(adapterIcon("cloudsql-mysql"))
   })
 
+  it("draws each AWS service as its own icon, not the one AWS logo (D510)", () => {
+    const services = ["aws-rds-postgres", "aws-aurora-postgres", "aws-documentdb", "aws-keyspaces", "s3", "cloudwatch-logs", "eks"]
+    expect(new Set(services.map(adapterIcon)).size).toBe(services.length)
+    expect(adapterIcon("aws-aurora-mysql")).toBe(adapterIcon("aws-aurora-postgres"))
+    expect(adapterIcon("cloudwatch-metrics")).toBe(adapterIcon("cloudwatch-logs"))
+    for (const key of services) expect(adapterIcon(key)).not.toBe("img:/icons/services/aws.svg")
+  })
+
   it("draws Dragonfly and TiDB as themselves (D378)", () => {
     expect(adapterIcon("dragonfly")).toBe("img:/icons/services/dragonfly.svg")
     expect(adapterIcon("tidb")).toBe("img:/icons/services/tidb.svg")
   })
 
-  it("draws the S3 cards as their providers, Amazon S3 as AWS (D382)", () => {
+  it("draws the S3 cards as their providers, Amazon S3 as its own service (D382, D510)", () => {
     const own = [
       "minio",
       "rustfs",
@@ -51,7 +59,7 @@ describe("the icon of a source type", () => {
     ]
     for (const key of own) expect(adapterIcon(key)).not.toBe(UNKNOWN_ADAPTER_ICON)
     expect(new Set(own.map(adapterIcon)).size).toBe(own.length)
-    expect(adapterIcon("s3")).toBe(adapterIcon("aws-rds-postgres"))
+    expect(adapterIcon("s3")).toBe("img:/icons/services/aws-s3.svg")
   })
 
   it("draws FTP apart from the other sources of files (D386)", () => {

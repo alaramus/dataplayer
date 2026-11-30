@@ -215,6 +215,12 @@ too. For the same reason the form no longer shows MongoDB's DNS seed list
 `cassandra.<region>.amazonaws.com:9142` over verified TLS at `LOCAL_QUORUM`,
 signed in with an IAM user's service-specific credentials.
 
+Each AWS card wears its service's icon from AWS's architecture set (RDS,
+Aurora, DocumentDB, Keyspaces, S3, CloudWatch, EKS) rather than the one AWS
+logo D377 gave hosted cards. AWS publishes the set for architecture diagrams
+and other materials and says nothing of a product's interface; that is to be
+settled before the application is published.
+
 Known deviations:
 
 - **No SigV4 for Keyspaces, no IAM for DocumentDB.** Both need their own
