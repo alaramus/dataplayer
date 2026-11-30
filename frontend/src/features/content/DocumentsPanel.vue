@@ -30,6 +30,7 @@ import {
   AppIconButton,
   AppSelect,
   AppSpinner,
+  AppTooltip,
   appIcons,
   useConfirm,
   useToast,
@@ -290,6 +291,18 @@ useClosable(props.panelId, leaveEdit)
         <template v-if="fromTable"> · {{ t("content.documents.from_table") }}</template>
       </span>
       <div class="documents-panel__commands">
+        <!-- A mark with the words on hover, as in the grid's pager: a line over
+             the documents was read on every page turn. -->
+        <q-icon
+          v-if="page?.notice"
+          :name="appIcons.info"
+          class="documents-panel__notice"
+          tabindex="0"
+          :aria-label="page.notice"
+          data-testid="documents-notice"
+        >
+          <AppTooltip>{{ page.notice }}</AppTooltip>
+        </q-icon>
         <AppIconButton
           v-if="page?.insert_supported === true"
           :icon="appIcons.add"
@@ -387,13 +400,6 @@ useClosable(props.panelId, leaveEdit)
           />
         </div>
       </section>
-      <div
-        v-if="page.notice"
-        class="documents-panel__notice"
-        data-testid="documents-notice"
-      >
-        {{ page.notice }}
-      </div>
       <div
         v-if="page.items.length === 0"
         class="documents-panel__empty"
@@ -535,10 +541,14 @@ useClosable(props.panelId, leaveEdit)
 }
 .documents-panel__details,
 .documents-panel__number,
-.documents-panel__empty,
-.documents-panel__notice {
+.documents-panel__empty {
   color: var(--dp-text-muted);
   font-size: var(--dp-font-size-xs);
+}
+.documents-panel__notice {
+  font-size: var(--dp-icon-sm);
+  color: var(--dp-text-muted);
+  cursor: help;
 }
 .documents-panel__commands,
 .documents-panel__document-actions,

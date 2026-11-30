@@ -1647,6 +1647,23 @@ defineExpose({
       <slot name="pager-start" />
     </template>
 
+    <!-- What a page cost, as a mark beside the pager with the words on hover:
+         read on every page turn, a banner over the rows pushed them down for
+         something said once. The question before a read stays a banner,
+         because it waits for an answer. -->
+    <template #pager-note>
+      <q-icon
+        v-if="!rowsQuery.isError.value && !result?.cost?.question && result?.cost?.note"
+        :name="appIcons.info"
+        class="data-grid__cost-note"
+        tabindex="0"
+        :aria-label="result.cost.note"
+        data-testid="grid-cost-note"
+      >
+        <AppTooltip>{{ result.cost.note }}</AppTooltip>
+      </q-icon>
+    </template>
+
     <template #before-grid>
       <AppBanner
         v-if="!rowsQuery.isError.value && result?.cost?.question"
@@ -1664,14 +1681,6 @@ defineExpose({
             @click="spendBytes = result.cost.bytes"
           />
         </template>
-      </AppBanner>
-      <AppBanner
-        v-else-if="!rowsQuery.isError.value && result?.cost?.note"
-        tone="info"
-        class="data-grid__cost"
-        data-testid="grid-cost-note"
-      >
-        {{ result.cost.note }}
       </AppBanner>
       <AppBanner
         v-if="!rowsQuery.isError.value && insertError"
@@ -1938,5 +1947,11 @@ defineExpose({
 .data-grid__insert-error,
 .data-grid__cost {
   margin: var(--dp-space-2) var(--dp-space-3);
+}
+
+.data-grid__cost-note {
+  font-size: var(--dp-icon-sm);
+  color: var(--dp-text-muted);
+  cursor: help;
 }
 </style>

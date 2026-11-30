@@ -442,7 +442,9 @@ describe("the basic data grid", () => {
       expect.objectContaining({ body: expect.objectContaining({ spend_bytes: 3000 }) })
     )
     expect(wrapper.find('[data-testid="grid-cost-question"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="grid-cost-note"]').text()).toContain("billed about 3.0 KB")
+    const note = wrapper.get('[data-testid="grid-cost-note"]')
+    expect(note.attributes("aria-label")).toContain("billed about 3.0 KB")
+    expect(wrapper.get('[data-testid="grid-pager"]').find('[data-testid="grid-cost-note"]').exists()).toBe(true)
   })
 
   it("renders server columns and requests 100 rows by default", async () => {

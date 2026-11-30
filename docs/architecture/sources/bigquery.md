@@ -125,8 +125,8 @@ price ("about 3.2 GB, ≈ 0.02 USD at 6.25 USD per TiB"); the grid shows it
 with **Read it**, which reads the page again with `FetchRequest.spend_bytes`.
 A read the person accepted runs while its estimate stays within what was
 accepted; another page, filter or order is another query and is asked again.
-A page read by a query says above the grid what it billed, or that the cache
-answered.
+A page read by a query says what it billed, or that the cache answered, in
+`cost.note`: a mark at the left end of the pager's row whose words show on hover.
 
 The question is a banner over the grid rather than D66's dialog: a page is a
 read the grid makes by itself, and a dialog would open on every page turn.

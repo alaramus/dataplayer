@@ -135,6 +135,9 @@ defineSlots<{
   /** The far end of the row the pager is on, where something about the whole
       page belongs: which sheet of a workbook is being read (D51). */
   "pager-start"(): unknown
+  /** The near end of the pager's row, where it is seen: a word about how this
+      page was read, such as what it cost. */
+  "pager-note"(): unknown
   "row-actions"(props: { row: GridRow }): unknown
   "cell-overlay"(props: {
     row: GridRow
@@ -1177,6 +1180,7 @@ defineExpose({
       class="data-grid__pager"
       data-testid="grid-pager"
     >
+      <slot name="pager-note" />
       <div class="data-grid__pager-start">
         <slot name="pager-start" />
       </div>
