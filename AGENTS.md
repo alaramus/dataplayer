@@ -9,6 +9,11 @@ before the task is known; details belong in the linked documentation.
 - [docs/decisions/README.md](docs/decisions/README.md) — design
   history and specification index.
 
+Claude Code reads this file itself and loads ENGINEERING.md through the import
+below; other agents open it from the link above.
+
+@ENGINEERING.md
+
 ## Project
 
 DataPlayer connects heterogeneous data sources and lets users explore and work
