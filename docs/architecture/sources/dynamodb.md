@@ -5,7 +5,7 @@ DynamoDB Local at its own address. A table states its key and nothing else, so
 its columns are found from its items. Tried on DynamoDB Local 3.1.0 and on
 moto; no real account has been used yet.
 
-Decisions here: D511, D512, D513, D514, D516, D517.
+Decisions here: D511, D512, D513, D514, D515, D516, D517.
 
 ```
 backend/app/adapters/
@@ -22,6 +22,7 @@ backend/app/adapters/
     ├── rows.py            an item's handle: its key and a digest
     ├── update.py          items changed, added and deleted by their key
     ├── reports.py         the Region section: tables, capacity, indexes, limits
+    ├── actions.py         tables, global indexes and TTL, previewed as requests
     ├── catalog.py, relation.py, content.py
     └── adapter.py         the facade, registered as `dynamodb`
 ```
@@ -126,6 +127,29 @@ Known deviations:
   attributes read; one somebody added meanwhile does not fail it.
 - **Undoing a block is not atomic.** Between a refused hundred and the
   deletes, the earlier items are visible to other readers.
+
+Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
+
+## D515. Tables, global indexes and TTL by actions with a preview
+
+Five actions (D9): *New table* at the top — a name, a partition key and an
+optional sort key with their types (S, N, B), on-demand or provisioned
+capacity; *New global index* and *Drop global index*; *Time to live*, which
+names the attribute to turn TTL on or turns it off; *Drop*. Every preview is
+the request the action would send, as JSON: DynamoDB has no dry run, and the
+request is the whole of what happens. A new index's key attribute must keep
+the type it already has as a key. *Drop* is blocked until the table's name is
+typed, and while deletion protection is on; its preview names the items, the
+bytes and the indexes. A table and a global index are built by AWS after the
+answer: the result says so, and the *Indexes* report shows the status.
+`ResourceInUseException` — a second table of one name, a change while an
+index builds — is a conflict said in the action's words.
+
+Known deviation:
+
+- **No local index, no capacity change.** A local index exists only from a
+  table's creation; capacity, streams, table class and deletion protection
+  are changed in AWS.
 
 Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
 

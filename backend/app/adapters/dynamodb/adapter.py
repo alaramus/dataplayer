@@ -8,10 +8,12 @@ type cannot do it does not claim.
 from collections.abc import Mapping
 from typing import Any
 
+from app.adapters.actions import Action, ActionType
 from app.adapters.aws_api import AwsApi
 from app.adapters.cache import CacheArea
 from app.adapters.catalog import CatalogNode
 from app.adapters.content import ContentRequest, ContentResult
+from app.adapters.dynamodb.actions import DYNAMODB_ACTION_TYPES, DynamodbActions
 from app.adapters.dynamodb.catalog import DynamodbCatalog
 from app.adapters.dynamodb.content import DynamodbContent
 from app.adapters.dynamodb.fetch import DynamodbFetch
@@ -55,6 +57,7 @@ class DynamodbAdapter:
         self._content = DynamodbContent(self._session, self._relation)
         self._query = DynamodbQuery(self._session)
         self._update = DynamodbUpdate(self._session, self._relation)
+        self._actions = DynamodbActions(self._session, self._tables)
 
     @classmethod
     def cache_ttl(cls, area: CacheArea) -> float:
@@ -135,6 +138,20 @@ class DynamodbAdapter:
 
     async def delete_rows(self, request: DeleteRowsRequest) -> DeleteRowsResult:
         return await self._update.delete_rows(request)
+
+    @classmethod
+    def action_types(cls) -> tuple[ActionType, ...]:
+        return DYNAMODB_ACTION_TYPES
+
+    async def available(self, node_id: str | None) -> list[Action[Any]]:
+        """Tables, global indexes and TTL, each previewed as its request (D515)."""
+        return await self._actions.available(node_id)
+
+    def action(self, name: str) -> Action[Any]:
+        return self._actions.action(name)
+
+    async def all_actions(self) -> list[Action[Any]]:
+        return await self._actions.all_actions()
 
     async def aclose(self) -> None:
         return None
