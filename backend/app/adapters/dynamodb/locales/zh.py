@@ -1,7 +1,6 @@
 """What DynamoDB writes (D226)."""
 
 MESSAGES: dict[str, str] = {
-    '"{column}" holds a set or bytes inside; change it with PartiQL in the console': '“{column}”内部含有集合或字节；请在控制台中用 PartiQL 修改',
     '"{column}" is part of the key; an item is named by its key': '“{column}”是键的一部分；项目由其键标识',
     '"{node_id}" is a report, not a table': '“{node_id}”是报告，不是表',
     'A DynamoDB item holds the attributes it was given; there are no columns to change': 'DynamoDB 项目只保存赋予它的属性；没有可更改的列',
@@ -97,4 +96,8 @@ MESSAGES: dict[str, str] = {
     "Amazon's DynamoDB Local, started on this machine, with a lab of two tables to read. Its tables live in memory and go when it stops.": '在本机启动的 Amazon DynamoDB Local，附带两张可读取的实验表。其表保存在内存中，停止后即消失。',
     'DynamoDB keeps a change the moment it is made and cannot undo it, so a change cannot share a run with other statements; run it on its own': 'DynamoDB 在更改完成时立即保存且无法撤销，因此更改不能与其他语句一起运行；请单独运行',
     'Items and size of each table; with an AWS account, read and write capacity consumed and requests throttled, from CloudWatch.': '每张表的项目数和大小；使用 AWS 账户时，还有来自 CloudWatch 的已用读写容量和被限流的请求。',
+    '"{column}" holds a set or bytes inside; change it as a document or with PartiQL': '“{column}”内部含有集合或字节；请以文档方式或用 PartiQL 修改',
+    '"{name}" is not a value in DynamoDB JSON, such as {example}': '“{name}”不是 DynamoDB JSON 中的值，例如 {example}',
+    'An item is a JSON object of attributes': '项目是由属性组成的 JSON 对象',
+    'An item is changed by its whole text': '项目通过其完整文本修改',
 }

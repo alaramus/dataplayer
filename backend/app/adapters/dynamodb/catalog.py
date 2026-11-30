@@ -24,7 +24,9 @@ from app.core.translation import N_, say
 TABLE_REPRESENTATION = NodeRepresentation(kind="table", title=N_("View as table"))
 # What DescribeTable says of it, TTL beside: DynamoDB's answer to "what is this".
 DEFINITION_REPRESENTATION = NodeRepresentation(kind="tree", title=N_("View the definition"))
-REPRESENTATIONS = [TABLE_REPRESENTATION, DEFINITION_REPRESENTATION]
+# Every item whole, in DynamoDB's own JSON, a page at a time (D519).
+DOCUMENTS_REPRESENTATION = NodeRepresentation(kind="documents", title=N_("View as documents"))
+REPRESENTATIONS = [TABLE_REPRESENTATION, DOCUMENTS_REPRESENTATION, DEFINITION_REPRESENTATION]
 
 
 def section_node() -> ReportNode:

@@ -13,9 +13,18 @@ from app.adapters.aws_api import AwsApi
 from app.adapters.cache import CacheArea
 from app.adapters.catalog import CatalogNode
 from app.adapters.content import ContentRequest, ContentResult
+from app.adapters.documents import (
+    DocumentChanged,
+    DocumentChangeRequest,
+    DocumentInserted,
+    DocumentInsertRequest,
+    DocumentsPage,
+    DocumentsRequest,
+)
 from app.adapters.dynamodb.actions import DYNAMODB_ACTION_TYPES, DynamodbActions
 from app.adapters.dynamodb.catalog import DynamodbCatalog
 from app.adapters.dynamodb.content import DynamodbContent
+from app.adapters.dynamodb.documents import DynamodbDocuments
 from app.adapters.dynamodb.fetch import DynamodbFetch
 from app.adapters.dynamodb.metrics import PRESETS as METRIC_PRESETS
 from app.adapters.dynamodb.metrics import DynamodbMetrics
@@ -72,6 +81,7 @@ class DynamodbAdapter:
         self._content = DynamodbContent(self._session, self._relation)
         self._query = DynamodbQuery(self._session)
         self._update = DynamodbUpdate(self._session, self._relation)
+        self._documents = DynamodbDocuments(self._relation, self._fetch, self._update, self._session.call)
         self._actions = DynamodbActions(self._session, self._tables)
         self._search = DynamodbSearch(self._tables)
         self._metrics = DynamodbMetrics(self._session, self._tables)
@@ -141,6 +151,16 @@ class DynamodbAdapter:
 
     def open_query(self, request: QueryRequest) -> DynamodbExecution:
         return self._query.open(request)
+
+    async def read_documents(self, request: DocumentsRequest) -> DocumentsPage:
+        """Items whole, in DynamoDB's own JSON (D519)."""
+        return await self._documents.read_documents(request)
+
+    async def insert_document(self, request: DocumentInsertRequest) -> DocumentInserted:
+        return await self._documents.insert_document(request)
+
+    async def change_document(self, request: DocumentChangeRequest) -> DocumentChanged:
+        return await self._documents.change_document(request)
 
     async def update_cell(self, request: UpdateCellRequest) -> UpdateCellResult:
         """One attribute of one item, if it is still the item read (D514)."""

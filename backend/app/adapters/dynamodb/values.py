@@ -307,9 +307,14 @@ def from_typed_json(value: Any) -> Attribute:
         return {"BOOL": inner}
     if tag == "NULL" and inner is True:
         return {"NULL": True}
-    if tag in ("SS", "NS") and isinstance(inner, list) and all(isinstance(item, str) for item in inner):
-        return {tag: list(inner)}
-    if tag == "BS" and isinstance(inner, list) and all(isinstance(item, str) for item in inner):
+    # A set holds at least one element, each once; DynamoDB refuses less.
+    if tag in ("SS", "NS", "BS") and (not isinstance(inner, list) or not inner or len(set(map(str, inner))) != len(inner)):
+        raise ValueError(value)
+    if tag == "SS" and all(isinstance(item, str) for item in inner):
+        return {"SS": list(inner)}
+    if tag == "NS" and all(isinstance(item, str) for item in inner):
+        return {"NS": [number(item) for item in inner]}
+    if tag == "BS" and all(isinstance(item, str) for item in inner):
         return {"BS": [_bytes(item) for item in inner]}
     if tag == "L" and isinstance(inner, list):
         return {"L": [from_typed_json(item) for item in inner]}

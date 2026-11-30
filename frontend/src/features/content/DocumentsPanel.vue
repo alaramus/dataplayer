@@ -84,6 +84,12 @@ const error = computed(() =>
   documents.isError.value ? messageOf(documents.error.value, t("content.documents.could_not_open")) : ""
 )
 const page = computed(() => documents.data.value ?? null)
+const notation = computed(() => page.value?.notation ?? "extended_json")
+
+/** What a document is known by: the name the source gives it, else its `_id`. */
+function titleOf(item: DocumentItem): string {
+  return item.title ?? documentId(item.value)
+}
 const fromTable = computed(() => (query.value.filters?.length ?? 0) + (query.value.sort?.length ?? 0) > 0)
 const range = computed(() => {
   const count = page.value?.items.length ?? 0
@@ -181,11 +187,11 @@ async function save(item: DocumentItem) {
 async function startAdd(from?: DocumentItem) {
   if (!(await leaveEdit())) return
   stopEdit()
-  const text = from?.value == null ? "{\n  \n}" : cloneText(from.value)
+  const text = from?.value == null ? "{\n  \n}" : cloneText(from.value, notation.value)
   addingTitle.value =
     from?.value == null
       ? t("content.documents.new_title")
-      : t("content.documents.clone_title", { id: documentId(from.value) })
+      : t("content.documents.clone_title", { id: titleOf(from) })
   addDraft.value = text
   addOriginal.value = text
   addError.value = ""
@@ -212,7 +218,7 @@ async function remove(item: DocumentItem) {
   if (item.row_handle == null) return
   const confirmed = await confirm({
     title: t("content.documents.delete_title"),
-    message: t("content.documents.delete_message", { id: documentId(item.value) }),
+    message: t("content.documents.delete_message", { id: titleOf(item) }),
     confirmLabel: t("content.documents.delete_confirm"),
     danger: true,
   })
@@ -382,6 +388,13 @@ useClosable(props.panelId, leaveEdit)
         </div>
       </section>
       <div
+        v-if="page.notice"
+        class="documents-panel__notice"
+        data-testid="documents-notice"
+      >
+        {{ page.notice }}
+      </div>
+      <div
         v-if="page.items.length === 0"
         class="documents-panel__empty"
         data-testid="documents-empty"
@@ -396,7 +409,7 @@ useClosable(props.panelId, leaveEdit)
       >
         <div class="documents-panel__document-head">
           <span class="documents-panel__number">{{ offset + index + 1 }}</span>
-          <span class="documents-panel__id">{{ documentId(item.value) }}</span>
+          <span class="documents-panel__id">{{ titleOf(item) }}</span>
           <div class="documents-panel__document-actions">
             <AppIconButton
               :icon="appIcons.copy"
@@ -490,6 +503,7 @@ useClosable(props.panelId, leaveEdit)
             v-if="item.value"
             :value="item.value"
             :open-levels="0"
+            :notation="notation"
             root
           />
           <pre
@@ -521,7 +535,8 @@ useClosable(props.panelId, leaveEdit)
 }
 .documents-panel__details,
 .documents-panel__number,
-.documents-panel__empty {
+.documents-panel__empty,
+.documents-panel__notice {
   color: var(--dp-text-muted);
   font-size: var(--dp-font-size-xs);
 }

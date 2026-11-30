@@ -12,6 +12,7 @@ connexions est décrit sur la page [Connexions](connections.md).
 - Ce que chaque page a coûté, en unités de capacité de lecture
 - La clé d'une table, ses index globaux et locaux, son TTL et son mode de capacité
 - La définition d'une table, telle que DescribeTable la donne
+- Chaque élément entier, en JSON DynamoDB, avec le type de chaque valeur
 - Des rapports sur les tables, la capacité, les index et les limites du compte
 - Des instructions PartiQL et leurs résultats, dans la console
 - Tous les éléments d'une lecture, téléchargés dans un fichier
@@ -77,7 +78,22 @@ mémoire : elles disparaissent à l'arrêt.
   de même clé. Un bloc collé de nouveaux éléments entre en entier ou pas du
   tout.
 - Une liste ou une map contenant un ensemble ou des octets ne se modifie pas
-  dans sa cellule : passez par PartiQL.
+  dans sa cellule : modifiez l'élément comme document ou passez par PartiQL.
+
+## Les éléments comme documents
+
+- **Voir sous forme de documents** montre les éléments de la table, avec ses filtres,
+  son ordre et ses pages, chacun en JSON DynamoDB : chaque valeur est un objet
+  de son type, comme `{"S": "text"}`, `{"N": "1.50"}`, `{"SS": ["a"]}` ou
+  `{"M": {…}}`. L'arbre nomme le type de chaque valeur ; une liste et une map
+  s'ouvrent niveau par niveau.
+- **Modifier en JSON** ouvre un élément comme texte. L'enregistrement n'écrit
+  que les attributs modifiés, et seulement si personne n'a changé l'élément
+  entre-temps. Un nombre s'écrit comme une suite de chiffres, un ensemble
+  garde chaque élément une fois.
+- **Cloner** ouvre un nouvel élément rempli avec celui-ci, clé comprise :
+  changez la clé, car un nouvel élément n'en remplace jamais un.
+  **Supprimer** demande d'abord.
 
 ## Tables et index
 

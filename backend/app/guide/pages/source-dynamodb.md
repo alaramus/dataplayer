@@ -12,6 +12,7 @@ by their key. How connections work in general is on the
 - What each page cost, in read capacity units
 - A table's key, its global and local indexes, TTL and capacity mode
 - A table's definition, as DescribeTable answers it
+- Every item whole, in DynamoDB JSON, with each value's type
 - Reports of tables, capacity, indexes and the account's limits
 - PartiQL statements and their results, in the console
 - Every item of a read, downloaded as a file
@@ -73,7 +74,19 @@ are gone when it stops.
 - A new item needs its whole key and never replaces an item with the same key.
   A pasted block of new items goes in whole or not at all.
 - A list or map holding a set or bytes inside cannot be edited in its cell:
-  change it with PartiQL.
+  edit the item as a document, or change it with PartiQL.
+
+## Items as documents
+
+- **View as documents** shows the items the table shows, with its filters,
+  order and pages, each in DynamoDB JSON: every value an object of its type,
+  such as `{"S": "text"}`, `{"N": "1.50"}`, `{"SS": ["a"]}` or `{"M": {…}}`.
+  The tree names each value's type; a list and a map open level by level.
+- **Edit as JSON** opens an item as text. Saving writes only the attributes
+  that changed, and only if nobody changed the item meanwhile. A number is
+  written as a string of digits, a set holds each element once.
+- **Clone** opens a new item filled with this one, its key included: change
+  the key, since a new item never replaces one. **Delete** asks first.
 
 ## Tables and indexes
 

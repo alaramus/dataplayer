@@ -12,6 +12,7 @@ se explica en la página [Conexiones](connections.md).
 - Lo que costó cada página, en unidades de capacidad de lectura
 - La clave de una tabla, sus índices globales y locales, TTL y modo de capacidad
 - La definición de una tabla, tal como la devuelve DescribeTable
+- Cada elemento entero, en JSON de DynamoDB, con el tipo de cada valor
 - Informes de tablas, capacidad, índices y límites de la cuenta
 - Sentencias PartiQL y sus resultados, en la consola
 - Todos los elementos de una lectura, descargados como archivo
@@ -76,7 +77,22 @@ memoria: desaparecen cuando se detiene.
 - Un elemento nuevo necesita toda su clave y nunca reemplaza a otro con la
   misma clave. Un bloque pegado de elementos nuevos entra entero o no entra.
 - Una lista o un mapa con un conjunto o bytes dentro no se puede editar en su
-  celda: cámbialo con PartiQL.
+  celda: edita el elemento como documento o cámbialo con PartiQL.
+
+## Elementos como documentos
+
+- **Ver como documentos** muestra los elementos de la tabla, con sus filtros,
+  orden y páginas, cada uno en JSON de DynamoDB: cada valor es un objeto de su
+  tipo, como `{"S": "text"}`, `{"N": "1.50"}`, `{"SS": ["a"]}` o
+  `{"M": {…}}`. El árbol nombra el tipo de cada valor; una lista y un mapa se
+  abren nivel a nivel.
+- **Editar como JSON** abre un elemento como texto. Al guardar se escriben
+  solo los atributos cambiados, y solo si nadie cambió el elemento entretanto.
+  Un número se escribe como cadena de cifras y un conjunto tiene cada
+  elemento una vez.
+- **Clonar** abre un elemento nuevo con el contenido de este, clave incluida:
+  cambia la clave, porque un elemento nuevo nunca reemplaza a otro.
+  **Eliminar** pregunta antes.
 
 ## Tablas e índices
 

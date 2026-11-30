@@ -1,7 +1,6 @@
 """What DynamoDB writes (D226)."""
 
 MESSAGES: dict[str, str] = {
-    '"{column}" holds a set or bytes inside; change it with PartiQL in the console': '"{column}" के भीतर सेट या बाइट्स हैं; इसे कंसोल में PartiQL से बदलें',
     '"{column}" is part of the key; an item is named by its key': '"{column}" कुंजी का हिस्सा है; आइटम अपनी कुंजी से पहचाना जाता है',
     '"{node_id}" is a report, not a table': '"{node_id}" एक रिपोर्ट है, तालिका नहीं',
     'A DynamoDB item holds the attributes it was given; there are no columns to change': 'DynamoDB आइटम वही एट्रिब्यूट रखता है जो उसे दिए गए; बदलने के लिए कोई कॉलम नहीं',
@@ -97,4 +96,8 @@ MESSAGES: dict[str, str] = {
     "Amazon's DynamoDB Local, started on this machine, with a lab of two tables to read. Its tables live in memory and go when it stops.": 'इस मशीन पर शुरू किया गया Amazon का DynamoDB Local, पढ़ने के लिए दो तालिकाओं की लैब के साथ। इसकी तालिकाएँ मेमोरी में रहती हैं और रुकने पर चली जाती हैं।',
     'DynamoDB keeps a change the moment it is made and cannot undo it, so a change cannot share a run with other statements; run it on its own': 'DynamoDB बदलाव होते ही उसे रख लेता है और वापस नहीं ले सकता, इसलिए बदलाव दूसरे स्टेटमेंट के साथ एक रन में नहीं चल सकता; उसे अकेले चलाएँ',
     'Items and size of each table; with an AWS account, read and write capacity consumed and requests throttled, from CloudWatch.': 'हर तालिका के आइटम और आकार; AWS खाते के साथ CloudWatch से खर्च हुई रीड और राइट कैपेसिटी और थ्रॉटल हुए अनुरोध।',
+    '"{column}" holds a set or bytes inside; change it as a document or with PartiQL': '"{column}" के भीतर सेट या बाइट्स हैं; इसे दस्तावेज़ के रूप में या PartiQL से बदलें',
+    '"{name}" is not a value in DynamoDB JSON, such as {example}': '"{name}" DynamoDB JSON में कोई मान नहीं है, जैसे {example}',
+    'An item is a JSON object of attributes': 'आइटम एट्रिब्यूट का एक JSON ऑब्जेक्ट होता है',
+    'An item is changed by its whole text': 'आइटम अपने पूरे टेक्स्ट से बदला जाता है',
 }

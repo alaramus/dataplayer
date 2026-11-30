@@ -5373,6 +5373,10 @@ export type DocumentItem = {
    * Truncated
    */
   truncated?: boolean
+  /**
+   * Title
+   */
+  title?: string | null
 }
 
 /**
@@ -5460,6 +5464,14 @@ export type DocumentsPage = {
    * Insert Reason
    */
   insert_reason?: string | null
+  /**
+   * Notation
+   */
+  notation?: "extended_json" | "dynamodb_json"
+  /**
+   * Notice
+   */
+  notice?: string | null
 }
 
 /**

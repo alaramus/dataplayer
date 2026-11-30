@@ -1,7 +1,6 @@
 """What DynamoDB writes (D226)."""
 
 MESSAGES: dict[str, str] = {
-    '"{column}" holds a set or bytes inside; change it with PartiQL in the console': '„{column}“ enthält eine Menge oder Bytes; ändern Sie es mit PartiQL in der Konsole',
     '"{column}" is part of the key; an item is named by its key': '„{column}“ gehört zum Schlüssel; ein Element wird durch seinen Schlüssel benannt',
     '"{node_id}" is a report, not a table': '„{node_id}“ ist ein Bericht, keine Tabelle',
     'A DynamoDB item holds the attributes it was given; there are no columns to change': 'Ein DynamoDB-Element enthält die Attribute, die es erhalten hat; es gibt keine Spalten zu ändern',
@@ -97,4 +96,8 @@ MESSAGES: dict[str, str] = {
     "Amazon's DynamoDB Local, started on this machine, with a lab of two tables to read. Its tables live in memory and go when it stops.": 'Amazons DynamoDB Local, auf diesem Rechner gestartet, mit einem Labor aus zwei Tabellen zum Lesen. Seine Tabellen liegen im Speicher und verschwinden, wenn er stoppt.',
     'DynamoDB keeps a change the moment it is made and cannot undo it, so a change cannot share a run with other statements; run it on its own': 'DynamoDB behält eine Änderung sofort und kann sie nicht rückgängig machen, daher kann sie keinen Lauf mit anderen Anweisungen teilen; führen Sie sie allein aus',
     'Items and size of each table; with an AWS account, read and write capacity consumed and requests throttled, from CloudWatch.': 'Elemente und Größe jeder Tabelle; mit einem AWS-Konto verbrauchte Lese- und Schreibkapazität und gedrosselte Anfragen aus CloudWatch.',
+    '"{column}" holds a set or bytes inside; change it as a document or with PartiQL': '„{column}“ enthält eine Menge oder Bytes; ändern Sie es als Dokument oder mit PartiQL',
+    '"{name}" is not a value in DynamoDB JSON, such as {example}': '„{name}“ ist kein Wert in DynamoDB-JSON, etwa {example}',
+    'An item is a JSON object of attributes': 'Ein Element ist ein JSON-Objekt aus Attributen',
+    'An item is changed by its whole text': 'Ein Element wird über seinen ganzen Text geändert',
 }

@@ -308,7 +308,8 @@ class DynamodbFetch:
     def __init__(self, session: DynamodbSession, relation: DynamodbRelation) -> None:
         self._session = session
         self._relation = relation
-        self._tokens = Tokens()
+        # Shared by a page of rows and a page of documents of the same read.
+        self.tokens = Tokens()
 
     async def plan(self, node_id: str, filters: list[Filter], sort: list[Sort]) -> tuple[TableFacts, Plan]:
         facts = await self._relation.facts(node_id)
@@ -318,6 +319,6 @@ class DynamodbFetch:
         facts, prepared = await self.plan(request.node_id, request.filters, request.sort)
         spent = Spent()
         items, has_more = await read_items(
-            self._session.call, self._tokens, prepared, request.offset, request.limit, spent
+            self._session.call, self.tokens, prepared, request.offset, request.limit, spent
         )
         return page_result(facts, prepared, items, has_more, spent, editing=None)

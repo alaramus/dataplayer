@@ -1,7 +1,6 @@
 """What DynamoDB writes (D226)."""
 
 MESSAGES: dict[str, str] = {
-    '"{column}" holds a set or bytes inside; change it with PartiQL in the console': '«{column}» хранит внутри множество или байты; измените его через PartiQL в консоли',
     '"{column}" is part of the key; an item is named by its key': '«{column}» входит в ключ; элемент называется своим ключом',
     '"{node_id}" is a report, not a table': '«{node_id}» — отчёт, а не таблица',
     'A DynamoDB item holds the attributes it was given; there are no columns to change': 'Элемент DynamoDB хранит те атрибуты, что ему дали; менять столбцы нечего',
@@ -97,4 +96,8 @@ MESSAGES: dict[str, str] = {
     "Amazon's DynamoDB Local, started on this machine, with a lab of two tables to read. Its tables live in memory and go when it stops.": 'DynamoDB Local от Amazon, запущенный на этой машине, с лабораторией из двух таблиц для чтения. Его таблицы живут в памяти и пропадают при остановке.',
     'DynamoDB keeps a change the moment it is made and cannot undo it, so a change cannot share a run with other statements; run it on its own': 'DynamoDB сохраняет изменение сразу и не может его отменить, поэтому изменение не может идти в одном запуске с другими операторами; запустите его отдельно',
     'Items and size of each table; with an AWS account, read and write capacity consumed and requests throttled, from CloudWatch.': 'Элементы и размер каждой таблицы; с аккаунтом AWS — израсходованная ёмкость чтения и записи и ограниченные запросы из CloudWatch.',
+    '"{column}" holds a set or bytes inside; change it as a document or with PartiQL': '«{column}» хранит внутри множество или байты; измените его как документ или через PartiQL',
+    '"{name}" is not a value in DynamoDB JSON, such as {example}': '«{name}» — не значение в JSON DynamoDB, например {example}',
+    'An item is a JSON object of attributes': 'Элемент — это JSON-объект атрибутов',
+    'An item is changed by its whole text': 'Элемент меняется целиком, по всему тексту',
 }

@@ -1,7 +1,6 @@
 """What DynamoDB writes (D226)."""
 
 MESSAGES: dict[str, str] = {
-    '"{column}" holds a set or bytes inside; change it with PartiQL in the console': '« {column} » contient un ensemble ou des octets ; modifiez-le avec PartiQL dans la console',
     '"{column}" is part of the key; an item is named by its key': '« {column} » fait partie de la clé ; un élément est désigné par sa clé',
     '"{node_id}" is a report, not a table': '« {node_id} » est un rapport, pas une table',
     'A DynamoDB item holds the attributes it was given; there are no columns to change': "Un élément DynamoDB contient les attributs qu'on lui a donnés ; il n'y a pas de colonnes à modifier",
@@ -97,4 +96,8 @@ MESSAGES: dict[str, str] = {
     "Amazon's DynamoDB Local, started on this machine, with a lab of two tables to read. Its tables live in memory and go when it stops.": "DynamoDB Local d'Amazon, démarré sur cette machine, avec un labo de deux tables à lire. Ses tables vivent en mémoire et disparaissent à l'arrêt.",
     'DynamoDB keeps a change the moment it is made and cannot undo it, so a change cannot share a run with other statements; run it on its own': "DynamoDB garde une modification dès qu'elle est faite et ne peut l'annuler ; elle ne peut donc partager une exécution avec d'autres instructions : lancez-la seule",
     'Items and size of each table; with an AWS account, read and write capacity consumed and requests throttled, from CloudWatch.': "Éléments et taille de chaque table ; avec un compte AWS, capacité de lecture et d'écriture consommée et requêtes limitées, depuis CloudWatch.",
+    '"{column}" holds a set or bytes inside; change it as a document or with PartiQL': '« {column} » contient un ensemble ou des octets ; modifiez-le comme document ou avec PartiQL',
+    '"{name}" is not a value in DynamoDB JSON, such as {example}': "« {name} » n'est pas une valeur en JSON DynamoDB, comme {example}",
+    'An item is a JSON object of attributes': "Un élément est un objet JSON d'attributs",
+    'An item is changed by its whole text': 'Un élément se modifie par son texte entier',
 }

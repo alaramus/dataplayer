@@ -105,21 +105,17 @@ class DynamodbUpdate:
         absent = [f"attribute_not_exists({places.name(name)})" for name in touched if name not in item]
         return joined([all_equal(held, places), *absent] if held else absent)
 
-    async def _changed(
-        self, facts: TableFacts, columns: list[FetchColumn], handle: str, changes: dict[str, Attribute | None]
-    ) -> UpdatedRow:
+    async def current(self, facts: TableFacts, handle: str) -> tuple[Item, Item]:
+        """The key a handle names and the item, if it is still the item read."""
         key, version = read_handle(facts, handle)
         item = await self._current(facts, key)
         if item is None or digest(item) != version:
             raise RowConflict()
-        for name in changes:
-            if name in item and not plain_only(item[name]):
-                raise ValueError(
-                    say(
-                        '"{column}" holds a set or bytes inside; change it with PartiQL in the console',
-                        column=name,
-                    )
-                )
+        return key, item
+
+    async def write(self, facts: TableFacts, key: Item, item: Item, changes: dict[str, Attribute | None]) -> Item:
+        """Set and remove attributes of the item read, under the condition that
+        it is still that item; the item as it is now."""
         places = Placeholders()
         sets = [f"{places.name(name)} = {places.value(value)}" for name, value in changes.items() if value is not None]
         removes = [places.name(name) for name, value in changes.items() if value is None]
@@ -147,8 +143,31 @@ class DynamodbUpdate:
             )
         except Refused:
             raise RowConflict() from None
-        now = dict(answer.get("Attributes") or {})
+        return dict(answer.get("Attributes") or {})
+
+    async def _changed(
+        self, facts: TableFacts, columns: list[FetchColumn], handle: str, changes: dict[str, Attribute | None]
+    ) -> UpdatedRow:
+        key, item = await self.current(facts, handle)
+        for name in changes:
+            if name in item and not plain_only(item[name]):
+                raise ValueError(
+                    say(
+                        '"{column}" holds a set or bytes inside; change it as a document or with PartiQL',
+                        column=name,
+                    )
+                )
+        now = await self.write(facts, key, item, changes)
         return UpdatedRow(row_handle=handle_of(facts, now) or handle, values=values_of(now, columns))
+
+    async def put_new(self, facts: TableFacts, item: Item) -> None:
+        """An item that replaces none: one of its key already there is refused."""
+        if key_of(facts, item) is None:
+            raise ValueError(say("A new item needs its key: {names}", names=", ".join(facts.key_names)))
+        try:
+            await self._session.call("put_item", self._put(facts, item), passing=(_CONDITION_FAILED,))
+        except Refused:
+            raise AdapterError("config", say("An item with this key is already there")) from None
 
     async def update_cell(self, request: UpdateCellRequest) -> UpdateCellResult:
         facts, columns, tags = await self._target(request.node_id)
@@ -222,10 +241,7 @@ class DynamodbUpdate:
         if rejected:
             column = self._column(facts, columns, rejected[0].column, editing=False)
             raise ValueError(say("That value cannot be read as {sql}", sql=column.type.sql))
-        try:
-            await self._session.call("put_item", self._put(facts, item), passing=(_CONDITION_FAILED,))
-        except Refused:
-            raise AdapterError("config", say("An item with this key is already there")) from None
+        await self.put_new(facts, item)
         return InsertRowResult(values=values_of(item, columns), row_handle=handle_of(facts, item))
 
     async def insert_rows(self, request: InsertRowsRequest) -> InsertRowsResult:

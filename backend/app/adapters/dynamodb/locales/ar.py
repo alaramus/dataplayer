@@ -1,7 +1,6 @@
 """What DynamoDB writes (D226)."""
 
 MESSAGES: dict[str, str] = {
-    '"{column}" holds a set or bytes inside; change it with PartiQL in the console': 'يحتوي "{column}" على مجموعة أو بايتات بداخله؛ غيّره باستخدام PartiQL في وحدة التحكم',
     '"{column}" is part of the key; an item is named by its key': '"{column}" جزء من المفتاح؛ يُسمّى العنصر بمفتاحه',
     '"{node_id}" is a report, not a table': '"{node_id}" تقرير وليس جدولًا',
     'A DynamoDB item holds the attributes it was given; there are no columns to change': 'يحمل عنصر DynamoDB السمات التي أُعطيت له؛ لا توجد أعمدة لتغييرها',
@@ -97,4 +96,8 @@ MESSAGES: dict[str, str] = {
     "Amazon's DynamoDB Local, started on this machine, with a lab of two tables to read. Its tables live in memory and go when it stops.": 'DynamoDB Local من Amazon، يعمل على هذا الجهاز، مع مختبر من جدولين للقراءة. جداوله في الذاكرة وتزول عند توقفه.',
     'DynamoDB keeps a change the moment it is made and cannot undo it, so a change cannot share a run with other statements; run it on its own': 'يحفظ DynamoDB التغيير فور حدوثه ولا يمكنه التراجع عنه، لذا لا يشارك التغيير تشغيلًا مع عبارات أخرى؛ شغّله وحده',
     'Items and size of each table; with an AWS account, read and write capacity consumed and requests throttled, from CloudWatch.': 'عناصر كل جدول وحجمه؛ ومع حساب AWS، سعة القراءة والكتابة المستهلكة والطلبات المقيّدة من CloudWatch.',
+    '"{column}" holds a set or bytes inside; change it as a document or with PartiQL': 'يحتوي "{column}" على مجموعة أو بايتات بداخله؛ غيّره كمستند أو باستخدام PartiQL',
+    '"{name}" is not a value in DynamoDB JSON, such as {example}': '"{name}" ليست قيمة بصيغة JSON الخاصة بـ DynamoDB، مثل {example}',
+    'An item is a JSON object of attributes': 'العنصر كائن JSON من السمات',
+    'An item is changed by its whole text': 'يُغيَّر العنصر بنصه الكامل',
 }

@@ -5,7 +5,7 @@ DynamoDB Local at its own address. A table states its key and nothing else, so
 its columns are found from its items. Tried on DynamoDB Local 3.1.0 and on
 moto; no real account has been used yet.
 
-Decisions here: D511, D512, D513, D514, D515, D516, D517, D518.
+Decisions here: D511, D512, D513, D514, D515, D516, D517, D518, D519.
 
 ```
 backend/app/adapters/
@@ -21,6 +21,7 @@ backend/app/adapters/
     ├── query.py           the PartiQL console
     ├── rows.py            an item's handle: its key and a digest
     ├── update.py          items changed, added and deleted by their key
+    ├── documents.py       items whole, in DynamoDB's own JSON
     ├── reports.py         the Region section: tables, capacity, indexes, limits
     ├── actions.py         tables, global indexes and TTL, previewed as requests
     ├── search.py          names searched, every item of a read exported
@@ -120,7 +121,8 @@ item of more than 150 attributes is held to the attributes the change touches,
 since a condition is at most 4 KB. A failed condition is a conflict, and the
 page is read again. A cell emptied `REMOVE`s the attribute. The key is never
 edited: an item is named by it. A list or map holding a set or bytes is not
-written back from its JSON, which lost them; the person is sent to PartiQL.
+written back from its JSON, which lost them; the person is sent to the
+documents view (D519) or PartiQL.
 
 A new item needs its whole key and is put with `attribute_not_exists` on the
 partition key, so it never replaces one. A block of new items goes by
@@ -234,3 +236,28 @@ Known deviations:
   offered.
 
 Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
+
+## D519. Items as documents, in DynamoDB's own JSON
+
+A table offers *View as documents* after *View as table* (D295): the grid's
+read — Query or Scan, its filters, order and pages, the same kept tokens —
+with each item written as `aws dynamodb get-item` writes it, every value an
+object of one type name (`{"S": …}`, `{"N": "1.50"}`, `{"SS": […]}`,
+`{"M": {…}}`), bytes as base64. The page's `notation` is `dynamodb_json`, so
+the tree draws a scalar or a set as its value with its type named and opens a
+list or a map into what it holds; the item itself is a plain object of
+attributes. An item's `title` is its key's values; the page's `notice` is the
+read's cost, as the grid's note says it (D513). An item past 1 MB of text
+shows its beginning and is not edited.
+
+An edit is the whole text. Each attribute is read back by its type name — a
+number must be a string of digits, a set non-empty and without repeats — and
+compared with the item as stored; only what differs is set or removed, under
+D514's condition that the item is still the one read. A key left out of the
+text is the item's; a key changed is refused. Nothing is lost on the way back,
+so a list or map holding a set or bytes, which the grid cannot write (D514),
+is edited here. A new item and a clone, which keeps its key for the person to
+change, are put so that they replace none. A change by paths
+(`FieldChanges`) is not taken: the client sends none.
+
+Spec: [DynamoDB items as documents](../../decisions/2026-11-30-dynamodb-documents-design.md)

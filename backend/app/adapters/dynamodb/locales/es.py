@@ -1,7 +1,6 @@
 """What DynamoDB writes (D226)."""
 
 MESSAGES: dict[str, str] = {
-    '"{column}" holds a set or bytes inside; change it with PartiQL in the console': '«{column}» contiene un conjunto o bytes; cámbielo con PartiQL en la consola',
     '"{column}" is part of the key; an item is named by its key': '«{column}» forma parte de la clave; un elemento se nombra por su clave',
     '"{node_id}" is a report, not a table': '«{node_id}» es un informe, no una tabla',
     'A DynamoDB item holds the attributes it was given; there are no columns to change': 'Un elemento de DynamoDB guarda los atributos que recibió; no hay columnas que cambiar',
@@ -97,4 +96,8 @@ MESSAGES: dict[str, str] = {
     "Amazon's DynamoDB Local, started on this machine, with a lab of two tables to read. Its tables live in memory and go when it stops.": 'DynamoDB Local de Amazon, iniciado en esta máquina, con un laboratorio de dos tablas para leer. Sus tablas viven en memoria y se pierden al detenerlo.',
     'DynamoDB keeps a change the moment it is made and cannot undo it, so a change cannot share a run with other statements; run it on its own': 'DynamoDB guarda un cambio en cuanto se hace y no puede deshacerlo, así que no puede compartir una ejecución con otras sentencias; ejecútelo solo',
     'Items and size of each table; with an AWS account, read and write capacity consumed and requests throttled, from CloudWatch.': 'Elementos y tamaño de cada tabla; con una cuenta de AWS, capacidad de lectura y escritura consumida y solicitudes limitadas, desde CloudWatch.',
+    '"{column}" holds a set or bytes inside; change it as a document or with PartiQL': '«{column}» contiene un conjunto o bytes; cámbielo como documento o con PartiQL',
+    '"{name}" is not a value in DynamoDB JSON, such as {example}': '«{name}» no es un valor en JSON de DynamoDB, como {example}',
+    'An item is a JSON object of attributes': 'Un elemento es un objeto JSON de atributos',
+    'An item is changed by its whole text': 'Un elemento se cambia por su texto completo',
 }

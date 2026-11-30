@@ -473,7 +473,10 @@ support editing content". So two kinds were added beside it:
   the route already takes it.
 
 A document too large to draw (256 KB of text) shows its beginning and is not
-edited. The documents panel opens the `tree` of the same node, since the
+edited. A page names its `notation` — relaxed Extended JSON, or DynamoDB's own
+JSON where every value below the item is an object of one type name — and the
+tree reads values by it; an item may carry a `title` where it has no `_id`,
+and a page a `notice` of what reading it cost (D519). The documents panel opens the `tree` of the same node, since the
 grid offers only one content alternative (D57).
 
 MongoDB's rows toolbar gives its preferred `documents` representation a

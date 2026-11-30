@@ -1,7 +1,10 @@
-import type { DocumentItem } from "@/client"
+import type { DocumentItem, DocumentsPage } from "@/client"
 
 /** One value of a JSON tree, as the server sends it (`JsonValue`). */
 export type JsonValue = NonNullable<DocumentItem["value"]>
+
+/** How a document is written: MongoDB's relaxed Extended JSON or DynamoDB's own (D519). */
+export type Notation = NonNullable<DocumentsPage["notation"]>
 
 /**
  * How a JSON tree is read out, as plain functions (D295).
@@ -10,7 +13,49 @@ export type JsonValue = NonNullable<DocumentItem["value"]>
  * for is an object of one `$`-named field: `{"$oid": "65…"}`. Drawn as an
  * object it reads as noise, so it is drawn as the one value it is, with the
  * BSON type it names — the way `mongosh` and Compass show it.
+ *
+ * In DynamoDB's JSON every value below the item is an object of one type
+ * name: `{"S": "a"}`, `{"N": "1"}`, `{"M": {…}}`. A scalar and a set are drawn
+ * as the one value they are with the type named; a list and a map open into
+ * what they hold. The item itself is a plain object of attributes, so the
+ * caller says where typed values begin (`typed`).
  */
+
+const DYNAMODB_TYPES: Record<string, string> = {
+  S: "String",
+  N: "Number",
+  B: "Binary",
+  BOOL: "Boolean",
+  NULL: "Null",
+  SS: "String Set",
+  NS: "Number Set",
+  BS: "Binary Set",
+  L: "List",
+  M: "Map",
+}
+
+/** A DynamoDB value's type name and what it wraps, or null for anything else. */
+export function dynamodbValue(value: JsonValue): { tag: string; inner: JsonValue } | null {
+  if (value.kind !== "object" || value.entries.length !== 1) return null
+  const [{ name, value: inner }] = value.entries as [{ name: string; value: JsonValue }]
+  return DYNAMODB_TYPES[name] === undefined ? null : { tag: name, inner }
+}
+
+function dynamodbScalar(tag: string, inner: JsonValue): TreeScalar | null {
+  const type = DYNAMODB_TYPES[tag] ?? tag
+  if (tag === "L" || tag === "M") {
+    const empty = inner.kind === "array" ? inner.items.length === 0 : inner.kind === "object" && inner.entries.length === 0
+    return empty ? { type, text: tag === "L" ? "[ ]" : "{ }", tone: "typed" } : null
+  }
+  if (inner.kind === "array") {
+    // A String Set's elements in their quotes; a number's and bytes' as they are.
+    const items = inner.items.map((item) => (tag === "SS" ? JSON.stringify(plain(item)) : plain(item)))
+    return { type, text: `[${items.join(", ")}]`, tone: "typed" }
+  }
+  if (tag === "S") return { type, text: JSON.stringify(plain(inner)), tone: "typed" }
+  if (tag === "NULL") return { type, text: "null", tone: "typed" }
+  return { type, text: plain(inner), tone: "typed" }
+}
 
 export type TreeScalar = {
   /** What the value is: a JSON kind, or the BSON type a wrapper names. */
@@ -73,7 +118,11 @@ export function typedScalar(value: JsonValue): TreeScalar | null {
 }
 
 /** A scalar of JSON itself, or a typed one; null for an object or an array to open. */
-export function scalarOf(value: JsonValue): TreeScalar | null {
+export function scalarOf(value: JsonValue, typed = false): TreeScalar | null {
+  if (typed) {
+    const found = dynamodbValue(value)
+    if (found !== null) return dynamodbScalar(found.tag, found.inner)
+  }
   switch (value.kind) {
     case "null":
       return { type: "null", text: "null", tone: "word" }
@@ -93,14 +142,18 @@ export function scalarOf(value: JsonValue): TreeScalar | null {
 }
 
 /** The children of an object or an array, named by key or by position. */
-export function childrenOf(value: JsonValue): { name: string; value: JsonValue }[] {
+export function childrenOf(value: JsonValue, typed = false): { name: string; value: JsonValue }[] {
+  const found = typed ? dynamodbValue(value) : null
+  if (found !== null) return childrenOf(found.inner)
   if (value.kind === "array") return value.items.map((item, index) => ({ name: String(index), value: item }))
   if (value.kind === "object") return value.entries
   return []
 }
 
 /** What a closed object or array says about itself: how much is inside. */
-export function closedSummary(value: JsonValue): string {
+export function closedSummary(value: JsonValue, typed = false): string {
+  const found = typed ? dynamodbValue(value) : null
+  if (found !== null) return `${DYNAMODB_TYPES[found.tag] ?? found.tag} ${closedSummary(found.inner)}`
   if (value.kind === "array") return `[ ${String(value.items.length)} ]`
   if (value.kind === "object") return `{ ${String(value.entries.length)} }`
   return ""
@@ -138,9 +191,10 @@ export function jsonText(value: JsonValue, indent = ""): string {
  * A document's text without its `_id`, for a clone the source names anew.
  *
  * Written from the tree rather than parsed from the text, because the tree
- * keeps every number as the digits the server wrote (D23).
+ * keeps every number as the digits the server wrote (D23). A DynamoDB item
+ * keeps its key, which the person changes: a new item never replaces one.
  */
-export function cloneText(value: JsonValue): string {
-  if (value.kind !== "object") return jsonText(value)
+export function cloneText(value: JsonValue, notation: Notation = "extended_json"): string {
+  if (value.kind !== "object" || notation === "dynamodb_json") return jsonText(value)
   return jsonText({ ...value, entries: value.entries.filter((entry) => entry.name !== "_id") })
 }

@@ -2,7 +2,7 @@
 import { computed, ref } from "vue"
 
 import { childrenOf, closedSummary, scalarOf } from "@/features/content/jsonTree"
-import type { JsonValue } from "@/features/content/jsonTree"
+import type { JsonValue, Notation } from "@/features/content/jsonTree"
 import { appIcons } from "@/shared/ui"
 
 /**
@@ -20,12 +20,16 @@ const props = withDefaults(
     openLevels?: number
     /** The whole value: its children are drawn, not a line of its own. */
     root?: boolean
+    /** How the document is written; DynamoDB's values below the item are typed (D519). */
+    notation?: Notation
   }>(),
-  { name: null, depth: 0, openLevels: 1, root: false }
+  { name: null, depth: 0, openLevels: 1, root: false, notation: "extended_json" }
 )
 
-const scalar = computed(() => scalarOf(props.value))
-const children = computed(() => childrenOf(props.value))
+// The item itself is a plain object of attributes; its values are typed.
+const typed = computed(() => props.notation === "dynamodb_json" && !props.root)
+const scalar = computed(() => scalarOf(props.value, typed.value))
+const children = computed(() => childrenOf(props.value, typed.value))
 const open = ref(props.root || props.depth < props.openLevels)
 </script>
 
@@ -71,7 +75,7 @@ const open = ref(props.root || props.depth < props.openLevels)
       <span
         v-else-if="!open"
         class="json-node__summary"
-      >{{ closedSummary(value) }}</span>
+      >{{ closedSummary(value, typed) }}</span>
     </div>
     <template v-if="scalar === null && open">
       <JsonTreeNode
@@ -81,6 +85,7 @@ const open = ref(props.root || props.depth < props.openLevels)
         :name="child.name"
         :depth="root ? depth : depth + 1"
         :open-levels="openLevels"
+        :notation="notation"
       />
     </template>
   </div>

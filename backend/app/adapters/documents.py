@@ -17,6 +17,11 @@ from app.adapters.fetch import FetchRequest
 # The longest text of one document a change may carry.
 MAX_DOCUMENT_TEXT = 1024 * 1024
 
+# How a document is written, and so how its tree is read out: MongoDB's
+# relaxed Extended JSON, or DynamoDB's own JSON, where every value is an
+# object of one type name — `{"S": "text"}`, `{"N": "1"}`, `{"M": {…}}` (D519).
+Notation = Literal["extended_json", "dynamodb_json"]
+
 
 class DocumentsRequest(FetchRequest):
     """A page of documents, as `FetchRequest` names a page of rows."""
@@ -33,6 +38,9 @@ class DocumentItem(BaseModel):
     value: JsonValue | None = None
     # The text is only the beginning of the document, which cannot be edited.
     truncated: bool = False
+    # What the document is known by, where that is not its `_id`: a DynamoDB
+    # item's key (D519).
+    title: str | None = None
 
 
 class DocumentsPage(BaseModel):
@@ -46,6 +54,9 @@ class DocumentsPage(BaseModel):
     # A time series takes new documents and changes none (D287).
     insert_supported: bool = False
     insert_reason: str | None = None
+    notation: Notation = "extended_json"
+    # A line about the page as a whole: what reading it cost (D519).
+    notice: str | None = None
 
 
 class FieldChange(BaseModel):

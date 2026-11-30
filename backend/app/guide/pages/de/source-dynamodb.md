@@ -12,6 +12,7 @@ allgemein funktionieren, steht auf der Seite [Verbindungen](connections.md).
 - Was jede Seite gekostet hat, in Lesekapazitätseinheiten
 - Schlüssel, globale und lokale Indizes, TTL und Kapazitätsmodus einer Tabelle
 - Die Definition einer Tabelle, wie DescribeTable sie liefert
+- Jedes Element ganz, in DynamoDB-JSON, mit dem Typ jedes Werts
 - Berichte zu Tabellen, Kapazität, Indizes und den Limits des Kontos
 - PartiQL-Anweisungen und ihre Ergebnisse in der Konsole
 - Alle Elemente eines Lesevorgangs, als Datei heruntergeladen
@@ -79,7 +80,22 @@ im Speicher und sind weg, wenn es stoppt.
   Element mit demselben Schlüssel. Ein eingefügter Block neuer Elemente kommt
   ganz hinein oder gar nicht.
 - Eine Liste oder Map, die eine Menge oder Bytes enthält, lässt sich nicht in
-  der Zelle bearbeiten: Ändern Sie sie mit PartiQL.
+  der Zelle bearbeiten: Ändern Sie das Element als Dokument oder mit PartiQL.
+
+## Elemente als Dokumente
+
+- **Als Dokumente anzeigen** zeigt die Elemente der Tabelle mit ihren Filtern,
+  ihrer Reihenfolge und ihren Seiten, jedes in DynamoDB-JSON: jeder Wert ein
+  Objekt seines Typs, etwa `{"S": "text"}`, `{"N": "1.50"}`, `{"SS": ["a"]}`
+  oder `{"M": {…}}`. Der Baum nennt den Typ jedes Werts; Liste und Map öffnen
+  sich Ebene für Ebene.
+- **Als JSON bearbeiten** öffnet ein Element als Text. Gespeichert werden nur
+  die geänderten Attribute, und nur, wenn niemand das Element inzwischen
+  geändert hat. Eine Zahl steht als Ziffernfolge, eine Menge hält jedes
+  Element einmal.
+- **Klonen** öffnet ein neues Element mit dem Inhalt dieses, Schlüssel
+  inklusive: Ändern Sie den Schlüssel, denn ein neues Element ersetzt nie
+  eines. **Löschen** fragt zuerst.
 
 ## Tabellen und Indizes
 

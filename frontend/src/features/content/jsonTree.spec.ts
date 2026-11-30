@@ -95,3 +95,41 @@ describe("a document written back as text", () => {
     expect(clone.startsWith('{\n  "name"')).toBe(true)
   })
 })
+
+describe("an item in DynamoDB's JSON (D519)", () => {
+  const array = (items: JsonValue[]): JsonValue => ({ kind: "array", items })
+  const boolean = (value: string): JsonValue => ({ kind: "boolean", value })
+
+  it("draws a scalar and a set as the value with its type named", () => {
+    expect(scalarOf(object({ S: text("ada") }), true)).toEqual({ type: "String", text: '"ada"', tone: "typed" })
+    expect(scalarOf(object({ N: text("1.50") }), true)).toEqual({ type: "Number", text: "1.50", tone: "typed" })
+    expect(scalarOf(object({ BOOL: boolean("true") }), true)?.text).toBe("true")
+    expect(scalarOf(object({ NULL: boolean("true") }), true)?.text).toBe("null")
+    expect(scalarOf(object({ SS: array([text("a"), text("b")]) }), true)).toEqual({
+      type: "String Set",
+      text: '["a", "b"]',
+      tone: "typed",
+    })
+    expect(scalarOf(object({ NS: array([text("1"), text("2")]) }), true)?.text).toBe("[1, 2]")
+  })
+
+  it("opens a list and a map into what they hold, and names them closed", () => {
+    const map = object({ M: object({ sku: object({ S: text("x") }) }) })
+    expect(scalarOf(map, true)).toBeNull()
+    expect(childrenOf(map, true).map((child) => child.name)).toEqual(["sku"])
+    expect(closedSummary(map, true)).toBe("Map { 1 }")
+    const list = object({ L: array([object({ N: text("1") })]) })
+    expect(childrenOf(list, true).map((child) => child.name)).toEqual(["0"])
+    expect(closedSummary(list, true)).toBe("List [ 1 ]")
+    expect(scalarOf(object({ L: array([]) }), true)?.text).toBe("[ ]")
+  })
+
+  it("reads an object of one type name as plain JSON where values are not typed", () => {
+    expect(scalarOf(object({ S: text("ada") }))).toBeNull()
+  })
+
+  it("keeps the key in a clone, which the person changes", () => {
+    const item = object({ id: object({ S: text("a") }), n: object({ N: text("1") }) })
+    expect(cloneText(item, "dynamodb_json")).toBe('{\n  "id": {\n    "S": "a"\n  },\n  "n": {\n    "N": "1"\n  }\n}')
+  })
+})
