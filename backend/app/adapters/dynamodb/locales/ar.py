@@ -90,4 +90,5 @@ MESSAGES: dict[str, str] = {
     '{count} items, {size} bytes': '{count} عنصرًا، {size} بايت',
     '{table} already has an index named "{name}"': 'لدى {table} فهرس باسم "{name}" بالفعل',
     '{table} has no global index named "{name}"': 'ليس لدى {table} فهرس عام باسم "{name}"',
+    'A search starts at the top or among the reports': 'يبدأ البحث من الأعلى أو بين التقارير',
 }

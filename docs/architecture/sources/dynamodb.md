@@ -23,6 +23,7 @@ backend/app/adapters/
     ├── update.py          items changed, added and deleted by their key
     ├── reports.py         the Region section: tables, capacity, indexes, limits
     ├── actions.py         tables, global indexes and TTL, previewed as requests
+    ├── search.py          names searched, every item of a read exported
     ├── catalog.py, relation.py, content.py
     └── adapter.py         the facade, registered as `dynamodb`
 ```
@@ -182,7 +183,7 @@ Known deviation:
 
 Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
 
-## D517. Reports of the region's tables
+## D517. Reports, search and export
 
 A *Region* section holds four reports, each read whole from calls that bill
 nothing and narrowed here (`listed`): *Tables* — key, status, capacity mode,
@@ -192,5 +193,11 @@ index, its mode and provisioned read and write units; *Indexes* — each
 secondary index, its key, projection, status, items and size; *Limits* —
 `DescribeLimits`. A report describes 200 tables at most, each a
 `DescribeTable`, kept thirty seconds as the catalog's are.
+
+Search finds tables by name from `ListTables`, which bills nothing, and
+reports by their title; attributes are not searched, since each table's
+would be a sample that bills (D517). An export walks a read to its end, Query
+or Scan as the page would, with no depth ceiling: it bills like the page. A
+column of an export is any attribute; an item without it gives an empty cell.
 
 Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)

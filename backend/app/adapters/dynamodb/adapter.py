@@ -5,7 +5,7 @@ A facade over the session and the capabilities built on it (D2b); what the
 type cannot do it does not claim.
 """
 
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Mapping
 from typing import Any
 
 from app.adapters.actions import Action, ActionType
@@ -21,15 +21,26 @@ from app.adapters.dynamodb.options import DynamodbOptions
 from app.adapters.dynamodb.query import DynamodbExecution, DynamodbQuery
 from app.adapters.dynamodb.relation import DynamodbRelation
 from app.adapters.dynamodb.reports import in_section, report_for, report_page
+from app.adapters.dynamodb.search import DynamodbExport, DynamodbSearch
 from app.adapters.dynamodb.session import DynamodbSession, draft_endpoint
 from app.adapters.dynamodb.tables import DynamodbTables
 from app.adapters.dynamodb.update import DynamodbUpdate
+from app.adapters.export import ExportBatch, ExportRequest
 from app.adapters.features import SourceFeatures
 from app.adapters.fetch import FetchRequest, FetchResult
 from app.adapters.protocol import AdapterError, ConnectionCheckResult, NodeNotFound
 from app.adapters.query import PreparedScript, QueryProfile, QueryRequest
 from app.adapters.registry import AdapterContext, CatalogFace, register
 from app.adapters.relation import RelationModel, RelationModelsRequest
+from app.adapters.search import (
+    LastSearch,
+    NameBatch,
+    NodeSearchRequest,
+    NodeSearchResult,
+    SearchBounds,
+    SearchedField,
+    SourceCost,
+)
 from app.adapters.summary import NodeSummary
 from app.adapters.update import (
     DeleteRowsRequest,
@@ -58,6 +69,8 @@ class DynamodbAdapter:
         self._query = DynamodbQuery(self._session)
         self._update = DynamodbUpdate(self._session, self._relation)
         self._actions = DynamodbActions(self._session, self._tables)
+        self._search = DynamodbSearch(self._tables)
+        self._export = DynamodbExport(self._session, self._tables, self._fetch)
 
     @classmethod
     def cache_ttl(cls, area: CacheArea) -> float:
@@ -152,6 +165,21 @@ class DynamodbAdapter:
 
     async def all_actions(self) -> list[Action[Any]]:
         return await self._actions.all_actions()
+
+    def export_rows(self, request: ExportRequest) -> AsyncIterator[ExportBatch]:
+        """Every item of a read, walked to its end (D517)."""
+        return self._export.export_rows(request)
+
+    def enumerate_names(self, limit: int, bounds: SearchBounds) -> AsyncIterator[NameBatch]:
+        return self._search.enumerate_names(limit, bounds)
+
+    async def search_nodes(self, request: NodeSearchRequest, bounds: SearchBounds | None = None) -> NodeSearchResult:
+        return await self._search.search_nodes(request, bounds)
+
+    @classmethod
+    def search_cost(cls, field: SearchedField, last: LastSearch | None) -> SourceCost:
+        """Names are one listing; attributes are not searched (D517)."""
+        return "cheap" if field == "names" else "costly"
 
     async def aclose(self) -> None:
         return None

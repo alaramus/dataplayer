@@ -90,4 +90,5 @@ MESSAGES: dict[str, str] = {
     '{count} items, {size} bytes': '{count} 个项目，{size} 字节',
     '{table} already has an index named "{name}"': '{table} 已有名为“{name}”的索引',
     '{table} has no global index named "{name}"': '{table} 没有名为“{name}”的全局索引',
+    'A search starts at the top or among the reports': '搜索从顶层或报告中开始',
 }

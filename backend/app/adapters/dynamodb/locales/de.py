@@ -90,4 +90,5 @@ MESSAGES: dict[str, str] = {
     '{count} items, {size} bytes': '{count} Elemente, {size} Bytes',
     '{table} already has an index named "{name}"': '{table} hat bereits einen Index namens „{name}“',
     '{table} has no global index named "{name}"': '{table} hat keinen globalen Index namens „{name}“',
+    'A search starts at the top or among the reports': 'Eine Suche beginnt oben oder bei den Berichten',
 }

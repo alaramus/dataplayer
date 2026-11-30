@@ -90,4 +90,5 @@ MESSAGES: dict[str, str] = {
     '{count} items, {size} bytes': '{count} आइटम, {size} बाइट',
     '{table} already has an index named "{name}"': '{table} में पहले से "{name}" नाम का इंडेक्स है',
     '{table} has no global index named "{name}"': '{table} में "{name}" नाम का कोई ग्लोबल इंडेक्स नहीं है',
+    'A search starts at the top or among the reports': 'खोज शीर्ष से या रिपोर्टों में शुरू होती है',
 }
