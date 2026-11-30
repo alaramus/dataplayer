@@ -8,6 +8,7 @@ import { useCatalogLoader } from "@/features/catalog/api"
 import type { CrossPasteIntent } from "@/features/catalog/pasteOffers"
 import {
   choiceOf,
+  copyPlaces,
   copyScript,
   leftBehind,
   originNote,
@@ -75,7 +76,7 @@ const places = useQuery({
   queryFn: async () => {
     const { nodes } = await loadChildren(props.intent.destinationConnectorId, null)
     databases.value = callsDatabases(nodes)
-    return placesIn(nodes, "").filter((place) => place.kind === "schema")
+    return copyPlaces(placesIn(nodes, ""), t("catalog.copy_tables.top_level"))
   },
 })
 const place = ref<string | null>(null)

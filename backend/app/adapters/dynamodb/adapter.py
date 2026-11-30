@@ -6,6 +6,7 @@ type cannot do it does not claim.
 """
 
 from collections.abc import AsyncIterator, Mapping
+from contextlib import AbstractAsyncContextManager
 from typing import Any
 
 from app.adapters.actions import Action, ActionType
@@ -36,6 +37,7 @@ from app.adapters.dynamodb.reports import in_section, report_for, report_page
 from app.adapters.dynamodb.samples import DynamodbSamples
 from app.adapters.dynamodb.search import DynamodbExport, DynamodbSearch
 from app.adapters.dynamodb.session import DynamodbSession, draft_endpoint
+from app.adapters.dynamodb.table_copy import DIALECT, DynamodbTableCopy
 from app.adapters.dynamodb.tables import DynamodbTables
 from app.adapters.dynamodb.update import DynamodbUpdate
 from app.adapters.export import ExportBatch, ExportRequest
@@ -62,6 +64,14 @@ from app.adapters.search import (
     SourceCost,
 )
 from app.adapters.summary import NodeSummary
+from app.adapters.table_copy import (
+    Arrived,
+    CopiedTable,
+    RowsOf,
+    TableCopyPlan,
+    TableCopyRequest,
+    TableRows,
+)
 from app.adapters.terminal import ConsoleProgram
 from app.adapters.update import (
     DeleteRowsRequest,
@@ -95,6 +105,29 @@ class DynamodbAdapter:
         self._metrics = DynamodbMetrics(self._session, self._tables)
         self._samples = DynamodbSamples(self._session, self._tables)
         self._export = DynamodbExport(self._session, self._tables, self._fetch)
+        self._table_copy = DynamodbTableCopy(self._session, self._tables)
+
+    # Tables copied with their key, indexes and capacity (D182, D522).
+    table_copy_dialect = DIALECT
+
+    @property
+    def table_copy_database(self) -> str:
+        return self._table_copy.table_copy_database
+
+    async def describe_for_copy(self, node_ids: list[str]) -> list[CopiedTable]:
+        return await self._table_copy.describe_for_copy(node_ids)
+
+    async def free_table_names(self, place_node_id: str, wanted: list[str]) -> list[str]:
+        return await self._table_copy.free_table_names(place_node_id, wanted)
+
+    async def plan_table_copy(self, request: TableCopyRequest) -> TableCopyPlan:
+        return await self._table_copy.plan_table_copy(request)
+
+    def reading_tables(self) -> AbstractAsyncContextManager[TableRows]:
+        return self._table_copy.reading_tables()
+
+    async def carry_table_copy(self, request: TableCopyRequest, rows_of: RowsOf, arrived: Arrived) -> None:
+        await self._table_copy.carry_table_copy(request, rows_of, arrived)
 
     @classmethod
     def cache_ttl(cls, area: CacheArea) -> float:

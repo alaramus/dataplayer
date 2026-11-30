@@ -166,6 +166,7 @@ export const catalog: Messages["catalog"] = {
     first_matches: "Erste {n} Treffer für „{query}“ | Erste {n} Treffer für „{query}“",
   },
   copy_tables: {
+    top_level: "Die Verbindung selbst",
     title: "Tabellen kopieren",
     from: "Aus {source}",
     schemas_failed: "Die hiesigen Schemas konnten nicht gelesen werden",

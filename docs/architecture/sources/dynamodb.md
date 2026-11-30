@@ -5,7 +5,7 @@ DynamoDB Local at its own address. A table states its key and nothing else, so
 its columns are found from its items. Tried on DynamoDB Local 3.1.0 and on
 moto; no real account has been used yet.
 
-Decisions here: D511, D512, D513, D514, D515, D516, D517, D518, D519, D520, D521.
+Decisions here: D511, D512, D513, D514, D515, D516, D517, D518, D519, D520, D521, D522.
 
 ```
 backend/app/adapters/
@@ -20,6 +20,7 @@ backend/app/adapters/
     ├── fetch.py           Query or Scan, pages by LastEvaluatedKey, the cost
     ├── query.py           the PartiQL console, a table opened as a query
     ├── console.py         the AWS CLI as the terminal
+    ├── table_copy.py      both ends of a copy of tables
     ├── rows.py            an item's handle: its key and a digest
     ├── update.py          items changed, added and deleted by their key
     ├── documents.py       items whole, in DynamoDB's own JSON
@@ -232,9 +233,8 @@ Known deviations:
 
 - **The service keeps nothing.** The image's user cannot write a mounted
   volume, so the tables live in memory and a restart empties them.
-- **No backup and no copy.** DynamoDB's backups and exports to S3 are AWS's
-  own and need a real account; copying tables between connections is not
-  offered.
+- **No backup.** DynamoDB's backups and exports to S3 are AWS's own and need
+  a real account. Copying tables between connections came later (D522).
 
 Spec: [Amazon DynamoDB as a source](../../decisions/2026-11-30-dynamodb-design.md)
 
@@ -306,3 +306,31 @@ Known deviations:
   was run against DynamoDB Local 3.1.0.
 
 Spec: [The AWS CLI as a DynamoDB terminal](../../decisions/2026-11-30-dynamodb-terminal-design.md)
+
+## D522. Tables copied into another DynamoDB
+
+DynamoDB is both ends of a copy of tables (D182). A table is described by its
+`DescribeTable` answer cut to what `CreateTable` takes: the key and its
+attribute definitions, the global and local indexes with their projections,
+the capacity mode with its read and write units (each global index's too) and
+the table class. The plan shows that request as JSON; it is all that is made.
+Time to live, the stream and deletion protection are listed as left behind.
+
+The place is the region itself, the catalog's top level (`""`): a destination
+with no groupings is offered its top level by the copy window. A name taken
+there is a conflict, and the free one offered is `…_copy`. The destination
+makes every table, waits until it and its global indexes are `ACTIVE` (ten
+minutes at most), then writes the items, each a line of DynamoDB's own JSON
+read by Scan, 25 a `BatchWriteItem`, unprocessed items sent again with a
+growing pause eight times. Any failure, refusal or cancel deletes every table
+the copy made, waiting while one is still being made.
+
+Known deviations:
+
+- **No snapshot.** The Scan reads items as they are when it reaches them.
+- **Billed at both ends.** The plan warns that every item is read by Scan
+  and written once, and that provisioned capacity may throttle the writes.
+- **Not tried against AWS.** Checked on DynamoDB Local 3.1.0, where a table
+  is active at once; AWS's minutes of `CREATING` are read from its documents.
+
+Spec: [DynamoDB tables copied between connections](../../decisions/2026-11-30-dynamodb-table-copy-design.md)

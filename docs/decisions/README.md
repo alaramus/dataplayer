@@ -18,6 +18,7 @@ nothing in this repository depends on either.
 
 | Date | Spec | What it settled |
 | --- | --- | --- |
+| 2026-11-30 | [DynamoDB tables copied between connections](2026-11-30-dynamodb-table-copy-design.md) | D522: DynamoDB copies tables into another DynamoDB with their key, global and local indexes and capacity, items by Scan and BatchWriteItem, made tables deleted on failure; the copy window offers a top level where there are no schemas |
 | 2026-11-30 | [The AWS CLI as a DynamoDB terminal](2026-11-30-dynamodb-terminal-design.md) | D521: a DynamoDB terminal is bash with the AWS CLI in Amazon's image, DynamoDB Local's address as the endpoint or an account's keys for an hour; the keys out of the environment, the server's log and any history |
 | 2026-11-30 | [A DynamoDB table opened as a query](2026-11-30-dynamodb-open-as-query-design.md) | D520: *Open as a query* writes `SELECT *` of the table under a comment saying that without a WHERE on the partition key it is a Scan of the whole table |
 | 2026-11-30 | [DynamoDB items as documents](2026-11-30-dynamodb-documents-design.md) | D519: a DynamoDB table opens as documents in DynamoDB's own JSON, every value's type drawn in the tree, edited whole and written attribute by attribute under D514's condition; the documents contract gains a notation, a title and a notice |

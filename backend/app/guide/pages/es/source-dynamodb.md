@@ -23,6 +23,7 @@ se explica en la página [Conexiones](connections.md).
 
 - Elementos: editar atributos, pegar bloques, añadir y eliminar elementos
 - Tablas: crear una con su clave y modo de capacidad, eliminarla
+- Tablas con sus elementos, copiadas a otra conexión DynamoDB
 - Índices globales: crearlos y eliminarlos
 - TTL: activarlo para un atributo o desactivarlo
 - Todo lo que PartiQL puede cambiar, en la consola
@@ -134,8 +135,24 @@ servidor debe poder iniciar contenedores.
 - La dirección se alcanza desde el contenedor: `localhost` es el propio
   contenedor.
 
+## Copiar tablas
+
+Marque tablas, **Copiar**, y **Pegar** en otra conexión DynamoDB: la región de
+una cuenta de AWS o un DynamoDB Local. La ventana muestra la petición
+`CreateTable` con la que se crea cada copia.
+
+- Una copia tiene la clave de la tabla, sus índices globales y locales con sus
+  proyecciones, su modo de capacidad con sus unidades de lectura y escritura, y
+  su clase de tabla. El tiempo de vida, el flujo y la protección contra
+  eliminación no se copian: la ventana dice qué queda atrás.
+- Una copia recibe un nombre libre, `orders_copy` si `orders` está ocupado;
+  escriba otro en la ventana.
+- Los elementos se leen con Scan y se escriben de 25 en 25. Ambos se facturan,
+  y una tabla con capacidad aprovisionada puede frenar las escrituras.
+- Si algo falla o se cancela la copia, las tablas que creó se eliminan.
+
 ## Lo que DynamoDB todavía no tiene aquí
 
-- Copiar tablas, copias de seguridad y exportaciones a S3, transacciones PartiQL.
+- Copias de seguridad y exportaciones a S3, transacciones PartiQL.
 - Cambiar capacidad, flujos o protección contra eliminación: se hace en AWS.
 - Nada de esto se ha probado todavía con una cuenta real de AWS.

@@ -168,6 +168,7 @@ export const catalog: Messages["catalog"] = {
       "لا تطابقات أولى مع «{query}» | أول تطابق مع «{query}» | أول تطابقين مع «{query}» | أول {n} تطابقات مع «{query}» | أول {n} تطابقًا مع «{query}» | أول {n} تطابق مع «{query}»",
   },
   copy_tables: {
+    top_level: "الاتصال نفسه",
     title: "نسخ الجداول",
     from: "من {source}",
     schemas_failed: "تعذّرت قراءة المخططات هنا",

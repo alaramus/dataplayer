@@ -23,6 +23,7 @@ allgemein funktionieren, steht auf der Seite [Verbindungen](connections.md).
 
 - Elemente: Attribute bearbeiten, Blöcke einfügen, hinzufügen und löschen
 - Tabellen: mit Schlüssel und Kapazitätsmodus anlegen, löschen
+- Tabellen samt Elementen in eine andere DynamoDB-Verbindung kopieren
 - Globale Indizes: anlegen und löschen
 - TTL: für ein Attribut einschalten oder ausschalten
 - Alles, was PartiQL ändern kann, in der Konsole
@@ -139,8 +140,26 @@ Rechner funktioniert. Der Server muss Container starten können.
 - Der Endpunkt wird aus dem Container erreicht: `localhost` ist der Container
   selbst.
 
+## Tabellen kopieren
+
+Markieren Sie Tabellen, **Kopieren**, und **Einfügen** in eine andere
+DynamoDB-Verbindung: die Region eines AWS-Kontos oder ein DynamoDB Local. Das
+Fenster zeigt die `CreateTable`-Anfrage, mit der jede Kopie angelegt wird.
+
+- Eine Kopie hat den Schlüssel der Tabelle, ihre globalen und lokalen Indizes
+  mit ihren Projektionen, ihren Kapazitätsmodus mit Lese- und
+  Schreibeinheiten und ihre Tabellenklasse. Time to Live, Stream und
+  Löschschutz werden nicht kopiert: Das Fenster nennt, was zurückbleibt.
+- Eine Kopie bekommt einen freien Namen, `orders_copy`, wenn `orders` vergeben
+  ist; im Fenster lässt sich ein anderer eingeben.
+- Die Elemente werden per Scan gelesen und zu 25 geschrieben. Beides wird
+  berechnet, und eine Tabelle mit bereitgestellter Kapazität kann das
+  Schreiben bremsen.
+- Schlägt etwas fehl oder wird die Kopie abgebrochen, werden die angelegten
+  Tabellen wieder gelöscht.
+
 ## Was DynamoDB hier noch nicht hat
 
-- Tabellen kopieren, Sicherungen und Exporte nach S3, PartiQL-Transaktionen.
+- Sicherungen und Exporte nach S3, PartiQL-Transaktionen.
 - Kapazität, Streams oder Löschschutz ändern: Das geschieht in AWS.
 - Nichts hier wurde bisher mit einem echten AWS-Konto ausprobiert.

@@ -165,6 +165,7 @@ export const catalog: Messages["catalog"] = {
     first_matches: "“{query}” के लिए पहले {n} मिलान | “{query}” के लिए पहले {n} मिलान",
   },
   copy_tables: {
+    top_level: "कनेक्शन स्वयं",
     title: "टेबल की प्रतिलिपि बनाएँ",
     from: "{source} से",
     schemas_failed: "यहाँ स्कीमा पढ़े नहीं जा सके",

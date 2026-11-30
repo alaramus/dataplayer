@@ -292,7 +292,7 @@ placeholder, pages walked by LastEvaluatedKey and each page's read capacity
 said (D513). Items changed, added and deleted by their key, only while they
 are the item read (D514); tables, global indexes and TTL by actions
 previewed as their requests (D515); a PartiQL console (D516) a table opens
-in (D520), the AWS CLI as a terminal (D521); four reports in
+in (D520), the AWS CLI as a terminal (D521), tables copied (D522); four reports in
 a Region section, names searched, every item of a read exported (D517); each
 table measured, and DynamoDB Local started here with a lab (D518).
 
@@ -452,7 +452,7 @@ backend/app/adapters/
 │                       expressions.py (placeholders only), fetch.py (Query
 │                       or Scan, the cost), rows.py + update.py (an item by
 │                       its key and digest), query.py (PartiQL), console.py
-│                       (the AWS CLI), actions.py,
+│                       (the AWS CLI), table_copy.py, actions.py,
 │                       reports.py (Region), search.py (+ export),
 │                       metrics.py, samples.py (the lab), catalog.py,
 │                       relation.py, content.py, adapter.py

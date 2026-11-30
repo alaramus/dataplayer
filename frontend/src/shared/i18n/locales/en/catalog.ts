@@ -163,6 +163,7 @@ export const catalog = {
     first_matches: "First {n} match for “{query}” | First {n} matches for “{query}”",
   },
   copy_tables: {
+    top_level: "The connection itself",
     title: "Copy tables",
     from: "From {source}",
     schemas_failed: "Could not read the schemas here",

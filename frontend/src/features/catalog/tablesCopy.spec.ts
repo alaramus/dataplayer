@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest"
 
 import type { TablesPreview } from "@/client"
 
-import { choiceOf, copyScript, leftBehind, originNote, runChoice, startingPlace } from "./tablesCopy"
+import {
+  choiceOf,
+  copyPlaces,
+  copyScript,
+  leftBehind,
+  originNote,
+  runChoice,
+  startingPlace,
+} from "./tablesCopy"
 
 const PREVIEW: TablesPreview = {
   tables: [
@@ -67,5 +75,14 @@ describe("a copy of tables", () => {
 
   it("names what each table leaves behind", () => {
     expect(leftBehind(PREVIEW)).toEqual(["sales.orders: 2 triggers"])
+  })
+})
+
+describe("copyPlaces", () => {
+  it("offers the schemas, and the top level only where there are none", () => {
+    const schema = { label: "public", value: "public", kind: "schema" as const }
+    const folder = { label: "", value: "", kind: "folder" as const }
+    expect(copyPlaces([schema], "Top")).toEqual([schema])
+    expect(copyPlaces([folder], "Top")).toEqual([{ label: "Top", value: "", kind: "schema" }])
   })
 })

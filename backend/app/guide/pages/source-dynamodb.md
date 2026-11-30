@@ -23,6 +23,7 @@ by their key. How connections work in general is on the
 
 - Items: edit attributes, paste blocks, add and delete items
 - Tables: make one with its key and capacity mode, drop one
+- Tables copied with their items into another DynamoDB connection
 - Global indexes: make and drop them
 - TTL: turn it on for an attribute, or off
 - Anything PartiQL can change, in the console
@@ -128,8 +129,25 @@ machine. The server must be able to start containers.
 - The endpoint is reached from the container: an address on `localhost` is the
   container itself.
 
+## Copying tables
+
+Tick tables, **Copy**, and **Paste** into another DynamoDB connection: an AWS
+account's region or a DynamoDB Local. The window shows the `CreateTable`
+request each copy is made by.
+
+- A copy has the table's key, its global and local indexes with their
+  projections, its capacity mode with its read and write units, and its table
+  class. Time to live, the stream and deletion protection are not copied: the
+  window lists what each table leaves behind.
+- A copy is made under a free name, `orders_copy` when `orders` is taken; type
+  another in the window.
+- The items are read by Scan and written 25 at a time. Both are billed, and a
+  table with provisioned capacity may slow the writes down.
+- If anything fails or the copy is cancelled, the tables it made are deleted
+  again.
+
 ## What DynamoDB does not have here yet
 
-- Copying tables, backups and exports to S3, and PartiQL transactions.
+- Backups and exports to S3, and PartiQL transactions.
 - Changing capacity, streams or deletion protection: do that in AWS.
 - Nothing here has been tried against a real AWS account yet.

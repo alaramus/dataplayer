@@ -7,6 +7,7 @@
  */
 
 import type { CopiedRow, TablesChoice, TablesPreview } from "@/client"
+import type { Place } from "@/features/grid/relationPlaces"
 import { t } from "@/shared/i18n"
 
 export type RowsChoice = "rows" | "structure"
@@ -55,6 +56,17 @@ export function startingPlace(
 ): string | null {
   if (standing !== null && places.some((place) => place.value === standing)) return standing
   return (places.find((place) => place.label === "public") ?? places[0])?.value ?? null
+}
+
+/**
+ * Where tables can be copied into: the destination's schemas, else its top
+ * level, which a source keeping its tables there with nothing above them
+ * names by the empty id (DynamoDB, D522). Its plan refuses what it cannot take.
+ */
+export function copyPlaces(places: Place[], topLabel: string): Place[] {
+  const schemas = places.filter((place) => place.kind === "schema")
+  if (schemas.length > 0) return schemas
+  return [{ label: topLabel, value: "", kind: "schema" }]
 }
 
 /** Why a table is in the copy when nobody ticked it. */

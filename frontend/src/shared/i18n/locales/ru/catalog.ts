@@ -166,6 +166,7 @@ export const catalog: Messages["catalog"] = {
     first_matches: "Первые совпадения по «{query}»: {n}",
   },
   copy_tables: {
+    top_level: "Само подключение",
     title: "Копирование таблиц",
     from: "Из {source}",
     schemas_failed: "Не удалось прочитать здешние схемы",

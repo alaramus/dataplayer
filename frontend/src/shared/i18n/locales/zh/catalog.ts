@@ -165,6 +165,7 @@ export const catalog: Messages["catalog"] = {
     first_matches: "“{query}”的前 {n} 个匹配项",
   },
   copy_tables: {
+    top_level: "连接本身",
     title: "复制表",
     from: "来自 {source}",
     schemas_failed: "无法读取此处的模式",

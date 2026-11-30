@@ -153,7 +153,8 @@ class CopiedTable(BaseModel):
 
     @property
     def label(self) -> str:
-        return f"{self.schema_name}.{self.name}"
+        # A source with nothing between it and its tables names no schema (D522).
+        return f"{self.schema_name}.{self.name}" if self.schema_name else self.name
 
 
 # What becomes of one link: it points at the copy of its target, at the
@@ -210,7 +211,7 @@ class CopyLoad(BaseModel):
 
     @property
     def target_label(self) -> str:
-        return f"{self.schema_name}.{self.name}"
+        return f"{self.schema_name}.{self.name}" if self.schema_name else self.name
 
 
 class CopyProblem(BaseModel):
