@@ -53,10 +53,14 @@ def test_the_shipped_list_is_valid_and_covers_every_provider() -> None:
     }
     assert catalog().find("anthropic:claude-sonnet-5-5") is not None
     assert catalog().find("anthropic:claude-opus-5-5") is not None
-    assert catalog().find("openai:gpt-6-astra") is not None
-    assert catalog().find("openai:gpt-6-sol") is not None
+    assert catalog().find("anthropic:claude-fable-5-2") is not None
+    assert catalog().find("openai:gpt-6.2-astra") is not None
+    assert catalog().find("openai:gpt-6.2-sol") is not None
+    assert catalog().find("openai:gpt-6.1-terra") is not None
     assert catalog().find("openai:gpt-6-luna") is not None
+    assert catalog().find("gemini:gemini-4-carbon") is not None
     assert catalog().find("gemini:gemini-3.8-flash") is not None
+    assert catalog().find("gemini:gemini-3.1-pro-preview") is None
     flash = catalog().find("deepseek:deepseek-flash")
     assert flash is not None
     assert flash.image_input

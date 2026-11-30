@@ -13,7 +13,7 @@ async def test_jev_can_choose_any_compatible_model_in_the_provider(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     models = catalog()
-    fallback = next(model for model in models.models if model.key == "openai:gpt-6-sol")
+    fallback = next(model for model in models.models if model.key == "openai:gpt-6.2-sol")
     target = next(model for model in models.models if model.key == "openai:gpt-6-luna")
 
     class FakeClassifier:
@@ -42,7 +42,7 @@ async def test_jev_can_choose_across_providers_with_keys(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     models = catalog()
-    fallback = next(model for model in models.models if model.key == "openai:gpt-6-sol")
+    fallback = next(model for model in models.models if model.key == "openai:gpt-6.2-sol")
     target = next(
         model for model in models.models
         if model.provider == "anthropic" and model.image_input
@@ -74,7 +74,7 @@ async def test_jev_failure_keeps_the_previously_selected_model(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     models = catalog()
-    fallback = next(model for model in models.models if model.key == "openai:gpt-6-sol")
+    fallback = next(model for model in models.models if model.key == "openai:gpt-6.2-sol")
 
     class FailingClassifier:
         def __init__(self, *, api_key: str) -> None:
@@ -111,7 +111,7 @@ async def test_a_fallback_without_a_key_gives_way_to_a_keyed_provider(
 ) -> None:
     models = catalog()
     # The fallback's provider has no key; only Anthropic does.
-    fallback = next(model for model in models.models if model.key == "openai:gpt-6-sol")
+    fallback = next(model for model in models.models if model.key == "openai:gpt-6.2-sol")
     first_keyed = next(
         model for model in models.models if model.provider == "anthropic"
     )

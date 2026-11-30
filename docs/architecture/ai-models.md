@@ -51,7 +51,11 @@ The September 2026 catalog update adds GPT-6 Astra, Sol and Luna, Claude
 Opus 5.5, and Gemini 3.7 and 3.8 Flash. It replaces the retired DeepSeek V4
 Flash API ID with `deepseek-flash` (V4.1 Flash) and migrates saved settings
 and conversation choices to that ID. Historical run records retain the ID
-they actually used. The catalog keeps older active models so an existing
+they actually used. The November 2026 update replaces Claude Fable 5.1 with
+5.2, GPT-6 Astra and Sol with GPT-6.2 Astra and Sol, and Gemini 3.1 Pro
+Preview with Gemini 4 Carbon, moving saved choices the same way; it adds
+GPT-6.1 Terra and Gemini 4 Hydrogen. Gemini 4 Neon is left out: Vertex AI
+(D502) does not serve it. The catalog keeps older active models so an existing
 selection remains usable. Model IDs, limits and image support were checked
 against the [OpenAI model catalog](https://developers.openai.com/api/docs/models),
 [Claude models](https://platform.claude.com/docs/en/models/overview),
