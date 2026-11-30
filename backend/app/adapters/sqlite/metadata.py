@@ -69,6 +69,7 @@ class SqliteMetadata:
                 relations=relations,
                 columns=columns,
                 complete=len(rows) <= MAX_RELATIONS,
+                truncated=len(rows) > MAX_RELATIONS,
             )
 
         return await self._session.inspection(read)

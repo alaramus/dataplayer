@@ -476,8 +476,11 @@ class QueryMetadata(BaseModel):
     """What the source knows, and whether that is all of it.
 
     `complete` is the difference between "there is no such table" and "this
-    editor has not been told about it": with limited metadata the console
-    shows a status rather than red underlines under real relations (D65).
+    editor has not been told about it": with limited metadata the editor
+    leaves real relations without red underlines (D65). `truncated` is the one
+    reason the console names: the list of relations stopped at a ceiling. A
+    source that is never complete for another reason, MongoDB with fields read
+    from documents, leaves it false and the console says nothing.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -486,6 +489,7 @@ class QueryMetadata(BaseModel):
     relations: list[RelationSummary] = Field(default_factory=list)
     columns: dict[str, list[ColumnSummary]] = Field(default_factory=dict)
     complete: bool = True
+    truncated: bool = False
 
 
 class GenerateQueryRequest(BaseModel):

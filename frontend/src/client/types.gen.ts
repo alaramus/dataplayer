@@ -13104,8 +13104,11 @@ export type QueryDocumentsPublic = {
  * What the source knows, and whether that is all of it.
  *
  * `complete` is the difference between "there is no such table" and "this
- * editor has not been told about it": with limited metadata the console
- * shows a status rather than red underlines under real relations (D65).
+ * editor has not been told about it": with limited metadata the editor
+ * leaves real relations without red underlines (D65). `truncated` is the one
+ * reason the console names: the list of relations stopped at a ceiling. A
+ * source that is never complete for another reason, MongoDB with fields read
+ * from documents, leaves it false and the console says nothing.
  */
 export type QueryMetadata = {
   /**
@@ -13126,6 +13129,10 @@ export type QueryMetadata = {
    * Complete
    */
   complete?: boolean
+  /**
+   * Truncated
+   */
+  truncated?: boolean
 }
 
 /**

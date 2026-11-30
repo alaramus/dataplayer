@@ -230,6 +230,7 @@ export function metadataStatus(
   waiting = true
 ): string {
   if (metadata === undefined) return waiting ? t("queries.marks.reading") : ""
-  if (!metadata.complete) return t("queries.marks.partial")
+  // Not `complete`: MongoDB is never complete yet has no more collections (D65).
+  if (metadata.truncated) return t("queries.marks.partial")
   return ""
 }

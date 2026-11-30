@@ -526,6 +526,7 @@ async def test_the_relations_offered_are_the_files_sql_can_read(
     }
     assert metadata.schemas == []
     assert metadata.complete is True
+    assert metadata.truncated is False
 
 
 async def test_the_columns_of_a_named_relation_are_the_engine_s(

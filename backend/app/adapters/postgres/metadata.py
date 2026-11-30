@@ -25,7 +25,7 @@ from app.adapters.query import (
 from app.core.translation import say
 
 # How much one answer may carry. A schema with more relations than this is
-# answered with what fits and `complete=False`, which the editor shows as a
+# answered with what fits and `truncated=True`, which the editor shows as a
 # status rather than as a claim about what exists.
 MAX_SCHEMAS = 200
 MAX_RELATIONS = 2000
@@ -66,6 +66,7 @@ class PostgresMetadata:
             relations=relations,
             columns=columns,
             complete=complete,
+            truncated=not complete,
         )
 
     async def _effective_search_path(self) -> list[str]:

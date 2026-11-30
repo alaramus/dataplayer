@@ -377,7 +377,9 @@ missing-object errors control freshness. Completion covers dialect vocabulary,
 functions, schemas, relations, columns, aliases, CTEs and parameters; minimal
 qualification is used unless ambiguity requires more. Syntax errors are local
 errors, unresolved objects are warnings only with complete metadata, limited
-metadata produces a status rather than false red underlines, and a change the
+metadata produces no false red underlines — the bar says so only when the list
+of relations stopped at its ceiling (`truncated`), not for MongoDB, whose
+metadata is never complete because fields come from documents — and a change the
 connection would run as a change is not marked as unrunnable. The bar of the
 console announces a read only before the connection's first answer: naming
 another relation starts a request of its own, and the answer already in hand is

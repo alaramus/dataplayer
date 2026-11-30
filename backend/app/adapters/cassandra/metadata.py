@@ -57,6 +57,7 @@ class CassandraMetadata:
             relations=relations,
             columns=await self._columns(request.relations, places),
             complete=complete,
+            truncated=not complete,
         )
 
     async def _columns(

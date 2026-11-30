@@ -415,6 +415,8 @@ async def test_completion_lists_databases_and_collections() -> None:
     assert DATABASE in metadata.schemas
     assert {"people", "numbers"} <= {relation.name for relation in metadata.relations}
     assert metadata.complete is False
+    # Every collection is listed, so the console has nothing to say (D65).
+    assert metadata.truncated is False
 
 
 @pytest.mark.usefixtures("server")

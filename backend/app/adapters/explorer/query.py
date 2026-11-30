@@ -706,7 +706,11 @@ class ExplorerQuery:
             if found is not None:
                 columns[name] = found
         return QueryMetadata(
-            schemas=[], relations=relations, columns=columns, complete=complete
+            schemas=[],
+            relations=relations,
+            columns=columns,
+            complete=complete,
+            truncated=not complete,
         )
 
     def _listed(self) -> tuple[list[RelationSummary], bool]:

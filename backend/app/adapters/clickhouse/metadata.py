@@ -97,6 +97,7 @@ class ClickhouseMetadata:
             relations=relations,
             columns=await self._columns(request.relations, known),
             complete=complete,
+            truncated=not complete,
         )
 
     async def _columns(

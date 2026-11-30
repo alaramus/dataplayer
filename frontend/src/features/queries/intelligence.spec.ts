@@ -179,7 +179,14 @@ describe("what the console says about how much it knows", () => {
   })
 
   it("says so when the source held more than it offered", () => {
-    expect(metadataStatus({ ...METADATA, complete: false })).toContain("more relations")
+    expect(
+      metadataStatus({ ...METADATA, complete: false, truncated: true })
+    ).toContain("more relations")
+  })
+
+  it("says nothing when it is incomplete without leaving relations out", () => {
+    // MongoDB: fields are read from documents, every collection is listed.
+    expect(metadataStatus({ ...METADATA, complete: false })).toBe("")
   })
 
   it("says nothing when it knows everything it needs to", () => {
