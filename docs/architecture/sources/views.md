@@ -6,7 +6,10 @@ and wants to say what those facts mean. How a node opens at all is
 [content.md](content.md) (D47); the JSON tree beside a view is D295 there.
 Docker's views and pages are D422–D423 in [docker.md](docker.md).
 
-Decisions here: D419, D420, D421, D424, D444, D445.
+A page of documents drawn as cards built by rules rather than by its source is
+D525; an address outside the application and a picture as values are D526.
+
+Decisions here: D419, D420, D421, D424, D444, D445, D525, D526.
 
 ## D419. A node may open as a view of its document
 
@@ -180,3 +183,47 @@ RabbitMQ uses `receipt_long` for messages and `hub` for bindings; Kafka uses
 `receipt_long` for messages.
 
 Spec: [Icons for view representations](../../decisions/2026-11-22-view-representation-icons-design.md)
+
+## D525. A page of documents may be drawn as cards
+
+A source whose rows are documents (D295) gets cards without a line of its own.
+`DocumentsRequest.cards` asks for them; each `DocumentItem` then carries a
+`view` built by `app/adapters/document_cards.py` from the item's tree and the
+page's `notation`, after the source has answered. Tree and text still arrive:
+editing, Copy and Clone read them.
+
+- **Notation first.** Extended JSON and DynamoDB JSON are read into plain
+  kinds: identifier, moment, number, text, list, bytes, vector. A `$numberLong`
+  or `$numberDecimal` that a double cannot hold exactly stays text (D23). A
+  BSON vector (binary subtype 9) is said by its element type and dimensions,
+  never drawn.
+- **Planned per page, not per document.** The title, summary, picture and
+  state fields are each chosen once from known names, by what at least half
+  the page holds; the fields are ordered by first appearance across the page,
+  so cards of one collection look alike.
+- **Drawn with the existing blocks.** Header; the first eight plain fields,
+  the rest in a collapsed *More fields*; an object as a section, deeper levels
+  as labels with a path; a list of alike objects as a table of at most twelve
+  columns; long text, vectors and bytes in collapsed sections; a field named
+  like a secret as a sensitive pair (D421); anything else as code.
+- **Labels are the document's words** and are not translated; the module's
+  own words go through `say()`.
+- **A way of reading.** The documents panel switches between *Tree* and
+  *Cards*, kept per collection; each card keeps the document's Copy, Edit,
+  Clone and Delete, and Edit opens the same editor.
+
+Known deviations: none yet; this is planned, not built.
+
+Spec: [Documents as cards](../../decisions/2026-11-30-document-cards-design.md)
+
+## D526. An outside address and a picture as values
+
+`url` is an `http` or `https` address drawn as its host and opened in a new
+tab without opener or referrer; any other scheme is text. `link` remains a
+node of the same connection (D419). `image` is an address naming a picture,
+drawn as a frame naming its host and loaded only when the reader asks, since
+loading it tells that host the document was opened; then an `<img>` without a
+referrer, opening full size in a new tab. The server fetches and keeps
+nothing.
+
+Spec: [Documents as cards](../../decisions/2026-11-30-document-cards-design.md)
