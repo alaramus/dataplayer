@@ -257,18 +257,23 @@ async def test_the_emulator_is_checked_and_browsed(spanner_stand: Stand) -> None
     assert spanner_stand.instance in [node.name for node in await adapter.list_children(None)]
     databases = [node.name for node in await adapter.list_children(spanner_stand.instance)]
     assert {spanner_stand.google, spanner_stand.postgres} <= set(databases)
+    # A database is a folder of schemas, its own one first; a table sits in its schema.
     google_children = await adapter.list_children(database_id(spanner_stand.instance, spanner_stand.google))
-    assert [(node.kind, node.name) for node in google_children] == [
-        ("schema", "shop"),
+    assert [(node.kind, node.id, node.name) for node in google_children] == [
+        ("schema", schema_id(spanner_stand.instance, spanner_stand.google, ""), "Default schema"),
+        ("schema", schema_id(spanner_stand.instance, spanner_stand.google, "shop"), "shop"),
+    ]
+    own = await adapter.list_children(schema_id(spanner_stand.instance, spanner_stand.google, ""))
+    assert [(node.kind, node.name) for node in own] == [
         ("table", "Albums"),
         ("table", "Concerts"),
         ("view", "SingerNames"),
         ("table", "Singers"),
     ]
     postgres_children = await adapter.list_children(database_id(spanner_stand.instance, spanner_stand.postgres))
-    assert [node.id for node in postgres_children][:2] == [
+    assert [node.id for node in postgres_children] == [
+        schema_id(spanner_stand.instance, spanner_stand.postgres, "public"),
         schema_id(spanner_stand.instance, spanner_stand.postgres, "shop"),
-        table_id(spanner_stand.instance, spanner_stand.postgres, "public", "albums"),
     ]
     shop = await adapter.list_children(schema_id(spanner_stand.instance, spanner_stand.google, "shop"))
     assert [node.name for node in shop] == ["Items"]

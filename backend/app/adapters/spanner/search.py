@@ -75,10 +75,6 @@ def _location(instance: str, database: str, schema: str, dialect: Dialect) -> st
     return f"{instance}.{database}" if schema == dialect.default_schema else f"{instance}.{database}.{schema}"
 
 
-def _parent(instance: str, database: str, schema: str, dialect: Dialect) -> str:
-    return database_id(instance, database) if schema == dialect.default_schema else schema_id(instance, database, schema)
-
-
 class SpannerSearch:
     def __init__(self, session: SpannerSession) -> None:
         self._session = session
@@ -172,7 +168,7 @@ class SpannerSearch:
                             found,
                             NodeMatch(
                                 node=relation_node(instance, database, row),
-                                parent_id=_parent(instance, database, row.schema, dialect),
+                                parent_id=schema_id(instance, database, row.schema),
                                 location=_location(instance, database, row.schema, dialect),
                             ),
                         )
@@ -232,7 +228,7 @@ class SpannerSearch:
             matches.append(
                 NodeMatch(
                     node=relation_node(instance, database, row),
-                    parent_id=_parent(instance, database, schema, dialect),
+                    parent_id=schema_id(instance, database, schema),
                     location=_location(instance, database, schema, dialect),
                     excerpt=column,
                 )
@@ -290,7 +286,7 @@ class SpannerSearch:
                     names.append(
                         KeptName(
                             node=relation_node(instance, database, row),
-                            parent_id=_parent(instance, database, row.schema, dialect),
+                            parent_id=schema_id(instance, database, row.schema),
                             location=_location(instance, database, row.schema, dialect),
                         )
                     )

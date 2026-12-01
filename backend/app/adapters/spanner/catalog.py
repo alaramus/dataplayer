@@ -1,9 +1,10 @@
 """Walking Spanner: instances, their databases, schemas and tables (D528).
 
-An instance is a folder; a database is a grouping called a database. The
-database's own schema (`""` or `public`) is not a level: its tables and views
-are the database's children, and each named schema is a grouping beside
-them.
+An instance and a database are folders; every schema of a database is a
+grouping in it, its own (`""` in GoogleSQL, `public` in PostgreSQL) included.
+The catalog's groupings are one level deep and are where a new table goes, so
+a database cannot be one: a schema inside it could then be neither opened nor
+offered as a place.
 """
 
 from typing import Any
@@ -39,6 +40,7 @@ from app.adapters.spanner.representations import (
 from app.adapters.spanner.session import Gone, SpannerSession
 from app.adapters.spanner.sql import Dialect
 from app.adapters.words import worded_titles
+from app.core.translation import N_, say
 
 
 def short_name(path: str) -> str:
@@ -50,23 +52,21 @@ def instance_node(instance: str) -> DirectoryNode:
     return DirectoryNode(id=instance_id(instance), name=instance, has_children=True, representations=[])
 
 
-def database_node(instance: str, database: str) -> SchemaNode:
-    return SchemaNode(
-        id=database_id(instance, database),
-        name=database,
-        term="database",
-        has_children=True,
-        representations=[],
-    )
+def database_node(instance: str, database: str) -> DirectoryNode:
+    return DirectoryNode(id=database_id(instance, database), name=database, has_children=True, representations=[])
 
 
 def schema_node(instance: str, database: str, schema: str) -> SchemaNode:
+    """A schema; GoogleSQL's own has no name, so it is called the default one."""
     return SchemaNode(
         id=schema_id(instance, database, schema),
-        name=schema,
+        name=schema or say(DEFAULT_SCHEMA),
         has_children=True,
         representations=[],
     )
+
+
+DEFAULT_SCHEMA = N_("Default schema")
 
 
 def relation_node(instance: str, database: str, row: RelationRow) -> CatalogNode:
@@ -124,26 +124,21 @@ class SpannerCatalog:
                 names = sorted(short_name(str(item.get("name") or "")) for item in databases)
                 return [database_node(where.instance, name) for name in names]
             dialect = await self.dialect(where.instance, where.database)
-            rows = await relation_rows(self._session, where.instance, where.database)
+            schemas = await self._schemas(where.instance, where.database, dialect)
             if where.schema is None:
-                schemas = [
-                    name
-                    for name in await schema_names(self._session, where.instance, where.database)
-                    if name != dialect.default_schema
-                ]
-                own = [row for row in rows if row.schema == dialect.default_schema]
-                return [
-                    *[schema_node(where.instance, where.database, name) for name in schemas],
-                    *[relation_node(where.instance, where.database, row) for row in _sorted(own)],
-                ]
-            if where.schema == dialect.default_schema or where.schema not in await schema_names(
-                self._session, where.instance, where.database
-            ):
+                return [schema_node(where.instance, where.database, name) for name in schemas]
+            if where.schema not in schemas:
                 raise NodeNotFound(node_id)
+            rows = await relation_rows(self._session, where.instance, where.database)
             inside = [row for row in rows if row.schema == where.schema]
             return [relation_node(where.instance, where.database, row) for row in _sorted(inside)]
         except Gone:
             raise NodeNotFound(node_id) from None
+
+    async def _schemas(self, instance: str, database: str, dialect: Dialect) -> list[str]:
+        """The database's own schema first, then the named ones."""
+        named_ones = [name for name in await schema_names(self._session, instance, database) if name != dialect.default_schema]
+        return [dialect.default_schema, *named_ones]
 
     async def path_to(self, node_id: str) -> list[CatalogNode]:
         """Every node from the root down to node_id, each confirmed by Spanner."""
@@ -169,13 +164,10 @@ class SpannerCatalog:
         if where.schema is None:
             return path
         dialect = await self.dialect(where.instance, where.database)
-        if where.schema != dialect.default_schema:
-            if where.schema not in await schema_names(self._session, where.instance, where.database):
-                raise NodeNotFound(node_id)
-            path.append(schema_node(where.instance, where.database, where.schema))
+        if where.schema not in await self._schemas(where.instance, where.database, dialect):
+            raise NodeNotFound(node_id)
+        path.append(schema_node(where.instance, where.database, where.schema))
         if where.table is None:
-            if where.schema == dialect.default_schema:
-                raise NodeNotFound(node_id)
             return path
         rows = await relation_rows(self._session, where.instance, where.database)
         found = next((row for row in rows if row.schema == where.schema and row.name == where.table), None)

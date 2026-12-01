@@ -64,10 +64,11 @@ tout essayer.
 ## Le catalogue
 
 - Le premier niveau, ce sont les instances du projet.
-- Dans une instance se trouvent ses bases de données.
-- Dans une base se trouvent ses propres tables et vues et, à côté, chaque
-  schéma nommé avec les siennes. Le schéma propre de la base — sans nom en
-  GoogleSQL, `public` en PostgreSQL — n'est pas affiché comme un niveau.
+- Dans une instance se trouvent ses bases de données, chacune comme un dossier.
+- Dans une base se trouvent ses schémas, choisis par un filtre au-dessus de la
+  liste : d'abord le sien — le schéma par défaut en GoogleSQL, `public` en
+  PostgreSQL —, puis chaque schéma nommé. Les tables des schémas choisis sont
+  listées ensemble, et une nouvelle table va dans l'un d'eux.
 - Une table entrelacée indique dans ses détails la table où elle est rangée.
 
 ## Les lignes

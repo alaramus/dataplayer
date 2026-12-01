@@ -25,7 +25,13 @@ from app.adapters.actions import (
     JsonAction,
     NodeReplacement,
 )
-from app.adapters.catalog import NodeKind, SchemaNode, TableNode, ViewNode
+from app.adapters.catalog import (
+    DirectoryNode,
+    NodeKind,
+    SchemaNode,
+    TableNode,
+    ViewNode,
+)
 from app.adapters.csv_load import LoadCsvParams as SharedLoadCsvParams
 from app.adapters.csv_load import chosen_rows, read_upload
 from app.adapters.csv_load import table_name as file_table_name
@@ -226,8 +232,8 @@ class DropDatabase(JsonAction[DropDatabaseParams]):
 
     name: ClassVar[str] = "drop_database"
     title: ClassVar[str] = N_("Drop database")
-    applies_to: ClassVar[frozenset[NodeKind]] = frozenset({"schema"})
-    acts_on: ClassVar[ActsOn] = "group"
+    applies_to: ClassVar[frozenset[NodeKind]] = frozenset({"directory"})
+    acts_on: ClassVar[ActsOn] = "node"
     destructive: ClassVar[bool] = True
     requires: ClassVar[Access] = "structure"
     params_model = DropDatabaseParams
@@ -298,7 +304,7 @@ class CreateSchema(JsonAction[CreateSchemaParams]):
 
     name: ClassVar[str] = "create_schema"
     title: ClassVar[str] = N_("New schema")
-    applies_to: ClassVar[frozenset[NodeKind]] = frozenset({"schema"})
+    applies_to: ClassVar[frozenset[NodeKind]] = frozenset({"directory"})
     acts_on: ClassVar[ActsOn] = "level"
     requires: ClassVar[Access] = "structure"
     params_model = CreateSchemaParams
@@ -342,6 +348,8 @@ class DropSchema(JsonAction[DropSchemaParams]):
         where = _where(node_id)
         if where.database is None or where.schema is None or where.table is not None:
             raise ActionRefused("not_applicable", say("Choose a schema"))
+        if where.schema in ("", "public"):
+            raise ActionRefused("not_applicable", say("A database keeps its own schema"))
         return where.instance, where.database, where.schema
 
     async def _preview(self, node_id: str | None) -> ActionPreview:
@@ -440,8 +448,6 @@ class RenameTable(JsonAction[RenameTableParams]):
 
 
 def _parent_id(facts: TableFacts) -> str:
-    if facts.schema == facts.dialect.default_schema:
-        return database_id(facts.instance, facts.database)
     return schema_id(facts.instance, facts.database, facts.schema)
 
 
@@ -645,7 +651,7 @@ class DescribeModel(Action[DescribeModelParams]):
 
     name: ClassVar[str] = "describe_model"
     title: ClassVar[str] = N_("Model as code")
-    applies_to: ClassVar[frozenset[NodeKind]] = frozenset({"schema", "table", "view"})
+    applies_to: ClassVar[frozenset[NodeKind]] = frozenset({"directory", "schema", "table", "view"})
     acts_on: ClassVar[ActsOn] = "node"
     requires: ClassVar[Access] = "read"
     bulk: ClassVar[bool] = True
@@ -681,7 +687,16 @@ class DescribeModel(Action[DescribeModelParams]):
             if in_section(node_id):
                 raise ActionRefused("not_applicable", say("A report has no model to write out"))
             node = (await self._catalog.path_to(node_id))[-1]
-            if isinstance(node, SchemaNode):
+            where = named(node_id)
+            if isinstance(node, DirectoryNode) and where.database is not None:
+                # A database stands for the tables of every schema in it.
+                relations = [
+                    child.id
+                    for schema in await self._catalog.list_children(node_id)
+                    for child in await self._catalog.list_children(schema.id)
+                    if isinstance(child, TableNode | ViewNode)
+                ]
+            elif isinstance(node, SchemaNode):
                 relations = [
                     child.id for child in await self._catalog.list_children(node_id) if isinstance(child, TableNode | ViewNode)
                 ]
@@ -714,9 +729,10 @@ SPANNER_ACTION_TYPES: tuple[SpannerActionType, ...] = (
     DropDatabase,
     DescribeModel,
 )
-# Offered on a database and not on a named schema, and the other way round.
-_DATABASE_ONLY = frozenset({CreateSchema.name, DropDatabase.name})
-_SCHEMA_ONLY = frozenset({DropSchema.name})
+# By level: an instance makes databases, a database makes schemas and is
+# dropped, a schema holds tables; the database's own schema is not dropped.
+_ON_INSTANCE = frozenset({CreateDatabase.name})
+_ON_DATABASE = frozenset({CreateSchema.name, DropDatabase.name, DescribeModel.name})
 
 
 class SpannerActions:
@@ -735,7 +751,9 @@ class SpannerActions:
             return []
         node = (await self._catalog.path_to(node_id))[-1]
         actions = self._actions.for_kind(node.kind)
-        if isinstance(node, SchemaNode):
-            left_out = _SCHEMA_ONLY if node.term == "database" else _DATABASE_ONLY
-            return [action for action in actions if action.name not in left_out]
+        if isinstance(node, DirectoryNode):
+            kept = _ON_INSTANCE if named(node_id).database is None else _ON_DATABASE
+            return [action for action in actions if action.name in kept]
+        if isinstance(node, SchemaNode) and named(node_id).schema in ("", "public"):
+            return [action for action in actions if action.name != DropSchema.name]
         return actions

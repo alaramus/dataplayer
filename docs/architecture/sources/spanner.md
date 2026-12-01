@@ -48,16 +48,18 @@ Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-s
 
 ## D528. Instances, databases, schemas, tables
 
-The root lists the project's instances (or the one named) as folders; a
-database is a grouping called a database. The database's own schema — `""` in
-GoogleSQL, `public` in PostgreSQL (*checked*) — is not a level: its tables and
-views are the database's children, after each named schema, a grouping of its
-own.
+The root lists the project's instances (or the one named) as folders, and
+an instance its databases, folders too. A database's children are its schemas,
+each a grouping, its own first — `""` in GoogleSQL, shown as the default
+schema, `public` in PostgreSQL (*checked*). Groupings are one level deep in the
+catalog and are where a new table, a CSV file or a copy is put, so a database
+is not one: a named schema inside a database-grouping could be neither opened
+nor offered as a place (found in the browser).
 
 A node id is the parts joined by dots: `instance`, `instance.database`,
 `instance.database.schema`, `instance.database.schema.table`. None may hold a
-dot; a table's schema is always written, the default included (`i.d..Singers`,
-`i.d.public.singers`).
+dot; a schema is always written, the default included (`i.d.` and
+`i.d..Singers`, `i.d.public.singers`).
 
 Tables, views, columns, keys, indexes, foreign keys and checks come from
 `INFORMATION_SCHEMA`, which both dialects keep with the same columns; names

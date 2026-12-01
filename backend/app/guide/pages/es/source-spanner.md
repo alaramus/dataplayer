@@ -64,10 +64,11 @@ PostgreSQL para probarlo todo.
 ## El catálogo
 
 - El primer nivel son las instancias del proyecto.
-- Dentro de una instancia están sus bases de datos.
-- Dentro de una base de datos están sus propias tablas y vistas y, junto a
-  ellas, cada esquema con nombre con las suyas. El esquema propio de la base
-  —sin nombre en GoogleSQL, `public` en PostgreSQL— no se muestra como nivel.
+- Dentro de una instancia están sus bases de datos, cada una como carpeta.
+- Dentro de una base de datos están sus esquemas, elegidos con un filtro sobre
+  la lista: primero el propio —el esquema predeterminado en GoogleSQL,
+  `public` en PostgreSQL— y luego cada uno con nombre. Las tablas de los
+  esquemas elegidos aparecen juntas, y una tabla nueva va a uno de ellos.
 - Una tabla entrelazada dice en sus detalles en qué tabla está.
 
 ## Filas

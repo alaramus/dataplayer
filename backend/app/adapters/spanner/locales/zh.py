@@ -173,4 +173,6 @@ MESSAGES: dict[str, str] = {
     "{count} defaults": "{count} 个默认值",
     "{name} can keep its original only in the same database": "{name} 只有在同一数据库中才能保留指向原表",
     "{name} points at a table this copy does not make": "{name} 指向此复制不会创建的表",
+    "Default schema": "默认模式",
+    "A database keeps its own schema": "数据库自身的模式不能删除",
 }

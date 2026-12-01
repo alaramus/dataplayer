@@ -173,4 +173,6 @@ MESSAGES: dict[str, str] = {
     "{count} defaults": "{count} valores predeterminados",
     "{name} can keep its original only in the same database": "{name} solo puede conservar el original en la misma base de datos",
     "{name} points at a table this copy does not make": "{name} apunta a una tabla que esta copia no crea",
+    "Default schema": "Esquema predeterminado",
+    "A database keeps its own schema": "Una base de datos conserva su propio esquema",
 }

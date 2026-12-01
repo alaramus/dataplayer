@@ -173,4 +173,6 @@ MESSAGES: dict[str, str] = {
     "{count} defaults": "значения по умолчанию: {count}",
     "{name} can keep its original only in the same database": "{name} может ссылаться на оригинал только в той же базе данных",
     "{name} points at a table this copy does not make": "{name} указывает на таблицу, которую это копирование не создаёт",
+    "Default schema": "Схема по умолчанию",
+    "A database keeps its own schema": "Собственная схема базы данных не удаляется",
 }

@@ -64,10 +64,11 @@ on.
 ## The catalog
 
 - The first level is the project's instances.
-- Inside an instance are its databases.
-- Inside a database are its own tables and views, and each named schema
-  beside them, holding its own. The database's own schema — unnamed in
-  GoogleSQL, `public` in PostgreSQL — is not shown as a level.
+- Inside an instance are its databases, each a folder.
+- Inside a database are its schemas, chosen above the list as a filter: its
+  own first — the default schema in GoogleSQL, `public` in PostgreSQL — and
+  each named one. The tables of the chosen schemas are listed together, and a
+  new table goes into one of them.
 - An interleaved table says in its details which table it is kept inside.
 
 ## Rows

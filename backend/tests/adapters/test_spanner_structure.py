@@ -179,8 +179,10 @@ def _definition(name: str) -> TableDefinition:
 
 async def test_the_designer_plans_and_makes_a_table_with_its_indexes(spanner_stand: Stand) -> None:  # noqa: F811
     adapter = _adapter(spanner_stand, spanner_stand.google)
-    database = database_id(spanner_stand.instance, spanner_stand.google)
+    database = schema_id(spanner_stand.instance, spanner_stand.google, "")
     options = await adapter.table_design_options(database)
+    # A database is a folder of schemas: a table is made in one of them.
+    assert not (await adapter.table_design_options(database_id(spanner_stand.instance, spanner_stand.google))).supported
     assert options.supported and {one.code for one in options.types} >= {"int64", "string", "json"}
     definition = _definition("Designed1")
     definition.foreign_keys = [
@@ -207,7 +209,7 @@ async def test_the_designer_plans_and_makes_a_table_with_its_indexes(spanner_sta
 
 async def test_the_designer_says_what_spanner_has_not_got(spanner_stand: Stand) -> None:  # noqa: F811
     adapter = _adapter(spanner_stand, spanner_stand.google)
-    database = database_id(spanner_stand.instance, spanner_stand.google)
+    database = schema_id(spanner_stand.instance, spanner_stand.google, "")
     definition = _definition("Designed2")
     definition.primary_key = None
     definition.columns[2].type = DesignColumnType(code="numeric", precision=10)

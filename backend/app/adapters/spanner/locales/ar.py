@@ -173,4 +173,6 @@ MESSAGES: dict[str, str] = {
     "{count} defaults": "{count} من القيم الافتراضية",
     "{name} can keep its original only in the same database": "لا يمكن لـ {name} الإبقاء على الأصل إلا في قاعدة البيانات نفسها",
     "{name} points at a table this copy does not make": "يشير {name} إلى جدول لا ينشئه هذا النسخ",
+    "Default schema": "المخطط الافتراضي",
+    "A database keeps its own schema": "تحتفظ قاعدة البيانات بمخططها الخاص",
 }

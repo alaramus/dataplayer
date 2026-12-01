@@ -186,8 +186,9 @@ async def test_databases_are_made_and_dropped_in_either_dialect(spanner_stand: S
     assert {row[1]: row[2] for row in databases.rows}[postgres] == "PostgreSQL"
     node = database_id(spanner_stand.instance, postgres)
     offered = {action.name for action in await adapter.available(node)}
-    assert {"create_schema", "drop_database", "create_table", "load_csv", "describe_model"} <= offered
-    assert "drop_schema" not in offered
+    assert offered == {"create_schema", "drop_database", "describe_model"}
+    own = {action.name for action in await adapter.available(schema_id(spanner_stand.instance, postgres, "public"))}
+    assert {"create_table", "load_csv"} <= own and "drop_schema" not in own
     await _perform(adapter, "create_schema", node, {"name": "inside"})
     shop = schema_id(spanner_stand.instance, postgres, "inside")
     offered = {action.name for action in await adapter.available(shop)}

@@ -63,10 +63,11 @@ PostgreSQL-Datenbank, an denen sich alles ausprobieren lässt.
 ## Der Katalog
 
 - Die erste Ebene sind die Instanzen des Projekts.
-- In einer Instanz liegen ihre Datenbanken.
-- In einer Datenbank liegen ihre eigenen Tabellen und Sichten und daneben
-  jedes benannte Schema mit seinen. Das eigene Schema der Datenbank —
-  unbenannt in GoogleSQL, `public` in PostgreSQL — ist keine eigene Ebene.
+- In einer Instanz liegen ihre Datenbanken, jede als Ordner.
+- In einer Datenbank liegen ihre Schemas, gewählt als Filter über der Liste:
+  zuerst ihr eigenes — das Standardschema in GoogleSQL, `public` in
+  PostgreSQL —, dann jedes benannte. Die Tabellen der gewählten Schemas stehen
+  zusammen, und eine neue Tabelle kommt in eines davon.
 - Eine verschachtelte Tabelle nennt in ihren Details die Tabelle, in der sie liegt.
 
 ## Zeilen

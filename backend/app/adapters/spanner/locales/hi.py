@@ -173,4 +173,6 @@ MESSAGES: dict[str, str] = {
     "{count} defaults": "{count} डिफ़ॉल्ट",
     "{name} can keep its original only in the same database": "{name} मूल को केवल उसी डेटाबेस में रख सकती है",
     "{name} points at a table this copy does not make": "{name} ऐसी तालिका की ओर इशारा करती है जिसे यह प्रति नहीं बनाती",
+    "Default schema": "डिफ़ॉल्ट स्कीमा",
+    "A database keeps its own schema": "डेटाबेस अपना स्कीमा रखता है",
 }
