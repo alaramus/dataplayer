@@ -7,7 +7,7 @@ The contract every source type follows is in [contract.md](contract.md);
 signing in with a cloud account is in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `spanner` adapter.
 
-Decisions here: D527, D528, D529, D530, D531.
+Decisions here: D527, D528, D529, D530, D531, D532.
 
 ## D527. One type over REST, signed in with a Google Cloud account
 
@@ -165,5 +165,47 @@ linked by index, node 0 without its index, scalar nodes said in their parent's
 details (*checked* on the free instance; the emulator plans nothing and answers
 one "No query plan" node). The editor is told the console database's schemas,
 relations and the columns it asks for.
+
+Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)
+
+## D532. Columns, indexes, keys and the designer, by DDL
+
+Each change is one `updateDatabaseDdl`, waited for, in the table's dialect.
+What Spanner would refuse because of the rows is counted first (D37–D40): a
+NULL before NOT NULL, repeated values before a unique index, a row with
+nothing to point at before a foreign key, and in GoogleSQL a BYTES value that
+is not UTF-8 (`SAFE_CAST(… AS STRING) IS NULL`) before BYTES becomes STRING.
+
+- A column is added accepting NULL: Spanner fills no existing row for a new
+  NOT NULL column. One is dropped once no index, STORING list or foreign key
+  names it.
+- A default is a literal of the column's type, written here (D2c).
+- A type changes only between STRING and BYTES or to another length, as
+  Spanner allows; a default of the old type is removed first, since Spanner
+  checks it against the new one (*checked*).
+- A key column changes in no way, and a column an index covers changes neither
+  its type nor its NOT NULL (*checked*); the indexes are named.
+- GoogleSQL's `ALTER COLUMN c <type>` drops the column's NOT NULL, default and
+  commit-timestamp option unless written again (*checked*), so a GoogleSQL
+  column change restates the whole column. PostgreSQL's `SET`/`DROP` forms
+  keep the rest.
+- An index is plain or, in GoogleSQL, `NULL_FILTERED`, unique or not; its
+  name is derived (`IX_`/`UX_`, table, columns). PostgreSQL's `numeric`,
+  JSON and arrays are not indexed (*checked*). A unique key is a unique index:
+  Spanner has no other.
+- A foreign key points into the same database and takes no action on update,
+  and `CASCADE` or none on delete; a check is dropped, not added.
+
+The designer (D117) composes the plan a person reviews and the statements
+that run from one code: `CREATE TABLE` with its primary key and foreign keys,
+then a `CREATE INDEX` per index and unique key, sent as one batch. One type
+vocabulary serves both dialects (`vocabulary.py`), each code written as its
+dialect's SQL. A check, a computed column, a default expression and
+interleaving are written in the console and said so beside what asks for them.
+
+Known deviations: a column is not renamed — Spanner has no `RENAME COLUMN` in
+either dialect (*checked*), and drop-and-add would lose its values. Real
+Spanner applies a DDL batch statement by statement and keeps those before a
+refusal; the emulator refuses the batch whole.
 
 Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)

@@ -1,14 +1,38 @@
 from collections.abc import AsyncIterator
+from typing import Any
 
 import httpx
 
+from app.adapters.actions import Action, ActionType
 from app.adapters.cache import CacheArea
 from app.adapters.catalog import CatalogNode
 from app.adapters.cloud import CloudAccess
+from app.adapters.column_changes import (
+    AddColumnRequest,
+    ColumnChangeResult,
+    ColumnDefaultRequest,
+    ColumnNullabilityRequest,
+    ColumnNullabilityResult,
+    ColumnTypeChangeResult,
+    ColumnTypeRequest,
+    DropColumnRequest,
+)
+from app.adapters.constraints import (
+    ConstraintDropped,
+    CreateConstraintRequest,
+    CreateConstraintResult,
+    DropConstraintRequest,
+)
 from app.adapters.content import ContentRequest, ContentResult
 from app.adapters.export import ExportBatch, ExportRequest
 from app.adapters.features import SourceFeatures
 from app.adapters.fetch import FetchRequest, FetchResult
+from app.adapters.indexes import (
+    CreateIndexRequest,
+    CreateIndexResult,
+    DropIndexRequest,
+    IndexDropped,
+)
 from app.adapters.protocol import ConnectionCheckResult
 from app.adapters.query import (
     ExplainRequest,
@@ -31,7 +55,10 @@ from app.adapters.references import (
 from app.adapters.registry import AdapterContext, CatalogFace, register
 from app.adapters.relation import RelationModel, RelationModelsRequest
 from app.adapters.resources import Pooling
+from app.adapters.spanner.actions import SPANNER_ACTION_TYPES, SpannerActions
 from app.adapters.spanner.catalog import SpannerCatalog
+from app.adapters.spanner.columns import SpannerStructure
+from app.adapters.spanner.design import SpannerTableDesign
 from app.adapters.spanner.edits import SpannerEdits
 from app.adapters.spanner.explain import SpannerExplain
 from app.adapters.spanner.fetch import SpannerFetch
@@ -46,6 +73,7 @@ from app.adapters.spanner.relation import SpannerRelation
 from app.adapters.spanner.session import SpannerSession
 from app.adapters.spanner.statements import prepare
 from app.adapters.summary import NodeSummary
+from app.adapters.table_design import TableDesignOptions, TablePlan, TablePlanRequest
 from app.adapters.update import (
     DeleteRowsRequest,
     DeleteRowsResult,
@@ -65,9 +93,9 @@ from app.core.translation import N_
 class SpannerAdapter:
     """Facade over a session and the capabilities built on it (D2b).
 
-    Reading (D527–D529), row edits and references (D530) and the console
-    (D531) are composed here, and the registry reads each capability off the
-    class.
+    Reading (D527–D529), row edits and references (D530), the console (D531)
+    and structure (D532) are composed here, and the registry reads each
+    capability off the class.
     """
 
     def __init__(
@@ -85,6 +113,9 @@ class SpannerAdapter:
         self._explain = SpannerExplain(self._session)
         self._edits = SpannerEdits(self._session, self._relation)
         self._references = SpannerReferences(self._session, self._catalog, self._relation)
+        self._structure = SpannerStructure(self._session, self._relation)
+        self._design = SpannerTableDesign(self._session, self._catalog, self._relation)
+        self._actions = SpannerActions(self._session, self._catalog, self._relation)
 
     @property
     def session(self) -> SpannerSession:
@@ -153,6 +184,54 @@ class SpannerAdapter:
 
     async def arriving_references(self, node_id: str) -> list[ArrivingReference]:
         return await self._references.arriving_references(node_id)
+
+    async def add_column(self, request: AddColumnRequest) -> ColumnChangeResult:
+        return await self._structure.add_column(request)
+
+    async def drop_column(self, request: DropColumnRequest) -> ColumnChangeResult:
+        return await self._structure.drop_column(request)
+
+    async def change_column_default(self, request: ColumnDefaultRequest) -> ColumnChangeResult:
+        return await self._structure.change_column_default(request)
+
+    async def change_column_nullability(self, request: ColumnNullabilityRequest) -> ColumnNullabilityResult:
+        """NULLs counted first; GoogleSQL restates the whole column (D532)."""
+        return await self._structure.change_column_nullability(request)
+
+    async def change_column_type(self, request: ColumnTypeRequest) -> ColumnTypeChangeResult:
+        """Only between text and bytes, or a length, as Spanner allows (D532)."""
+        return await self._structure.change_column_type(request)
+
+    async def create_index(self, request: CreateIndexRequest) -> CreateIndexResult:
+        return await self._structure.create_index(request)
+
+    async def drop_index(self, request: DropIndexRequest) -> IndexDropped:
+        return await self._structure.drop_index(request)
+
+    async def create_constraint(self, request: CreateConstraintRequest) -> CreateConstraintResult:
+        return await self._structure.create_constraint(request)
+
+    async def drop_constraint(self, request: DropConstraintRequest) -> ConstraintDropped:
+        return await self._structure.drop_constraint(request)
+
+    async def table_design_options(self, node_id: str) -> TableDesignOptions:
+        return await self._design.table_design_options(node_id)
+
+    async def plan_table(self, request: TablePlanRequest) -> TablePlan:
+        return await self._design.plan_table(request)
+
+    @classmethod
+    def action_types(cls) -> tuple[ActionType, ...]:
+        return SPANNER_ACTION_TYPES
+
+    async def available(self, node_id: str | None) -> list[Action[Any]]:
+        return await self._actions.available(node_id)
+
+    def action(self, name: str) -> Action[Any]:
+        return self._actions.action(name)
+
+    async def all_actions(self) -> list[Action[Any]]:
+        return await self._actions.all_actions()
 
     def query_profile(self) -> QueryProfile:
         """Either dialect, `@name` in both, Read, Auto-commit and a held transaction (D531)."""

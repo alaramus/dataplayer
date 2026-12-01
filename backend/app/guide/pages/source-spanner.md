@@ -23,10 +23,12 @@ connections work in general is on the [Connections](connections.md) page.
 - Rows and structure, through DML and DDL in the console
 - Several DML statements as one transaction, all or nothing
 - A transaction held open across runs until Commit or Roll back
+- Columns: add, drop, a default, required or not, a text or bytes type
+- Indexes and unique keys made and dropped, foreign keys added and dropped
+- A new table drawn in the table designer, its statements shown first
 
 ## What Spanner does not have here yet
 
-- Changing columns, indexes and keys
 - Reports, search and catalog actions
 
 ## Connecting
@@ -103,3 +105,19 @@ project, no account. It takes any request and keeps everything in memory.
 - Not run here: `BEGIN`, `COMMIT` and `ROLLBACK` written by hand, `SET`, and
   `EXPLAIN` written out; **Explain** is the console's own button and shows
   Spanner's plan as a tree. The emulator does not plan queries.
+
+## Structure
+
+- Every change is sent to Spanner as DDL and waited for; Spanner keeps it at
+  once, and it cannot be rolled back.
+- Before a column is made required, an index unique or a foreign key added,
+  the rows that would stop it are counted and the change is not sent.
+- A new column accepts empty values; make it required once every row has one.
+- A column's type changes only between text and bytes or to another length,
+  and only while no index covers it. A key column does not change.
+- A column cannot be renamed: Spanner has no way to.
+- In GoogleSQL an index may leave out rows with an empty column
+  (`NULL_FILTERED`).
+- The table designer writes `CREATE TABLE` with its primary key and indexes
+  in the database's dialect. A check, a computed column, a default written as
+  an expression and an interleaved table are written in the console.

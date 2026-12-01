@@ -172,6 +172,8 @@ Known deviations:
   new type refuses (D235).
 - **BigQuery only widens a type and only lets a column stop requiring a value**:
   its `ALTER COLUMN` refuses anything else, so nothing is counted (D486).
+- **Spanner changes a type only between STRING and BYTES or to another
+  length**, and no type of a key column or of one an index covers (D532).
 
 Spec: [Changing a column's type](../../decisions/2026-08-30-column-type-change-design.md)
 
@@ -362,6 +364,9 @@ Known deviations:
 - **A BigQuery plan is one `CREATE TABLE`** whose partitioning and clustering
   are its engine; BigQuery's primary and foreign keys are not enforced, so
   none is made, and it has no indexes or checks (D486).
+- **A Spanner plan is a batch of DDL**: `CREATE TABLE` with its primary key,
+  then its indexes; unique keys are unique indexes, and checks, computed
+  columns and interleaving are written in the console (D532).
 
 - **Exclusion constraints are not implemented.** They need operator metadata per
   method and type beyond the operator classes published here, and the design

@@ -9,6 +9,7 @@ import re
 from app.adapters.content import ContentRequest, ContentResult, SqlContent
 from app.adapters.protocol import NodeNotFound
 from app.adapters.relation import (
+    CandidateKey,
     CheckConstraint,
     Column,
     Constraint,
@@ -26,6 +27,7 @@ from app.adapters.spanner.representations import (
 )
 from app.adapters.spanner.session import Gone, SpannerSession
 from app.adapters.spanner.types import column_type
+from app.adapters.spanner.vocabulary import column_type_options, index_methods
 from app.adapters.summary import NodeSummary, RelationContents
 from app.adapters.words import worded_titles
 from app.core.translation import say
@@ -90,6 +92,8 @@ def _indexes(facts: TableFacts) -> list[Index]:
 
 
 def model_of(node_id: str, facts: TableFacts) -> RelationModel:
+    refused = say("A view's columns are its query's") if facts.is_view else None
+    changeable = refused is None
     return RelationModel(
         node_id=node_id,
         schema_name=facts.schema,
@@ -109,10 +113,29 @@ def model_of(node_id: str, facts: TableFacts) -> RelationModel:
         ],
         constraints=[] if facts.is_view else _constraints(facts),
         indexes=[] if facts.is_view else _indexes(facts),
-        column_changes_reason=say("Spanner's structure is changed in the console for now"),
-        index_changes_reason=say("Spanner's structure is changed in the console for now"),
-        constraint_changes_reason=say("Spanner's structure is changed in the console for now"),
+        column_changes_supported=changeable,
+        column_changes_reason=refused,
+        # No rename: Spanner renames a table but not a column (checked).
+        column_operations=["add", "drop", "default", "nullability", "type"] if changeable else [],
+        column_type_options=worded_titles(column_type_options(facts.dialect)) if changeable else [],
+        index_changes_supported=changeable,
+        index_changes_reason=refused,
+        index_methods=worded_titles(index_methods(facts.dialect)) if changeable else [],
+        constraint_changes_supported=changeable,
+        constraint_changes_reason=refused,
+        candidate_keys=_candidates(facts),
     )
+
+
+def _candidates(facts: TableFacts) -> list[CandidateKey]:
+    """What a foreign key may point at: the primary key and every unique index."""
+    found = [CandidateKey(name="PRIMARY_KEY", columns=list(facts.key))] if facts.key else []
+    found += [
+        CandidateKey(name=index.name, columns=[name for name, _ in index.columns])
+        for index in facts.indexes
+        if index.unique
+    ]
+    return found
 
 
 def interleave_caption(facts: TableFacts) -> str | None:
