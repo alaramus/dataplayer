@@ -651,6 +651,12 @@ useClosable(props.panelId, leaveEdit)
   gap: var(--dp-space-2);
   min-width: 0;
 }
+/* A card's secret field is a pair (D421), a grid of its own whose names are
+   wider for an environment's long ones; on a card it sits among fields and
+   lines up with them. */
+.documents-panel__card :deep(.view-pairs__list) {
+  grid-template-columns: minmax(auto, var(--dp-width-name)) 1fr;
+}
 .documents-panel__pager {
   display: flex;
   flex: none;
