@@ -347,7 +347,7 @@ useClosable(props.panelId, leaveEdit)
     <AppSpinner v-else-if="documents.isPending.value" />
     <div
       v-else-if="page !== null"
-      class="documents-panel__list"
+      class="documents-panel__list dp-panel-scroll"
     >
       <section
         v-if="adding"
