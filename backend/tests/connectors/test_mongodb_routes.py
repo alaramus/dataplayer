@@ -158,6 +158,19 @@ async def test_a_document_is_read_whole_and_changed_through_the_routes(
     assert page.status_code == 200, page.text
     [item] = page.json()["items"]
     assert page.json()["change_supported"] is True
+    assert item["view"] is None
+    drawn = await client.post(
+        f"{BASE}/{connector}/documents",
+        headers=headers,
+        json={"node_id": numbers, "limit": 1, "offset": 5, "cards": True},
+    )
+    assert drawn.status_code == 200, drawn.text
+    [card] = drawn.json()["items"]
+    # Built by rules from the tree; the tree and the text still arrive (D525).
+    assert card["view"]["kind"] == "view"
+    assert card["text"] == item["text"] and card["value"] == item["value"]
+    fields = [field["label"] for block in card["view"]["blocks"] if block["kind"] == "fields" for field in block["fields"]]
+    assert "_id" in fields
 
     edited = json.dumps({**json.loads(item["text"]), "label": "five"})
     changed = await client.patch(

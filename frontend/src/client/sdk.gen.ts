@@ -2232,7 +2232,8 @@ export class ConnectorsService {
    * Read a page of whole documents under the grid's own filters and order (D295).
    *
    * Not cached: a page here is opened to be edited, and an edit must start from
-   * the document as it is.
+   * the document as it is. Asked for `cards`, each document also arrives drawn
+   * as a view (D525).
    */
   public static readDocuments<ThrowOnError extends boolean = true>(
     options: Options<connectorsReadDocumentsData, ThrowOnError>

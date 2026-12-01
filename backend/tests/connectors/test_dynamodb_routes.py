@@ -64,6 +64,15 @@ async def test_a_local_connection_is_checked_browsed_read_and_described(
     tree = await post("content", {"node_id": orders, "representation": "tree"})
     assert tree["kind"] == "json"
 
+    # Cards only when asked for, built by rules from DynamoDB's JSON (D525).
+    plain = await post("documents", {"node_id": orders, "limit": 2})
+    assert all(item["view"] is None for item in plain["items"])
+    drawn = await post("documents", {"node_id": orders, "limit": 2, "cards": True})
+    for item in drawn["items"]:
+        assert item["view"]["kind"] == "view"
+        assert item["view"]["header"]["title"] == item["title"]
+        assert item["text"] and item["value"] is not None
+
 
 async def test_a_local_endpoint_must_be_an_address(
     client: AsyncClient, normal_user_token_headers: dict[str, str]

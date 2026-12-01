@@ -5377,6 +5377,7 @@ export type DocumentItem = {
    * Title
    */
   title?: string | null
+  view?: DocumentView | null
 }
 
 /**
@@ -5514,6 +5515,10 @@ export type DocumentsRequest = {
    * Spend Bytes
    */
   spend_bytes?: number | null
+  /**
+   * Cards
+   */
+  cards?: boolean
 }
 
 /**
@@ -7783,6 +7788,23 @@ export type ImageNode = {
    * Containers
    */
   containers?: number
+}
+
+/**
+ * ImageValue
+ *
+ * An address naming a picture, loaded only when the reader asks (D526):
+ * loading it tells its host that somebody opened the document.
+ */
+export type ImageValue = {
+  /**
+   * Kind
+   */
+  kind?: "image"
+  /**
+   * Href
+   */
+  href: string
 }
 
 /**
@@ -16745,6 +16767,12 @@ export type TableBlock = {
           kind: "link"
         } & LinkValue)
       | ({
+          kind: "url"
+        } & UrlValue)
+      | ({
+          kind: "image"
+        } & ImageValue)
+      | ({
           kind: "empty"
         } & EmptyValue)
     >
@@ -17948,6 +17976,23 @@ export type UpdatedRow = {
 }
 
 /**
+ * UrlValue
+ *
+ * An address outside the application, opened in a new tab (D526). A node
+ * of the same connection is a `link`.
+ */
+export type UrlValue = {
+  /**
+   * Kind
+   */
+  kind?: "url"
+  /**
+   * Href
+   */
+  href: string
+}
+
+/**
  * UserBrief
  *
  * A person, as somebody choosing whom to share with needs to see them.
@@ -18241,6 +18286,12 @@ export type ViewField = {
         kind: "link"
       } & LinkValue)
     | ({
+        kind: "url"
+      } & UrlValue)
+    | ({
+        kind: "image"
+      } & ImageValue)
+    | ({
         kind: "empty"
       } & EmptyValue)
 }
@@ -18289,6 +18340,12 @@ export type ViewHeader = {
     | ({
         kind: "link"
       } & LinkValue)
+    | ({
+        kind: "url"
+      } & UrlValue)
+    | ({
+        kind: "image"
+      } & ImageValue)
     | ({
         kind: "empty"
       } & EmptyValue)

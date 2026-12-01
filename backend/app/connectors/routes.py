@@ -90,6 +90,7 @@ from app.adapters.content import (
     UpdateContentRequest,
 )
 from app.adapters.credentials import PinsServerKey, ServerKey
+from app.adapters.document_cards import cards
 from app.adapters.documents import (
     DocumentChanged,
     DocumentChangeRequest,
@@ -1689,7 +1690,8 @@ async def read_documents(
     Read a page of whole documents under the grid's own filters and order (D295).
 
     Not cached: a page here is opened to be edited, and an edit must start from
-    the document as it is.
+    the document as it is. Asked for `cards`, each document also arrives drawn
+    as a view (D525).
     """
     source = await resolve_source(
         session, connector_id, current_user, resources, requires="read"
@@ -1709,6 +1711,10 @@ async def read_documents(
             status_code=502,
             detail={"message": exc.message, "error_kind": exc.error_kind},
         ) from exc
+    if request.cards:
+        # Built here, after the source answered, so no source has code for
+        # them (D525).
+        page = page.model_copy(update={"items": cards(page.items, page.notation)})
     if not at_least(access, "write"):
         read_only = say("You have read-only access to this connection")
         return page.model_copy(
