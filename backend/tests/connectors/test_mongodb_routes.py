@@ -262,3 +262,20 @@ async def test_the_console_runs_shell_syntax_into_rows_and_trees(
         json={"run_id": str(uuid.uuid4()), "connector_id": connector, "text": "db.numbers.count()"},
     )
     assert refused.status_code == 422, refused.text
+
+
+@pytest.mark.usefixtures("server")
+async def test_a_collection_that_is_not_there_is_not_found(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """A missing collection is a 404, not a server failure."""
+    headers = normal_user_token_headers
+    connector = await _connector(client, headers)
+    missing = relation_id(DATABASE, "nowhere")
+
+    added = await client.post(
+        f"{BASE}/{connector}/documents/new", headers=headers, json={"node_id": missing, "text": "{}"}
+    )
+    assert added.status_code == 404, added.text
+    read = await client.post(f"{BASE}/{connector}/documents", headers=headers, json={"node_id": missing})
+    assert read.status_code == 404, read.text

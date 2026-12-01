@@ -1701,6 +1701,8 @@ async def read_documents(
         raise Problem(501, "connectors.no_reading_rows", error_kind="config")
     try:
         page = await adapter.read_documents(request)
+    except NodeNotFound as exc:
+        raise HTTPException(status_code=404, detail={"message": str(exc)}) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
@@ -1747,6 +1749,8 @@ async def insert_document(
         return await _invalidate_after(
             lambda: adapter.insert_document(request), data_cache, connector_id
         )
+    except NodeNotFound as exc:
+        raise HTTPException(status_code=404, detail={"message": str(exc)}) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
@@ -1780,6 +1784,8 @@ async def change_document(
         )
     except RowConflict:
         raise Problem(409, "connectors.row_changed") from None
+    except NodeNotFound as exc:
+        raise HTTPException(status_code=404, detail={"message": str(exc)}) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
