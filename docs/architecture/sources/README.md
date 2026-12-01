@@ -24,6 +24,7 @@ file holds which decision.
 | [sqlite.md](sqlite.md) | change how a SQLite file is opened and guarded, what its catalog shows, what is read from a table's text, how its values and pages are read, or how its tables are copied and the file backed up |
 | [duckdb.md](duckdb.md) | change how a DuckDB file is opened, how the engine is locked to the owner's storage, what its catalog shows, how its values and pages are read, its rows and structure changed and its tables designed, its reports, search, export and catalog actions, copying its tables, backing it up, its lab, a DuckDB file in a file source or one made here, or its console |
 | [bigquery.md](bigquery.md) | change how BigQuery is signed in to and reached over REST, what its catalog shows of projects, datasets and tables, how its values and pages are read, what a page's or a run's query costs and how the person is asked, its console, what is changed from its catalog and designer, its reports, search, downloads and metrics, or rows loaded in |
+| [spanner.md](spanner.md) | change how Spanner is signed in to and reached over REST, how its sessions are kept, what its catalog shows of instances, databases, schemas and tables in either dialect, or how its values and pages are read |
 | [clickhouse.md](clickhouse.md) | change how a ClickHouse server is reached over HTTP, what its catalog shows, how its values and pages are read and changed, how its structure is changed and a table designed, its reports, search and catalog actions, or its console |
 | [docker.md](docker.md) | change how a Docker daemon is reached through an SSH connection, the Engine API client shared with services, what its catalog shows of containers, images, volumes and networks, what a node opens as, how a refusal is said, its metrics and search, how a database's container becomes a connection, a daemon on TCP with TLS, or the overview of a container, image, volume or network |
 | [kubernetes.md](kubernetes.md) | change how a Kubernetes cluster is reached and signed in to, what a kubeconfig may hold, what its catalog shows from discovery and the cluster's own tables, what an object opens as, how a Secret is kept back, or how a refusal is said |
@@ -433,6 +434,13 @@ backend/app/adapters/
 │                       design.py (the designer), locations.py,
 │                       representations.py, reports.py, search.py,
 │                       metrics.py, loads.py (load jobs), adapter.py
+├── spanner/            options.py (account or emulator), session.py (REST,
+│                       the token, kept sessions, refusals, transactions),
+│                       sql.py (the dialect, names, parameters), ids.py,
+│                       types.py (types and values), inspection.py
+│                       (INFORMATION_SCHEMA), catalog.py, relation.py (model,
+│                       summary, DDL), fetch.py, representations.py,
+│                       adapter.py
 ├── clickhouse/         session.py (the HTTP interface, its errors, addresses)
 │                       and pool.py (a kept client), sql.py (names and
 │                       parameters), inspection.py (system.tables, once),

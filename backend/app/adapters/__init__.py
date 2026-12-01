@@ -26,6 +26,7 @@ from app.adapters import (  # noqa: F401
     rabbitmq,
     redis,
     s3,
+    spanner,
     sqlite,
     ssh,
     zookeeper,

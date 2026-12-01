@@ -237,6 +237,7 @@ jobs:
       TEST_MARIADB_URL: mysql://root:dataplayer@127.0.0.1:3308
       TEST_CLICKHOUSE_URL: clickhouse://default:dataplayer@127.0.0.1:8124
       TEST_BIGQUERY_URL: http://127.0.0.1:9050
+      TEST_SPANNER_URL: http://127.0.0.1:9020
       TEST_MONGODB_URL: mongodb://root:dataplayer@127.0.0.1:27018/?authSource=admin
       TEST_ZOOKEEPER_URL: zookeeper://127.0.0.1:2182
       TEST_KAFKA_URL: kafka://127.0.0.1:9094
@@ -294,6 +295,9 @@ jobs:
           docker run -d --name bigquery -p 127.0.0.1:9050:9050 \
             -v "$GITHUB_WORKSPACE/backend/tests/adapters/bigquery_stand.yaml:/stand/bigquery_stand.yaml:ro" \
             ghcr.io/goccy/bigquery-emulator:0.8.1 --project=test --data-from-yaml=/stand/bigquery_stand.yaml
+      # Google's Spanner emulator for the Spanner source (D527); the tests
+      # make their own instance and databases in it.
+      - run: docker run -d --name spanner -p 127.0.0.1:9020:9020 gcr.io/cloud-spanner-emulator/emulator:1.5.59
       # A one-node k3s for the Kubernetes source (D463), as compose starts it:
       # privileged, its administrator's kubeconfig written into the checkout.
       - run: |

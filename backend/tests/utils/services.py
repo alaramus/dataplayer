@@ -335,6 +335,15 @@ BIGQUERY = Server(
     read=lambda: os.environ.get("TEST_BIGQUERY_URL", "http://127.0.0.1:9050"),
 )
 
+# Google's Spanner emulator (`spanner` in compose.override.yml); the tests make
+# their own instance and databases in it (D527).
+SPANNER = Server(
+    name="Spanner emulator",
+    variable="TEST_SPANNER_URL",
+    start="docker compose up -d spanner",
+    read=lambda: os.environ.get("TEST_SPANNER_URL", "http://127.0.0.1:9020"),
+)
+
 # The development MongoDB (`mongodb` in compose.override.yml), signing in as
 # root (D283).
 MONGODB = Server(
@@ -532,6 +541,7 @@ SERVERS = (
     MARIADB,
     CLICKHOUSE,
     BIGQUERY,
+    SPANNER,
     MONGODB,
     ZOOKEEPER,
     KAFKA,

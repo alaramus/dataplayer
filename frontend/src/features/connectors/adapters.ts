@@ -38,6 +38,7 @@ const ICONS: Record<string, string> = {
   podman: "img:/icons/services/podman.svg",
   kubernetes: "img:/icons/services/kubernetes.svg",
   bigquery: "img:/icons/services/bigquery.svg",
+  spanner: "img:/icons/services/spanner.svg",
   "cloud-logging": "img:/icons/services/cloud-logging.svg",
   "cloud-monitoring": "img:/icons/services/cloud-monitoring.svg",
   "cloudwatch-logs": "img:/icons/services/aws-cloudwatch.svg",

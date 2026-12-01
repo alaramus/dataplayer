@@ -263,6 +263,17 @@ services:
     ports:
       - "127.0.0.1:9050:9050"
 
+  # Google's Spanner emulator for the backend suite (D527): REST on
+  # http://spanner:9020 from the backend and 127.0.0.1:9020 from this machine,
+  # gRPC on 9010. It keeps everything in memory and takes any request without
+  # credentials; the tests make their own instance and databases. Behind
+  # `tools`.
+  spanner:
+    image: gcr.io/cloud-spanner-emulator/emulator:1.5.59
+    profiles: ["tools"]
+    ports:
+      - "127.0.0.1:9020:9020"
+
   # A MongoDB for the backend suite and for a person to point a MongoDB
   # connection at: user `root`, password `dataplayer`, authentication database
   # `admin`, host `mongodb` port 27017 from the backend, 127.0.0.1:27018 from

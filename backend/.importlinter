@@ -1264,3 +1264,21 @@ forbidden_modules =
     app.adapters.clickhouse
     app.adapters.kubernetes
     app.adapters.cloud.gcp
+
+# Spanner is spoken to over its REST API with httpx and the account's token
+# (D527): no client library, and google-auth stays in the cloud package.
+[importlinter:contract:other-drivers-stay-out-of-spanner]
+name = the spanner adapter imports no other source's driver or package, nor google-auth
+type = forbidden
+source_modules =
+    app.adapters.spanner
+forbidden_modules =
+    psycopg
+    asyncssh
+    docker
+    kubernetes
+    google
+    boto3
+    app.adapters.bigquery
+    app.adapters.postgres
+    app.adapters.cloud.gcp
