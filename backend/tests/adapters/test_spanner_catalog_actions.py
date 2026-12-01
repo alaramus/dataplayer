@@ -3,6 +3,7 @@
 import uuid
 from typing import Any
 
+import httpx
 import pytest
 
 from app.adapters.actions import (
@@ -318,3 +319,16 @@ async def test_the_lab_is_made_once_in_an_emulator_of_its_own(spanner_stand: Sta
     assert len(page.rows) == 3
     finished = await _run(adapter, "SELECT COUNT(*) FROM Albums")
     assert finished[0].status == "succeeded"
+
+
+async def test_a_project_shows_only_its_own_instances(spanner_stand: Stand) -> None:  # noqa: F811
+    """The emulator lists a project's instances with those of every project its name begins (checked)."""
+    longer = f"{spanner_stand.project}x{uuid.uuid4().hex[:6]}"
+    async with httpx.AsyncClient(base_url=spanner_stand.url + "/v1") as client:
+        made = await client.post(
+            f"/projects/{longer}/instances",
+            json={"instanceId": "other", "instance": {"config": f"projects/{longer}/instanceConfigs/emulator-config", "displayName": "other", "nodeCount": 1}},
+        )
+        assert made.status_code == 200
+    roots = await _adapter(spanner_stand).list_children(None)
+    assert "other" not in {node.name for node in roots}

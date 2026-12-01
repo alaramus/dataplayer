@@ -41,7 +41,8 @@ The emulator is `gcr.io/cloud-spanner-emulator/emulator:1.5.59`, REST on port
 has no seed, so the tests make their own instance and databases
 (`tests/adapters/spanner_stand.py`). It aborts — taking every database with
 it — on a commit writing NULL into a table a change stream watches (*checked*);
-the stand has no change stream.
+the stand has no change stream. It also lists, with a project's instances, those of every project
+whose id begins with it (*checked*), so the list is cut to the project's own.
 
 Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)
 

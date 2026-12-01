@@ -360,7 +360,10 @@ class SpannerSession:
             found = await self.instance(self._options.instance)
             return [] if found is None else [found]
         listing = await self._listed(f"/projects/{project}/instances", "instances")
-        return listing.items
+        # The emulator lists the instances of every project whose name begins
+        # with this one's too (checked: `lab` brings `lab0f7c…`'s).
+        own = f"projects/{project}/instances/"
+        return [item for item in listing.items if str(item.get("name") or "").startswith(own)]
 
     async def instance(self, instance: str) -> dict[str, Any] | None:
         if self._options.instance and instance != self._options.instance:
