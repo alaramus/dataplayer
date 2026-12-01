@@ -52,8 +52,8 @@ WORDED_ARGUMENTS = {
 }
 
 
-# The one module of core that writes for a person: the emails' subjects.
-WORDED_IN_CORE = ["core/email.py"]
+# The modules of core that write for a person: the emails and why a field was refused.
+WORDED_IN_CORE = ["core/email.py", "core/schemas.py"]
 
 TEMPLATES = APP / "email-templates"
 # A sentence of an email template, `{{ say("…") }}`.

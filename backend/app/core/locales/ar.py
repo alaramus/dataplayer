@@ -41,4 +41,18 @@ MESSAGES: dict[str, str] = {
     "If you weren't expecting this email, you can safely ignore it.": (
         "إذا لم تكن تتوقع هذا البريد، يمكنك تجاهله دون قلق."
     ),
+    # What a form's field was refused for (core/schemas.py).
+    "Fill in this field": "املأ هذا الحقل",
+    "Enter text": "أدخل نصًا",
+    "Enter a whole number": "أدخل عددًا صحيحًا",
+    "Enter a number": "أدخل رقمًا",
+    "Choose yes or no": "اختر نعم أو لا",
+    "Enter at least {ge}": "{ge} على الأقل",
+    "Enter more than {gt}": "أكثر من {gt}",
+    "Enter at most {le}": "{le} على الأكثر",
+    "Enter less than {lt}": "أقل من {lt}",
+    "Enter at least {min_length} characters": "{min_length} أحرف على الأقل",
+    "Enter at most {max_length} characters": "{max_length} أحرف على الأكثر",
+    "Choose one of: {expected}": "اختر واحدًا من: {expected}",
+    "This is not in the expected form": "القيمة ليست بالشكل المتوقع",
 }

@@ -18,6 +18,7 @@ const props = defineProps<{
   value: unknown
   disable: boolean
   keys: readonly SshKeyPublic[]
+  error?: string
 }>()
 const emit = defineEmits<{
   update: [value: unknown]
@@ -69,6 +70,7 @@ async function remove(option: SelectOption) {
     :field="field"
     :value="value"
     :disable="disable"
+    :error="error"
     :choices="rows"
     :makers="makers"
     :empty-text="t('ssh_keys.field.none')"

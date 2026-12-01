@@ -42,4 +42,18 @@ MESSAGES: dict[str, str] = {
     "If you weren't expecting this email, you can safely ignore it.": (
         "Если вы не ждали этого письма, просто не обращайте на него внимания."
     ),
+    # What a form's field was refused for (core/schemas.py).
+    "Fill in this field": "Заполните это поле",
+    "Enter text": "Введите текст",
+    "Enter a whole number": "Введите целое число",
+    "Enter a number": "Введите число",
+    "Choose yes or no": "Выберите «да» или «нет»",
+    "Enter at least {ge}": "Не меньше {ge}",
+    "Enter more than {gt}": "Больше {gt}",
+    "Enter at most {le}": "Не больше {le}",
+    "Enter less than {lt}": "Меньше {lt}",
+    "Enter at least {min_length} characters": "Не короче {min_length} симв.",
+    "Enter at most {max_length} characters": "Не длиннее {max_length} симв.",
+    "Choose one of: {expected}": "Выберите одно из: {expected}",
+    "This is not in the expected form": "Значение не в том виде, который ожидается",
 }

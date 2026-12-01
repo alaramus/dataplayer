@@ -27,6 +27,8 @@ const props = defineProps<{
   makers: readonly Maker[]
   /** What stands in place of the list while there is nothing to choose. */
   emptyText: string
+  /** Why the form refused this field, said under it as any field says it. */
+  error?: string
 }>()
 const emit = defineEmits<{
   update: [value: unknown]
@@ -64,6 +66,12 @@ function choose(value: unknown) {
     <span class="owned-choice__label">{{ field.label }}</span>
     <div class="owned-choice__empty-body">
       <span class="dp-helper">{{ emptyText }}</span>
+      <span
+        v-if="error"
+        class="dp-helper owned-choice__error"
+        role="alert"
+        :data-testid="`field-${field.name}-error`"
+      >{{ error }}</span>
       <div class="owned-choice__makers">
         <AppButton
           v-for="(maker, index) in makers"
@@ -86,6 +94,7 @@ function choose(value: unknown) {
     :options="options"
     :label="field.label"
     :hint="field.description"
+    :error="error"
     :disable="disable"
     @update:model-value="choose"
     @option-action="emit('action', $event)"
@@ -114,6 +123,9 @@ function choose(value: unknown) {
   padding: var(--dp-space-3);
   border: 1px dashed var(--dp-border);
   border-radius: var(--dp-radius-control);
+}
+.owned-choice__error {
+  color: var(--dp-content-error);
 }
 .owned-choice__makers {
   display: flex;

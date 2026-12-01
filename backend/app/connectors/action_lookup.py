@@ -22,6 +22,7 @@ from app.adapters.actions import (
 from app.adapters.protocol import AdapterError, DataAdapter, NodeNotFound
 from app.core.access import Access, at_least
 from app.core.problems import Problem, ProblemCode
+from app.core.schemas import refusal_sentence
 from app.core.translation import say
 
 # One code per level rather than the level as a parameter: a parameter is
@@ -119,7 +120,7 @@ async def perform[T](run: Callable[[], Awaitable[T]]) -> T:
             detail=[
                 {
                     "loc": ["body", "params", *error["loc"]],
-                    "msg": error["msg"],
+                    "msg": refusal_sentence(error),
                     "type": error["type"],
                 }
                 for error in exc.errors()

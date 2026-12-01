@@ -134,8 +134,8 @@ word passed to one.
   that names the links lacking something (`Nothing ran: …`, with `link_ids`).
 - An action's title is passed as `{action}` in several codes, so it reaches a
   translated sentence in English until actions are translated.
-- A validation failure (422) is FastAPI's list with Pydantic's English `msg`;
-  its `type` is a code the browser could word, and does not yet.
+- A validation failure (422) is FastAPI's list of `loc`, `msg` and `type`;
+  its `msg` is worded on the server (D226), not by the browser from `type`.
 - Adapter failures reduced by `classify` carry an English message and a kind,
   not a code.
 
@@ -180,8 +180,10 @@ review.
 - Two transfer steps, "waiting for a free transfer slot" and "removing the
   sources", stay English: the browser recognises them by their text and words
   them itself.
-- Pydantic's own validation messages, and a parser's or a database's text
-  passed on inside a sentence, are English.
+- Pydantic's own validation messages are worded by `refusal_sentence` from
+  their `type` and `ctx`, the common types only; any other keeps Pydantic's
+  English. A parser's or a database's text passed on inside a sentence is
+  English.
 - Names the server makes up for a new thing — "Metrics store", "SSH server 1",
   "New chat" — are stored in English; "New chat" is worded where it is shown.
 - The agent's prompts, tool descriptions and tool results stay English: the

@@ -16,7 +16,7 @@ from app.core.access import Access
 from app.core.config import settings
 from app.core.db import SessionDep
 from app.core.problems import Problem, ProblemCode
-from app.core.schemas import Message
+from app.core.schemas import Message, refusal_sentence
 from app.core.translation import say
 from app.jobs.runner import JobRunnerDep
 from app.metrics import access, crud, history, keys, restarts, setup
@@ -143,7 +143,7 @@ async def connect_store(
             detail=[
                 {
                     "loc": ["body", "options", *error["loc"]],
-                    "msg": error["msg"],
+                    "msg": refusal_sentence(error),
                     "type": error["type"],
                 }
                 for error in exc.errors()

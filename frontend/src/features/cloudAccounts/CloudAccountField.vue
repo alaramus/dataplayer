@@ -17,6 +17,7 @@ const props = defineProps<{
   value: unknown
   disable: boolean
   accounts: readonly CloudAccountPublic[]
+  error?: string
 }>()
 const emit = defineEmits<{
   update: [value: unknown]
@@ -66,6 +67,7 @@ async function remove(option: SelectOption) {
     :field="field"
     :value="value"
     :disable="disable"
+    :error="error"
     :choices="rows"
     :makers="makers"
     :empty-text="t('cloud_accounts.field.none')"

@@ -641,9 +641,11 @@ async function check() {
   if (!typeName.value) return
   checkResult.value = null
   checkPopupOpen.value = false
+  const checksStored = readOnly.value && saved.value
+  if (!checksStored && !validateOptions(draftSchema())) return
   try {
     checkResult.value =
-      readOnly.value && saved.value
+      checksStored && saved.value
         ? await checkStored.mutateAsync(saved.value.id)
         : await checkDraft.mutateAsync({
             adapter_type: typeName.value,
@@ -915,6 +917,7 @@ async function parseTyped(text: string) {
               :field="field"
               :value="value"
               :disable="disable"
+              :error="optionErrors[field.name]"
               :accounts="cloudAccounts.data.value ?? []"
               @update="update"
               @make="makingAccount = true"
@@ -926,6 +929,7 @@ async function parseTyped(text: string) {
               :field="field"
               :value="value"
               :disable="disable"
+              :error="optionErrors[field.name]"
               :keys="sshKeys.data.value ?? []"
               @update="update"
               @make="makingKey = $event"

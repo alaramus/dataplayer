@@ -44,7 +44,7 @@ class GcsAccount(BaseModel):
         max_length=100,
         title=N_("Project"),
         description=N_("Where buckets are listed and made; empty is the key file's project"),
-        json_schema_extra=layout(row="where"),
+        json_schema_extra=layout(),
     )
     location: str = Field(
         default=DEFAULT_LOCATION,
@@ -52,7 +52,7 @@ class GcsAccount(BaseModel):
         pattern=r"^[A-Za-z0-9-]+$",
         title=N_("Location of new buckets"),
         description=N_("A region such as EUROPE-WEST1, or US, EU or ASIA"),
-        json_schema_extra=layout(row="where"),
+        json_schema_extra=layout(),
     )
     bucket: str = Field(
         default="",

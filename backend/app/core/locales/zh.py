@@ -29,4 +29,18 @@ MESSAGES: dict[str, str] = {
     "This is a test email from {project}. If you're reading it, email delivery is configured correctly.": "这是来自 {project} 的测试邮件。如果你正在阅读它，说明邮件发送配置正确。",
     "Sent to": "发送至",
     "If you weren't expecting this email, you can safely ignore it.": "如果你没有预期收到此邮件，可以放心忽略。",
+    # What a form's field was refused for (core/schemas.py).
+    "Fill in this field": "请填写此字段",
+    "Enter text": "请输入文本",
+    "Enter a whole number": "请输入整数",
+    "Enter a number": "请输入数字",
+    "Choose yes or no": "请选择是或否",
+    "Enter at least {ge}": "不小于 {ge}",
+    "Enter more than {gt}": "大于 {gt}",
+    "Enter at most {le}": "不大于 {le}",
+    "Enter less than {lt}": "小于 {lt}",
+    "Enter at least {min_length} characters": "至少 {min_length} 个字符",
+    "Enter at most {max_length} characters": "最多 {max_length} 个字符",
+    "Choose one of: {expected}": "请从以下选项中选择：{expected}",
+    "This is not in the expected form": "值的格式不符合要求",
 }

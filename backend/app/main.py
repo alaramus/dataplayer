@@ -5,7 +5,10 @@ from functools import partial
 from pathlib import Path
 
 from anyio import to_thread
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from starlette.middleware.cors import CORSMiddleware
 
@@ -26,6 +29,7 @@ from app.core import logs
 from app.core.config import settings
 from app.core.db import async_session_maker
 from app.core.failures import RecordFailures
+from app.core.schemas import refusal_sentence
 from app.core.translation import RequestLanguage
 from app.jobs.recovery import settle_stranded
 from app.jobs.runner import JobRunner
@@ -260,6 +264,15 @@ app.add_middleware(
     # while working in a deployment, where the same build is same-origin.
     expose_headers=["Content-Disposition", "X-Data-Cache", "X-Data-Cache-Age"],
 )
+
+
+
+@app.exception_handler(RequestValidationError)
+async def worded_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+    """FastAPI's own 422, its `msg` in the request's language."""
+    detail = [{**error, "msg": refusal_sentence(error)} for error in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(detail)})
+
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 # Outside the API's prefix: the address a client is configured with (D357).

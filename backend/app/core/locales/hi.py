@@ -29,4 +29,18 @@ MESSAGES: dict[str, str] = {
     "This is a test email from {project}. If you're reading it, email delivery is configured correctly.": "यह {project} की ओर से एक परीक्षण ईमेल है। यदि आप इसे पढ़ रहे हैं, तो ईमेल डिलीवरी सही ढंग से कॉन्फ़िगर है।",
     "Sent to": "को भेजा गया",
     "If you weren't expecting this email, you can safely ignore it.": "यदि आप इस ईमेल की अपेक्षा नहीं कर रहे थे, तो इसे सुरक्षित रूप से नज़रअंदाज़ कर सकते हैं।",
+    # What a form's field was refused for (core/schemas.py).
+    "Fill in this field": "यह फ़ील्ड भरें",
+    "Enter text": "टेक्स्ट दर्ज करें",
+    "Enter a whole number": "पूर्ण संख्या दर्ज करें",
+    "Enter a number": "संख्या दर्ज करें",
+    "Choose yes or no": "हाँ या नहीं चुनें",
+    "Enter at least {ge}": "कम से कम {ge}",
+    "Enter more than {gt}": "{gt} से अधिक",
+    "Enter at most {le}": "अधिकतम {le}",
+    "Enter less than {lt}": "{lt} से कम",
+    "Enter at least {min_length} characters": "कम से कम {min_length} अक्षर",
+    "Enter at most {max_length} characters": "अधिकतम {max_length} अक्षर",
+    "Choose one of: {expected}": "इनमें से एक चुनें: {expected}",
+    "This is not in the expected form": "मान अपेक्षित रूप में नहीं है",
 }
