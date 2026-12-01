@@ -7,7 +7,7 @@ The contract every source type follows is in [contract.md](contract.md);
 signing in with a cloud account is in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `spanner` adapter.
 
-Decisions here: D527, D528, D529, D530, D531, D532, D533.
+Decisions here: D527, D528, D529, D530, D531, D532, D533, D534.
 
 ## D527. One type over REST, signed in with a Google Cloud account
 
@@ -251,5 +251,41 @@ code writes a database, a schema or tables (D73).
 Known deviation: Spanner's PostgreSQL takes only a bare new name and moves a
 renamed table into `public` (*checked*, real and emulator), so a table of a
 named schema is not renamed there; the console can recreate it.
+
+Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)
+
+## D534. Copying tables, metrics and the emulator as a lab
+
+**Copying tables** (D182) works between databases of either dialect. A table
+is described in no dialect: each column by its code in the shared vocabulary
+(`vocabulary.KINDS`), a length and whether it is an array, its key and
+indexes by their columns. The destination writes `CREATE TABLE` and `CREATE
+INDEX` in its own dialect, a table before its rows and its indexes and
+foreign keys after them; a link keeps its original only in the same database.
+Defaults, computed columns, checks, the commit-timestamp option and
+interleaving are dialect text and are left behind, each said; a view is not
+copied. Rows are read in key order in pages of 1,000, every read of a
+database at the timestamp of its first, and travel as Spanner's JSON, which a
+mutation takes back in either dialect (*checked* GoogleSQL → PostgreSQL and
+back, NaN, NUMERIC, JSON, bytes and arrays included). A failure drops every
+table the copy made, its keys and indexes first.
+
+**Metrics** come from Cloud Monitoring, asked over HTTP with the account's
+token (the Monitoring Viewer role): the newest point of the last ten minutes
+of CPU per instance and database, storage, open sessions, queries a minute
+and processing units (*checked* on the free instance). A dropped database
+keeps a `query_count` series of fresh zeros (*checked*), so only the
+databases there now are reported. One preset draws them. The emulator keeps
+no measures and reports none.
+
+**The lab** is a service template (D80): the emulator image the tests use, its
+REST port, no credential, nothing kept. The emulator starts without an
+instance, so `install_sample_data` makes `lab` and in it `lab_google` and
+`lab_pg`, each with an interleaved child, a foreign key, an index, a view, a
+named schema and rows. The connection's console database is `lab_google`.
+Only an emulator is filled.
+
+Backups are not here: Spanner's own are not offered on a free instance nor by
+the emulator, so nothing could check them.
 
 Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)

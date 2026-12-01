@@ -17,6 +17,7 @@ connections work in general is on the [Connections](connections.md) page.
 - Reports: instances, databases, structure changes, queries, table sizes
 - Instances, databases, schemas and tables found by name or column
 - A database, a schema or tables written out as a model in code
+- CPU, storage, sessions and queries on a dashboard, from Cloud Monitoring
 - GoogleSQL or PostgreSQL in a console, with `@name` parameters
 - Spanner's query plan for a statement, as a tree
 
@@ -31,10 +32,11 @@ connections work in general is on the [Connections](connections.md) page.
 - A new table drawn in the table designer, its statements shown first
 - Databases in either dialect and schemas made and dropped
 - Tables renamed and dropped, a CSV file loaded as a new table
+- Tables copied into another Spanner database, of either dialect
 
 ## What Spanner does not have here yet
 
-- Copying tables to another connection, metrics and a lab
+- Backups: Spanner's own are not offered on a free instance or the emulator
 
 ## Connecting
 
@@ -55,6 +57,9 @@ The window asks for:
 **The Spanner emulator** is a second way in, for tests on your own machine:
 an address (`http://localhost:9020` is the emulator's REST port) and a
 project, no account. It takes any request and keeps everything in memory.
+**Spanner emulator** among the services starts one here with a lab: an
+instance `lab` with a GoogleSQL and a PostgreSQL database to try everything
+on.
 
 ## The catalog
 
@@ -149,4 +154,21 @@ project, no account. It takes any request and keeps everything in memory.
   a child before its parent; a table another one still needs is refused.
 - **Load from CSV** makes a table keyed by the file's first column: every
   line needs a value there, each value once. Every column is text.
+
+## Copying tables
+
+- Tables are copied into a database or a schema of another Spanner
+  connection, or of this one, in either dialect: a GoogleSQL table becomes a
+  PostgreSQL one and back.
+- A table arrives with its columns, primary key, rows, indexes and the foreign
+  keys you keep. Defaults, computed columns, checks, the commit-timestamp
+  option and interleaving stay behind; the plan says which.
+- If anything fails, every table the copy made is dropped again.
+
+## Metrics
+
+- Switch on reporting for the connection and pick the **Spanner instances**
+  layout: CPU by instance and database, queries a minute, open sessions,
+  storage used and processing units, as Cloud Monitoring keeps them.
+- The account needs the Monitoring Viewer role. The emulator reports nothing.
 

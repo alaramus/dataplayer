@@ -134,6 +134,14 @@ class SpannerEmulator(BaseModel):
     instance: str = _instance_field()
     database: str = _database_field()
 
+    @field_validator("endpoint", mode="before")
+    @classmethod
+    def _an_address(cls, value: object) -> object:
+        # `host:port`, as a service started here is named (D80), is plain HTTP.
+        if isinstance(value, str) and value.strip() and "://" not in value:
+            return f"http://{value.strip()}"
+        return value
+
     @field_validator("project")
     @classmethod
     def _project(cls, value: str) -> str:

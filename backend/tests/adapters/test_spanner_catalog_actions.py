@@ -302,3 +302,19 @@ async def test_the_model_is_written_out(spanner_stand: Stand) -> None:  # noqa: 
     assert isinstance(download, ActionDownload)
     text = b"".join([chunk async for chunk in download.body]).decode()
     assert "Items" in text
+
+
+async def test_the_lab_is_made_once_in_an_emulator_of_its_own(spanner_stand: Stand) -> None:  # noqa: F811
+    project = f"lab{uuid.uuid4().hex[:8]}"
+    adapter = SpannerAdapter(
+        # As a service started here names it: `host:port`, no scheme (D80).
+        SpannerEmulator(endpoint=spanner_stand.url.removeprefix("http://"), project=project, database="lab_google"),
+        pooling=Pooling(store=ResourceStore(max_entries=4, max_idle_seconds=600), connector_id=uuid.uuid4()),
+    )
+    assert await adapter.install_sample_data() == "Instance lab with databases lab_google, lab_pg"
+    assert await adapter.install_sample_data() == "The lab was already there"
+    assert [node.name for node in await adapter.list_children(instance_id("lab"))] == ["lab_google", "lab_pg"]
+    page = await adapter.fetch(FetchRequest(node_id=table_id("lab", "lab_pg", "public", "singers")))
+    assert len(page.rows) == 3
+    finished = await _run(adapter, "SELECT COUNT(*) FROM Albums")
+    assert finished[0].status == "succeeded"

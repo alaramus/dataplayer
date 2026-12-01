@@ -1261,6 +1261,35 @@ DYNAMODB = ServiceTemplate(
 )
 
 
+# Google's Spanner emulator (D534). It checks nothing and keeps everything in
+# memory, so there is no credential and the volume at `data_path` stays empty;
+# its REST port is the one the adapter speaks. The lab is made by the adapter,
+# the instance `lab` included, since the emulator starts with none.
+SPANNER = ServiceTemplate(
+    key="spanner",
+    title=N_("Spanner emulator"),
+    description=N_(
+        "Google's Spanner emulator, started on this machine, with a lab of a GoogleSQL "
+        "and a PostgreSQL database. It keeps everything in memory, gone when it stops."
+    ),
+    image="gcr.io/cloud-spanner-emulator/emulator:1.5.59",
+    container_port=9020,
+    data_path="/data",
+    credentials={},
+    choosable=frozenset(),
+    environment={},
+    command=(),
+    adapter_type="spanner",
+    connector_options={
+        "auth": Fixed("emulator"),
+        "endpoint": ADDRESS,
+        "project": Fixed("lab"),
+        "database": Fixed("lab_google"),
+    },
+    startup_timeout_seconds=60,
+)
+
+
 SERVICE_TEMPLATES: tuple[ServiceTemplate, ...] = (
     POSTGRES,
     TIMESCALE,
@@ -1285,6 +1314,7 @@ SERVICE_TEMPLATES: tuple[ServiceTemplate, ...] = (
     DRAGONFLY,
     TIDB,
     DYNAMODB,
+    SPANNER,
 )
 
 _BY_KEY = {template.key: template for template in SERVICE_TEMPLATES}

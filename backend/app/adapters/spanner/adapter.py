@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+from contextlib import AbstractAsyncContextManager
 from typing import Any
 
 import httpx
@@ -33,6 +34,7 @@ from app.adapters.indexes import (
     DropIndexRequest,
     IndexDropped,
 )
+from app.adapters.metrics import MetricPreset, MetricSample
 from app.adapters.protocol import ConnectionCheckResult
 from app.adapters.query import (
     ExplainRequest,
@@ -73,6 +75,7 @@ from app.adapters.spanner.design import SpannerTableDesign
 from app.adapters.spanner.edits import SpannerEdits
 from app.adapters.spanner.explain import SpannerExplain
 from app.adapters.spanner.fetch import SpannerFetch
+from app.adapters.spanner.metrics import PRESETS, SpannerMetrics
 from app.adapters.spanner.new_tables import SpannerNewTables
 from app.adapters.spanner.options import SpannerConnection, SpannerOptions
 from app.adapters.spanner.query import (
@@ -82,10 +85,20 @@ from app.adapters.spanner.query import (
 )
 from app.adapters.spanner.references import SpannerReferences
 from app.adapters.spanner.relation import SpannerRelation
+from app.adapters.spanner.samples import SpannerSamples
 from app.adapters.spanner.search import SpannerSearch
 from app.adapters.spanner.session import SpannerSession
 from app.adapters.spanner.statements import prepare
+from app.adapters.spanner.table_copy import DIALECT, SpannerTableCopy
 from app.adapters.summary import NodeSummary
+from app.adapters.table_copy import (
+    Arrived,
+    CopiedTable,
+    RowsOf,
+    TableCopyPlan,
+    TableCopyRequest,
+    TableRows,
+)
 from app.adapters.table_design import TableDesignOptions, TablePlan, TablePlanRequest
 from app.adapters.update import (
     DeleteRowsRequest,
@@ -108,7 +121,7 @@ class SpannerAdapter:
 
     Reading (D527–D529), row edits and references (D530), the console (D531)
     structure (D532), reports, search and catalog actions (D533) are
-    composed here, and the registry reads each
+    composed here with copying tables and metrics (D534), and the registry reads each
     capability off the class.
     """
 
@@ -132,6 +145,9 @@ class SpannerAdapter:
         self._actions = SpannerActions(self._session, self._catalog, self._relation)
         self._search = SpannerSearch(self._session)
         self._new_tables = SpannerNewTables(self._session, self._catalog)
+        self._table_copy = SpannerTableCopy(self._session, self._relation)
+        self._metrics = SpannerMetrics(self._session)
+        self._samples = SpannerSamples(self._session)
 
     @property
     def session(self) -> SpannerSession:
@@ -252,6 +268,40 @@ class SpannerAdapter:
         """A table keyed by its first column, with its rows, or neither (D533)."""
         return await self._new_tables.create_relation(request)
 
+    async def install_sample_data(self) -> str:
+        """The lab of a Spanner emulator started here (D534)."""
+        return await self._samples.install_sample_data()
+
+    async def metric_samples(self) -> list[MetricSample]:
+        """Cloud Monitoring's newest readings of the instances (D534)."""
+        return await self._metrics.metric_samples()
+
+    @classmethod
+    def metric_presets(cls) -> tuple[MetricPreset, ...]:
+        return PRESETS
+
+    table_copy_dialect = DIALECT
+
+    @property
+    def table_copy_database(self) -> str:
+        return self._table_copy.table_copy_database
+
+    async def describe_for_copy(self, node_ids: list[str]) -> list[CopiedTable]:
+        """Tables in no dialect, so either dialect can make them (D534)."""
+        return await self._table_copy.describe_for_copy(node_ids)
+
+    async def free_table_names(self, place_node_id: str, wanted: list[str]) -> list[str]:
+        return await self._table_copy.free_table_names(place_node_id, wanted)
+
+    async def plan_table_copy(self, request: TableCopyRequest) -> TableCopyPlan:
+        return await self._table_copy.plan_table_copy(request)
+
+    def reading_tables(self) -> AbstractAsyncContextManager[TableRows]:
+        return self._table_copy.reading_tables()
+
+    async def carry_table_copy(self, request: TableCopyRequest, rows_of: RowsOf, arrived: Arrived) -> None:
+        await self._table_copy.carry_table_copy(request, rows_of, arrived)
+
     @classmethod
     def action_types(cls) -> tuple[ActionType, ...]:
         return SPANNER_ACTION_TYPES
@@ -306,7 +356,7 @@ class SpannerAdapter:
     description=N_(
         "Google Cloud Spanner over its REST API, signed in to with a Google Cloud account. "
         "Browse instances, databases and tables in GoogleSQL or PostgreSQL, read rows a page "
-        "at a time and run statements in a console."
+        "at a time, run statements in a console, change rows and structure, and copy tables."
     ),
     options_schema=SpannerOptions,
     adapter_class=SpannerAdapter,
@@ -314,6 +364,7 @@ class SpannerAdapter:
         CatalogFace(
             key="spanner",
             title=N_("Spanner"),
+            templates=("spanner",),
             note=N_(
                 "Sign in with one of your Google Cloud accounts. Its IAM roles decide what it may do: "
                 "Cloud Spanner Database Reader to read, Database User to change rows, Database Admin "

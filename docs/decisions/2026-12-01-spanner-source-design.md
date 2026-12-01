@@ -169,7 +169,12 @@ Tables copy between Spanner connections with their structure (D182), the
 target dialect's DDL written from the source's columns, rows by key pages and
 mutations of at most 80,000 values a commit. Metrics come from Cloud
 Monitoring (`spanner.googleapis.com/instance/cpu/utilization`, storage,
-sessions); a dashboard preset draws them. The emulator is a service template
+sessions); a dashboard preset draws them.
+
+Corrected while building it: the description is in no dialect, so a copy
+goes from GoogleSQL to PostgreSQL and back (*checked* on the free instance);
+rows go in commits of 20,000 values, well under the limit, since indexes
+count against it; the emulator starts with no instance, so the lab makes one. The emulator is a service template
 (D80): a lab with an instance, a GoogleSQL and a PostgreSQL database of
 sample tables. Backups are not here: Spanner's own backups are not offered on
 a free trial instance, nor by the emulator, so nothing could check them, and

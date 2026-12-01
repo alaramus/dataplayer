@@ -114,4 +114,5 @@ MESSAGES: dict[str, str] = {
     "A single TiDB server of its own on its built-in store, speaking MySQL's protocol, started on this machine with a password nobody has to choose.": 'Un único servidor TiDB propio sobre su almacenamiento integrado, que habla el protocolo de MySQL, iniciado en esta máquina con una contraseña que nadie tiene que elegir.',
     "AlloyDB Omni": "AlloyDB Omni",
     "Google's AlloyDB as a container, with its columnar engine and vector search, started on this machine with credentials nobody has to choose.": "AlloyDB de Google como contenedor, con su motor columnar y búsqueda vectorial, iniciado en esta máquina con credenciales que nadie tiene que elegir.",
+    "Google's Spanner emulator, started on this machine, with a lab of a GoogleSQL and a PostgreSQL database. It keeps everything in memory, gone when it stops.": "El emulador de Spanner de Google, iniciado en esta máquina, con un laboratorio de una base de datos GoogleSQL y otra PostgreSQL. Lo guarda todo en memoria y se pierde al detenerse.",
 }

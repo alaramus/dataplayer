@@ -67,6 +67,10 @@ are encrypted at rest and never leave the backend.
   under a ceiling Google enforces, free pages without a filter, a GoogleSQL console, datasets, tables and
   columns changed from the catalog, a table designer, free reports, rows loaded in by free load jobs, and,
   where a connection allows paid queries, DDL as BigQuery keeps it and rows of a keyed table edited in the grid.
+- <img src="frontend/public/icons/services/spanner.svg" height="20" alt=""> **Spanner**: instances, databases, schemas and
+  tables in GoogleSQL or PostgreSQL over Google's REST API, signed in to with a Google Cloud account, or the
+  emulator started here as a lab — rows edited by their key, a console in both dialects, columns, indexes and a
+  table designer, reports with Spanner's own statistics, tables copied between dialects and metrics.
 - <img src="frontend/public/icons/services/mongodb.svg" height="20" alt=""> **MongoDB**: databases and collections, documents read and changed as
   whole rows, fields and indexes, and a console in the shell's own syntax.
 - <img src="frontend/public/icons/services/redis.svg" height="20" alt=""> **Redis**,
