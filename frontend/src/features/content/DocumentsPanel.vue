@@ -620,6 +620,14 @@ useClosable(props.panelId, leaveEdit)
   padding: var(--dp-space-2);
 }
 .documents-panel__document {
+  /* A page holds up to a hundred documents, a card thousands of nodes; one
+     out of sight is neither laid out, painted nor hit-tested, which stalled
+     the wheel at the start of a scroll. `auto` keeps the height it last had,
+     so the scrollbar does not jump. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+  /* Skipped, its content no longer holds it open in the list's column. */
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: var(--dp-space-1);
