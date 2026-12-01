@@ -93,14 +93,11 @@ test("reads a collection's documents as cards and back as trees", async ({ page 
 
     const documents = page.getByTestId("document")
     await expect(documents).toHaveCount(2)
-    await expect(page.getByTestId("document-card")).toHaveCount(0)
-
-    const layout = page.getByTestId("documents-layout")
-    await expect(layout).toHaveAccessibleName("Read as cards")
-    await layout.click()
-    await expect(layout).toHaveAccessibleName("Read as trees")
+    // Cards until the collection is set to trees.
     const cards = page.getByTestId("document-card")
     await expect(cards).toHaveCount(2)
+    const layout = page.getByTestId("documents-layout")
+    await expect(layout).toHaveAccessibleName("Read as trees")
     // Planned once for the page: both films are titled by their title, though
     // the second was written with its year first.
     await expect(page.getByTestId("document-title")).toHaveText(["The Great Train Robbery", "Gertie the Dinosaur"])
@@ -118,12 +115,13 @@ test("reads a collection's documents as cards and back as trees", async ({ page 
     await expect(documents.first().getByTestId("document-save")).toBeVisible()
     await documents.first().getByTestId("document-cancel").click()
 
-    // Kept for the collection: opened again, it reads as cards.
-    await page.getByTestId("documents-layout").click()
+    // Kept for the collection: set to trees, it opens as trees again.
+    await layout.click()
     await expect(page.getByTestId("document-card")).toHaveCount(0)
-    await page.getByTestId("documents-layout").click()
+    await expect(layout).toHaveAccessibleName("Read as cards")
     await page.reload()
-    await expect(page.getByTestId("document-card")).toHaveCount(2)
+    await expect(page.getByTestId("document")).toHaveCount(2)
+    await expect(page.getByTestId("document-card")).toHaveCount(0)
   } finally {
     await page.request.post(`${api.base}/connectors/${id}/actions/drop_relation`, {
       headers: api.headers,

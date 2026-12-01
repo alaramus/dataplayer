@@ -225,9 +225,9 @@ Known deviations:
 - **One button, not a pair.** The documents panel's head has one button that
   shows what it turns the page into, a tree's `data_object` or a card's
   `view_agenda`, so it is not taken for Definition's `account_tree`. A page
-  opens as trees until the collection is set to cards; the choice is kept per
-  collection in the browser, the newest 200, while the page size stays one
-  for all.
+  opens as cards until the collection is set to trees; that choice is kept
+  per collection in the browser, the newest 200, while the page size stays
+  one for all.
 
 Spec: [Documents as cards](../../decisions/2026-11-30-document-cards-design.md)
 
