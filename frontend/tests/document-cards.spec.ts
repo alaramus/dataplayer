@@ -95,7 +95,10 @@ test("reads a collection's documents as cards and back as trees", async ({ page 
     await expect(documents).toHaveCount(2)
     await expect(page.getByTestId("document-card")).toHaveCount(0)
 
-    await page.getByTestId("documents-layout-cards").click()
+    const layout = page.getByTestId("documents-layout")
+    await expect(layout).toHaveAccessibleName("Read as cards")
+    await layout.click()
+    await expect(layout).toHaveAccessibleName("Read as trees")
     const cards = page.getByTestId("document-card")
     await expect(cards).toHaveCount(2)
     // Planned once for the page: both films are titled by their title, though
@@ -116,9 +119,9 @@ test("reads a collection's documents as cards and back as trees", async ({ page 
     await documents.first().getByTestId("document-cancel").click()
 
     // Kept for the collection: opened again, it reads as cards.
-    await page.getByTestId("documents-layout-tree").click()
+    await page.getByTestId("documents-layout").click()
     await expect(page.getByTestId("document-card")).toHaveCount(0)
-    await page.getByTestId("documents-layout-cards").click()
+    await page.getByTestId("documents-layout").click()
     await page.reload()
     await expect(page.getByTestId("document-card")).toHaveCount(2)
   } finally {

@@ -17,7 +17,6 @@ import {
 import { cloneText, documentId } from "@/features/content/jsonTree"
 import ViewDocument from "@/features/content/view/ViewDocument.vue"
 import { useOpenLinkedNode } from "@/features/content/view/openNode"
-import { REPRESENTATION_ICONS } from "@/features/catalog/nodes"
 import { loadGridState } from "@/features/grid/persist"
 import DictateButton from "@/features/speech/DictateButton.vue"
 import { useDictation } from "@/features/speech/dictation"
@@ -308,21 +307,12 @@ useClosable(props.panelId, leaveEdit)
         <template v-if="fromTable">{{ t("content.documents.from_table") }}</template>
       </span>
       <div class="documents-panel__commands">
+        <!-- One button: it shows what it turns the page into (D525). -->
         <AppIconButton
-          :icon="REPRESENTATION_ICONS.tree"
-          :tooltip="t('content.documents.as_tree')"
-          :active="layout === 'tree'"
-          :aria-pressed="layout === 'tree'"
-          data-testid="documents-layout-tree"
-          @click="chooseLayout('tree')"
-        />
-        <AppIconButton
-          :icon="appIcons.viewAgenda"
-          :tooltip="t('content.documents.as_cards')"
-          :active="layout === 'cards'"
-          :aria-pressed="layout === 'cards'"
-          data-testid="documents-layout-cards"
-          @click="chooseLayout('cards')"
+          :icon="layout === 'tree' ? appIcons.viewAgenda : appIcons.dataObject"
+          :tooltip="layout === 'tree' ? t('content.documents.as_cards') : t('content.documents.as_tree')"
+          data-testid="documents-layout"
+          @click="chooseLayout(layout === 'tree' ? 'cards' : 'tree')"
         />
         <AppToolbarRule />
         <AppIconButton
