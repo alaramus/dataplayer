@@ -1,4 +1,4 @@
-"""A node's document drawn as a page of blocks (D419–D421).
+"""A node's document drawn as a page of blocks (D419–D421, D526).
 
 A source that describes a node in a JSON document of its own can also say what
 that document means. The page is a closed set of blocks and values, so a block
@@ -11,8 +11,16 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    model_validator,
+)
 
 from app.adapters.representations import NodeRepresentation
 
@@ -110,6 +118,28 @@ class LinkValue(_Closed):
     node_id: str = Field(min_length=1, max_length=2048)
 
 
+def _web(address: str) -> str:
+    if urlsplit(address).scheme.lower() not in ("http", "https"):
+        raise ValueError("An address outside the application is http or https")
+    return address
+
+
+class UrlValue(_Closed):
+    """An address outside the application, opened in a new tab (D526). A node
+    of the same connection is a `link`."""
+
+    kind: Literal["url"] = "url"
+    href: Annotated[str, Field(min_length=1, max_length=MAX_TEXT), AfterValidator(_web)]
+
+
+class ImageValue(_Closed):
+    """An address naming a picture, loaded only when the reader asks (D526):
+    loading it tells its host that somebody opened the document."""
+
+    kind: Literal["image"] = "image"
+    href: Annotated[str, Field(min_length=1, max_length=MAX_TEXT), AfterValidator(_web)]
+
+
 class EmptyValue(_Closed):
     """Not there, drawn as a dash: "not set" told apart from "not shown"."""
 
@@ -127,6 +157,8 @@ ViewValue = Annotated[
     | StateValue
     | ListValue
     | LinkValue
+    | UrlValue
+    | ImageValue
     | EmptyValue,
     Field(discriminator="kind"),
 ]

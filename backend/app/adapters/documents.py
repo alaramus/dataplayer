@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.content import JsonValue
 from app.adapters.fetch import FetchRequest
+from app.adapters.views import DocumentView
 
 # The longest text of one document a change may carry.
 MAX_DOCUMENT_TEXT = 1024 * 1024
@@ -25,6 +26,9 @@ Notation = Literal["extended_json", "dynamodb_json"]
 
 class DocumentsRequest(FetchRequest):
     """A page of documents, as `FetchRequest` names a page of rows."""
+
+    # Each item drawn as a card besides its tree (D525).
+    cards: bool = False
 
 
 class DocumentItem(BaseModel):
@@ -41,6 +45,9 @@ class DocumentItem(BaseModel):
     # What the document is known by, where that is not its `_id`: a DynamoDB
     # item's key (D519).
     title: str | None = None
+    # The document as a card, built by rules on the server when the page was
+    # asked for cards (D525); never by the source.
+    view: DocumentView | None = None
 
 
 class DocumentsPage(BaseModel):

@@ -330,4 +330,11 @@ MESSAGES: dict[str, str] = {
     'Who did what in the region: management events of the last 90 days': 'من فعل ماذا في المنطقة: أحداث الإدارة في آخر 90 يومًا',
     'Writes per second': 'عمليات الكتابة في الثانية',
     '{column} is true or false': '{column} هو true أو false',
+    # A page of documents drawn as cards (D525).
+    'Document': 'المستند',
+    'More fields': 'حقول أخرى',
+    'Vectors and binary': 'المتجهات والبيانات الثنائية',
+    'vector, {dimensions} × {element}': 'متجه، {dimensions} × {element}',
+    '{count} more sections are only in the tree': '{count} أقسام أخرى موجودة في الشجرة فقط',
+    'This document is too large to draw as a card': 'هذا المستند أكبر من أن يُعرض كبطاقة',
 }

@@ -333,4 +333,11 @@ MESSAGES: dict[str, str] = {
     'Who did what in the region: management events of the last 90 days': 'क्षेत्र में किसने क्या किया: पिछले 90 दिनों के प्रबंधन इवेंट',
     'Writes per second': 'प्रति सेकंड लिखना',
     '{column} is true or false': '{column} true या false है',
+    # A page of documents drawn as cards (D525).
+    'Document': 'दस्तावेज़',
+    'More fields': 'और फ़ील्ड',
+    'Vectors and binary': 'वेक्टर और बाइनरी',
+    'vector, {dimensions} × {element}': 'वेक्टर, {dimensions} × {element}',
+    '{count} more sections are only in the tree': '{count} और अनुभाग केवल ट्री में हैं',
+    'This document is too large to draw as a card': 'यह दस्तावेज़ कार्ड के रूप में दिखाने के लिए बहुत बड़ा है',
 }

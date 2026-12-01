@@ -333,4 +333,11 @@ MESSAGES: dict[str, str] = {
     'Who did what in the region: management events of the last 90 days': '谁在该区域做了什么：最近 90 天的管理事件',
     'Writes per second': '每秒写入',
     '{column} is true or false': '{column} 为 true 或 false',
+    # A page of documents drawn as cards (D525).
+    'Document': '文档',
+    'More fields': '更多字段',
+    'Vectors and binary': '向量和二进制',
+    'vector, {dimensions} × {element}': '向量，{dimensions} × {element}',
+    '{count} more sections are only in the tree': '另有 {count} 个分区仅在树中',
+    'This document is too large to draw as a card': '此文档太大，无法显示为卡片',
 }

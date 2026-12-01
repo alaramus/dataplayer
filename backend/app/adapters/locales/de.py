@@ -333,4 +333,11 @@ MESSAGES: dict[str, str] = {
     'Who did what in the region: management events of the last 90 days': 'Wer was in der Region getan hat: Verwaltungsereignisse der letzten 90 Tage',
     'Writes per second': 'Schreibvorgänge pro Sekunde',
     '{column} is true or false': '{column} ist true oder false',
+    # A page of documents drawn as cards (D525).
+    'Document': 'Dokument',
+    'More fields': 'Weitere Felder',
+    'Vectors and binary': 'Vektoren und Binärdaten',
+    'vector, {dimensions} × {element}': 'Vektor, {dimensions} × {element}',
+    '{count} more sections are only in the tree': '{count} weitere Abschnitte stehen nur im Baum',
+    'This document is too large to draw as a card': 'Das Dokument ist zu groß, um als Karte gezeigt zu werden',
 }
