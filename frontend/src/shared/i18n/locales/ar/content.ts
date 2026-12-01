@@ -49,6 +49,8 @@ export const content: Messages["content"] = {
     copy_failed: "تعذّر النسخ",
     truncated: "مقتطع؛ النص الكامل في JSON",
     not_set: "غير محدد",
+    show_picture: "اعرض الصورة من {host}",
+    picture_tells: "تحميلها يُعلم {host} بأن هذا المستند قد فُتح",
   },
   market: {
     heading: "السوق",

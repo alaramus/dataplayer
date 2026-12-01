@@ -48,6 +48,8 @@ export const content: Messages["content"] = {
     copy_failed: "Не удалось скопировать",
     truncated: "обрезано; целиком — в JSON",
     not_set: "Не задано",
+    show_picture: "Показать картинку с {host}",
+    picture_tells: "Загрузка сообщит {host}, что этот документ открыли",
   },
   market: {
     heading: "Рынок",

@@ -47,6 +47,8 @@ export const content = {
     copy_failed: "Could not copy",
     truncated: "cut short; the JSON has all of it",
     not_set: "Not set",
+    show_picture: "Show picture from {host}",
+    picture_tells: "Loading it tells {host} that this document was opened",
   },
   market: {
     heading: "Market",

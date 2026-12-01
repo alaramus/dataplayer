@@ -50,6 +50,8 @@ export const content: Messages["content"] = {
     copy_failed: "कॉपी नहीं हो सका",
     truncated: "छोटा किया गया; पूरा JSON में है",
     not_set: "सेट नहीं",
+    show_picture: "{host} से चित्र दिखाएँ",
+    picture_tells: "इसे लोड करने से {host} को पता चलता है कि यह दस्तावेज़ खोला गया",
   },
   market: {
     heading: "बाज़ार",

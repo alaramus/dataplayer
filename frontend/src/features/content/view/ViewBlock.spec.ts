@@ -105,6 +105,27 @@ describe("the values of a view (D420)", () => {
     expect(neutral.classes()).toContain("app-state-tag--neutral")
   })
 
+  it("draws an outside address as its host, opened in a tab that knows nothing of this one (D526)", () => {
+    const link = field({ kind: "url", href: "https://example.com/a/b?c=1" }).get('[data-testid="view-url"]')
+    expect(link.text()).toContain("example.com")
+    expect(link.attributes("href")).toBe("https://example.com/a/b?c=1")
+    expect(link.attributes("target")).toBe("_blank")
+    expect(link.attributes("rel")).toBe("noopener noreferrer")
+    expect(link.attributes("referrerpolicy")).toBe("no-referrer")
+  })
+
+  it("loads a picture only when asked, without a referrer (D526)", async () => {
+    const wrapper = field({ kind: "image", href: "https://img.example.com/p.jpg" })
+    expect(wrapper.find("img").exists()).toBe(false)
+    const ask = wrapper.get('[data-testid="view-image-show"]')
+    expect(ask.text()).toContain("img.example.com")
+    await ask.trigger("click")
+    const img = wrapper.get("img")
+    expect(img.attributes("src")).toBe("https://img.example.com/p.jpg")
+    expect(img.attributes("referrerpolicy")).toBe("no-referrer")
+    expect(wrapper.get('[data-testid="view-image"]').attributes("rel")).toBe("noopener noreferrer")
+  })
+
   it("copies code with its button", async () => {
     const wrapper = field({ kind: "code", text: "4f1c2a9d" })
     await wrapper.get("button").trigger("click")

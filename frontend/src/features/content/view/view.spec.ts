@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { filterPairs, momentAgo, otherRepresentations, valueText } from "./view"
+import { addressHost, filterPairs, momentAgo, otherRepresentations, valueText } from "./view"
 
 describe("a view's values as text (D420)", () => {
   it("says an empty value as a dash, not as nothing", () => {
@@ -9,6 +9,13 @@ describe("a view's values as text (D420)", () => {
 
   it("says a size in the reader's units", () => {
     expect(valueText({ kind: "bytes", value: 1024 })).toBe("1.0 KB")
+  })
+
+  it("names an outside address by its host, and keeps what is no address (D526)", () => {
+    expect(addressHost("https://m.media-amazon.com/images/x.jpg")).toBe("m.media-amazon.com")
+    expect(addressHost("http://localhost:8080/a")).toBe("localhost:8080")
+    expect(addressHost("not an address")).toBe("not an address")
+    expect(valueText({ kind: "url", href: "https://example.com/a" })).toBe("https://example.com/a")
   })
 
   it("says how long ago, and how far ahead", () => {

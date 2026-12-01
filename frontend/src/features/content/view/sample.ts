@@ -32,6 +32,8 @@ export const SAMPLE_VIEW: DocumentView = {
             { label: "Health", value: { kind: "state", word: "starting", tone: "busy" } },
             { label: "Tags", value: { kind: "list", items: ["latest", "1.27", "stable"] } },
             { label: "Project", value: { kind: "link", text: "shop", node_id: "project:shop" } },
+            { label: "Homepage", value: { kind: "url", href: "https://example.com/shop" } },
+            { label: "Logo", value: { kind: "image", href: "https://example.com/logo.png" } },
             { label: "User", value: { kind: "empty" } },
           ],
         },

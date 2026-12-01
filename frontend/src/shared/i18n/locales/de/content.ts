@@ -49,6 +49,8 @@ export const content: Messages["content"] = {
     copy_failed: "Kopieren fehlgeschlagen",
     truncated: "gekürzt; das JSON enthält alles",
     not_set: "Nicht gesetzt",
+    show_picture: "Bild von {host} zeigen",
+    picture_tells: "Das Laden teilt {host} mit, dass dieses Dokument geöffnet wurde",
   },
   market: {
     heading: "Markt",

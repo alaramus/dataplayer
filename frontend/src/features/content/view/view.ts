@@ -43,9 +43,24 @@ export function valueText(value: ViewValue, now: number = Date.now()): string {
       return value.word
     case "list":
       return value.items.join(", ")
+    case "url":
+    case "image":
+      return value.href
     case "empty":
     case undefined:
       return "—"
+  }
+}
+
+/**
+ * The host an outside address names, which is what a link or a picture shows
+ * before it is followed or loaded (D526).
+ */
+export function addressHost(href: string): string {
+  try {
+    return new URL(href).host || href
+  } catch {
+    return href
   }
 }
 

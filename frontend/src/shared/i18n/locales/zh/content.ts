@@ -49,6 +49,8 @@ export const content: Messages["content"] = {
     copy_failed: "无法复制",
     truncated: "已截断；完整内容见 JSON",
     not_set: "未设置",
+    show_picture: "显示来自 {host} 的图片",
+    picture_tells: "加载它会让 {host} 知道此文档已被打开",
   },
   market: {
     heading: "行情",
