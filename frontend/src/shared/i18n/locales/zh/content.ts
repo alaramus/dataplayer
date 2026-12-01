@@ -76,6 +76,8 @@ export const content: Messages["content"] = {
   },
   documents: {
     definition: "定义：选项、验证器和索引",
+    as_tree: "以树形阅读",
+    as_cards: "以卡片阅读",
     could_not_open: "无法读取文档",
     range: "文档 {from}–{to}",
     from_table: "使用表格的筛选和排序",

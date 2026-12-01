@@ -12,13 +12,12 @@ import { useReloadable } from "@/features/workspace/reloadable"
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { errorKindOf, messageOf, statusOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
-import { AppIconButton, AppSpinner, AppStateTag, AppToolbarRule } from "@/shared/ui"
+import { AppIconButton, AppSpinner, AppToolbarRule } from "@/shared/ui"
 import { useSourceChangesStore } from "@/stores/sourceChanges"
 
 import ViewActions from "./ViewActions.vue"
 
-import ViewBlock from "./ViewBlock.vue"
-import ViewValue from "./ViewValue.vue"
+import ViewDocument from "./ViewDocument.vue"
 import { useOpenLinkedNode } from "./openNode"
 import { otherRepresentations } from "./view"
 
@@ -156,30 +155,8 @@ useReloadable(() => props.panelId, async () => {
       class="view-panel__body dp-panel-scroll"
       data-testid="view-body"
     >
-      <header class="view-panel__header">
-        <h2
-          class="view-panel__title"
-          data-testid="view-title"
-        >
-          {{ view.header.title }}
-        </h2>
-        <AppStateTag
-          v-if="view.header.state"
-          :label="view.header.state.word"
-          :tone="view.header.state.tone"
-          data-testid="view-state"
-        />
-        <ViewValue
-          v-if="view.header.subtitle"
-          class="view-panel__subtitle"
-          :value="view.header.subtitle"
-          @open="openLinked"
-        />
-      </header>
-      <ViewBlock
-        v-for="(block, index) in view.blocks"
-        :key="index"
-        :block="block"
+      <ViewDocument
+        :view="view"
         @open="openLinked"
       />
     </div>
@@ -220,19 +197,5 @@ useReloadable(() => props.panelId, async () => {
   min-height: 0;
   overflow: auto;
   padding: var(--dp-space-2) var(--dp-space-3);
-}
-.view-panel__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--dp-space-1) var(--dp-space-3);
-}
-.view-panel__title {
-  font-size: var(--dp-font-size-lg);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.view-panel__subtitle {
-  color: var(--dp-text-muted);
 }
 </style>

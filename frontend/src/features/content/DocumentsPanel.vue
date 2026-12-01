@@ -6,6 +6,8 @@ import type { DocumentItem, DocumentsRequest } from "@/client"
 import CodeEditor from "@/features/content/CodeEditor.vue"
 import JsonTreeNode from "@/features/content/JsonTreeNode.vue"
 import { useChangeDocument, useDeleteDocuments, useDocuments, useInsertDocument } from "@/features/content/api"
+import { loadDocumentLayout, saveDocumentLayout } from "@/features/content/documentsLayout"
+import type { DocumentLayout } from "@/features/content/documentsLayout"
 import {
   DOCUMENT_PAGE_SIZES,
   isDocumentPageSize,
@@ -13,6 +15,9 @@ import {
   saveDocumentPageSize,
 } from "@/features/content/documentsPageSize"
 import { cloneText, documentId } from "@/features/content/jsonTree"
+import ViewDocument from "@/features/content/view/ViewDocument.vue"
+import { useOpenLinkedNode } from "@/features/content/view/openNode"
+import { REPRESENTATION_ICONS } from "@/features/catalog/nodes"
 import { loadGridState } from "@/features/grid/persist"
 import DictateButton from "@/features/speech/DictateButton.vue"
 import { useDictation } from "@/features/speech/dictation"
@@ -45,7 +50,9 @@ import {
  * switching between the two shows the same documents. An edit is sent as the
  * whole text and written by the server field by field, so a value nobody
  * touched keeps its type. A new document, a clone included, is written in the
- * same editor above the list and added as written (D459).
+ * same editor above the list and added as written (D459). A collection may be
+ * read as cards built on the server instead of trees (D525); a card is a way
+ * of reading, and its commands and editor are the tree's.
  */
 const props = defineProps<{
   panelId: string
@@ -70,8 +77,10 @@ const query = ref(gridQuery())
 const offset = ref(0)
 const pageSize = ref(loadDocumentPageSize())
 const pageSizeOptions = DOCUMENT_PAGE_SIZES.map((size) => ({ label: String(size), value: size }))
+const layout = ref<DocumentLayout>(loadDocumentLayout(props.connectorId, props.nodeId))
 const request = computed<DocumentsRequest>(() => ({
   node_id: props.nodeId,
+  cards: layout.value === "cards",
   limit: pageSize.value,
   offset: offset.value,
   filters: query.value.filters,
@@ -88,10 +97,18 @@ const error = computed(() =>
 const page = computed(() => documents.data.value ?? null)
 const notation = computed(() => page.value?.notation ?? "extended_json")
 
-/** What a document is known by: the name the source gives it, else its `_id`. */
+/** What a document is known by: its card's title, the name the source gives it, else its `_id`. */
 function titleOf(item: DocumentItem): string {
-  return item.title ?? documentId(item.value)
+  return item.view?.header.title ?? item.title ?? documentId(item.value)
 }
+
+function chooseLayout(chosen: DocumentLayout) {
+  if (chosen === layout.value) return
+  layout.value = chosen
+  saveDocumentLayout(props.connectorId, props.nodeId, chosen)
+}
+
+const openLinked = useOpenLinkedNode(() => props.connectorId)
 const fromTable = computed(() => (query.value.filters?.length ?? 0) + (query.value.sort?.length ?? 0) > 0)
 const range = computed(() => {
   const count = page.value?.items.length ?? 0
@@ -292,6 +309,23 @@ useClosable(props.panelId, leaveEdit)
       </span>
       <div class="documents-panel__commands">
         <AppIconButton
+          :icon="REPRESENTATION_ICONS.tree"
+          :tooltip="t('content.documents.as_tree')"
+          :active="layout === 'tree'"
+          :aria-pressed="layout === 'tree'"
+          data-testid="documents-layout-tree"
+          @click="chooseLayout('tree')"
+        />
+        <AppIconButton
+          :icon="appIcons.viewAgenda"
+          :tooltip="t('content.documents.as_cards')"
+          :active="layout === 'cards'"
+          :aria-pressed="layout === 'cards'"
+          data-testid="documents-layout-cards"
+          @click="chooseLayout('cards')"
+        />
+        <AppToolbarRule />
+        <AppIconButton
           v-if="page?.insert_supported === true"
           :icon="appIcons.add"
           :tooltip="t('content.documents.new')"
@@ -381,7 +415,11 @@ useClosable(props.panelId, leaveEdit)
       >
         <div class="documents-panel__document-head">
           <span class="documents-panel__number">{{ offset + index + 1 }}</span>
-          <span class="documents-panel__id">{{ titleOf(item) }}</span>
+          <span
+            class="documents-panel__id"
+            :class="{ 'documents-panel__id--card': layout === 'cards' && item.view }"
+            data-testid="document-title"
+          >{{ titleOf(item) }}</span>
           <div class="documents-panel__document-actions">
             <AppIconButton
               :icon="appIcons.copy"
@@ -471,8 +509,19 @@ useClosable(props.panelId, leaveEdit)
           >
             {{ t("content.documents.truncated") }}
           </AppBanner>
+          <div
+            v-if="layout === 'cards' && item.view"
+            class="documents-panel__card"
+            data-testid="document-card"
+          >
+            <ViewDocument
+              :view="item.view"
+              untitled
+              @open="openLinked"
+            />
+          </div>
           <JsonTreeNode
-            v-if="item.value"
+            v-else-if="item.value"
             :value="item.value"
             :open-levels="0"
             :notation="notation"
@@ -600,6 +649,17 @@ useClosable(props.panelId, leaveEdit)
   font-size: var(--dp-font-size-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.documents-panel__id--card {
+  font-family: inherit;
+  font-size: var(--dp-font-size-lg);
+  font-weight: 600;
+}
+.documents-panel__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dp-space-2);
+  min-width: 0;
 }
 .documents-panel__pager {
   display: flex;

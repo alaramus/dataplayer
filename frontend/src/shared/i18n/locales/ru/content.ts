@@ -75,6 +75,8 @@ export const content: Messages["content"] = {
   },
   documents: {
     definition: "Определение: параметры, валидатор и индексы",
+    as_tree: "Читать деревьями",
+    as_cards: "Читать карточками",
     could_not_open: "Не удалось прочитать документы",
     range: "Документы {from}–{to}",
     from_table: "с фильтрами и сортировкой таблицы",

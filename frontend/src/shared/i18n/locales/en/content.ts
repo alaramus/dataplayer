@@ -74,6 +74,8 @@ export const content = {
   },
   documents: {
     definition: "Definition: options, validator and indexes",
+    as_tree: "Read as trees",
+    as_cards: "Read as cards",
     could_not_open: "Could not read the documents",
     range: "Documents {from}–{to}",
     from_table: "with the table's filters and order",

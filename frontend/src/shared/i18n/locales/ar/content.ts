@@ -76,6 +76,8 @@ export const content: Messages["content"] = {
   },
   documents: {
     definition: "التعريف: الخيارات والمدقق والفهارس",
+    as_tree: "اقرأ كأشجار",
+    as_cards: "اقرأ كبطاقات",
     could_not_open: "تعذّرت قراءة المستندات",
     range: "المستندات {from}–{to}",
     from_table: "بمرشحات الجدول وترتيبه",

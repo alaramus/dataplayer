@@ -84,6 +84,8 @@ def test_a_film_reads_as_its_title_plot_poster_and_fields() -> None:
     fields = _fields(view)
     assert fields["Poster"].kind == "image"
     assert fields["Runtime"].kind == "number"
+    # A year and an identifier are not amounts, so not grouped (D420).
+    assert fields["Year"].model_dump()["text"] == "1903"
     assert fields["Genres"].kind == "list"
     assert fields["Released"].kind == "moment"
     assert fields["Last updated"].kind == "moment"

@@ -156,6 +156,7 @@ export const appIcons = {
   unfoldMore: "unfold_more",
   unlockSshKey: "lock_open",
   verifiedUser: "verified_user",
+  viewAgenda: "view_agenda",
   viewColumn: "view_column",
   visibility: "visibility",
   visibilityOff: "visibility_off",

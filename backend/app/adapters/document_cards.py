@@ -431,6 +431,11 @@ def _is_identifier(name: str) -> bool:
     return name.lower() == "id" or name.endswith("_id") or name.endswith("Id") or name.endswith("ID")
 
 
+def _is_year(name: str) -> bool:
+    """A year is read as written: 1903, not 1,903."""
+    return name.lower() == "year" or name.endswith("_year") or name.endswith("Year")
+
+
 def _json_text(raw: Any) -> str:
     return jsontext.encode(raw)
 
@@ -502,7 +507,9 @@ def _plain_value(name: str, value: Read) -> ViewValue:
             return MomentValue(value=moment)
         case Number(text=found):
             exact = value.exact
-            return text(found) if exact is None or _is_identifier(name) else NumberValue(value=exact)
+            if exact is None or _is_identifier(name) or _is_year(name):
+                return text(found)
+            return NumberValue(value=exact)
         case Blob(size=size):
             return BytesValue(value=size)
         case Vector():

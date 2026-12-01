@@ -77,6 +77,8 @@ export const content: Messages["content"] = {
   },
   documents: {
     definition: "परिभाषा: विकल्प, वैलिडेटर और इंडेक्स",
+    as_tree: "ट्री के रूप में पढ़ें",
+    as_cards: "कार्ड के रूप में पढ़ें",
     could_not_open: "दस्तावेज़ पढ़े नहीं जा सके",
     range: "दस्तावेज़ {from}–{to}",
     from_table: "टेबल के फ़िल्टर और क्रम के साथ",
