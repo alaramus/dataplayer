@@ -93,6 +93,12 @@ im Speicher und sind weg, wenn es stoppt.
   Objekt seines Typs, etwa `{"S": "text"}`, `{"N": "1.50"}`, `{"SS": ["a"]}`
   oder `{"M": {…}}`. Der Baum nennt den Typ jedes Werts; Liste und Map öffnen
   sich Ebene für Ebene.
+- Die Schaltfläche im Kopf macht aus der Seite **Karten** und zurück. Eine
+  Karte stellt Titel, Beschreibung, Status und Bild voran, klappt Objekte,
+  lange Texte und Vektoren in Abschnitte, verbirgt ein Feld mit einem Namen
+  wie Passwort, bis Sie es zeigen, und lädt ein Bild erst auf Wunsch, weil
+  das Laden der Website des Bildes davon erzählt. Die Wahl bleibt je
+  Tabelle erhalten; eine Karte behält Kopieren, Bearbeiten, Klonen und Löschen.
 - **Als JSON bearbeiten** öffnet ein Element als Text. Gespeichert werden nur
   die geänderten Attribute, und nur, wenn niemand das Element inzwischen
   geändert hat. Eine Zahl steht als Ziffernfolge, eine Menge hält jedes

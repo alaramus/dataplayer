@@ -90,6 +90,12 @@ memoria: desaparecen cuando se detiene.
   tipo, como `{"S": "text"}`, `{"N": "1.50"}`, `{"SS": ["a"]}` o
   `{"M": {…}}`. El árbol nombra el tipo de cada valor; una lista y un mapa se
   abren nivel a nivel.
+- El botón de la cabecera convierte la página en **tarjetas** y al revés.
+  Una tarjeta pone delante el título, la descripción, un estado y una imagen,
+  pliega objetos, textos largos y vectores en secciones, oculta un campo con
+  nombre de contraseña hasta que lo muestre y carga una imagen solo cuando lo
+  pide, porque cargarla avisa a su sitio. La elección se guarda para cada
+  tabla; una tarjeta conserva Copiar, Editar, Clonar y Eliminar.
 - **Editar como JSON** abre un elemento como texto. Al guardar se escriben
   solo los atributos cambiados, y solo si nadie cambió el elemento entretanto.
   Un número se escribe como cadena de cifras y un conjunto tiene cada

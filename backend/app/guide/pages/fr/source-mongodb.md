@@ -11,7 +11,7 @@ connexions est décrit sur la page [Connexions](connections.md).
 - Les documents en lignes, triés et filtrés par le serveur
 - Les champs des documents d'une collection et ses index
 - La définition d'une collection : options, validateur et index, en JSON
-- Chaque document entier, en JSON, page par page
+- Chaque document entier, en JSON ou en carte, page par page
 - Le nombre de documents d'une collection et la place qu'elle occupe
 - mongosh, connecté comme la connexion, dans un terminal
 - Tous les documents correspondants, téléchargés dans un fichier

@@ -87,6 +87,12 @@ are gone when it stops.
   order and pages, each in DynamoDB JSON: every value an object of its type,
   such as `{"S": "text"}`, `{"N": "1.50"}`, `{"SS": ["a"]}` or `{"M": {…}}`.
   The tree names each value's type; a list and a map open level by level.
+- The button in the head turns the page into **cards** and back. A card puts
+  the title, the description, a state and a picture first, folds objects,
+  long text and vectors into sections, hides a field named like a password
+  until you show it, and loads a picture only when you ask, since loading it
+  tells the picture's site. The choice is kept for each table; a card
+  keeps the item's Copy, Edit, Clone and Delete.
 - **Edit as JSON** opens an item as text. Saving writes only the attributes
   that changed, and only if nobody changed the item meanwhile. A number is
   written as a string of digits, a set holds each element once.

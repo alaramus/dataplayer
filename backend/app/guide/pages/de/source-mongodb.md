@@ -11,7 +11,7 @@ Sie auf der Seite [Verbindungen](connections.md).
 - Dokumente als Zeilen, sortiert und gefiltert vom Server
 - Die Felder der Dokumente einer Collection und ihre Indizes
 - Die Definition einer Collection: Optionen, Validator und Indizes als JSON
-- Jedes Dokument vollständig als JSON, seitenweise
+- Jedes Dokument vollständig als JSON oder als Karte, seitenweise
 - Wie viele Dokumente eine Collection enthält und wie viel Platz sie belegt
 - mongosh, angemeldet wie die Verbindung, in einem Terminal
 - Alle passenden Dokumente, als Datei heruntergeladen

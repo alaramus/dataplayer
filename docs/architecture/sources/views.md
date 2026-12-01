@@ -208,11 +208,26 @@ editing, Copy and Clone read them.
   like a secret as a sensitive pair (D421); anything else as code.
 - **Labels are the document's words** and are not translated; the module's
   own words go through `say()`.
-- **A way of reading.** The documents panel switches between *Tree* and
-  *Cards*, kept per collection; each card keeps the document's Copy, Edit,
-  Clone and Delete, and Edit opens the same editor.
+- **A way of reading.** The documents panel switches between trees and
+  cards, kept per collection; each card keeps the document's Copy, Edit,
+  Clone and Delete, and Edit opens the same editor. The card and a node's view
+  panel draw the same header and blocks (`ViewDocument`).
 
-Known deviations: none yet; this is planned, not built.
+Known deviations:
+
+- **Rules the spec left open.** A picture is the first field of the first
+  block, and `_id` its last. A deeper list of objects becomes a section of its
+  own named by its path, since sections do not nest. Long text and those
+  deeper tables open folded and do not spend the two open places. A number in
+  a field named `year` or ending in `_year` or `Year` is text, as an
+  identifier is. ISO text without an offset names no zone and stays text.
+  Sections past the block ceiling are left out with a notice saying how many.
+- **One button, not a pair.** The documents panel's head has one button that
+  shows what it turns the page into, a tree's `data_object` or a card's
+  `view_agenda`, so it is not taken for Definition's `account_tree`. A page
+  opens as trees until the collection is set to cards; the choice is kept per
+  collection in the browser, the newest 200, while the page size stays one
+  for all.
 
 Spec: [Documents as cards](../../decisions/2026-11-30-document-cards-design.md)
 

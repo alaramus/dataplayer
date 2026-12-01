@@ -91,6 +91,13 @@ mémoire : elles disparaissent à l'arrêt.
   de son type, comme `{"S": "text"}`, `{"N": "1.50"}`, `{"SS": ["a"]}` ou
   `{"M": {…}}`. L'arbre nomme le type de chaque valeur ; une liste et une map
   s'ouvrent niveau par niveau.
+- Le bouton de l'en-tête transforme la page en **cartes** et inversement.
+  Une carte met en avant le titre, la description, un état et une image,
+  replie les objets, les longs textes et les vecteurs en sections, masque un
+  champ nommé comme un mot de passe jusqu'à ce que vous l'affichiez, et ne
+  charge une image que sur demande, car la charger prévient son site. Le
+  choix est gardé pour chaque table ; une carte garde Copier, Modifier,
+  Cloner et Supprimer.
 - **Modifier en JSON** ouvre un élément comme texte. L'enregistrement n'écrit
   que les attributs modifiés, et seulement si personne n'a changé l'élément
   entre-temps. Un nombre s'écrit comme une suite de chiffres, un ensemble

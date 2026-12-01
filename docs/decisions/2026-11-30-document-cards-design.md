@@ -108,7 +108,9 @@ module's own words — *More fields*, *Vectors and binary*, "vector, N × type"
 — go through `say()`.
 
 The documents panel gets a switch between *Tree* and *Cards* in its head,
-kept per collection as its page size is. A card has the same Copy, Edit,
+kept per collection. (Corrected while building: the page size is one choice
+for every collection, so "as its page size is" was wrong; the switch is one
+button showing what it turns the page into.) A card has the same Copy, Edit,
 Clone and Delete as a tree, and Edit opens the same editor: the card is a way
 of reading, never of writing.
 

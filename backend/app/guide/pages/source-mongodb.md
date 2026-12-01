@@ -11,7 +11,7 @@ documents. How connections work in general is on the
 - Documents as rows, sorted and filtered on the server
 - The fields a collection's documents have, and its indexes
 - A collection's definition: its options, validator and indexes, as JSON
-- Every document whole, as JSON, a page at a time
+- Every document whole, as JSON or as a card, a page at a time
 - How many documents a collection holds and how much space it takes
 - mongosh, signed in as the connection, in a terminal
 - Every matching document, downloaded as a file

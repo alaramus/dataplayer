@@ -11,7 +11,7 @@ página [Conexiones](connections.md).
 - Documentos como filas, ordenados y filtrados por el servidor
 - Los campos de los documentos de una colección y sus índices
 - La definición de una colección: opciones, validador e índices, en JSON
-- Cada documento entero, en JSON, página a página
+- Cada documento entero, en JSON o como tarjeta, página a página
 - Cuántos documentos tiene una colección y cuánto espacio ocupa
 - mongosh, con la sesión de la conexión, en un terminal
 - Todos los documentos que coinciden, descargados en un archivo
