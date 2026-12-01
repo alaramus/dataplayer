@@ -556,7 +556,7 @@ class Transaction:
         self.id: str | None = None
         self._seqno = 0
         self.finished = False
-        # Mutations sent with the commit.
+        # Mutations sent with the commit (D530).
         self.mutations: list[dict[str, Any]] = []
         self._own_session = False
 

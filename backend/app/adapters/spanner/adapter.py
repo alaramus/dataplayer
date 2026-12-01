@@ -23,10 +23,16 @@ from app.adapters.query import (
     QueryRequest,
     TransactionContext,
 )
+from app.adapters.references import (
+    ArrivingReference,
+    FollowReferenceRequest,
+    ReferenceTarget,
+)
 from app.adapters.registry import AdapterContext, CatalogFace, register
 from app.adapters.relation import RelationModel, RelationModelsRequest
 from app.adapters.resources import Pooling
 from app.adapters.spanner.catalog import SpannerCatalog
+from app.adapters.spanner.edits import SpannerEdits
 from app.adapters.spanner.explain import SpannerExplain
 from app.adapters.spanner.fetch import SpannerFetch
 from app.adapters.spanner.options import SpannerConnection, SpannerOptions
@@ -35,10 +41,23 @@ from app.adapters.spanner.query import (
     SpannerQuery,
     SpannerTransaction,
 )
+from app.adapters.spanner.references import SpannerReferences
 from app.adapters.spanner.relation import SpannerRelation
 from app.adapters.spanner.session import SpannerSession
 from app.adapters.spanner.statements import prepare
 from app.adapters.summary import NodeSummary
+from app.adapters.update import (
+    DeleteRowsRequest,
+    DeleteRowsResult,
+    InsertRowRequest,
+    InsertRowResult,
+    InsertRowsRequest,
+    InsertRowsResult,
+    UpdateCellRequest,
+    UpdateCellResult,
+    UpdateCellsRequest,
+    UpdateCellsResult,
+)
 from app.core.schemas import get_datetime_utc
 from app.core.translation import N_
 
@@ -46,8 +65,9 @@ from app.core.translation import N_
 class SpannerAdapter:
     """Facade over a session and the capabilities built on it (D2b).
 
-    Reading (D527–D529) and the console (D531) are composed here, and the
-    registry reads each capability off the class.
+    Reading (D527–D529), row edits and references (D530) and the console
+    (D531) are composed here, and the registry reads each capability off the
+    class.
     """
 
     def __init__(
@@ -63,6 +83,8 @@ class SpannerAdapter:
         self._fetch = SpannerFetch(self._session, self._relation)
         self._query = SpannerQuery(self._session)
         self._explain = SpannerExplain(self._session)
+        self._edits = SpannerEdits(self._session, self._relation)
+        self._references = SpannerReferences(self._session, self._catalog, self._relation)
 
     @property
     def session(self) -> SpannerSession:
@@ -109,6 +131,28 @@ class SpannerAdapter:
         """The table's DDL as Spanner keeps it (D528)."""
         return await self._relation.read_content(request)
 
+
+    async def update_cell(self, request: UpdateCellRequest) -> UpdateCellResult:
+        """A row named by its key, changed if it still holds what the page showed (D530)."""
+        return await self._edits.update_cell(request)
+
+    async def update_cells(self, request: UpdateCellsRequest) -> UpdateCellsResult:
+        return await self._edits.update_cells(request)
+
+    async def insert_row(self, request: InsertRowRequest) -> InsertRowResult:
+        return await self._edits.insert_row(request)
+
+    async def insert_rows(self, request: InsertRowsRequest) -> InsertRowsResult:
+        return await self._edits.insert_rows(request)
+
+    async def delete_rows(self, request: DeleteRowsRequest) -> DeleteRowsResult:
+        return await self._edits.delete_rows(request)
+
+    async def follow_reference(self, request: FollowReferenceRequest) -> ReferenceTarget:
+        return await self._references.follow_reference(request)
+
+    async def arriving_references(self, node_id: str) -> list[ArrivingReference]:
+        return await self._references.arriving_references(node_id)
 
     def query_profile(self) -> QueryProfile:
         """Either dialect, `@name` in both, Read, Auto-commit and a held transaction (D531)."""

@@ -19,13 +19,13 @@ connections work in general is on the [Connections](connections.md) page.
 
 ## What you can change
 
+- Rows in the grid: edit cells, paste blocks, add and delete rows
 - Rows and structure, through DML and DDL in the console
 - Several DML statements as one transaction, all or nothing
 - A transaction held open across runs until Commit or Roll back
 
 ## What Spanner does not have here yet
 
-- Editing rows in the grid
 - Changing columns, indexes and keys
 - Reports, search and catalog actions
 
@@ -67,6 +67,21 @@ project, no account. It takes any request and keeps everything in memory.
 - Timestamps are shown in UTC with a `Z` and up to nine digits of a second.
 - Bytes are shown as hex (`0x0102`), arrays and JSON as JSON.
 - Arrays and JSON cannot be sorted or filtered, only checked for being empty.
+- A row is named by its primary key. A key column is not edited in place, and
+  a generated column is Spanner's own.
+- A change is made only if the row still holds what you saw; if someone
+  changed it since, nothing is changed and the grid says so. Several cells or
+  rows go as one change, all or nothing.
+- An array is edited as JSON (`["a","b"]`), bytes as hex (`0x0102`).
+  `spanner.commit_timestamp()` writes the commit time into a column that
+  allows it.
+- A new row's values left empty take their defaults, and the row comes back
+  with them, its key included.
+- Deleting a row of a parent table deletes its interleaved rows when the child
+  table says `ON DELETE CASCADE`; otherwise Spanner refuses.
+- A foreign key leads to the row it names, and an interleaved table to its
+  parent's row; a table shows what points at it: its interleaved tables and
+  the foreign keys of others.
 
 ## The console
 

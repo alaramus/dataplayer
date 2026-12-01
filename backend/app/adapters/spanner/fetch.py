@@ -21,9 +21,13 @@ from app.adapters.fetch import (
     NullFilter,
     ScalarFilter,
 )
+from app.adapters.spanner.edits import edit_refusal, handle_of, shaped_columns
+from app.adapters.spanner.ids import table_id
 from app.adapters.spanner.inspection import ColumnFacts, TableFacts
+from app.adapters.spanner.references import fetch_references
 from app.adapters.spanner.relation import SpannerRelation
 from app.adapters.spanner.session import SpannerSession
+from app.adapters.spanner.shape import columns_of, read_columns
 from app.adapters.spanner.sql import (
     SQL,
     Composable,
@@ -32,32 +36,10 @@ from app.adapters.spanner.sql import (
     Params,
     Table,
 )
-from app.adapters.spanner.types import cells, column_facts, column_type, value_of
+from app.adapters.spanner.types import cells, value_of
 from app.core.translation import say
 
 _COMPARISONS = {"eq": "=", "ne": "!=", "gt": ">", "gte": ">=", "lt": "<", "lte": "<="}
-
-
-def read_columns(facts: TableFacts) -> list[ColumnFacts]:
-    """The columns a SELECT may name: a TOKENLIST is for search indexes only."""
-    return [column for column in facts.columns if column.type.readable]
-
-
-def columns_of(facts: TableFacts) -> list[FetchColumn]:
-    found: list[FetchColumn] = []
-    for column in read_columns(facts):
-        described = column_facts(column.type)
-        found.append(
-            FetchColumn(
-                name=column.name,
-                type=column_type(column.type),
-                sortable=described.sortable,
-                filter_operators=described.operators,
-                nullable=column.nullable,
-                has_default=column.default is not None or column.generated is not None,
-            )
-        )
-    return found
 
 
 @dataclass(frozen=True)
@@ -155,16 +137,28 @@ class SpannerFetch:
         )
         answer = await self._session.query(facts.instance, facts.database, statement.text(), params.values)
         rows = [cells(answer.fields, row) for row in answer.rows[: request.limit]]
-        refused = say("Rows of a Spanner table are changed in the console for now")
+        refused = edit_refusal(facts)
+        parent_key = await self._parent_key(facts)
         return FetchResult(
-            columns=prepared.columns,
+            columns=shaped_columns(facts),
             rows=rows,
             has_more=len(answer.rows) > request.limit,
+            row_handles=[handle_of(facts, row) for row in rows],
+            references=fetch_references(facts, parent_key),
+            update_supported=refused is None,
             update_reason=refused,
+            insert_supported=refused is None,
             insert_reason=refused,
+            delete_supported=refused is None,
             delete_reason=refused,
             page_commands=list(PAGE_COMMANDS),
         )
+
+    async def _parent_key(self, facts: TableFacts) -> list[str] | None:
+        if facts.row.parent is None:
+            return None
+        parent = await self._relation.facts(table_id(facts.instance, facts.database, facts.schema, facts.row.parent))
+        return list(parent.key)
 
     def export_rows(self, request: ExportRequest) -> AsyncIterator[ExportBatch]:
         return self._export(request)

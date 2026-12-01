@@ -7,7 +7,7 @@ The contract every source type follows is in [contract.md](contract.md);
 signing in with a cloud account is in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `spanner` adapter.
 
-Decisions here: D527, D528, D529, D531.
+Decisions here: D527, D528, D529, D530, D531.
 
 ## D527. One type over REST, signed in with a Google Cloud account
 
@@ -91,6 +91,35 @@ offset is UTC. `contains` is `STRPOS(…) > 0` and `starts_with` is
 `STARTS_WITH`, which both dialects have (*checked*), so `%` and `_` are
 characters. An ARRAY and JSON are neither sorted nor compared. A download
 reads the same statement in pages of 500.
+
+Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)
+
+## D530. Rows changed by their primary key, references both ways
+
+Every Spanner table has a primary key, so a row's handle is its key's cells
+and a digest of the whole row as the page showed it (`row_handles.py`). A
+view's rows are not edited. A key column is not changed in place and a
+generated one is Spanner's; every other readable column is.
+
+A change is one read-write transaction (`SpannerSession.read_write`, tried
+again up to three times when Spanner aborts it): each row read again by its
+key, its digest compared — a difference is a `RowConflict` and nothing is
+written — then mutations committed in the same transaction. A mutation names
+the table as `schema.Table` and takes values in the JSON rows arrive in, in
+both dialects, so no statement is composed for an update, a block of rows
+inserted or a delete. A whole block is checked against its columns' types
+first and refused with every cell that does not fit. One row inserted alone is
+`INSERT … THEN RETURN` (`RETURNING` in PostgreSQL), so a key or a value filled
+by a default — `GENERATE_UUID()` — comes back to the grid (*checked*). The
+word `spanner.commit_timestamp()` writes the commit time into a column that
+allows it. Deleting a parent row deletes the rows of a child interleaved with
+`ON DELETE CASCADE` (*checked*); Spanner refuses it otherwise and says so.
+
+References: a foreign key leads to its target's rows, and an interleaved
+table's `INTERLEAVE IN PARENT` to its parent's, the parent's key being the
+first columns of the child's by name. Arriving at a table are its interleaved
+children and every other table's foreign keys that name it, each handle the
+key's name and its table's node id.
 
 Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)
 
