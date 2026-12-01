@@ -255,7 +255,9 @@ async def test_partitions_are_added_and_never_taken_away(scratch: str) -> None:
 async def test_messages_before_a_time_are_deleted_and_the_rest_kept(
     scratch: str,
 ) -> None:
-    await _make_topic(scratch)
+    # Kept for ever, as the fixture's topic: every time here is past the
+    # broker's seven days, and its retention check would empty the topic.
+    await _make_topic(scratch, settings="retention.ms=-1")
     await adapter().insert_rows(
         InsertRowsRequest(
             node_id=f"topic:{scratch}",
