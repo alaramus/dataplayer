@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { pickAdapterType } from "./utils/connectors"
+import { DATABASE, pickAdapterType } from "./utils/connectors"
 import { login } from "./utils/login"
 
 for (const theme of ["light", "dark"] as const) {
@@ -8,6 +8,11 @@ for (const theme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: theme })
     await login(page)
     await pickAdapterType(page, "postgres")
+    // Check validates the draft as Apply does, so an empty form never reaches the server.
+    await page.getByTestId("field-host").fill(DATABASE.host)
+    await page.getByTestId("field-database").fill(DATABASE.database)
+    await page.getByTestId("field-user").fill(DATABASE.user)
+    await page.getByTestId("field-password").fill(DATABASE.password)
     const frame = page.getByRole("dialog", { name: "New connection", exact: true })
     const result = page.getByRole("region", { name: "Connection check result", exact: true })
     for (const narrow of [false, true]) {

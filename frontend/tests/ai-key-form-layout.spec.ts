@@ -23,10 +23,12 @@ for (const theme of ["light", "dark"] as const) {
     const content = page.getByTestId("ai-key-dialog")
     const frame = page.getByRole("dialog").filter({ has: content })
     // The provider is named once, by the title, rather than on a line of its own.
+    // Anthropic is also reached through an AWS account (D509), so the title
+    // offers a way in rather than naming the key.
     const subtitle = await content.locator(".window-dialog__subtitle").textContent()
     const provider = /every (.+) model/.exec(subtitle ?? "")?.[1]
     expect(provider, "the subtitle names the provider").toBeTruthy()
-    await expect(frame).toHaveAccessibleName(`${provider ?? ""} API key`)
+    await expect(frame).toHaveAccessibleName(`Sign in to ${provider ?? ""}`)
     await expect(content.getByText(provider ?? "", { exact: true })).toHaveCount(0)
     const keyPage = page.getByTestId("ai-key-page")
     await expect(keyPage).toHaveAttribute("href", "https://console.anthropic.com/settings/keys")
@@ -38,7 +40,10 @@ for (const theme of ["light", "dark"] as const) {
     await expect(key).toHaveAttribute("type", "password")
     await expect(key).toHaveAttribute("autocomplete", "new-password")
     await expect(key).toHaveAttribute("placeholder", "A key is already set")
-    const label = await frame.getByText("API key", { exact: true }).boundingBox()
+    // The way-in switch above the field names its first choice "API key" too.
+    const keyLabel = frame.getByText("API key", { exact: true })
+      .and(frame.locator(":not([role=radiogroup] *)"))
+    const label = await keyLabel.boundingBox()
     const field = await key.boundingBox()
     if (!label || !field) throw new Error("Missing key field or label")
     expect(label.x + label.width).toBeLessThan(field.x)
@@ -64,7 +69,7 @@ for (const theme of ["light", "dark"] as const) {
 
     await page.setViewportSize({ width: 390, height: 600 })
     await expect.poll(async () => {
-      const narrowLabel = await frame.getByText("API key", { exact: true }).boundingBox()
+      const narrowLabel = await keyLabel.boundingBox()
       const narrowField = await key.boundingBox()
       return narrowLabel && narrowField ? narrowField.y - narrowLabel.y - narrowLabel.height : -1
     }).toBeGreaterThanOrEqual(0)
