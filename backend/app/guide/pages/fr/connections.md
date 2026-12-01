@@ -6,7 +6,7 @@ serveur via SSH. Les catalogues, les tables, les consoles de requêtes, les
 pipelines et les tableaux de bord passent tous par des connexions.
 
 Chaque type de source a sa propre page : [Fichiers](source-file.md),
-[PostgreSQL](source-postgres.md), [MySQL](source-mysql.md), [SQLite](source-sqlite.md), [DuckDB](source-duckdb.md), [ClickHouse](source-clickhouse.md), [BigQuery](source-bigquery.md), [Cloud Logging](source-cloud-logging.md), [Cloud Monitoring](source-cloud-monitoring.md), [CloudWatch Logs](source-cloudwatch-logs.md), [CloudWatch Metrics](source-cloudwatch-metrics.md), [Amazon DynamoDB](source-dynamodb.md),
+[PostgreSQL](source-postgres.md), [MySQL](source-mysql.md), [SQLite](source-sqlite.md), [DuckDB](source-duckdb.md), [ClickHouse](source-clickhouse.md), [BigQuery](source-bigquery.md), [Spanner](source-spanner.md), [Cloud Logging](source-cloud-logging.md), [Cloud Monitoring](source-cloud-monitoring.md), [CloudWatch Logs](source-cloudwatch-logs.md), [CloudWatch Metrics](source-cloudwatch-metrics.md), [Amazon DynamoDB](source-dynamodb.md),
 [MongoDB](source-mongodb.md), [Redis](source-redis.md), [ZooKeeper](source-zookeeper.md), [SSH](source-ssh.md), [FTP](source-ftp.md), [Docker](source-docker.md), [Kubernetes](source-kubernetes.md), [S3](source-s3.md) et [Google Cloud Storage](source-gcs.md).
 
 ## La liste des connexions
