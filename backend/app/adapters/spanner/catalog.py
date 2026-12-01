@@ -24,6 +24,14 @@ from app.adapters.spanner.ids import (
     table_id,
 )
 from app.adapters.spanner.inspection import RelationRow, relation_rows, schema_names
+from app.adapters.spanner.reports import (
+    REPORTS,
+    in_section,
+    is_section,
+    report_for,
+    report_node,
+    section_node,
+)
 from app.adapters.spanner.representations import (
     DDL_REPRESENTATION,
     TABLE_REPRESENTATION,
@@ -94,7 +102,13 @@ class SpannerCatalog:
         if node_id is None:
             instances = await self._session.instances()
             names = sorted(short_name(str(item.get("name") or "")) for item in instances)
-            return [instance_node(name) for name in names]
+            # The System section first, as every source's is (D533).
+            return [section_node(), *[instance_node(name) for name in names]]
+        if is_section(node_id):
+            return [report_node(report) for report in REPORTS]
+        if in_section(node_id):
+            await self.path_to(node_id)
+            return []
         try:
             where = named(node_id)
         except ValueError:
@@ -133,6 +147,13 @@ class SpannerCatalog:
 
     async def path_to(self, node_id: str) -> list[CatalogNode]:
         """Every node from the root down to node_id, each confirmed by Spanner."""
+        if in_section(node_id):
+            if is_section(node_id):
+                return [section_node()]
+            report = report_for(node_id)
+            if report is None:
+                raise NodeNotFound(node_id)
+            return [section_node(), report_node(report)]
         try:
             where = named(node_id)
         except ValueError:

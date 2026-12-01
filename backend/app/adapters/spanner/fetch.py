@@ -26,6 +26,7 @@ from app.adapters.spanner.ids import table_id
 from app.adapters.spanner.inspection import ColumnFacts, TableFacts
 from app.adapters.spanner.references import fetch_references
 from app.adapters.spanner.relation import SpannerRelation
+from app.adapters.spanner.reports import exported, in_section, page, read_report
 from app.adapters.spanner.session import SpannerSession
 from app.adapters.spanner.shape import columns_of, read_columns
 from app.adapters.spanner.sql import (
@@ -127,6 +128,8 @@ class SpannerFetch:
         return prepared
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
+        if in_section(request.node_id):
+            return page(request, await read_report(self._session, request.node_id))
         prepared = await self.prepare(request)
         facts = prepared.facts
         params = Params(facts.dialect)
@@ -165,6 +168,11 @@ class SpannerFetch:
 
     async def _export(self, request: ExportRequest) -> AsyncIterator[ExportBatch]:
         """Every row the grid's filters and order select, a page at a time."""
+        if in_section(request.node_id):
+            rows = exported(await read_report(self._session, request.node_id), request)
+            for start in range(0, len(rows), EXPORT_BATCH_SIZE):
+                yield ExportBatch(rows=rows[start : start + EXPORT_BATCH_SIZE])
+            return
         prepared = await self.prepare(
             FetchRequest(node_id=request.node_id, filters=request.filters, sort=request.sort, limit=1)
         )

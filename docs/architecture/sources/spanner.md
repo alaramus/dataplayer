@@ -7,7 +7,7 @@ The contract every source type follows is in [contract.md](contract.md);
 signing in with a cloud account is in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `spanner` adapter.
 
-Decisions here: D527, D528, D529, D530, D531, D532.
+Decisions here: D527, D528, D529, D530, D531, D532, D533.
 
 ## D527. One type over REST, signed in with a Google Cloud account
 
@@ -207,5 +207,49 @@ Known deviations: a column is not renamed — Spanner has no `RENAME COLUMN` in
 either dialect (*checked*), and drop-and-add would lose its values. Real
 Spanner applies a DDL batch statement by statement and keeps those before a
 refusal; the emulator refuses the batch whole.
+
+Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)
+
+## D533. Reports, search, a table from rows and the catalog's actions
+
+**Reports.** A System section first at the root (D55), read whole and narrowed
+here: Instances (edition, kind, processing units — a free instance says them
+only per replica, *checked* — state, expiry), Databases (dialect, state,
+version retention, drop protection, which the API leaves out when off,
+*checked*), Structure changes (each database's own `…/operations`, one row per
+DDL statement with its commit time, the refusal on the first one not kept; the
+instance's `databaseOperations` is not in the emulator, *checked*), and three
+of `SPANNER_SYS` read in every database in its dialect: Queries by the hour,
+Running queries, Table sizes of the last hour counted. The emulator keeps no
+`SPANNER_SYS` (*checked*), so those three are empty there and say so.
+
+**Search** walks the instances, their databases and each database's
+`INFORMATION_SCHEMA` — free to read — under the walk's bounds: names of
+instances, databases, schemas and tables; tables by their columns; every name
+for a kept list (D213).
+
+**A table from rows** (pasted, copied, a CSV file) is keyed by its first
+column, as DynamoDB's is (D523): every value is checked against its type and a
+key empty or met twice is named by its row before anything is made. The table
+is one DDL statement and its rows commits of at most 20,000 values (Spanner
+counts 80,000 mutations a commit, indexes included); a failed insert drops
+the table again. A file's columns are all STRING.
+
+**Actions.** A database is made in an instance in either dialect and dropped
+after its tables are counted; drop protection blocks the preview (Spanner
+refuses, *checked*). A named schema is made in a database and dropped only
+empty, Spanner having no cascade (*checked*). A table is renamed by `ALTER
+TABLE … RENAME TO`, GoogleSQL writing the new name with its schema (a bare one
+is not found, *checked*). Tables and views are dropped in one DDL batch: each
+table's indexes first, a table before what it needs — its interleaved parent,
+the table its foreign key names — and refused when something outside the
+selection still needs it. The index Spanner keeps behind a foreign key
+(`spanner_is_managed`) is not the table's own: it is left out of the model and
+dropped with the key (*checked*: dropping it by name is refused). Model as
+code writes a database, a schema or tables (D73).
+
+Known deviation: Spanner's PostgreSQL takes only a bare new name and moves a
+renamed table into `public` (*checked*, real and emulator), so a table of a
+named schema is not renamed there; the console can recreate it.
 
 Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)

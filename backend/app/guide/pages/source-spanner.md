@@ -14,6 +14,9 @@ connections work in general is on the [Connections](connections.md) page.
 - Which table an interleaved table is kept inside
 - A table's DDL as Spanner keeps it, with its indexes
 - Every row of a read, downloaded as a file
+- Reports: instances, databases, structure changes, queries, table sizes
+- Instances, databases, schemas and tables found by name or column
+- A database, a schema or tables written out as a model in code
 - GoogleSQL or PostgreSQL in a console, with `@name` parameters
 - Spanner's query plan for a statement, as a tree
 
@@ -26,10 +29,12 @@ connections work in general is on the [Connections](connections.md) page.
 - Columns: add, drop, a default, required or not, a text or bytes type
 - Indexes and unique keys made and dropped, foreign keys added and dropped
 - A new table drawn in the table designer, its statements shown first
+- Databases in either dialect and schemas made and dropped
+- Tables renamed and dropped, a CSV file loaded as a new table
 
 ## What Spanner does not have here yet
 
-- Reports, search and catalog actions
+- Copying tables to another connection, metrics and a lab
 
 ## Connecting
 
@@ -121,3 +126,27 @@ project, no account. It takes any request and keeps everything in memory.
 - The table designer writes `CREATE TABLE` with its primary key and indexes
   in the database's dialect. A check, a computed column, a default written as
   an expression and an interleaved table are written in the console.
+
+## Reports
+
+- **Instances** and **Databases** say what the project holds: an instance's
+  edition and capacity, a database's dialect, retention and drop protection.
+- **Structure changes** lists each DDL statement a database was sent, when
+  Spanner kept it, and the error of the first one it refused.
+- **Queries by the hour**, **Running queries** and **Table sizes** are
+  Spanner's own statistics, read from every database. The emulator keeps
+  none, so they are empty there.
+
+## The catalog's actions
+
+- **New database** on an instance, in GoogleSQL or PostgreSQL; the dialect
+  cannot be changed later. **Drop database** says what it holds first, and is
+  refused while the database's drop protection is on.
+- **New schema** on a database. **Drop schema** works only on an empty one.
+- **Rename** a table. In PostgreSQL a table inside a named schema is not
+  renamed here: Spanner would move it out of its schema.
+- **Drop** tables and views with their indexes. Several are dropped together,
+  a child before its parent; a table another one still needs is refused.
+- **Load from CSV** makes a table keyed by the file's first column: every
+  line needs a value there, each value once. Every column is text.
+

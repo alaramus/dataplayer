@@ -275,11 +275,15 @@ async def _read_indexes(session: SpannerSession, facts: TableFacts, where: str, 
     indexes = await session.query(
         facts.instance,
         facts.database,
-        "SELECT index_name, is_unique, is_null_filtered, parent_table_name "  # noqa: S608
+        "SELECT index_name, is_unique, is_null_filtered, parent_table_name, spanner_is_managed "  # noqa: S608
         f"FROM information_schema.indexes WHERE {where} AND index_type = 'INDEX' ORDER BY index_name",
         params,
     )
     for row in indexes.rows:
+        # The index Spanner keeps behind a foreign key is its own: dropped with
+        # the key, refused when dropped by name (checked).
+        if truth(row[4]):
+            continue
         name = str(row[0])
         facts.indexes.append(
             IndexFacts(

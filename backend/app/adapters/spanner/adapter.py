@@ -54,7 +54,18 @@ from app.adapters.references import (
 )
 from app.adapters.registry import AdapterContext, CatalogFace, register
 from app.adapters.relation import RelationModel, RelationModelsRequest
+from app.adapters.relation_changes import (
+    CreateRelationRequest,
+    CreateRelationResult,
+    NewRelationOptions,
+)
 from app.adapters.resources import Pooling
+from app.adapters.search import (
+    NameBatch,
+    NodeSearchRequest,
+    NodeSearchResult,
+    SearchBounds,
+)
 from app.adapters.spanner.actions import SPANNER_ACTION_TYPES, SpannerActions
 from app.adapters.spanner.catalog import SpannerCatalog
 from app.adapters.spanner.columns import SpannerStructure
@@ -62,6 +73,7 @@ from app.adapters.spanner.design import SpannerTableDesign
 from app.adapters.spanner.edits import SpannerEdits
 from app.adapters.spanner.explain import SpannerExplain
 from app.adapters.spanner.fetch import SpannerFetch
+from app.adapters.spanner.new_tables import SpannerNewTables
 from app.adapters.spanner.options import SpannerConnection, SpannerOptions
 from app.adapters.spanner.query import (
     SpannerExecution,
@@ -70,6 +82,7 @@ from app.adapters.spanner.query import (
 )
 from app.adapters.spanner.references import SpannerReferences
 from app.adapters.spanner.relation import SpannerRelation
+from app.adapters.spanner.search import SpannerSearch
 from app.adapters.spanner.session import SpannerSession
 from app.adapters.spanner.statements import prepare
 from app.adapters.summary import NodeSummary
@@ -94,7 +107,8 @@ class SpannerAdapter:
     """Facade over a session and the capabilities built on it (D2b).
 
     Reading (D527–D529), row edits and references (D530), the console (D531)
-    and structure (D532) are composed here, and the registry reads each
+    structure (D532), reports, search and catalog actions (D533) are
+    composed here, and the registry reads each
     capability off the class.
     """
 
@@ -116,6 +130,8 @@ class SpannerAdapter:
         self._structure = SpannerStructure(self._session, self._relation)
         self._design = SpannerTableDesign(self._session, self._catalog, self._relation)
         self._actions = SpannerActions(self._session, self._catalog, self._relation)
+        self._search = SpannerSearch(self._session)
+        self._new_tables = SpannerNewTables(self._session, self._catalog)
 
     @property
     def session(self) -> SpannerSession:
@@ -219,6 +235,22 @@ class SpannerAdapter:
 
     async def plan_table(self, request: TablePlanRequest) -> TablePlan:
         return await self._design.plan_table(request)
+
+    async def search_nodes(self, request: NodeSearchRequest, bounds: SearchBounds | None = None) -> NodeSearchResult:
+        return await self._search.search_nodes(request, bounds)
+
+    async def search_columns(self, request: NodeSearchRequest, bounds: SearchBounds | None = None) -> NodeSearchResult:
+        return await self._search.search_columns(request, bounds)
+
+    def enumerate_names(self, limit: int, bounds: SearchBounds) -> AsyncIterator[NameBatch]:
+        return self._search.enumerate_names(limit, bounds)
+
+    async def new_relation_options(self, parent_node_id: str) -> NewRelationOptions:
+        return await self._new_tables.new_relation_options(parent_node_id)
+
+    async def create_relation(self, request: CreateRelationRequest) -> CreateRelationResult:
+        """A table keyed by its first column, with its rows, or neither (D533)."""
+        return await self._new_tables.create_relation(request)
 
     @classmethod
     def action_types(cls) -> tuple[ActionType, ...]:

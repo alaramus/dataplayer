@@ -156,6 +156,13 @@ dialect, drop one (refused while drop protection is on), make and drop a
 schema, rename a table (`ALTER TABLE … RENAME TO`), drop a table and its
 indexes, load a CSV file as a table, write tables as code.
 
+Corrected while building it (*checked* on both the free instance and the
+emulator): a schema is dropped only when empty, Spanner having no cascade;
+PostgreSQL's rename moves a table of a named schema into `public` and takes
+no qualified name, so such a table is not renamed; Spanner keeps an index of
+its own behind each foreign key, which cannot be dropped by name and is left
+out of the model; a table made from rows takes its first column as the key.
+
 ## Copying tables, metrics and the lab (D534)
 
 Tables copy between Spanner connections with their structure (D182), the
