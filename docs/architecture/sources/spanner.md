@@ -7,7 +7,7 @@ The contract every source type follows is in [contract.md](contract.md);
 signing in with a cloud account is in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `spanner` adapter.
 
-Decisions here: D527, D528, D529.
+Decisions here: D527, D528, D529, D531.
 
 ## D527. One type over REST, signed in with a Google Cloud account
 
@@ -91,5 +91,50 @@ offset is UTC. `contains` is `STRPOS(…) > 0` and `starts_with` is
 `STARTS_WITH`, which both dialects have (*checked*), so `%` and `_` are
 characters. An ARRAY and JSON are neither sorted nor compared. A download
 reads the same statement in pages of 500.
+
+Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)
+
+## D531. The console in either dialect
+
+The console runs in one database: the connection's **Console database**, found
+in the instance it names (or any instance), or the project's only database;
+with several and none named it refuses and says so. The console has no
+schema context of its own to choose one with (`search_path` arrives empty).
+
+A run has a Spanner session of its own, deleted when the run ends; **Stop**
+deletes it, which cancels its statement, and so does a statement's timeout.
+Statements are split by both dialects' lexical rules in `statements.py` —
+strings, triple-quoted and raw strings, backticks, `--`, `#` and `/* */`
+comments, PostgreSQL's dollar-quoted bodies — and classed by their first
+word. `BEGIN`, `COMMIT` and `ROLLBACK`, `SET`, `EXPLAIN` and anything
+unclassed are refused in words.
+
+- **Read** runs reads only, each in a strong read-only transaction.
+- **Auto-commit** runs DML in one read-write transaction begun with its first
+  statement, which reads after it join to see their own writes; it commits when
+  every statement succeeded and rolls back otherwise (*checked*: a duplicate
+  key in the second insert undoes the first). DML with `THEN RETURN` or
+  `RETURNING` gives rows.
+- **Manual** holds a read-write transaction on a session of its own until
+  Commit or Roll back; a failed statement leaves it able only to roll back.
+- **DDL** runs only with other DDL, never in a held transaction, as one
+  `updateDatabaseDdl` for consecutive statements. Spanner applies them in
+  order and stops at the first it refuses; each statement applied has a
+  commit time in the operation, so the run says which were kept (*checked*).
+  The emulator instead refuses a batch whole when a statement names what is
+  not there; real Spanner applies the ones before it.
+
+Parameters are `@name` in both dialects and are sent untyped: Spanner infers a
+type from where each stands (*checked*: `WHERE SingerId = @id` takes `"1"` as
+INT64). PostgreSQL takes only `$1`, so its statements are rewritten from
+`@name` before they are sent.
+
+Rehearsal (D66) runs the DML in a read-write transaction and rolls it back,
+saying each statement's rows; DDL is not run. Explain is `queryMode: PLAN`
+(a DML statement in a read-write transaction rolled back): the plan's nodes
+linked by index, node 0 without its index, scalar nodes said in their parent's
+details (*checked* on the free instance; the emulator plans nothing and answers
+one "No query plan" node). The editor is told the console database's schemas,
+relations and the columns it asks for.
 
 Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)

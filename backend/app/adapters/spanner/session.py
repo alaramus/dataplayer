@@ -405,15 +405,23 @@ class SpannerSession:
         answer = await self.call("GET", f"/{database_path(project, instance, database)}/ddl")
         return [str(one) for one in answer.get("statements") or []]
 
-    async def update_ddl(self, instance: str, database: str, statements: list[str]) -> dict[str, Any]:
-        """`updateDatabaseDdl`, waited for: Spanner applies the statements as one batch."""
+    async def update_ddl(
+        self, instance: str, database: str, statements: list[str], *, raises: bool = True
+    ) -> dict[str, Any]:
+        """`updateDatabaseDdl`, waited for: Spanner applies the statements as one batch.
+
+        With `raises` off, a refused statement is left in the operation's
+        `error` for the caller to place among the statements.
+        """
         project = await self.project()
         operation = await self.call(
             "PATCH", f"/{database_path(project, instance, database)}/ddl", body={"statements": statements}
         )
-        return await self.operation(operation)
+        return await self.operation(operation, raises=raises)
 
-    async def operation(self, operation: dict[str, Any], seconds: float = OPERATION_SECONDS) -> dict[str, Any]:
+    async def operation(
+        self, operation: dict[str, Any], seconds: float = OPERATION_SECONDS, *, raises: bool = True
+    ) -> dict[str, Any]:
         """A long-running operation, polled until it is done; its error said as Spanner's."""
         deadline = time.monotonic() + seconds
         pause = 0.5
@@ -424,7 +432,7 @@ class SpannerSession:
             pause = min(pause * 2, 5.0)
             operation = await self.call("GET", f"/{operation.get('name')}")
         error = operation.get("error")
-        if isinstance(error, Mapping):
+        if isinstance(error, Mapping) and raises:
             code = error.get("code")
             raise refusal(400, {"code": code if isinstance(code, int) else 3, "message": error.get("message") or ""})
         return operation
@@ -569,7 +577,16 @@ class Transaction:
     def _selector(self) -> dict[str, Any]:
         return {"id": self.id} if self.id else {"begin": {"readWrite": {}}}
 
-    async def execute(self, sql: str, params: Parameters | None = None, *, query_mode: str | None = None) -> ResultSet:
+    async def execute(
+        self,
+        sql: str,
+        params: Parameters | None = None,
+        *,
+        untyped: Mapping[str, Any] | None = None,
+        query_mode: str | None = None,
+    ) -> ResultSet:
+        """A statement in the transaction; `untyped` values are typed by Spanner
+        from where each stands (checked), as the console sends them."""
         self._seqno += 1
         body: dict[str, Any] = {
             "sql": sql,
@@ -577,6 +594,8 @@ class Transaction:
             "seqno": str(self._seqno),
             **parameter_body(params or {}),
         }
+        if untyped:
+            body["params"] = dict(untyped)
         if query_mode:
             body["queryMode"] = query_mode
         name = await self._session_name()

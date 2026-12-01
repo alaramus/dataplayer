@@ -14,14 +14,17 @@ connections work in general is on the [Connections](connections.md) page.
 - Which table an interleaved table is kept inside
 - A table's DDL as Spanner keeps it, with its indexes
 - Every row of a read, downloaded as a file
+- GoogleSQL or PostgreSQL in a console, with `@name` parameters
+- Spanner's query plan for a statement, as a tree
 
 ## What you can change
 
-- Nothing yet: rows and structure are changed in a later version
+- Rows and structure, through DML and DDL in the console
+- Several DML statements as one transaction, all or nothing
+- A transaction held open across runs until Commit or Roll back
 
 ## What Spanner does not have here yet
 
-- A console for GoogleSQL and PostgreSQL statements
 - Editing rows in the grid
 - Changing columns, indexes and keys
 - Reports, search and catalog actions
@@ -37,7 +40,10 @@ The window asks for:
 - **Project**: whose instances are shown. Left empty, it is the project of
   the account's key;
 - **Instance**: show only this one. Left empty, every instance of the project
-  is shown.
+  is shown;
+- **Console database**: the database the console runs in. Left empty, the
+  console runs in the project's only database, and asks you to name one when
+  there are several.
 
 **The Spanner emulator** is a second way in, for tests on your own machine:
 an address (`http://localhost:9020` is the emulator's REST port) and a
@@ -61,3 +67,24 @@ project, no account. It takes any request and keeps everything in memory.
 - Timestamps are shown in UTC with a `Z` and up to nine digits of a second.
 - Bytes are shown as hex (`0x0102`), arrays and JSON as JSON.
 - Arrays and JSON cannot be sorted or filtered, only checked for being empty.
+
+## The console
+
+- The console runs in the connection's console database, in that database's
+  own dialect.
+- **Read** runs only reads. **Auto-commit** runs changes too: several DML
+  statements are one transaction, kept only if every one succeeds.
+  **Manual** holds a transaction open across runs until you commit or roll it
+  back.
+- A parameter is written `@name` in both dialects. Spanner works out its type
+  from where it stands, so `WHERE id = @id` takes `1` as a number.
+- A structure change (`CREATE`, `ALTER`, `DROP`) runs only with other
+  structure changes and never in a held transaction: Spanner does not hold
+  them in one. Several are sent as one batch, applied in order; the run says
+  which were applied before one was refused.
+- `INSERT`, `UPDATE` and `DELETE` with `THEN RETURN` (GoogleSQL) or
+  `RETURNING` (PostgreSQL) show the rows they changed.
+- **Stop** cancels the running statement.
+- Not run here: `BEGIN`, `COMMIT` and `ROLLBACK` written by hand, `SET`, and
+  `EXPLAIN` written out; **Explain** is the console's own button and shows
+  Spanner's plan as a tree. The emulator does not plan queries.

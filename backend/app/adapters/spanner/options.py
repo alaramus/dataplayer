@@ -21,6 +21,8 @@ EMULATED_PROJECT = re.compile(r"[a-z][a-z0-9\-]{0,62}")
 # An instance id: 2–64 lowercase letters, digits and hyphens, starting with a
 # letter (Spanner's rule); it never holds a dot, which node ids rely on (D528).
 INSTANCE = re.compile(r"[a-z][a-z0-9\-]{0,62}[a-z0-9]")
+# A database id: 2–30 lowercase letters, digits, `_` and `-` (Spanner's rule).
+DATABASE = re.compile(r"[a-z][a-z0-9_\-]{0,28}[a-z0-9]")
 
 
 def _auth_field(method: str) -> Any:
@@ -35,6 +37,25 @@ def _instance_field() -> Any:
         max_length=64,
         json_schema_extra=layout(),
     )
+
+
+def _database_field() -> Any:
+    return Field(
+        default="",
+        title=N_("Console database"),
+        description=N_(
+            "The database the console runs in, in the instance above; empty: the only database there is"
+        ),
+        max_length=30,
+        json_schema_extra=layout(),
+    )
+
+
+def _checked_database(value: str) -> str:
+    value = value.strip()
+    if value and DATABASE.fullmatch(value) is None:
+        raise ValueError(say('"{name}" is not a Spanner database id', name=value))
+    return value
 
 
 def _checked_instance(value: str) -> str:
@@ -66,6 +87,7 @@ class SpannerAccount(BaseModel):
         json_schema_extra=layout(),
     )
     instance: str = _instance_field()
+    database: str = _database_field()
 
     @field_validator("project")
     @classmethod
@@ -79,6 +101,11 @@ class SpannerAccount(BaseModel):
     @classmethod
     def _instance(cls, value: str) -> str:
         return _checked_instance(value)
+
+    @field_validator("database")
+    @classmethod
+    def _database(cls, value: str) -> str:
+        return _checked_database(value)
 
 
 class SpannerEmulator(BaseModel):
@@ -105,6 +132,7 @@ class SpannerEmulator(BaseModel):
         json_schema_extra=layout(),
     )
     instance: str = _instance_field()
+    database: str = _database_field()
 
     @field_validator("project")
     @classmethod
@@ -118,6 +146,11 @@ class SpannerEmulator(BaseModel):
     @classmethod
     def _instance(cls, value: str) -> str:
         return _checked_instance(value)
+
+    @field_validator("database")
+    @classmethod
+    def _database(cls, value: str) -> str:
+        return _checked_database(value)
 
 
 type SpannerConnection = SpannerAccount | SpannerEmulator

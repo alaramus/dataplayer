@@ -10,14 +10,34 @@ from app.adapters.export import ExportBatch, ExportRequest
 from app.adapters.features import SourceFeatures
 from app.adapters.fetch import FetchRequest, FetchResult
 from app.adapters.protocol import ConnectionCheckResult
+from app.adapters.query import (
+    ExplainRequest,
+    ExplainResult,
+    GeneratedQuery,
+    GenerateQueryRequest,
+    PreparedScript,
+    QueryMetadata,
+    QueryMetadataRequest,
+    QueryProfile,
+    QueryRehearsal,
+    QueryRequest,
+    TransactionContext,
+)
 from app.adapters.registry import AdapterContext, CatalogFace, register
 from app.adapters.relation import RelationModel, RelationModelsRequest
 from app.adapters.resources import Pooling
 from app.adapters.spanner.catalog import SpannerCatalog
+from app.adapters.spanner.explain import SpannerExplain
 from app.adapters.spanner.fetch import SpannerFetch
 from app.adapters.spanner.options import SpannerConnection, SpannerOptions
+from app.adapters.spanner.query import (
+    SpannerExecution,
+    SpannerQuery,
+    SpannerTransaction,
+)
 from app.adapters.spanner.relation import SpannerRelation
 from app.adapters.spanner.session import SpannerSession
+from app.adapters.spanner.statements import prepare
 from app.adapters.summary import NodeSummary
 from app.core.schemas import get_datetime_utc
 from app.core.translation import N_
@@ -26,8 +46,8 @@ from app.core.translation import N_
 class SpannerAdapter:
     """Facade over a session and the capabilities built on it (D2b).
 
-    Reading (D527–D529) is composed here, and the registry reads each
-    capability off the class.
+    Reading (D527–D529) and the console (D531) are composed here, and the
+    registry reads each capability off the class.
     """
 
     def __init__(
@@ -41,6 +61,8 @@ class SpannerAdapter:
         self._catalog = SpannerCatalog(self._session)
         self._relation = SpannerRelation(self._session)
         self._fetch = SpannerFetch(self._session, self._relation)
+        self._query = SpannerQuery(self._session)
+        self._explain = SpannerExplain(self._session)
 
     @property
     def session(self) -> SpannerSession:
@@ -86,6 +108,40 @@ class SpannerAdapter:
     async def read_content(self, request: ContentRequest) -> ContentResult:
         """The table's DDL as Spanner keeps it (D528)."""
         return await self._relation.read_content(request)
+
+
+    def query_profile(self) -> QueryProfile:
+        """Either dialect, `@name` in both, Read, Auto-commit and a held transaction (D531)."""
+        return self._query.profile()
+
+    def prepare_query(self, text: str) -> PreparedScript:
+        return prepare(text)
+
+    def open_query(self, request: QueryRequest) -> SpannerExecution:
+        return self._query.open(request)
+
+    async def begin_transaction(self, context: TransactionContext) -> SpannerTransaction:
+        return await self._query.begin(context)
+
+    async def rehearse_query(self, request: QueryRequest) -> QueryRehearsal:
+        return await self._query.rehearse(request)
+
+    async def explain_query(self, request: ExplainRequest) -> ExplainResult:
+        return await self._explain.explain(request)
+
+    async def query_metadata(self, request: QueryMetadataRequest) -> QueryMetadata:
+        return await self._explain.metadata(request)
+
+    async def generate_query(self, request: GenerateQueryRequest) -> GeneratedQuery:
+        """A statement about a table in its database's dialect (D65)."""
+        facts = await self._relation.facts(request.node_id)
+        quote = facts.dialect.quote
+        names = ", ".join(quote(column.name) for column in facts.columns if column.type.readable)
+        if request.kind == "name":
+            return GeneratedQuery(text=facts.path)
+        if request.kind == "columns":
+            return GeneratedQuery(text=names)
+        return GeneratedQuery(text=f"SELECT {names}\nFROM {facts.path}\nLIMIT 100")  # noqa: S608 - names are the table's own, quoted
 
 
 @register(
