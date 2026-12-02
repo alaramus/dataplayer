@@ -18,6 +18,7 @@ from app.adapters.docker.catalog import (
 from app.adapters.docker.inventory import (
     Listed,
     cut_notice,
+    image_of,
     instant,
     labels_of,
     moment,
@@ -113,7 +114,7 @@ def container_row(container: dict[str, Any]) -> Row:
         name_of(container),
         state_of(container),
         str(container.get("Status") or ""),
-        str(container.get("Image") or ""),
+        image_of(container),
         labels.get("com.docker.compose.project"),
         labels.get("com.docker.compose.service"),
         ", ".join(ports) if ports else None,
@@ -164,7 +165,7 @@ def user_row(container: dict[str, Any]) -> Row:
     return [
         name_of(container),
         state_of(container),
-        str(container.get("Image") or ""),
+        image_of(container),
         str(container.get("Id") or ""),
     ]
 

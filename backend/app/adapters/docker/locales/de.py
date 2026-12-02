@@ -207,6 +207,7 @@ MESSAGES: dict[str, str] = {
     "Started": "Gestartet",
     "Finished": "Beendet",
     "Exit code": "Exit-Code",
+    "Error": "Fehler",
     "Restart policy": "Neustartrichtlinie",
     "Restarts": "Neustarts",
     "Entrypoint": "Einstiegspunkt",

@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from app.adapters.catalog import ImageNode
 from app.adapters.docker.adapter import DockerAdapter
 from app.adapters.docker.catalog import parse
-from app.adapters.docker.inventory import network_kind, ports_of, state_of
+from app.adapters.docker.inventory import image_of, network_kind, ports_of, state_of
 from app.adapters.docker.options import DockerSshOptions
 from app.adapters.docker.session import spoken
 from app.adapters.docker.tables import log_rows
@@ -61,8 +61,9 @@ def _adapter(answers: dict[str, httpx.Response], api: str = "1.57") -> DockerAda
         ("running", "Up 2 minutes (unhealthy)", "unhealthy"),
         ("running", "Up 1 second (health: starting)", "starting"),
         ("exited", "Exited (0) 1 hour ago", "stopped"),
-        ("exited", "Exited (3) 1 hour ago", "failed"),
-        ("exited", "Exited (137) 1 hour ago", "failed"),
+        # An exit code is no evidence of a crash: 143 is `docker stop` (D407).
+        ("exited", "Exited (3) 1 hour ago", "stopped"),
+        ("exited", "Exited (143) 1 hour ago", "stopped"),
         ("paused", "Up 1 hour (Paused)", "paused"),
         ("restarting", "Restarting (1) 3 seconds ago", "restarting"),
         ("created", "Created", "created"),
@@ -76,6 +77,13 @@ def test_a_state_is_one_word(state: str, status: str, word: str) -> None:
 
 def test_newer_apis_say_health_in_a_field() -> None:
     assert state_of({"State": "running", "Status": "Up", "Health": {"Status": "unhealthy"}}) == "unhealthy"
+
+
+def test_an_image_whose_tag_moved_is_named_by_a_short_id() -> None:
+    old = "sha256:514bd104ae92c3c3b9f419e6076b5a199b38592b4f911b3fd793086b27c63521"
+    assert image_of({"Image": old}) == "514bd104ae92"
+    assert image_of({"Image": "redis:8"}) == "redis:8"
+    assert image_of({}) == ""
 
 
 def test_a_port_published_on_both_families_is_listed_once() -> None:

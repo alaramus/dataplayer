@@ -83,6 +83,32 @@ describe("what the catalog does with a node", () => {
     }
   })
 
+  it("draws a container as up or not, and leaves its state out of the caption", () => {
+    const container = (state: string) =>
+      first(
+        toListNodes([
+          {
+            kind: "container",
+            id: `container:${state}`,
+            name: state,
+            has_children: false,
+            representations: [],
+            state,
+            image: "redis:8",
+            ports: [],
+          } as CatalogNode,
+        ])
+      )
+    for (const state of ["running", "healthy", "unhealthy", "starting"]) {
+      expect(container(state).up).toBe(true)
+    }
+    for (const state of ["stopped", "failed", "paused", "restarting", "created", "dead", "unknown"]) {
+      expect(container(state).up).toBe(false)
+    }
+    expect(container("failed").caption).toBe("redis:8")
+    expect(group("public").up).toBeUndefined()
+  })
+
   it("walks into a file that says it holds nodes and nothing else", () => {
     // An archive: what is inside it has the viewers, and the file itself has
     // none of its own.

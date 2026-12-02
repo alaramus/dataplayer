@@ -6,7 +6,6 @@ use an image, mount a volume or sit on a network — are counted here from the
 containers, which are always read with them.
 """
 
-import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -21,8 +20,6 @@ COMPOSE_PROJECT = "com.docker.compose.project"
 COMPOSE_SERVICE = "com.docker.compose.service"
 COMPOSE_NETWORK = "com.docker.compose.network"
 BUILT_IN_NETWORKS = frozenset({"bridge", "host", "none"})
-
-_EXIT = re.compile(r"^Exited \((-?\d+)\)")
 
 
 def moment(seconds: Any) -> str | None:
@@ -58,6 +55,18 @@ def name_of(container: dict[str, Any]) -> str:
     return str(container.get("Id", ""))[:12]
 
 
+def image_of(container: dict[str, Any]) -> str:
+    """The image a container runs, as `docker ps` prints it.
+
+    A tag that moved to a rebuilt image leaves the list naming the old one by
+    its full `sha256:` id, which is cut to twelve characters.
+    """
+    image = str(container.get("Image") or "")
+    if image.startswith("sha256:"):
+        return image.removeprefix("sha256:")[:12]
+    return image
+
+
 def labels_of(item: dict[str, Any]) -> dict[str, str]:
     labels = item.get("Labels")
     return {str(k): str(v) for k, v in labels.items()} if isinstance(labels, dict) else {}
@@ -79,8 +88,9 @@ def state_of(container: dict[str, Any]) -> ContainerState:
             return "starting"
         return "running"
     if state == "exited":
-        exit_code = _EXIT.match(status)
-        return "stopped" if exit_code is None or exit_code.group(1) == "0" else "failed"
+        # Not judged by the exit code: `docker stop` leaves 143, a kill 137 and
+        # some images 1 or 2 on a SIGTERM, so a code says nothing on its own.
+        return "stopped"
     if state in {"paused", "restarting", "created", "removing", "dead"}:
         return state  # type: ignore[return-value] # narrowed by the set above
     return "unknown"

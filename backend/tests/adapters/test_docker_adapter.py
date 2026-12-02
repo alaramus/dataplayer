@@ -71,7 +71,7 @@ async def test_containers_are_grouped_by_compose_project(
     assert web.state == "running"
     assert web.service == "web"
     standalone = {node.name: node for node in await adapter.list_children("standalone")}
-    assert standalone["dp-test-failed"].state == "failed"  # type: ignore[union-attr] # a container
+    assert standalone["dp-test-failed"].state == "stopped"  # type: ignore[union-attr] # a container
 
 
 @pytest.mark.usefixtures("stand")

@@ -207,6 +207,7 @@ MESSAGES: dict[str, str] = {
     "Started": "शुरू हुआ",
     "Finished": "समाप्त हुआ",
     "Exit code": "निकास कोड",
+    "Error": "त्रुटि",
     "Restart policy": "पुनः आरंभ नीति",
     "Restarts": "पुनः आरंभ",
     "Entrypoint": "एंट्रीपॉइंट",

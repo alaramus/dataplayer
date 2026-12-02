@@ -94,10 +94,13 @@ the lists leave it out (`Containers: -1` on an image).
 Four node kinds: `container`, `image`, `volume`, `network`. A container's
 state is one word: `running`, then `healthy`, `unhealthy` or `starting` from
 the `Health` field where the API has it and from the status text where it
-does not (1.41 lists no `Health`); `stopped` for exit code 0 and `failed` for
-any other, read from the status `Exited (n)`; `paused`, `restarting`,
-`created`, `removing`, `dead`; anything else `unknown`. The status itself is
-kept beside it.
+does not (1.41 lists no `Health`); `stopped` for any exited one, since an
+exit code is no evidence of a crash — `docker stop` leaves 143, a kill 137,
+some images 1 or 2 on a SIGTERM; `paused`, `restarting`, `created`,
+`removing`, `dead`; anything else `unknown`. The status itself is kept beside
+it. The catalog draws the word as a dot in place of the icon, green while the
+process runs (running, healthy, unhealthy, starting) and red otherwise; the
+caption is the image and the ports, and the rest is the view's to say (D422).
 
 A node is named by what the daemon will not reuse — `container:<64 hex>`,
 `image:sha256:<64 hex>`, `volume:<name>` (Docker's own rule,
@@ -416,8 +419,11 @@ view's source-owned pages are described in D423.
 - **Container.** Header: the name; the state word of D407 read from inspect
   (running and healthy `good`, starting, restarting and removing `busy`,
   unhealthy, failed and dead `bad`, paused `warning`, stopped, never started
-  and unknown `neutral`); the image as a link. Sections: Overview — id,
-  created, started (running) or finished and exit code, restart policy and
+  and unknown `neutral`), where an exited one is `failed` only when the
+  daemon saw it go wrong — `OOMKilled` or a `State.Error` — and `stopped`
+  whatever its code; the image as a link. Sections: Overview — id,
+  created, started (running) or finished, the exit code (`143 (SIGTERM)` for
+  128 plus a signal) and the daemon's error if any, restart policy and
   count, command and entrypoint as code, working directory, user, the Compose
   project as a link to its level and the service; Health, only when a check is
   defined or reported — status, failing streak, the check, the last results

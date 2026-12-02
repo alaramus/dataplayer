@@ -6,7 +6,7 @@ import { isFolderKind, levelPath } from "@/features/catalog/nodes"
 import type { ListNode } from "@/features/catalog/nodes"
 import { copyText } from "@/shared/clipboard"
 import { t } from "@/shared/i18n"
-import { AppCheckbox, AppEmptyState, AppIconButton, AppSpinner, useToast } from "@/shared/ui"
+import { AppCheckbox, AppEmptyState, AppIconButton, AppSpinner, toneFill, useToast } from "@/shared/ui"
 
 /**
  * One level of a catalog, as a list.
@@ -306,7 +306,23 @@ const countLabel = computed(() => {
         <!-- The picture and the button that replaces it, one over the other
              and both 18px: swapping them must not move the name beside them. -->
         <span class="catalog-list__mark">
+          <!-- A container is a dot: up or not. What it is doing is its view's
+               to say, since an exit code alone cannot tell a stop from a crash. -->
+          <span
+            v-if="node.up !== undefined"
+            class="catalog-list__icon catalog-list__state"
+            role="img"
+            :aria-label="t(node.up ? 'catalog.nodes.container_running' : 'catalog.nodes.container_stopped')"
+            :data-testid="`catalog-state-${node.label}`"
+            :data-up="node.up"
+          >
+            <span
+              class="catalog-list__dot"
+              :class="toneFill(node.up ? 'success' : 'error')"
+            />
+          </span>
           <q-icon
+            v-else
             class="catalog-list__icon"
             :name="node.icon"
             size="var(--dp-icon-sm)"
@@ -498,6 +514,18 @@ const countLabel = computed(() => {
   flex: none;
   width: 18px;
   height: 18px;
+}
+.catalog-list__state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.catalog-list__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
 }
 .catalog-list__copy {
   position: absolute;

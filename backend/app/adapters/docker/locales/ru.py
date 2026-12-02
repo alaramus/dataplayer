@@ -207,6 +207,7 @@ MESSAGES: dict[str, str] = {
     "Started": "Запущен",
     "Finished": "Завершён",
     "Exit code": "Код выхода",
+    "Error": "Ошибка",
     "Restart policy": "Политика перезапуска",
     "Restarts": "Перезапусков",
     "Entrypoint": "Точка входа",

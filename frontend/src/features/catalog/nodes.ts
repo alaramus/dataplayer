@@ -162,6 +162,11 @@ export interface ListNode {
    * vocabulary's `applies_to` decides.
    */
   actions?: string[]
+  /**
+   * Whether a container's process is up, drawn as a dot in place of its icon
+   * (D407). The rest of what it is doing is its view's to say.
+   */
+  up?: boolean
 }
 
 /**
@@ -568,12 +573,20 @@ function streamCaption(node: Extract<CatalogNode, { kind: "amqp_stream" }>): str
   return parts.length === 0 ? undefined : parts.join(" · ")
 }
 
-/** A container's state in one word, its image, and what it publishes (D407). */
-function containerCaption(node: Extract<CatalogNode, { kind: "container" }>): string {
-  const parts = [t(`catalog.nodes.container_${node.state ?? "unknown"}`)]
+/** A container's image and what it publishes; its state is the dot (D407). */
+function containerCaption(node: Extract<CatalogNode, { kind: "container" }>): string | undefined {
+  const parts: string[] = []
   if (node.image) parts.push(node.image)
   if ((node.ports ?? []).length > 0) parts.push((node.ports ?? []).join(", "))
-  return parts.join(" · ")
+  return parts.length === 0 ? undefined : parts.join(" · ")
+}
+
+/** The states in which a container's process is running, healthy or not (D407). */
+const UP_STATES = new Set(["running", "healthy", "unhealthy", "starting"])
+
+/** Whether a container's process is running, whatever its health says. */
+export function isUp(node: Extract<CatalogNode, { kind: "container" }>): boolean {
+  return UP_STATES.has(node.state ?? "unknown")
 }
 
 /** An image's size and how many containers use it (D407). */
@@ -687,6 +700,7 @@ export function toListNodes(nodes: CatalogNode[], group?: string): ListNode[] {
       ...((node.kind === "k8s_object" || node.kind === "file") && node.actions != null
         ? { actions: node.actions }
         : {}),
+      ...(node.kind === "container" ? { up: isUp(node) } : {}),
     }
   })
 }

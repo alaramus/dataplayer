@@ -207,6 +207,7 @@ MESSAGES: dict[str, str] = {
     "Started": "启动时间",
     "Finished": "结束时间",
     "Exit code": "退出码",
+    "Error": "错误",
     "Restart policy": "重启策略",
     "Restarts": "重启次数",
     "Entrypoint": "入口点",

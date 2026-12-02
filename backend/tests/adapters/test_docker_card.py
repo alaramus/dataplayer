@@ -28,6 +28,7 @@ from app.adapters.views import (
     SectionBlock,
     StateValue,
     TableBlock,
+    TextValue,
     ViewValue,
     code,
     text,
@@ -140,19 +141,33 @@ def test_names_are_judged_case_folded() -> None:
     assert not is_sensitive("HOME")
 
 
-def test_a_failed_container_says_its_exit_code() -> None:
+def test_an_exited_container_is_stopped_whatever_its_code() -> None:
     view = container_view(_recorded("failed"))
-    assert view.header.state == StateValue(word="failed", tone="bad")
+    assert view.header.state == StateValue(word="stopped", tone="neutral")
     overview = _fields(view, "Overview")
     assert overview["Exit code"] == NumberValue(value=3)
     assert "Finished" in overview and "Started" not in overview
+    assert "Error" not in overview
     assert "Health" not in _titles(view)
 
 
-def test_a_container_that_stopped_cleanly_is_neutral() -> None:
+def test_an_exit_by_signal_names_the_signal() -> None:
     inspect = copy.deepcopy(_recorded("failed"))
-    inspect["State"]["ExitCode"] = 0
-    assert container_view(inspect).header.state == StateValue(word="stopped", tone="neutral")
+    inspect["State"]["ExitCode"] = 143
+    view = container_view(inspect)
+    assert view.header.state == StateValue(word="stopped", tone="neutral")
+    assert _fields(view, "Overview")["Exit code"] == TextValue(text="143 (SIGTERM)")
+
+
+def test_failed_is_what_the_daemon_saw_go_wrong() -> None:
+    inspect = copy.deepcopy(_recorded("failed"))
+    inspect["State"]["Error"] = "exec: \"nope\": executable file not found"
+    view = container_view(inspect)
+    assert view.header.state == StateValue(word="failed", tone="bad")
+    assert _fields(view, "Overview")["Error"] == TextValue(text=inspect["State"]["Error"])
+    killed = copy.deepcopy(_recorded("failed"))
+    killed["State"]["OOMKilled"] = True
+    assert container_view(killed).header.state == StateValue(word="failed", tone="bad")
 
 
 def test_an_unhealthy_one_is_bad_and_a_starting_one_busy() -> None:
@@ -211,7 +226,7 @@ def test_an_image_shows_its_tags_size_and_who_runs_it() -> None:
     assert all(isinstance(one, LinkValue) for one in names)
     assert {one.text for one in names if isinstance(one, LinkValue)} >= {"dp-test-web", "dp-test-failed"}
     states = {row[0].text: row[1] for row in users.rows if isinstance(row[0], LinkValue)}
-    assert states["dp-test-failed"] == StateValue(word="failed", tone="bad")
+    assert states["dp-test-failed"] == StateValue(word="stopped", tone="neutral")
 
 
 def test_an_image_nobody_runs_has_an_empty_table_not_a_missing_one() -> None:

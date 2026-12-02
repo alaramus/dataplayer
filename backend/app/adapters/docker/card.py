@@ -48,6 +48,9 @@ _SENSITIVE = ("PASSWORD", "PASSWD", "SECRET", "TOKEN", "KEY", "CREDENTIAL", "PRI
 # More restarts than this are worth a sentence (D422).
 _RESTARTS_TOLD = 3
 
+# A process ended by signal n exits with 128 + n; the ones a container meets.
+_SIGNALS = {1: "SIGHUP", 2: "SIGINT", 3: "SIGQUIT", 6: "SIGABRT", 9: "SIGKILL", 11: "SIGSEGV", 15: "SIGTERM"}
+
 _WORDS: dict[ContainerState, str] = {
     "running": N_("running"),
     "healthy": N_("healthy"),
@@ -90,6 +93,14 @@ def state_value(state: ContainerState) -> StateValue:
     return StateValue(word=say(_WORDS[state]), tone=_TONES[state])
 
 
+def exit_value(exit_code: Any) -> ViewValue:
+    """An exit code, with the signal's name when it is 128 and a signal (D422)."""
+    if not isinstance(exit_code, int) or isinstance(exit_code, bool):
+        return EmptyValue()
+    signal = _SIGNALS.get(exit_code - 128)
+    return NumberValue(value=exit_code) if signal is None else text(f"{exit_code} ({signal})")
+
+
 def is_sensitive(name: str) -> bool:
     folded = name.upper()
     return any(word in folded for word in _SENSITIVE)
@@ -105,7 +116,10 @@ def inspected_state(inspect: dict[str, Any]) -> ContainerState:
             return health  # type: ignore[return-value] # narrowed by the tuple above
         return "running"
     if status == "exited":
-        return "stopped" if state.get("ExitCode") in (0, None) else "failed"
+        # Failed only on what the daemon itself saw go wrong; an exit code is
+        # no evidence, `docker stop` leaves 143 (D422).
+        failed = state.get("OOMKilled") is True or bool(state.get("Error"))
+        return "failed" if failed else "stopped"
     if status in ("paused", "restarting", "created", "removing", "dead"):
         return status  # type: ignore[return-value] # narrowed by the tuple above
     return "unknown"
@@ -171,15 +185,10 @@ def _overview(
         fields.append(ViewField(label=say("Started"), value=at_value(state.get("StartedAt"))))
     else:
         fields.append(ViewField(label=say("Finished"), value=at_value(state.get("FinishedAt"))))
-        exit_code = state.get("ExitCode")
-        fields.append(
-            ViewField(
-                label=say("Exit code"),
-                value=NumberValue(value=exit_code)
-                if isinstance(exit_code, int) and not isinstance(exit_code, bool)
-                else EmptyValue(),
-            )
-        )
+        fields.append(ViewField(label=say("Exit code"), value=exit_value(state.get("ExitCode"))))
+        error = state.get("Error")
+        if isinstance(error, str) and error:
+            fields.append(ViewField(label=say("Error"), value=text(error)))
     policy = as_dict(host.get("RestartPolicy"))
     fields += [
         ViewField(label=say("Restart policy"), value=word_value(policy.get("Name"))),
