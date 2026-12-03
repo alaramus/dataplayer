@@ -293,8 +293,8 @@ class SupportsContent(Protocol):
 
         Separate from ``SupportsFetch``: opening a JSON document or a text
         file says nothing about rows, columns, sorting or filtering. Raises
-        ValueError when the node or representation cannot be read and
-        AdapterError for source failures.
+        NodeNotFound when the node is gone, ValueError when the node or
+        representation cannot be read and AdapterError for source failures.
         """
         ...
 

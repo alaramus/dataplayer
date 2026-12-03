@@ -6,6 +6,7 @@ from httpx import AsyncClient
 from pydantic import BaseModel
 
 from app.adapters import registry
+from app.adapters.content import ContentRequest, ContentResult
 from app.adapters.protocol import AdapterError, ConnectionCheckResult, NodeNotFound
 from app.adapters.relation import RelationModel, RelationModelsRequest
 from app.connectors.routes import _relation_models_for_request
@@ -333,6 +334,53 @@ async def test_a_source_without_row_changes_says_so(
 
     assert inserted.status_code == 501
     assert deleted.status_code == 501
+
+
+@pytest.mark.usefixtures("isolated_registry")
+async def test_content_of_a_node_that_is_gone_is_not_found(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """A tab left open on a container that was recreated asks for its old id."""
+
+    class GoneOptions(BaseModel):
+        url: str
+
+    class GoneAdapter:
+        def __init__(self, options: GoneOptions, _context: registry.AdapterContext) -> None:
+            self.options = options
+
+        async def check_connection(self) -> ConnectionCheckResult:
+            return ConnectionCheckResult(ok=True, message="pong", latency_ms=1)
+
+        async def read_content(self, request: ContentRequest) -> ContentResult:
+            raise NodeNotFound(request.node_id)
+
+    registry.register(
+        name="gone",
+        title="Gone",
+        category="sql",
+        description="A source whose every node is gone.",
+        options_schema=GoneOptions,
+        adapter_class=GoneAdapter,
+    )(GoneAdapter)
+    created = await client.post(
+        f"{BASE}/",
+        headers=normal_user_token_headers,
+        json={
+            "name": f"gone {uuid.uuid4()}",
+            "adapter_type": "gone",
+            "options": {"url": "https://example.com"},
+        },
+    )
+    assert created.status_code == 200
+
+    response = await client.post(
+        f"{BASE}/{created.json()['id']}/content",
+        headers=normal_user_token_headers,
+        json={"node_id": "container:old", "representation": "view"},
+    )
+
+    assert response.status_code == 404
 
 
 async def test_requires_authentication(client: AsyncClient) -> None:

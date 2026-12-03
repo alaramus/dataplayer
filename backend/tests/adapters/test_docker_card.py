@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from app.adapters.docker.card import container_view, is_sensitive
+from app.adapters.docker.card import as_terminal_shows, container_view, is_sensitive
 from app.adapters.docker.cards import image_view, network_view, volume_view
 from app.adapters.views import (
     BooleanValue,
@@ -119,6 +119,29 @@ def test_a_healthy_container_shows_its_checks_ports_and_limits() -> None:
     assert isinstance(cpus, NumberValue) and cpus.value == 0.5
     policy = _fields(view, "Overview")["Restart policy"]
     assert getattr(policy, "text", None) == "unless-stopped"
+
+
+def test_a_progress_meter_is_shown_as_a_terminal_leaves_it() -> None:
+    # curl without -s, as the daemon recorded it.
+    inspect = _recorded("healthy")
+    inspect["State"]["Health"]["Log"] = [
+        {
+            "Start": "2026-12-02T18:03:06.000000000Z",
+            "ExitCode": 0,
+            "Output": (
+                "  % Total    % Received\n"
+                "                 Dload\n"
+                "\r  0     0    0     0\r100     4  100     4\n"
+                "true"
+            ),
+        }
+    ]
+    [checks] = _tables(container_view(inspect), "Health")
+    assert checks.rows[0][2] == code("  % Total    % Received\n                 Dload\n100     4  100     4\ntrue")
+
+
+def test_a_shorter_redraw_keeps_the_end_of_the_longer_one() -> None:
+    assert as_terminal_shows("downloading 10%\rdone\r\nok") == "doneloading 10%\nok"
 
 
 def test_a_sensitive_variable_is_marked_by_its_name() -> None:

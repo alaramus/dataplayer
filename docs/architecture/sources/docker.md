@@ -427,7 +427,8 @@ view's source-owned pages are described in D423.
   count, command and entrypoint as code, working directory, user, the Compose
   project as a link to its level and the service; Health, only when a check is
   defined or reported — status, failing streak, the check, the last results
-  newest first; Network — the mode, published ports one row per address, the
+  newest first, each output as a terminal would leave it (a carriage return
+  writes over its line, so curl's progress meter is its last state); Network — the mode, published ports one row per address, the
   networks with address and gateway as links; Storage — mounts, a volume as a
   link; Environment — pairs, sensitive by name (D421: `PASSWORD`, `PASSWD`,
   `SECRET`, `TOKEN`, `KEY`, `CREDENTIAL`, `PRIVATE`, case-folded); Labels —

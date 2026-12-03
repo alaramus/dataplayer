@@ -238,7 +238,8 @@ def _health(config: dict[str, Any], state: dict[str, Any]) -> SectionBlock | Non
         [
             at_value(entry.get("Start")),
             NumberValue(value=entry["ExitCode"]) if isinstance(entry.get("ExitCode"), int) else EmptyValue(),
-            code(str(entry.get("Output") or "").strip()),
+            # Only blank lines go: the first line's indent lines it up with the next.
+            code(as_terminal_shows(str(entry.get("Output") or "")).lstrip("\n").rstrip()),
         ]
         for entry in reversed(health.get("Log") or [])
         if isinstance(entry, dict)
@@ -250,6 +251,22 @@ def _health(config: dict[str, Any], state: dict[str, Any]) -> SectionBlock | Non
             table([say("Started"), say("Exit code"), say("Output")], rows),
         ],
     )
+
+
+def as_terminal_shows(output: str) -> str:
+    """A check's output as a terminal leaves it on screen.
+
+    A progress meter, curl's among them, redraws one line with a carriage
+    return, and a browser draws none: every state it passed through ended up
+    side by side on one line. Each return writes over the start of its line.
+    """
+    shown: list[str] = []
+    for line in output.replace("\r\n", "\n").split("\n"):
+        screen = ""
+        for part in line.split("\r"):
+            screen = part + screen[len(part) :]
+        shown.append(screen)
+    return "\n".join(shown)
 
 
 def _network(inspect: dict[str, Any], host: dict[str, Any]) -> SectionBlock:

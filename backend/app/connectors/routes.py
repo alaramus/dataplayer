@@ -1243,6 +1243,8 @@ async def read_content(
                 }
             )
         return result
+    except NodeNotFound as exc:
+        raise HTTPException(status_code=404, detail={"message": str(exc)}) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
