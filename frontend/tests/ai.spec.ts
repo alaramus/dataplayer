@@ -351,8 +351,14 @@ test("opens, restores and manages the application agent space", async ({ page })
   // The settings' switch for every chat is offered there too, and choosing it
   // is turning that switch on.
   await page.getByTestId("ai-chat-policy").click()
+  // The select shows the choice before the server keeps it (D537), so the
+  // reload below waits for the setting itself.
+  const everyChatKept = page.waitForResponse(
+    (response) => response.url().endsWith("/api/v1/ai/settings") && response.request().method() === "PATCH"
+  )
   await page.getByRole("option", { name: /Allow all changes in every chat/ }).click()
   await expect(page.getByTestId("ai-chat-policy")).toHaveValue(/Allow all changes in every chat/)
+  await everyChatKept
   // Speaking the message is offered beside it; whether this browser can listen
   // is its own answer, and the tooltip carries it either way.
   await expect(page.getByTestId("ai-dictate")).toBeVisible()
