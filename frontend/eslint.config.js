@@ -22,6 +22,9 @@ export default defineConfigWithVueTs(
   {
     rules: {
       "vue/multi-word-component-names": "off",
+      // A v-model listener declared as a prop has Vue's own name for it, so
+      // a control can wait for the promise it returns (D537).
+      "vue/prop-name-casing": ["warn", "camelCase", { ignoreProps: ["/^onUpdate:/"] }],
     },
   },
   {

@@ -2,6 +2,8 @@
 import { computed, useAttrs, useTemplateRef } from "vue"
 
 import AppTooltip from "./AppTooltip.vue"
+import { usePress } from "./pressing"
+import type { PressHandler } from "./pressing"
 import { buttonLook } from "./tokens"
 import type { ButtonVariant } from "./tokens"
 
@@ -12,7 +14,11 @@ const props = withDefaults(
     tooltip: string
     variant?: Extract<ButtonVariant, "quiet" | "danger-quiet">
     disable?: boolean
-    /** A round trip is under way: the icon gives way to a spinner. */
+    /**
+     * A round trip is under way: the press is refused, and past the threshold
+     * the icon gives way to a spinner (D537). A handler returning a promise
+     * says the same without the flag.
+     */
     loading?: boolean
     /** The command represents a configured or enabled state. */
     active?: boolean
@@ -31,9 +37,21 @@ const props = withDefaults(
      * inserted row came to be drawn over the column beside it.
      */
     compact?: boolean
+    /** Declared so the button sees the promise its handler returns (D537). */
+    onClick?: PressHandler | PressHandler[]
   }>(),
-  { variant: "quiet", disable: false, loading: false, active: false, live: false, compact: false }
+  {
+    variant: "quiet",
+    disable: false,
+    loading: false,
+    active: false,
+    live: false,
+    compact: false,
+    onClick: undefined,
+  }
 )
+
+const { busy, shown: spinning, press } = usePress(() => props.loading, () => props.onClick)
 
 const look = computed(() => buttonLook(props.variant))
 /**
@@ -52,8 +70,9 @@ const attrs = useAttrs()
 
 /** A press puts the button's tooltip away at once (AppTooltip's `dismiss`). */
 const tooltipRef = useTemplateRef<{ dismiss: () => void }>("tooltip")
-function dismissTooltip(): void {
+function pressed(event: Event): Promise<unknown> | undefined {
   tooltipRef.value?.dismiss()
+  return press(event)
 }
 /**
  * What the control is called: the caller's own name where it gave one, and the
@@ -100,7 +119,7 @@ const spokenName = computed(() =>
       :class="{ 'app-icon-button__compact': compact, 'app-icon-button--danger': variant === 'danger-quiet', 'app-icon-button--live': live }"
       :color="live ? undefined : active ? 'positive' : quietColor"
       :icon="icon"
-      :loading="loading"
+      :loading="spinning"
     >
       <slot />
     </q-btn>
@@ -115,8 +134,9 @@ const spokenName = computed(() =>
     :class="{ 'app-icon-button__compact': compact, 'app-icon-button--danger': variant === 'danger-quiet', 'app-icon-button--live': live }"
     :color="live ? undefined : active ? 'positive' : quietColor"
     :icon="icon"
-    :loading="loading"
-    @click="dismissTooltip"
+    :loading="spinning"
+    :aria-busy="busy ? 'true' : undefined"
+    @click="pressed"
   >
     <!-- What hangs off the button: a count on its corner (AppBadge). -->
     <slot />

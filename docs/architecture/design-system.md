@@ -1,12 +1,13 @@
 # Design system
 
 What the component kit is, what a size of text, a height, an icon and a colour
-of text are worth, and which one a role spends. Read this before adding to
+of text are worth, which one a role spends, and how a press that waits for the
+server says so. Read this before adding to
 `shared/ui`, giving anything on screen a size, a weight, an icon size or a text
 colour of its own, or before changing a theme. How screens are built is in
 [frontend.md](frontend.md); the neutral window forms are D131 there.
 
-Decisions here: D11, D185, D186, D187, D196.
+Decisions here: D11, D185, D186, D187, D196, D537.
 
 ```
 frontend/src/
@@ -16,6 +17,7 @@ frontend/src/
     ├── metrics.css           sizes: type, lines, icons, controls, scrollbars, rows, spacing, corners
     ├── typography.css        roles: overline, helper, meta, section and page titles; tag resets
     ├── theme.css             colours, the text colours and the focus ring among them
+    ├── pressing.ts           a press waiting for the server: the threshold, held choices (D537)
     ├── contrast.spec.ts      fails on a theme below a contrast floor (D196)
     └── typography.spec.ts    fails on a size, weight or line past the scale
 ```
@@ -351,3 +353,45 @@ the browser does, and by `theme.spec.ts` for the themes `index.html` knows.
 Each assertion was broken once and failed.
 
 Spec: [The theme audit and its corrections](../decisions/2026-10-02-theme-audit-design.md)
+
+## D537. No press looks stuck
+
+Against a remote source a press waits one to four seconds for its answer.
+Whatever was pressed shows, from the press on, that it was taken.
+
+- **A button that stays on screen waits for its own work.** `AppButton` and
+  `AppIconButton` declare `onClick`: a handler that returns a promise keeps
+  the button busy until it settles. A busy button refuses another press at
+  once and draws its spinner past the threshold. `loading` says the same for
+  work the button did not start: a mutation pending elsewhere, Enter in a
+  field.
+- **A component between the button and the work passes the promise on.** An
+  emit loses it, so such a component declares the listener as a prop
+  (`onSave`, `onMove`) and returns what it returns (`forward`).
+- **Work started from what disappears shows its result at once.** A line of a
+  menu, a command that closes its window: the result opens now and fills
+  later. "Open as query" opens its console at the press and puts the text in
+  when it comes (`openConsoleFilledBy`); an address of the source's own opens
+  its browser tab at the press (`openTabAt`). Where nothing can open early,
+  the button that opened the menu spins (`useTrackedWork`), or the place the
+  result will appear says it is waiting.
+- **A choice the server keeps shows at once.** `AppSelect`, `AppToggle` and
+  `AppCheckbox` declare their `onUpdate:modelValue`: when it returns a
+  promise, the control shows the new value at once and holds it until the
+  model catches up; a refusal puts the old value back.
+- **About 300 ms, once** (`BUSY_DELAY_MS`). A spinner — of a button, a select
+  or `AppSpinner` — appears only past it, so a local answer does not flicker.
+  A press is refused from the first millisecond regardless.
+- **A question pauses the spinners.** While a confirmation is open no press
+  draws one: the work waits for a person, not the server.
+- **No progress bar across the application.** One place for all waits says
+  nothing about which press is being answered.
+
+Known deviations:
+
+- **Navigation between pages draws nothing.** A route's code is local; the
+  one sign would be the bar this rules out.
+- **The status bar's operations and a link of a Markdown document waiting for
+  its target show at once**, without the threshold.
+
+Spec: [No press looks stuck](../decisions/2026-12-04-no-silent-press-design.md)

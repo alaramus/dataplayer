@@ -61,6 +61,8 @@ export { default as AppTree } from "./AppTree.vue"
 export type { TreeLazyLoad, TreeNodes } from "./AppTree.vue"
 export { appIcons, namedIcons } from "./icons"
 
+export { BUSY_DELAY_MS, forward, useDelayedFlag, useTrackedWork } from "./pressing"
+export type { PressHandler } from "./pressing"
 export { useConfirm } from "./useConfirm"
 export type { ConfirmRequest } from "./useConfirm"
 export { useToast } from "./useToast"

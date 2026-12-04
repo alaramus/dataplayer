@@ -22,6 +22,7 @@ import AppMenu from "./AppMenu.vue"
 import type { MenuItem } from "./AppMenu.vue"
 import AppTooltip from "./AppTooltip.vue"
 import { appIcons } from "./icons"
+import { useTrackedWork } from "./pressing"
 
 defineProps<{ fill?: boolean }>()
 
@@ -53,6 +54,8 @@ const userMenuItems = computed<MenuItem[]>(() => {
   return items
 })
 
+/** A page a line opens may still be loading when the menu has closed (D537). */
+const userMenuWork = useTrackedWork()
 async function selectUserAction(name: string) {
   if (name === "preferences") {
     await router.push({ name: "preferences" })
@@ -143,6 +146,7 @@ async function logout() {
             :aria-label="t('kit.layout.user_menu')"
             aria-haspopup="menu"
             :aria-expanded="userMenuOpen"
+            :loading="userMenuWork.busy.value"
             data-testid="user-menu"
           >
             <AppTooltip>{{ t('kit.layout.user_menu') }}</AppTooltip>
@@ -151,7 +155,7 @@ async function logout() {
               :items="userMenuItems"
               anchor="bottom right"
               self="top right"
-              @select="selectUserAction"
+              @select="(name: string) => userMenuWork.track(selectUserAction(name))"
             />
           </AppButton>
         </span>

@@ -2,6 +2,7 @@
 import { computed, inject, useTemplateRef } from "vue"
 
 import { formLayoutKey } from "./formLayout"
+import { useHeldChoice } from "./pressing"
 import { fieldLook } from "./tokens"
 
 import type { QSelect } from "quasar"
@@ -130,6 +131,8 @@ const props = withDefaults(
      * beside a label wrapped onto two lines.
      */
     placeholder?: string
+    /** Declared so a choice the server takes is shown at once and held (D537). */
+    "onUpdate:modelValue"?: ((value: unknown) => unknown) | ((value: unknown) => unknown)[]
   }>(),
   {
     label: undefined,
@@ -143,11 +146,13 @@ const props = withDefaults(
     labelHidden: false,
     placeholder: undefined,
     framed: false,
+    "onUpdate:modelValue": undefined,
   }
 )
 
+const choice = useHeldChoice(() => props.modelValue, () => props["onUpdate:modelValue"])
+
 const emit = defineEmits<{
-  "update:modelValue": [value: unknown]
   "optionAction": [option: SelectOption]
   "optionRemove": [option: SelectOption]
 }>()
@@ -201,13 +206,13 @@ const single = computed(() =>
   props.multiple
     ? undefined
     : props.options.find(
-      (option): option is SelectOption => typeof option === "object" && option.value === props.modelValue
+      (option): option is SelectOption => typeof option === "object" && option.value === choice.value.value
     )
 )
 
 /** What is ticked, in the words the field would have drawn on its chips. */
 const chosen = computed(() =>
-  Array.isArray(props.modelValue) ? props.modelValue.map(labelOf) : []
+  Array.isArray(choice.value.value) ? choice.value.value.map(labelOf) : []
 )
 
 /**
@@ -238,7 +243,7 @@ const summary = computed(() => {
     ref="field"
     class="app-select"
     :class="{ 'app-select--compact': compact, 'app-select--framed': framed && inlineLabel, 'app-select--inline': inlineLabel, 'dp-toolbar-field': inlineLabel, 'app-form-field': formLayout }"
-    :model-value="modelValue"
+    :model-value="choice.value.value"
     :options="options"
     :label="label"
     :aria-label="label"
@@ -248,7 +253,8 @@ const summary = computed(() => {
     :option-disable="labelled ? (option: SelectOption) => Boolean(option.group || option.disable) : undefined"
     :emit-value="labelled"
     :map-options="labelled"
-    :loading="loading"
+    :loading="loading || choice.shown.value"
+    :aria-busy="choice.busy.value ? 'true' : undefined"
     :multiple="multiple"
     :use-chips="multiple"
     v-bind="{ ...fieldLook(formLayout, compact, framed), color: 'dp-field-focus' }"
@@ -256,7 +262,7 @@ const summary = computed(() => {
     :error="Boolean(error)"
     :error-message="error"
     :no-error-icon="inlineLabel"
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="choice.choose($event)"
   >
     <template
       v-if="(formLayout || inlineLabel) && !labelHidden && label"
@@ -328,7 +334,7 @@ const summary = computed(() => {
       </span>
     </template>
     <template
-      v-else-if="placeholder && !multiple && (modelValue === null || modelValue === undefined || modelValue === '')"
+      v-else-if="placeholder && !multiple && (choice.value.value === null || choice.value.value === undefined || choice.value.value === '')"
       #selected
     >
       <span

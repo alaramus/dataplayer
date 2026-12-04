@@ -2,6 +2,7 @@ import { h } from "vue"
 import type { Component } from "vue"
 
 import type { RadioOption } from "@/shared/ui/AppRadioGroup.vue"
+import { holdPressWhileAsking } from "@/shared/ui/pressing"
 
 import ConfirmPrompt from "./ConfirmPrompt.vue"
 import type { OpenWindow, WindowsApi } from "./useWindows"
@@ -85,12 +86,15 @@ export function confirmInWindow(
   windows: WindowsApi,
   request: ConfirmRequest
 ): Promise<boolean> {
+  // The button that asked waits for a person now, not the server (D537).
+  const release = holdPressWhileAsking()
   return new Promise((resolve) => {
     const id = `confirm:${(confirmations += 1)}`
     let settled = false
     const answer = (value: boolean) => {
       if (settled) return
       settled = true
+      release()
       windows.close(id)
       resolve(value)
     }
@@ -104,6 +108,7 @@ export function confirmInWindow(
       onClosed: () => {
         if (settled) return
         settled = true
+        release()
         resolve(false)
       },
     })

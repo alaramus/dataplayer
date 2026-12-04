@@ -264,10 +264,12 @@ describe("AppSelect", () => {
   })
 
   it("never takes a heading from the keyboard", async () => {
+    const changed = vi.fn()
     const wrapper = mount(AppSelect, {
       attachTo: document.body,
       global: { plugins: [Quasar] },
       props: {
+        "onUpdate:modelValue": changed,
         modelValue: null,
         options: [
           { label: "Anthropic", value: "provider:anthropic", group: true, actionIcon: "key", actionLabel: "Manage Anthropic API key" },
@@ -288,7 +290,7 @@ describe("AppSelect", () => {
     await combobox.trigger("keydown", { key: "Enter", keyCode: 13 })
     await flushPromises()
 
-    expect(wrapper.emitted("update:modelValue")).toEqual([["claude"]])
+    expect(changed.mock.calls).toEqual([["claude"]])
     wrapper.unmount()
   })
 
@@ -302,10 +304,11 @@ describe("AppSelect", () => {
       actionIcon: "key",
       actionLabel: "Manage Anthropic API key",
     }
+    const changed = vi.fn()
     const wrapper = mount(AppSelect, {
       attachTo: document.body,
       global: { plugins: [Quasar] },
-      props: { modelValue: null, options: [heading] },
+      props: { modelValue: null, options: [heading], "onUpdate:modelValue": changed },
     })
     const field = wrapper.getComponent(QSelect).vm as unknown as {
       showPopup: () => void
@@ -325,14 +328,14 @@ describe("AppSelect", () => {
     const row = document.body.querySelector(".q-item")
     row?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
     await flushPromises()
-    expect(wrapper.emitted("update:modelValue")).toBeUndefined()
+    expect(changed).not.toHaveBeenCalled()
 
     const action = document.body.querySelector('button[aria-label="Manage Anthropic API key"]')
     action?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
     await flushPromises()
 
     expect(wrapper.emitted("optionAction")).toEqual([[heading]])
-    expect(wrapper.emitted("update:modelValue")).toBeUndefined()
+    expect(changed).not.toHaveBeenCalled()
     expect(hide).toHaveBeenCalled()
     wrapper.unmount()
   })

@@ -2,6 +2,7 @@
 import { inject } from "vue"
 
 import { formLayoutKey } from "./formLayout"
+import { useHeldChoice } from "./pressing"
 import { checkboxLook } from "./tokens"
 
 const formLayout = inject(formLayoutKey, false)
@@ -13,7 +14,7 @@ const formLayout = inject(formLayoutKey, false)
  * both hold a boolean. `indeterminate` is what a "select all" box needs when
  * only some of the list is ticked.
  */
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue: boolean
     label?: string
@@ -21,22 +22,25 @@ withDefaults(
     indeterminate?: boolean
     dense?: boolean
     disable?: boolean
+    /** Declared so a tick the server keeps shows at once and is held (D537). */
+    "onUpdate:modelValue"?: ((value: boolean) => unknown) | ((value: boolean) => unknown)[]
   }>(),
-  { label: undefined, indeterminate: false, dense: false, disable: false }
+  { label: undefined, indeterminate: false, dense: false, disable: false, "onUpdate:modelValue": undefined }
 )
 
-const emit = defineEmits<{ "update:modelValue": [value: boolean] }>()
+const choice = useHeldChoice(() => props.modelValue, () => props["onUpdate:modelValue"])
 </script>
 
 <template>
   <q-checkbox
     :class="{ 'app-form-checkbox': formLayout }"
     v-bind="checkboxLook(formLayout, dense)"
-    :model-value="indeterminate ? null : modelValue"
+    :model-value="indeterminate ? null : choice.value.value"
+    :aria-busy="choice.busy.value ? 'true' : undefined"
     :toggle-indeterminate="false"
     :label="label"
     :disable="disable"
-    @update:model-value="emit('update:modelValue', $event === true)"
+    @update:model-value="choice.choose($event === true)"
   />
 </template>
 

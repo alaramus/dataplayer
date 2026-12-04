@@ -1,16 +1,19 @@
 <script setup lang="ts">
+import { useHeldChoice } from "./pressing"
 import { toggleLook } from "./tokens"
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     modelValue: boolean
     label?: string
     disable?: boolean
+    /** Declared so a setting the server keeps turns at once and is held (D537). */
+    "onUpdate:modelValue"?: ((value: boolean) => unknown) | ((value: boolean) => unknown)[]
   }>(),
-  { label: undefined, disable: false }
+  { label: undefined, disable: false, "onUpdate:modelValue": undefined }
 )
 
-const emit = defineEmits<{ "update:modelValue": [value: boolean] }>()
+const choice = useHeldChoice(() => props.modelValue, () => props["onUpdate:modelValue"])
 </script>
 
 <template>
@@ -20,9 +23,10 @@ const emit = defineEmits<{ "update:modelValue": [value: boolean] }>()
   <q-toggle
     v-bind="toggleLook()"
     dense
-    :model-value="modelValue"
+    :model-value="choice.value.value"
     :label="label"
     :disable="disable"
-    @update:model-value="emit('update:modelValue', $event)"
+    :aria-busy="choice.busy.value ? 'true' : undefined"
+    @update:model-value="choice.choose($event)"
   />
 </template>

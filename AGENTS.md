@@ -88,7 +88,7 @@ documentation.
 | The first-visit welcome, the tours, a control or a mutation a tour waits for | [tour.md](docs/architecture/tour.md) |
 | The copy history, a copy button and whether what it copies is a secret, the window on the right rail | [copies.md](docs/architecture/copies.md) |
 | Any text a person reads, a language, the way it reads, a refusal a route sends | [localization.md](docs/architecture/localization.md) |
-| The component kit, colours, layers, a size of text, a weight, a height, an icon size, a theme | [design-system.md](docs/architecture/design-system.md) |
+| The component kit, colours, layers, a size of text, a weight, a height, an icon size, a theme, a press that waits for the server | [design-system.md](docs/architecture/design-system.md) |
 | A page of rows: the grid, downloads, charts | [grid.md](docs/architecture/grid.md) |
 | Layout, tabs, dragging, the bar and card at the foot | [workspace.md](docs/architecture/workspace.md) |
 | A floating window, the forms in it, detaching a tab, a pair of catalogs | [windows.md](docs/architecture/windows.md) |
@@ -122,7 +122,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/actions](docs/architecture/sources/actions.md) | D9, D46, D56, D68, D74, D79, D118, D162, D209, D210 |
 | [sources/connecting](docs/architecture/sources/connecting.md) | D10, D15–D17, D31, D100–D105 |
 | [sources/cloud-auth](docs/architecture/sources/cloud-auth.md) | D446–D456, D461, D492 |
-| [design-system](docs/architecture/design-system.md) | D11, D185–D187, D196 |
+| [design-system](docs/architecture/design-system.md) | D11, D185–D187, D196, D537 |
 | [workspace](docs/architecture/workspace.md) | D12, D69, D94, D112, D143 |
 | [windows](docs/architecture/windows.md) | D14, D92, D93, D132, D155, D167 |
 | [realtime](docs/architecture/realtime.md) | D18, D19 |

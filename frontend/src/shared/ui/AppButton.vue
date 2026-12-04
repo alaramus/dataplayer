@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, useAttrs, useSlots } from "vue"
 
+import { usePress } from "./pressing"
+import type { PressHandler } from "./pressing"
 import { buttonLayout, buttonLook } from "./tokens"
 import type { ButtonLayout, ButtonVariant } from "./tokens"
 
@@ -34,9 +36,18 @@ const props = withDefaults(
      */
     iconRight?: string
     size?: "sm" | "md"
+    /**
+     * Work this button waits for that it did not start itself. A handler that
+     * returns a promise needs no flag: the button is busy until it settles.
+     */
     loading?: boolean
     disable?: boolean
     type?: "button" | "submit"
+    /**
+     * Declared rather than left to fall through, so the button sees the
+     * promise the handler returns (D537).
+     */
+    onClick?: PressHandler | PressHandler[]
   }>(),
   {
     variant: "primary",
@@ -49,8 +60,11 @@ const props = withDefaults(
     loading: false,
     disable: false,
     type: "button",
+    onClick: undefined,
   }
 )
+
+const { busy, shown: spinning, press } = usePress(() => props.loading, () => props.onClick)
 
 const look = computed(() => buttonLook(props.variant))
 const contentLayout = computed(() => buttonLayout(props.layout))
@@ -97,9 +111,11 @@ function nameIfCut(event: PointerEvent) {
     :label="shownLabel"
     :icon="icon"
     :icon-right="iconRight"
-    :loading="loading"
+    :loading="spinning"
+    :aria-busy="busy ? 'true' : undefined"
     :disable="disable"
     :type="type"
+    @click="press"
     @pointerenter="nameIfCut"
   >
     <slot />
