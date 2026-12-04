@@ -468,7 +468,9 @@ written nowhere, so neither the person nor anybody else could learn why.
   (D214). Standard output keeps its text; with `LOG_DIR` set, each process also
   writes `<process>.log` as JSON lines, rotated by size (`LOG_FILE_MAX_BYTES`,
   `LOG_FILE_COUNT`). Compose puts every process's file on the `app-logs`
-  volume, so a rebuild keeps them.
+  volume, so a rebuild keeps them, and bounds every container's standard output
+  with Docker's `json-file` driver (`DOCKER_LOG_MAX_SIZE`,
+  `DOCKER_LOG_MAX_FILE`, defaulting to `10m` and `3`).
   Uvicorn's own loggers are taken over, so requests and tracebacks reach the
   file. The health check Docker asks every ten seconds, and the panel reading
   the log every three while it follows it, are not written down.

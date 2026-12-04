@@ -12,6 +12,12 @@
 # the Docker socket, Adminer, Mailcatcher, a test Redis and SSH server — is
 # absent here by leaving that file out, not by undoing it.
 
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "${DOCKER_LOG_MAX_SIZE:-10m}"
+    max-file: "${DOCKER_LOG_MAX_FILE:-3}"
+
 services:
   db:
     restart: unless-stopped
@@ -46,6 +52,7 @@ services:
       # every restart asks Let's Encrypt again and runs into its rate limit.
       - caddy-data:/data
       - caddy-config:/config
+    logging: *default-logging
 
 volumes:
   caddy-data:

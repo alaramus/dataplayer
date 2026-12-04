@@ -47,6 +47,14 @@ x-backend-environment: &backend-environment
   MCP_CLIENT_ALLOW_PRIVATE: ${MCP_CLIENT_ALLOW_PRIVATE:-false}
   CLOUD_AMBIENT_CREDENTIALS: ${CLOUD_AMBIENT_CREDENTIALS:-false}
 
+# Bound standard output kept by Docker so long-lived containers do not fill the
+# host disk; the application's own files on app-logs rotate separately (D184).
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "${DOCKER_LOG_MAX_SIZE:-10m}"
+    max-file: "${DOCKER_LOG_MAX_FILE:-3}"
+
 services:
 
   db:
@@ -63,6 +71,7 @@ services:
     environment:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Variable not set}
       - POSTGRES_DB=app
+    logging: *default-logging
 
   adminer:
     image: adminer
@@ -73,6 +82,7 @@ services:
       - db
     environment:
       - ADMINER_DESIGN=pepa-linha-dark
+    logging: *default-logging
 
   # The shared read cache, started by the `cache` profile of the `standard`
   # and `full` presets. Disposable by construction: no volume, no persistence,
@@ -98,6 +108,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    logging: *default-logging
 
   # Everything the database needs before the application may serve a request:
   # wait for the server, migrate to head, create the first superuser. It runs
@@ -120,6 +131,7 @@ services:
     # to USER_STORAGE_ROOT and needs the same volume as the application.
     volumes:
       - user-storage:/data/users
+    logging: *default-logging
 
   backend:
     image: backend:latest
@@ -153,6 +165,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+    logging: *default-logging
 
   # The one process that receives agent packets and writes samples to the
   # metrics store (D127). The same image as the backend; it waits while no
@@ -176,6 +189,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+    logging: *default-logging
 
   # The one process that reads the kept lists of names for search (D214). The
   # backend's image; it reads files where the backend does. Source changes need
@@ -198,6 +212,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+    logging: *default-logging
 
   # The local model the search finds meaning with (D220), started by the
   # `meaning` profile of the `full` preset. It downloads its model from Hugging
@@ -212,6 +227,7 @@ services:
     volumes:
       - embedder-models:/data
     restart: unless-stopped
+    logging: *default-logging
 
 volumes:
   app-db-data:

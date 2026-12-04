@@ -1,6 +1,13 @@
 name: dataplayer-timescale-compat
 
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "${DOCKER_LOG_MAX_SIZE:-10m}"
+    max-file: "${DOCKER_LOG_MAX_FILE:-3}"
+
 x-fixture: &fixture
+  logging: *default-logging
   platform: linux/amd64
   environment:
     POSTGRES_USER: fixture_admin
