@@ -1,0 +1,27 @@
+# ClickHouse: rows of the table clickhouse.sql makes, which Vector does not
+# make itself (D539). Retention is the table's TTL.
+
+sinks:
+  destination:
+    type: clickhouse
+    inputs:
+      - dataplayer_entries
+    endpoint: "${LOG_SHIP_ENDPOINT}"
+    database: "${LOG_SHIP_DATABASE}"
+    table: "${LOG_SHIP_TARGET}"
+    format: json_each_row
+    # The ISO time with its offset, as the application writes it.
+    date_time_best_effort: true
+    # A field a later version of the application adds does not stop the rows.
+    skip_unknown_fields: true
+    auth:
+      strategy: basic
+      user: "${LOG_SHIP_USER}"
+      password: "${LOG_SHIP_PASSWORD}"
+    tls:
+      ca_file: "${LOG_SHIP_CA_FILE}"
+    encoding:
+      except_fields:
+        - timestamp
+    acknowledgements:
+      enabled: true

@@ -1,0 +1,21 @@
+# Any HTTP endpoint: a POST of a JSON array of entries, with a bearer token
+# (D539).
+
+sinks:
+  destination:
+    type: http
+    inputs:
+      - dataplayer_entries
+    uri: "${LOG_SHIP_ENDPOINT}"
+    method: post
+    auth:
+      strategy: bearer
+      token: "${LOG_SHIP_TOKEN}"
+    tls:
+      ca_file: "${LOG_SHIP_CA_FILE}"
+    encoding:
+      codec: json
+      except_fields:
+        - timestamp
+    acknowledgements:
+      enabled: true

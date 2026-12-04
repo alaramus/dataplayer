@@ -1,0 +1,31 @@
+# Grafana Loki: one stream per installation, process and level; the entry
+# itself is the line, as JSON (D539). Retention is Loki's own setting.
+
+sinks:
+  destination:
+    type: loki
+    inputs:
+      - dataplayer_entries
+    endpoint: "${LOG_SHIP_ENDPOINT}"
+    # Few values each, as Loki wants of a label; ref and request stay in the
+    # line, where `| json` finds them.
+    labels:
+      service_name: dataplayer
+      instance: "{{ instance }}"
+      process: "{{ process }}"
+      level: "{{ level }}"
+    remove_label_fields: false
+    # Lines of one stream may reach Loki out of order after a rotation.
+    out_of_order_action: accept
+    auth:
+      strategy: basic
+      user: "${LOG_SHIP_USER}"
+      password: "${LOG_SHIP_PASSWORD}"
+    tls:
+      ca_file: "${LOG_SHIP_CA_FILE}"
+    encoding:
+      codec: json
+      except_fields:
+        - timestamp
+    acknowledgements:
+      enabled: true

@@ -1,0 +1,48 @@
+{
+  "index_patterns": [
+    "dataplayer-logs-*"
+  ],
+  "template": {
+    "mappings": {
+      "properties": {
+        "time": {
+          "type": "date_nanos"
+        },
+        "instance": {
+          "type": "keyword"
+        },
+        "host": {
+          "type": "keyword"
+        },
+        "process": {
+          "type": "keyword"
+        },
+        "level": {
+          "type": "keyword"
+        },
+        "logger": {
+          "type": "keyword"
+        },
+        "message": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 1024
+            }
+          }
+        },
+        "ref": {
+          "type": "keyword"
+        },
+        "request": {
+          "type": "keyword",
+          "ignore_above": 2048
+        },
+        "exception": {
+          "type": "text"
+        }
+      }
+    }
+  }
+}

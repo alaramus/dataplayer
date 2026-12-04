@@ -187,3 +187,12 @@ Network, `/api/v1/ws` should answer `101 Switching Protocols` and stay open;
 anything else means the WebSocket upgrade is missing. A terminal that says the
 connection to the server was lost after a minute or two of quiet means the
 idle timeout is too short.
+
+## Its log in a store of yours
+
+Each process writes its log as JSON files on the `app-logs` volume. To have
+them in Elasticsearch, OpenSearch, Loki, ClickHouse, an HTTP endpoint or an S3
+bucket as well, answer yes to the setup's last question: it adds `log-shipper`,
+which reads the files and sends them. The policies, the ClickHouse table and
+the checks are in
+[architecture/log-shipping.md](architecture/log-shipping.md).

@@ -213,10 +213,18 @@ on a CPU). A larger one finds more and answers slower.
 | Data at the start | the first superuser only | sample databases, files and references |
 | Default preset | `minimal` | `full` |
 
+Last, it asks whether to send DataPlayer's log to a store you already run —
+Elasticsearch, OpenSearch, Loki, ClickHouse, any HTTP endpoint or an S3 bucket.
+A yes adds a small Vector container that reads the log files and sends them;
+the application itself does not change.
+[docs/architecture/log-shipping.md](docs/architecture/log-shipping.md) has the
+retention policies, the ClickHouse table and how to check it.
+
 Without a terminal, or with `--yes`, it asks nothing and takes its flags:
 `--mode`, `--preset`, `--model`, `--superuser EMAIL`, `--enable-services` or
-`--disable-services`, and for an `https://` address `--https caddy` or
-`--https own`. They go after the service name:
+`--disable-services`, for an `https://` address `--https caddy` or
+`--https own`, and `--ship-logs SINK` or `--no-ship-logs` with the `--log-…`
+flags. They go after the service name:
 
 ```bash
 docker compose -f compose.setup.yml run --rm setup python scripts/setup.py --mode prod --preset standard --yes

@@ -106,6 +106,10 @@ starts nothing; `docker compose up -d --build` follows.
 - **`full`** — `cache,meaning`: the `embedder` service and `EMBEDDINGS_URL`
   pointing at it (D220).
 
+Beside any preset, the `logs` profile starts `log-shipper`, which sends the
+log files to a store of the operator's own; the setup asks last, and
+[log-shipping.md](log-shipping.md) has the rest (D539).
+
 Managed services belong to no preset (D82, D86). Development mounts the socket
 in the override; a running installation has `compose.services.yml` added to
 `COMPOSE_FILE` by `--enable-services`. The setup's question defaults to yes
@@ -517,6 +521,7 @@ Known deviations:
 - **The reloading parent of `fastapi dev` is not configured.** It only watches
   files; what it says stays on standard output.
 - **A ref is not stored with the entity it concerns.** It lives in the sentence
-  and in the log, so a log rotated away takes the detail with it.
+  and in the log, so a log rotated away takes the detail with it, unless the
+  files are shipped to a store of the operator's own (D539).
 
 Spec: [The server's log](../decisions/2026-09-28-server-log-design.md)

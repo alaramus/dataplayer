@@ -84,6 +84,7 @@ documentation.
 | Copying a database out, putting it back, a program run in a container | [backups.md](docs/architecture/backups.md) |
 | Long work the server owns, its progress, its recovery | [jobs.md](docs/architecture/jobs.md) |
 | Backend modules, routes, migrations, secrets, database, the server's log | [backend.md](docs/architecture/backend.md) |
+| Sending the server's log to Elasticsearch, OpenSearch, Loki, ClickHouse, HTTP or S3, the shipper's container, its configs and the setup's question | [log-shipping.md](docs/architecture/log-shipping.md) |
 | Screens, where state lives, Markdown rendering | [frontend.md](docs/architecture/frontend.md) |
 | The first-visit welcome, the tours, a control or a mutation a tour waits for | [tour.md](docs/architecture/tour.md) |
 | The copy history, a copy button and whether what it copies is a secret, the window on the right rail | [copies.md](docs/architecture/copies.md) |
@@ -119,6 +120,7 @@ file; `D247–D262` is every number between, all in that file.
 | --- | --- |
 | [sources/contract](docs/architecture/sources/contract.md) | D1, D2, D2a, D2b, D2c, D2d, D8, D13, D20, D21, D98, D183, D264, D377, D378, D510 |
 | [backend](docs/architecture/backend.md) | D3–D5, D33, D34, D124, D184 |
+| [log-shipping](docs/architecture/log-shipping.md) | D539 |
 | [frontend](docs/architecture/frontend.md) | D6, D7, D50, D99, D131 |
 | [sources/actions](docs/architecture/sources/actions.md) | D9, D46, D56, D68, D74, D79, D118, D162, D209, D210 |
 | [sources/connecting](docs/architecture/sources/connecting.md) | D10, D15–D17, D31, D100–D105 |

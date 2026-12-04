@@ -35,3 +35,7 @@ backend/htmlcov/
 # k6 step summaries
 loadtest/results/
 /deploy/k3s/kubeconfig
+
+# A CA the log shipper trusts, private to the installation
+/deploy/vector/certs/*
+!/deploy/vector/certs/README.md

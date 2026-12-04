@@ -260,8 +260,50 @@ services:
     restart: unless-stopped
     logging: *default-logging
 
+  # Sends every process's log file to an outside store (D539), started by the
+  # `logs` profile. It reads app-logs and depends on no service of the
+  # application: the files are the hand-over, so the application neither knows
+  # nor waits. The destination is one file of deploy/vector/sinks/, named by
+  # LOG_SHIP_SINK; `docker compose -f compose.setup.yml run --rm setup` writes
+  # every setting it reads.
+  log-shipper:
+    image: timberio/vector:0.63.0-alpine
+    profiles: ["logs"]
+    command:
+      - --config
+      - /etc/vector/common.yaml
+      - --config
+      # `unset` names no file, so a missing choice stops the start with the
+      # path it looked for.
+      - /etc/vector/sinks/${LOG_SHIP_SINK:-unset}.yaml
+    environment:
+      # Passwords and tokens reach the configuration through the environment
+      # alone. Since Vector 0.62 a substituted value is a string and nothing
+      # else, so it cannot add a key of its own.
+      VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION: "true"
+      LOG_SHIP_INSTANCE: ${LOG_SHIP_INSTANCE:-${DATA_CACHE_DEPLOYMENT:-dataplayer}}
+      LOG_SHIP_HOST: ${LOG_SHIP_HOST:-}
+      LOG_SHIP_ENDPOINT: ${LOG_SHIP_ENDPOINT:-}
+      LOG_SHIP_TARGET: ${LOG_SHIP_TARGET:-}
+      LOG_SHIP_DATABASE: ${LOG_SHIP_DATABASE:-}
+      LOG_SHIP_REGION: ${LOG_SHIP_REGION:-us-east-1}
+      LOG_SHIP_USER: ${LOG_SHIP_USER:-}
+      LOG_SHIP_PASSWORD: ${LOG_SHIP_PASSWORD:-}
+      LOG_SHIP_TOKEN: ${LOG_SHIP_TOKEN:-}
+      # A file of deploy/vector/certs trusted besides the system's; without
+      # one, the system's bundle alone, because Vector refuses an empty path.
+      LOG_SHIP_CA_FILE: ${LOG_SHIP_CA_FILE:+/etc/vector/certs/}${LOG_SHIP_CA_FILE:-/etc/ssl/certs/ca-certificates.crt}
+    volumes:
+      - ./deploy/vector:/etc/vector:ro
+      - app-logs:/logs:ro
+      # Read positions, so a restart neither repeats nor skips a line.
+      - log-shipper-data:/var/lib/vector
+    restart: unless-stopped
+    logging: *default-logging
+
 volumes:
   app-db-data:
   user-storage:
   app-logs:
   embedder-models:
+  log-shipper-data:

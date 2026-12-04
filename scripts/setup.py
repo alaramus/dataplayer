@@ -18,6 +18,9 @@ COMPOSE_FILE carries the mode, COMPOSE_PROFILES the preset.
     full      profiles `cache,meaning`: plus search by meaning (D220), with
               a multilingual E5 model of the size asked for.
 
+Whatever the preset, the `logs` profile adds a log shipper sending the
+application's log files to an outside store (D539), off unless asked for.
+
 A secret is generated only where `.env` holds nothing or `changethis`; one
 already there is never replaced.
 """
@@ -32,6 +35,7 @@ import re
 import secrets
 import shutil
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -56,6 +60,31 @@ COMPOSE_FILES = {
     "prod": ("compose.yml", "compose.prod.yml"),
 }
 SERVICES_FILE = "compose.services.yml"
+
+# The log shipper (D539): a profile beside the preset, kept on a rerun.
+LOGS_PROFILE = "logs"
+# In the order the question lists them.
+LOG_SINKS = ("elasticsearch", "opensearch", "loki", "clickhouse", "http", "s3")
+LOG_SINK_HELP = {
+    "elasticsearch": "daily indexes, kept as long as an ILM policy says",
+    "opensearch": "daily indexes, kept as long as an ISM policy says",
+    "loki": "streams by process and level",
+    "clickhouse": "rows of a table you make first (deploy/vector/clickhouse.sql)",
+    "http": "a POST of JSON to any address, with a bearer token",
+    "s3": "an archive of gzipped JSON lines in a bucket",
+}
+# What each one names besides its address, with the default offered.
+LOG_TARGETS = {
+    "elasticsearch": ("index prefix", "dataplayer-logs"),
+    "opensearch": ("index prefix", "dataplayer-logs"),
+    "clickhouse": ("table", "dataplayer_logs"),
+    "s3": ("bucket", ""),
+}
+LOG_CLICKHOUSE_DATABASE = "logs"
+LOG_S3_REGION = "us-east-1"
+# Typed by the person and never generated, so they are kept rather than filled.
+LOG_SECRETS = ("LOG_SHIP_PASSWORD", "LOG_SHIP_TOKEN")
+LOG_CERTS_DIR = REPO_ROOT / "deploy" / "vector" / "certs"
 
 # All of them whatever the preset: Compose interpolates the cache service even
 # while its profile is off, and the settings refuse a placeholder cache key
@@ -267,6 +296,26 @@ class Choices:
     front: str | None = None
     # The size of the model search by meaning uses; None keeps `.env`'s.
     model: str | None = None
+    # Whether the log shipper runs; None keeps what `.env` says.
+    ship_logs: bool | None = None
+    # Where it sends; None keeps `.env`'s settings as they are.
+    logs: LogShipping | None = None
+
+
+@dataclass
+class LogShipping:
+    """Where the log shipper sends (D539). A None secret keeps `.env`'s."""
+
+    sink: str
+    endpoint: str
+    target: str = ""
+    database: str = ""
+    region: str = ""
+    user: str = ""
+    password: str | None = None
+    token: str | None = None
+    # A file name in deploy/vector/certs; empty trusts the system's CAs alone.
+    ca_file: str = ""
 
 
 def current_mode(env: EnvFile) -> str | None:
@@ -286,6 +335,57 @@ def current_preset(env: EnvFile) -> str | None:
     if "meaning" in names:
         return "full"
     return "standard" if "cache" in names else "minimal"
+
+
+def current_ship_logs(env: EnvFile) -> bool:
+    profiles = {p.strip() for p in (env.get("COMPOSE_PROFILES") or "").split(",")}
+    return LOGS_PROFILE in profiles
+
+
+def current_logs(env: EnvFile) -> LogShipping | None:
+    """What `.env` says the shipper sends to, whether or not it runs."""
+    sink = env.get("LOG_SHIP_SINK") or ""
+    if sink not in LOG_SINKS:
+        return None
+    return LogShipping(
+        sink,
+        env.get("LOG_SHIP_ENDPOINT") or "",
+        target=env.get("LOG_SHIP_TARGET") or "",
+        database=env.get("LOG_SHIP_DATABASE") or "",
+        region=env.get("LOG_SHIP_REGION") or "",
+        user=env.get("LOG_SHIP_USER") or "",
+        ca_file=env.get("LOG_SHIP_CA_FILE") or "",
+    )
+
+
+def logs_problem(env: EnvFile) -> str | None:
+    """Why a shipper switched on in `.env` could not start, if it could not."""
+    if not current_ship_logs(env):
+        return None
+    logs = current_logs(env)
+    if logs is None:
+        return f"LOG_SHIP_SINK must be one of {', '.join(LOG_SINKS)}."
+    if not valid_host_url(logs.endpoint):
+        return "LOG_SHIP_ENDPOINT must be an http:// or https:// address."
+    if logs.sink in LOG_TARGETS and not logs.target:
+        return f"LOG_SHIP_TARGET must name the {LOG_TARGETS[logs.sink][0]}."
+    if logs.sink == "clickhouse" and not logs.database:
+        return "LOG_SHIP_DATABASE must name the ClickHouse database."
+    for name, value in (
+        ("LOG_SHIP_TARGET", logs.target),
+        ("LOG_SHIP_DATABASE", logs.database),
+        ("LOG_SHIP_REGION", logs.region),
+    ):
+        if value and not valid_file_name(value):
+            return f"{name} takes letters, digits, dots, dashes and underscores."
+    if logs.ca_file and not valid_file_name(logs.ca_file):
+        return "LOG_SHIP_CA_FILE is a file name in deploy/vector/certs, not a path."
+    # Single-quoted in `.env`, where neither has an escape.
+    for name in ("LOG_SHIP_USER", *LOG_SECRETS):
+        value = env.get(name) or ""
+        if "'" in value or "\\" in value:
+            return f"{name} may hold no single quote and no backslash."
+    return None
 
 
 def current_model(env: EnvFile) -> str | None:
@@ -385,6 +485,11 @@ def configure(env: EnvFile, choices: Choices) -> None:
     caddy = choices.mode == "prod" and needs_front(host) and front == "caddy"
     if caddy:
         profiles += (HTTPS_PROFILE,)
+    ship_logs = current_ship_logs(env) if choices.ship_logs is None else choices.ship_logs
+    if ship_logs:
+        profiles += (LOGS_PROFILE,)
+    if choices.logs is not None:
+        configure_logs(env, choices.logs)
     files = list(COMPOSE_FILES[choices.mode])
     if choices.mode == "prod" and choices.services:
         files.append(SERVICES_FILE)
@@ -433,6 +538,30 @@ def configure(env: EnvFile, choices: Choices) -> None:
             env.set("SERVICE_NETWORK", "dataplayer_default")
         if env.is_unset("SERVICE_STORAGE_VOLUME"):
             env.set("SERVICE_STORAGE_VOLUME", "dataplayer_user-storage")
+
+
+def configure_logs(env: EnvFile, logs: LogShipping) -> None:
+    """Write where the shipper sends. Switching it off leaves these in place.
+
+    An empty value is written only over one that `.env` has, so a destination
+    needing no database or region adds no line saying so.
+    """
+
+    def put(name: str, value: str, *, literal: bool = False) -> None:
+        if value or env.get(name) is not None:
+            env.set(name, value, literal=literal and bool(value))
+
+    put("LOG_SHIP_SINK", logs.sink)
+    put("LOG_SHIP_ENDPOINT", logs.endpoint)
+    put("LOG_SHIP_TARGET", logs.target)
+    put("LOG_SHIP_DATABASE", logs.database)
+    put("LOG_SHIP_REGION", logs.region)
+    put("LOG_SHIP_USER", logs.user, literal=True)
+    put("LOG_SHIP_CA_FILE", logs.ca_file)
+    # None keeps the one `.env` has: a secret is replaced only by one given.
+    for name, secret in (("LOG_SHIP_PASSWORD", logs.password), ("LOG_SHIP_TOKEN", logs.token)):
+        if secret is not None:
+            env.set(name, secret, literal=True)
 
 
 @dataclass
@@ -554,6 +683,20 @@ def valid_host(value: str) -> bool:
     return re.fullmatch(r"https?://[^/\s'\"$#\\]+", value) is not None
 
 
+def valid_host_url(value: str) -> bool:
+    """An address with a path allowed, as an HTTP endpoint or Loki's has one."""
+    return re.fullmatch(r"https?://[^/\s'\"$#\\]+(/[^\s'\"$\\]*)?", value) is not None
+
+
+def valid_file_name(value: str) -> bool:
+    return re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", value) is not None
+
+
+def valid_plain(value: str) -> bool:
+    """A value written unquoted into `.env`, where `$`, `#` and quotes mean more."""
+    return re.fullmatch(r"[^\s'\"$#\\]*", value) is not None
+
+
 def password_problem(value: str) -> str | None:
     if not 8 <= len(value) <= 128:
         return "between 8 and 128 characters."
@@ -585,6 +728,93 @@ def ask_password() -> str | None:
             print(red("the two do not match."))
         else:
             return first
+
+
+def ask_until(prompt: str, default: str, valid: Callable[[str], bool], problem: str) -> str:
+    """A value that passes `valid`; Enter takes the default when there is one."""
+    while True:
+        value = ask_text(prompt, default) if default else ask_line(f"{bold(prompt)}: ")
+        if value and valid(value):
+            return value
+        print(red(problem))
+
+
+def ask_kept_secret(prompt: str, stored: bool) -> str | None:
+    """A typed secret, or None to keep the one `.env` has (or none)."""
+    keep = "Enter keeps the one in .env" if stored else "Enter for none"
+    while True:
+        value = ask_secret(f"{prompt} (hidden; {keep}): ")
+        if not value:
+            return None
+        # Written single-quoted into `.env`, where neither has an escape.
+        if "'" not in value and "\\" not in value:
+            return value
+        print(red("no single quote and no backslash."))
+
+
+def ask_logs(env: EnvFile, ship: bool) -> tuple[bool, LogShipping | None]:
+    """The log shipper's question (D539), and where it sends when it does."""
+    print(dim("A log shipper can send what DataPlayer writes to its log to a store of yours."))
+    if not ask_confirm("send logs to an outside store", default_yes=ship):
+        return False, None
+    stored = current_logs(env)
+    sink = ask_choice("where to", LOG_SINKS, stored.sink if stored else LOG_SINKS[0], LOG_SINK_HELP)
+    # Another destination starts from its own defaults rather than the last one's.
+    same = stored if stored is not None and stored.sink == sink else LogShipping(sink, "")
+    print(dim("Seen from a container, a store on this machine is host.docker.internal."))
+    endpoint = ask_until(
+        "address to POST to" if sink == "http" else "address",
+        same.endpoint,
+        valid_host_url,
+        "an address like http://opensearch:9200 or https://logs.example.com.",
+    )
+    if sink != "http":
+        endpoint = endpoint.rstrip("/")
+    name_problem = "letters, digits, dots, dashes or underscores."
+    database = target = region = ""
+    if sink == "clickhouse":
+        database = ask_until(
+            "database", same.database or LOG_CLICKHOUSE_DATABASE, valid_file_name, name_problem
+        )
+    if sink in LOG_TARGETS:
+        label, offered = LOG_TARGETS[sink]
+        target = ask_until(label, same.target or offered, valid_file_name, name_problem)
+    if sink == "s3":
+        region = ask_until("region", same.region or LOG_S3_REGION, valid_file_name, name_problem)
+
+    user = ""
+    password = token = None
+    if sink == "http":
+        token = ask_kept_secret("bearer token", not env.is_unset("LOG_SHIP_TOKEN"))
+    else:
+        user_label, secret_label = (
+            ("access key id", "secret access key") if sink == "s3" else ("user", "password")
+        )
+        while True:
+            user = ask_line(f"{bold(user_label)} [{same.user or 'none'}]: ") or same.user
+            if valid_plain(user):
+                break
+            print(red("no spaces, quotes, $, # or backslashes."))
+        password = ask_kept_secret(secret_label, not env.is_unset("LOG_SHIP_PASSWORD"))
+
+    while True:
+        shown = same.ca_file or "none"
+        answer = ask_line(f"{bold('CA certificate in deploy/vector/certs')} [{shown}; - for none]: ")
+        ca_file = "" if answer == "-" else (answer or same.ca_file)
+        if not ca_file or valid_file_name(ca_file):
+            break
+        print(red("a file name such as ca.pem, the file put into deploy/vector/certs."))
+    return True, LogShipping(
+        sink,
+        endpoint,
+        target=target,
+        database=database,
+        region=region,
+        user=user,
+        password=password,
+        token=token,
+        ca_file=ca_file,
+    )
 
 
 def run_wizard(env: EnvFile, defaults: Choices) -> Choices:
@@ -629,6 +859,7 @@ def run_wizard(env: EnvFile, defaults: Choices) -> Choices:
         services = ask_confirm(
             "allow managed services", default_yes=default_services(defaults.services, host)
         )
+    ship_logs, logs = ask_logs(env, bool(defaults.ship_logs))
     return Choices(
         mode,
         preset,
@@ -638,6 +869,8 @@ def run_wizard(env: EnvFile, defaults: Choices) -> Choices:
         host=host,
         front=front,
         model=model,
+        ship_logs=ship_logs,
+        logs=logs,
     )
 
 
@@ -669,8 +902,64 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         choices=FRONTS,
         help="for an https:// address: caddy gets the certificate, own is a proxy of yours.",
     )
+    logs = parser.add_argument_group(
+        "log shipping (D539)",
+        "The password, secret access key or token comes from the environment "
+        "variable LOG_SHIP_PASSWORD or LOG_SHIP_TOKEN, never from a flag.",
+    )
+    ship = logs.add_mutually_exclusive_group()
+    ship.add_argument(
+        "--ship-logs",
+        metavar="SINK",
+        choices=LOG_SINKS,
+        help="send the log to " + ", ".join(LOG_SINKS) + ".",
+    )
+    ship.add_argument("--no-ship-logs", action="store_true", help="stop sending it.")
+    logs.add_argument("--log-endpoint", metavar="URL")
+    logs.add_argument("--log-target", metavar="NAME", help="index prefix, table or bucket.")
+    logs.add_argument("--log-database", metavar="NAME", help="ClickHouse's database.")
+    logs.add_argument("--log-region", metavar="NAME", help="the S3 region.")
+    logs.add_argument("--log-user", metavar="NAME", help="user, or S3 access key id.")
+    logs.add_argument("--log-ca-file", metavar="NAME", help="a file in deploy/vector/certs.")
     parser.add_argument("--yes", action="store_true", help="ask nothing, write at once.")
     return parser.parse_args(argv)
+
+
+def logs_from(env: EnvFile | None, args: argparse.Namespace) -> LogShipping | None:
+    """Where the flags send the log, over what `.env` says; None changes nothing."""
+    flags = (
+        args.ship_logs,
+        args.log_endpoint,
+        args.log_target,
+        args.log_database,
+        args.log_region,
+        args.log_user,
+        args.log_ca_file,
+    )
+    password = os.environ.get("LOG_SHIP_PASSWORD") or None
+    token = os.environ.get("LOG_SHIP_TOKEN") or None
+    if all(flag is None for flag in flags) and password is None and token is None:
+        return None
+    stored = (env and current_logs(env)) or None
+    sink = args.ship_logs or (stored.sink if stored else None)
+    if sink is None:
+        return None
+    same = stored if stored is not None and stored.sink == sink else LogShipping(sink, "")
+    target = args.log_target or same.target or LOG_TARGETS.get(sink, ("", ""))[1]
+    endpoint = args.log_endpoint or same.endpoint
+    return LogShipping(
+        sink,
+        endpoint if sink == "http" else endpoint.rstrip("/"),
+        target=target if sink in LOG_TARGETS else "",
+        database=(args.log_database or same.database or LOG_CLICKHOUSE_DATABASE)
+        if sink == "clickhouse"
+        else "",
+        region=(args.log_region or same.region or LOG_S3_REGION) if sink == "s3" else "",
+        user=same.user if args.log_user is None else args.log_user,
+        password=password,
+        token=token,
+        ca_file=same.ca_file if args.log_ca_file is None else args.log_ca_file,
+    )
 
 
 def defaults_from(env: EnvFile | None, args: argparse.Namespace) -> Choices:
@@ -682,21 +971,48 @@ def defaults_from(env: EnvFile | None, args: argparse.Namespace) -> Choices:
     )
     front = args.front or (env and current_front(env)) or None
     model = args.model or (env and current_model(env)) or None
-    return Choices(mode, preset, services, email=args.superuser, front=front, model=model)
+    if args.no_ship_logs:
+        ship_logs: bool | None = False
+    elif args.ship_logs:
+        ship_logs = True
+    else:
+        ship_logs = current_ship_logs(env) if env else False
+    return Choices(
+        mode,
+        preset,
+        services,
+        email=args.superuser,
+        front=front,
+        model=model,
+        ship_logs=ship_logs,
+        logs=logs_from(env, args),
+    )
 
 
-def describe(choices: Choices, changed: list[Change], notes: list[str]) -> None:
+def shipping(env: EnvFile) -> str:
+    """Where the log goes, in a line."""
+    logs = current_logs(env)
+    if not current_ship_logs(env) or logs is None:
+        return "kept on this machine alone"
+    where = f"{logs.target} at " if logs.target else ""
+    return f"sent to {logs.sink}, {where}{logs.endpoint}"
+
+
+def describe(
+    choices: Choices, after: EnvFile, changed: list[Change], notes: list[str]
+) -> None:
     profiles = ",".join(PROFILES[choices.preset]) or "none"
     print()
     print(bold("To be written to .env"))
     print(f"  mode {choices.mode}, preset {choices.preset} (profiles: {profiles})")
     if choices.preset == "full" and choices.model is not None:
         print(f"  search by meaning: {MODEL_IDS[choices.model]}")
-    generated = [c.name for c in changed if c.name in SECRETS]
+    print(f"  logs: {shipping(after)}")
+    generated = [c.name for c in changed if c.name in SECRETS + LOG_SECRETS]
     if generated:
         print("  " + green("secrets: ") + ", ".join(generated))
     for change in changed:
-        if change.name not in SECRETS:
+        if change.name not in SECRETS + LOG_SECRETS:
             print(f"  {change.name}: {dim(change.before or '-')} -> {change.after or dim('-')}")
     for note in notes:
         print("  " + yellow("note: ") + note)
@@ -720,7 +1036,9 @@ def write(path: Path, text: str) -> None:
     hand_over(path, path.parent)
 
 
-def next_steps(choices: Choices, env: EnvFile, password_shown: bool) -> None:
+def next_steps(
+    choices: Choices, env: EnvFile, password_shown: bool, logs_stopped: bool = False
+) -> None:
     print(green(".env is written.") + " Start DataPlayer with:")
     print()
     print("  docker compose up -d --build")
@@ -739,6 +1057,11 @@ def next_steps(choices: Choices, env: EnvFile, password_shown: bool) -> None:
         print("password: " + bold(env.get("FIRST_SUPERUSER_PASSWORD") or "") + dim("  (also in .env)"))
     if choices.preset == "full":
         print(dim("The first start of a model downloads it; until then search has no meaning."))
+    if current_ship_logs(env):
+        print(dim(f"Logs are {shipping(env)}; see it work: docker compose logs -f log-shipper"))
+    elif logs_stopped:
+        # Compose leaves a running service alone once its profile is gone.
+        print(dim("Log shipping is off; stop the running shipper: docker compose stop log-shipper"))
     print(dim("Every docker compose command follows .env; run setup again to change it."))
 
 
@@ -768,6 +1091,7 @@ def main(
     argv: list[str] | None = None,
     env_path: Path = ENV_PATH,
     frontend_env_path: Path = FRONTEND_ENV_PATH,
+    certs_dir: Path = LOG_CERTS_DIR,
 ) -> int:
     args = parse_args(argv)
     existed = env_path.exists()
@@ -788,7 +1112,17 @@ def main(
         notes.append(".env is created from .env.example.")
     if choices.mode == "dev" and not frontend_env_path.exists():
         notes.append("frontend/.env is created from frontend/.env.example.")
-    describe(choices, changed, notes)
+    problem = logs_problem(after)
+    if problem is None and current_ship_logs(after):
+        ca_file = after.get("LOG_SHIP_CA_FILE")
+        if ca_file and not (certs_dir / ca_file).is_file():
+            notes.append(f"put {ca_file} into deploy/vector/certs before starting.")
+        if after.get("LOG_SHIP_SINK") == "clickhouse":
+            notes.append("make the table first: deploy/vector/clickhouse.sql.")
+    describe(choices, after, changed, notes)
+    if problem is not None:
+        print(red(problem) + " Nothing was written.")
+        return 2
 
     if interactive and not ask_confirm("write it"):
         print("Nothing was written.")
@@ -797,7 +1131,12 @@ def main(
     if choices.mode == "dev" and not frontend_env_path.exists():
         write(frontend_env_path, FRONTEND_ENV_EXAMPLE_PATH.read_text(encoding="utf-8"))
     # Shown on a terminal only, so a log of an unattended run never holds it.
-    next_steps(choices, after, password_shown=password_generated and sys.stdout.isatty())
+    next_steps(
+        choices,
+        after,
+        password_shown=password_generated and sys.stdout.isatty(),
+        logs_stopped=current_ship_logs(before) and not current_ship_logs(after),
+    )
     return 0
 
 

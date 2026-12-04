@@ -1,0 +1,38 @@
+# Elasticsearch: a daily index `<LOG_SHIP_TARGET>-YYYY.MM.DD`, so an ILM
+# policy on the index template decides how long entries stay (D539).
+
+transforms:
+  dataplayer_ids:
+    type: remap
+    inputs:
+      - dataplayer_entries
+    # The entry's own hash as the document id: a batch sent again after a
+    # crash overwrites itself instead of doubling.
+    source: |
+      .log_id = md5(encode_json(.))
+
+sinks:
+  destination:
+    type: elasticsearch
+    inputs:
+      - dataplayer_ids
+    endpoints:
+      - "${LOG_SHIP_ENDPOINT}"
+    mode: bulk
+    bulk:
+      index: "${LOG_SHIP_TARGET}-%Y.%m.%d"
+    id_key: log_id
+    api_version: auto
+    auth:
+      strategy: basic
+      user: "${LOG_SHIP_USER}"
+      password: "${LOG_SHIP_PASSWORD}"
+    tls:
+      ca_file: "${LOG_SHIP_CA_FILE}"
+    encoding:
+      except_fields:
+        - timestamp
+        - log_id
+    # A read position moves only once the store has taken the entry.
+    acknowledgements:
+      enabled: true

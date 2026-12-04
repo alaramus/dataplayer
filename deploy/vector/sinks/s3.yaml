@@ -1,0 +1,33 @@
+# An archive in S3 or a store speaking its API: gzipped JSON lines under
+# dataplayer/<instance>/YYYY/MM/DD/ (D539). Retention is the bucket's
+# lifecycle rule. LOG_SHIP_USER and LOG_SHIP_PASSWORD are the access key.
+
+sinks:
+  destination:
+    type: aws_s3
+    inputs:
+      - dataplayer_entries
+    endpoint: "${LOG_SHIP_ENDPOINT}"
+    region: "${LOG_SHIP_REGION}"
+    bucket: "${LOG_SHIP_TARGET}"
+    key_prefix: "dataplayer/{{ instance }}/%Y/%m/%d/"
+    # MinIO and most stores of their own name the bucket in the path.
+    force_path_style: true
+    auth:
+      access_key_id: "${LOG_SHIP_USER}"
+      secret_access_key: "${LOG_SHIP_PASSWORD}"
+    tls:
+      ca_file: "${LOG_SHIP_CA_FILE}"
+    compression: gzip
+    encoding:
+      codec: json
+      except_fields:
+        - timestamp
+    framing:
+      method: newline_delimited
+    # An object every five minutes or every 10 MB, whichever comes first.
+    batch:
+      timeout_secs: 300
+      max_bytes: 10000000
+    acknowledgements:
+      enabled: true

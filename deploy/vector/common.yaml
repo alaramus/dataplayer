@@ -1,0 +1,46 @@
+# What every destination shares (D539): the application's log files read as
+# they grow, each line parsed back into the entry it was written as. The
+# destination is one file of sinks/, chosen by LOG_SHIP_SINK.
+
+# Read positions live here, on a volume of their own, so a restart neither
+# sends a line twice nor skips one.
+data_dir: /var/lib/vector
+
+sources:
+  dataplayer_files:
+    type: file
+    # The rotated files as well: a rotation while the destination is away
+    # renames the file being read, and the rest of it is still to be sent.
+    # A renamed file is known by its first line (the checksum fingerprint),
+    # so it is not read again.
+    include:
+      - /logs/*.log
+      - /logs/*.log.*
+    read_from: beginning
+    oldest_first: true
+    # A line is a whole entry, traceback included; the default 100 KiB would
+    # drop the longest of them.
+    max_line_bytes: 4194304
+
+transforms:
+  dataplayer_entries:
+    type: remap
+    inputs:
+      - dataplayer_files
+    source: |
+      line = string!(.message)
+      entry, failed = parse_json(line)
+      if failed == null && is_object(entry) {
+        . = object!(entry)
+      } else {
+        # Not one of the application's lines; kept rather than lost.
+        . = {"level": "UNPARSED", "message": line}
+      }
+      # The entry's own time, which dated indexes, S3 keys and Loki follow;
+      # every sink leaves this field itself out of what it writes.
+      .timestamp = parse_timestamp(.time, "%+") ?? now()
+      .instance = get_env_var("LOG_SHIP_INSTANCE") ?? "dataplayer"
+      .host = get_env_var("LOG_SHIP_HOST") ?? ""
+      if .host == "" {
+        .host = get_hostname() ?? ""
+      }
