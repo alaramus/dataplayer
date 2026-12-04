@@ -252,6 +252,7 @@ export const grid: Messages["grid"] = {
     follow_failed: "No se pudo seguir esta referencia",
     leaving: "Adónde lleva este valor",
     arriving: "Qué apunta a esta fila",
+    opening: "La tabla se está abriendo",
   },
   download: {
     title: "Descargar CSV",

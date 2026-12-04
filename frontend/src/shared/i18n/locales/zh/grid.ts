@@ -252,6 +252,7 @@ export const grid: Messages["grid"] = {
     follow_failed: "无法跟随此引用",
     leaving: "此值指向何处",
     arriving: "指向此行的是什么",
+    opening: "正在打开表",
   },
   download: {
     title: "下载 CSV",

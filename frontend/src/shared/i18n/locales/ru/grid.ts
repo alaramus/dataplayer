@@ -254,6 +254,7 @@ export const grid: Messages["grid"] = {
     follow_failed: "Не удалось перейти по ссылке",
     leaving: "Куда ведёт это значение",
     arriving: "Что ссылается на эту строку",
+    opening: "Таблица открывается",
   },
   download: {
     title: "Скачать CSV",

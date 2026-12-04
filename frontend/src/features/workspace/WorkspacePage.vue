@@ -278,6 +278,15 @@ function openPanel(panel: Panel) {
   workspace.open(panel, routing?.beside === undefined ? {} : { beside: routing.beside })
 }
 
+/**
+ * A reference names its target `schema.table`; the rows tab will be titled by
+ * the table alone, so the tab standing in for it is too, and the title does
+ * not change as one replaces the other. Any other form is kept as it is.
+ */
+function tabTitleOf(title: string): string {
+  return /^[^.\s]+\.([^.\s]+)$/.exec(title)?.[1] ?? title
+}
+
 /** Open the rows a reference led to and hand their tab the predicate. */
 function openFollowed(request: FollowReferenceCommand, target: ReferencedRows) {
   const opened = followedRows(target, {
@@ -1138,7 +1147,7 @@ const actions: WorkspaceActions = {
     openPanel({
       id: standIn,
       kind: "following",
-      title: request.title,
+      title: tabTitleOf(request.title),
       connectorId: request.connectorId,
       connectorName: request.connectorName,
     })

@@ -122,11 +122,14 @@ test("following a key opens the tab it leads to at once and fills it when the so
   await page.getByTestId("grid-follow-0-organization_id").click()
   await page.getByTestId("menu-item-projects_organization_id_fkey").click()
 
-  // The tab is there before the answer, named as the key names its target,
-  // and waits inside itself.
+  // The tab is there before the answer, titled as the rows tab will be, and
+  // drawn as the table it will become: its rows to come, its commands greyed.
   const standIn = page.locator('[data-testid^="workspace-tab-following:"]')
   await expect(standIn).toContainText("organizations", { timeout: SOON_MS })
-  await expect(page.getByTestId("following-panel").locator(".q-spinner")).toBeVisible({ timeout: SOON_MS })
+  await expect(standIn).not.toContainText("public.")
+  const waiting = page.getByTestId("following-panel")
+  await expect(waiting.getByTestId("grid-skeleton")).toBeVisible({ timeout: SOON_MS })
+  await expect(waiting.getByRole("button", { name: "The table is opening" }).first()).toBeDisabled()
   await expect(rowsTabs(page)).toHaveCount(1)
 
   // The rows take its place.

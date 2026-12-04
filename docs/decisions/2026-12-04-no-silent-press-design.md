@@ -69,8 +69,10 @@ rest did not, and each new screen had to remember to.
 - `openConsoleFilledBy` (`features/queries/filling.ts`) opens a console now
   and hands it the text still on its way; the console shows `AppSpinner` in
   place of the editor and the failure in its own error banner.
-- The `following` tab (`panels.ts`) stands in for the rows a reference
-  leads to while the source is asked, and is dropped from a stored layout.
+- The `following` tab (`panels.ts`, `FollowingPanel.vue`) stands in for the
+  rows a reference leads to while the source is asked: the grid's own shell
+  with its commands greyed, which the row of commands allows because it never
+  hides one (D69). It is dropped from a stored layout.
 - `openTabAt` (`shared/openTab.ts`) opens a browser tab at the press and
   points it at the address when it comes, which also keeps the browser from
   taking it for a pop-up.
@@ -96,14 +98,17 @@ Screens:
 - **Rows panel, "Open as query"**: the console opens at the press and fills
   when the text comes; a failure is said in the console.
 - **Query history, "Open as query" on a run**: the same.
-- **Following a key out of a cell or a row view**: a tab named as the key
-  names its target opens at the press and waits inside itself; the rows open
-  in its place when the source has said where the key leads, and a key that
-  leads nowhere closes it with the source's words. The tab is never kept in a
-  stored layout. A first attempt drew a spinner over the pressed cell instead
-  and was turned down: the menu had closed over the cell, and a sign in a
-  corner of the old table is not where the eye goes next. A related view
-  from a summary already knows its target and opens it directly.
+- **Following a key out of a cell or a row view**: a tab opens at the press,
+  drawn as the table it will become — the same row of commands, every one
+  greyed, and the placeholder rows a table shows while it reads; the rows
+  tab opens in its place when the source has said where the key leads, so the
+  wait reads as one. A key that leads nowhere closes it with the source's
+  words. The tab is never kept in a stored layout. Two earlier forms were
+  turned down: a spinner over the pressed cell (the menu had closed over it,
+  and a corner of the old table is not where the eye goes next), and a
+  spinner in the new tab (it gave way to placeholder rows, two waits that
+  looked different). A related view from a summary already knows its target
+  and opens it directly.
 - **Query console**: Run and Run script spin for Ctrl+Enter and
   Ctrl+Shift+Enter too, through the prepare, estimate and start round trips.
 - **Grid, Retry after a failed read**: spins while the page is read again

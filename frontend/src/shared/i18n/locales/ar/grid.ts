@@ -253,6 +253,7 @@ export const grid: Messages["grid"] = {
     follow_failed: "تعذّر اتباع هذا المرجع",
     leaving: "إلى أين تؤدي هذه القيمة",
     arriving: "ما يشير إلى هذا الصف",
+    opening: "الجدول قيد الفتح",
   },
   download: {
     title: "تنزيل CSV",

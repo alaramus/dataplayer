@@ -251,6 +251,7 @@ export const grid: Messages["grid"] = {
     follow_failed: "Diesem Verweis konnte nicht gefolgt werden",
     leaving: "Wohin dieser Wert führt",
     arriving: "Was auf diese Zeile verweist",
+    opening: "Die Tabelle wird geöffnet",
   },
   download: {
     title: "CSV herunterladen",

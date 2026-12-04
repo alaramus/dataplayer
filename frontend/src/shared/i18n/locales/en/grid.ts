@@ -250,6 +250,7 @@ export const grid = {
     follow_failed: "Could not follow this reference",
     leaving: "Where this value leads",
     arriving: "What points at this row",
+    opening: "The table is opening",
   },
   download: {
     title: "Download CSV",

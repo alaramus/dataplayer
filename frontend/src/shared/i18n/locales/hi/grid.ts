@@ -252,6 +252,7 @@ export const grid: Messages["grid"] = {
     follow_failed: "इस संदर्भ का अनुसरण नहीं किया जा सका",
     leaving: "यह मान कहाँ ले जाता है",
     arriving: "इस पंक्ति की ओर क्या इंगित करता है",
+    opening: "तालिका खुल रही है",
   },
   download: {
     title: "CSV डाउनलोड करें",
