@@ -11,6 +11,7 @@ import type {
   ReferencedRows,
   RowsView,
 } from "@/client"
+import type { CatalogPlace } from "@/features/catalog/place"
 import type { Filter } from "@/features/grid/types"
 import type { RangeSeconds, RefreshSeconds, Widget } from "@/features/dashboards/dashboardModel"
 import type { DiagramNodeRef } from "@/features/relationships/model"
@@ -38,6 +39,8 @@ export interface WorkspaceActions {
    * catalog too busy to be moved asks for instead of being wiped (D205).
    */
   duplicateCatalog: (panelId: string, startAt: string | null, reveal?: RevealRequest) => void
+  /** Keep where this catalog stands in its tab, so a reload opens it there. */
+  placeCatalog: (panelId: string, place: CatalogPlace) => void
   /**
    * Offer this catalog to a pair: it waits for a second, or completes the one
    * waiting (D167). Absent where the page makes no pairs.

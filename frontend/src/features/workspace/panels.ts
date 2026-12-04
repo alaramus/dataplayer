@@ -27,6 +27,7 @@ import WorkspaceSceneView from "@/features/workspace/panels/WorkspaceScene.vue"
 import { t } from "@/shared/i18n"
 import type { PanelLook } from "@/shared/workspace"
 import { MAX_RELATIONS } from "@/features/relationships/model"
+import { MAX_OPEN_BRANCHES } from "@/features/catalog/place"
 
 const scalarFilterSchema = z.object({
   column: z.string(),
@@ -101,7 +102,10 @@ export const panelSchema = z.discriminatedUnion("kind", [
     kind: z.literal("catalog"),
     connectorId: z.string(),
     title: z.string(),
+    // Where the catalog stands, written as it walks, so a reload opens it
+    // there: the level of a list, the open branches of a tree.
     startAt: z.string().optional(),
+    open: z.array(z.string()).max(MAX_OPEN_BRANCHES).optional(),
     // Carried on the panel so a catalog restored from storage can draw the
     // icon of its source before the list of connections has been read.
     adapterType: z.string(),
@@ -803,6 +807,7 @@ function componentFor(panel: Panel, key: string, bind: Bind): Component {
           connectorId: panel.connectorId,
           title: panel.title,
           startAt: panel.startAt,
+          open: panel.open,
           adapterType: panel.adapterType,
           face: panel.face,
         })

@@ -104,7 +104,6 @@ export const workspace: Messages["workspace"] = {
     read_failed: "Le catalogue n'a pas pu être lu",
     node_gone: "{name} n'est plus dans le catalogue",
     find_failed: "Ce nœud n'a pas pu être trouvé dans le catalogue",
-    open_copied_failed: "Le catalogue copié n'a pas pu être ouvert à cet endroit",
     items: "{n} élément | {n} éléments",
     path_copied: "Chemin copié",
     path_copy_refused: "Ce navigateur n'a pas autorisé la copie du chemin",

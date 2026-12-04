@@ -1,7 +1,8 @@
 # What a catalog shows
 
-What a node says about itself, how a catalog is searched, and a source whose
-names are a catalog only once they are grouped. What every source must answer is
+What a node says about itself, how a catalog is searched, a source whose
+names are a catalog only once they are grouped, and where a catalog stands over
+a reload. What every source must answer is
 in [contract.md](contract.md); how the tree behaves on screen is in
 [../workspace.md](../workspace.md).
 
@@ -435,3 +436,20 @@ commands to change configuration or keys. They describe the server rather
 than the selected database, so switching databases does not change them.
 
 Spec: [Redis system reports](../../decisions/2026-10-25-redis-system-reports-design.md)
+
+## Where a catalog stands over a reload
+
+A catalog's tab keeps where it was left, and a reload of the page opens it
+there. The tab is the layout's, so a saved tab group and a catalog's copy carry
+the same place.
+
+- A list keeps the level it stands on as `startAt`, written on every step and
+  dropped at the top. It is reached again the way a copy reaches its level: the
+  source is asked for the path (D21).
+- A tree keeps its open branches as `open`, at most 200, and opens them again a
+  branch at a time once the one above is read. It is drawn only after the first
+  level has come back, because its root is the grouping chosen last time.
+- A place that is gone, or that cannot be read, is not said: the catalog stands
+  at the top, and the next step overwrites what the tab kept.
+- A search, a filter and ticks are not kept. They are about what was on screen,
+  and a reload reads it again.

@@ -101,7 +101,6 @@ export const workspace = {
     read_failed: "Could not read the catalog",
     node_gone: "{name} is no longer in the catalog",
     find_failed: "Could not find this node in the catalog",
-    open_copied_failed: "Could not open the copied catalog at that location",
     items: "{n} item | {n} items",
     path_copied: "Path copied",
     path_copy_refused: "This browser would not let the path be copied",

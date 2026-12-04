@@ -40,14 +40,14 @@ const DATABASE = {
   representations: [],
 }
 
-function mountTree(readCatalog?: (nodeId: string | null) => unknown[]) {
+function mountTree(readCatalog?: (nodeId: string | null) => unknown[], opened?: string[]) {
   vi.spyOn(ConnectorsService, "readCatalog").mockImplementation((async ({ query }: {
     query?: { node_id?: string | null }
   }) => ({
     data: readCatalog?.(query?.node_id ?? null) ?? [FOLDER, KEY],
   })) as never)
   return mount(KeyspaceTree, {
-    props: { connectorId: "c1", rootId: "d0" },
+    props: { connectorId: "c1", rootId: "d0", ...(opened === undefined ? {} : { opened }) },
     global: {
       plugins: [
         Quasar,
@@ -266,5 +266,39 @@ describe("levels read again when the source says they changed (D303)", () => {
     await (wrapper.vm as unknown as Live).refreshLevels(["f0:cache:"])
 
     expect(listing).not.toHaveBeenCalled()
+  })
+})
+
+describe("the branches a tab kept open", () => {
+  const USER = { ...FOLDER, id: "f0:cache:user:", name: "user:" }
+  const ONE = { ...KEY, id: "k0:cache:user:1", name: "1" }
+  const read = (nodeId: string | null) =>
+    nodeId === "f0:cache:" ? [USER] : nodeId === "f0:cache:user:" ? [ONE] : [FOLDER, KEY]
+
+  it("opens them again on the first reading, a branch once the one above it is read", async () => {
+    // Kept child first: a branch opened again later lands at the end of the list.
+    const wrapper = mountTree(read, ["f0:cache:user:", "f0:cache:"])
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="keyspace-row-k0:cache:user:1"]').exists()).toBe(true)
+    expect(wrapper.emitted("opened")?.at(-1)?.[0]).toEqual(["f0:cache:", "f0:cache:user:"])
+  })
+
+  it("forgets a branch that is gone", async () => {
+    const wrapper = mountTree(read, ["f0:gone:"])
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="keyspace-row-f0:cache:"]').exists()).toBe(true)
+    expect(wrapper.emitted("opened")?.some(([ids]) => (ids as string[]).length > 0) ?? false).toBe(false)
+  })
+
+  it("reports a branch the person opens", async () => {
+    const wrapper = mountTree(read)
+    await flushPromises()
+
+    await wrapper.get('[data-testid="keyspace-row-f0:cache:"]').trigger("click")
+    await flushPromises()
+
+    expect(wrapper.emitted("opened")?.at(-1)?.[0]).toEqual(["f0:cache:"])
   })
 })

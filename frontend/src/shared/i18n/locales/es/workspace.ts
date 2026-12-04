@@ -103,7 +103,6 @@ export const workspace: Messages["workspace"] = {
     read_failed: "No se pudo leer el catálogo",
     node_gone: "{name} ya no está en el catálogo",
     find_failed: "No se pudo encontrar este nodo en el catálogo",
-    open_copied_failed: "No se pudo abrir el catálogo copiado en esa ubicación",
     items: "{n} elemento | {n} elementos",
     path_copied: "Ruta copiada",
     path_copy_refused: "Este navegador no permitió copiar la ruta",

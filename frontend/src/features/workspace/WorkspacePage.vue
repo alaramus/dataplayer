@@ -14,6 +14,8 @@ import type {
   ReferencedRows,
   ServiceTemplateInfo,
 } from "@/client"
+import { samePlace } from "@/features/catalog/place"
+import type { CatalogPlace } from "@/features/catalog/place"
 import AdapterCatalogDialog from "@/features/connectors/AdapterCatalogDialog.vue"
 import MakeHereDialog from "@/features/connectors/MakeHereDialog.vue"
 import ServerSwitcher from "@/features/servers/ServerSwitcher.vue"
@@ -739,7 +741,7 @@ function duplicateCatalog(panelId: string, startAt: string | null, reveal?: Reve
     }
   }
   const copyId = `${catalogPanelId(original.connectorId)}:copy:${newId()}`
-  const copy = { ...original, id: copyId, startAt: startAt ?? undefined }
+  const copy = { ...original, id: copyId, startAt: startAt ?? undefined, open: undefined }
   // Left before the copy exists, which takes it as it mounts.
   if (reveal !== undefined) revealTarget.value = { ...reveal, connectorId: original.connectorId, panelId: copyId }
   // A catalog in a window has no column to stand beside: its copy floats too,
@@ -772,6 +774,18 @@ function duplicateCatalog(panelId: string, startAt: string | null, reveal?: Reve
   if (extra <= 0) return
   workspace.context.resize(layout.id, sourceIndex, workIndex, extra, 12)
   workspace.context.resize(layout.id, copyIndex, workIndex, extra, 12)
+}
+
+// Written into the panel object itself: the layout watches its panels deeply
+// and saves them, and `replace` would rebuild the tree for a field nobody draws.
+function placeCatalog(panelId: string, place: CatalogPlace) {
+  const panel = workspace.panels.value.find((one) => one.id === panelId)
+  if (panel?.kind !== "catalog") return
+  if (samePlace({ startAt: panel.startAt, open: panel.open }, place)) return
+  if (place.startAt === undefined) delete panel.startAt
+  else panel.startAt = place.startAt
+  if (place.open === undefined) delete panel.open
+  else panel.open = place.open
 }
 
 /**
@@ -1040,6 +1054,7 @@ const actions: WorkspaceActions = {
   openConnectorIds: openConnectors,
   openCatalog,
   duplicateCatalog,
+  placeCatalog,
   pairCatalog: (panelId) => { pairs.offer(panelId) },
   pairCommandOf: (panelId) => pairs.commandOf(panelId),
   revealInCatalog,

@@ -103,7 +103,6 @@ export const workspace: Messages["workspace"] = {
     read_failed: "无法读取目录",
     node_gone: "{name} 已不在目录中",
     find_failed: "无法在目录中找到此节点",
-    open_copied_failed: "无法在该位置打开复制的目录",
     items: "{n} 项",
     path_copied: "路径已复制",
     path_copy_refused: "此浏览器不允许复制路径",

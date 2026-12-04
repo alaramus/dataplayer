@@ -105,7 +105,6 @@ export const workspace: Messages["workspace"] = {
     read_failed: "تعذّرت قراءة الكتالوج",
     node_gone: "{name} لم يعد في الكتالوج",
     find_failed: "تعذّر العثور على هذه العقدة في الكتالوج",
-    open_copied_failed: "تعذّر فتح الكتالوج المنسوخ في ذلك الموضع",
     items: "لا عناصر | عنصر واحد | عنصران | {n} عناصر | {n} عنصرًا | {n} عنصر",
     path_copied: "تم نسخ المسار",
     path_copy_refused: "هذا المتصفح لم يسمح بنسخ المسار",

@@ -104,7 +104,6 @@ export const workspace: Messages["workspace"] = {
     read_failed: "Не удалось прочитать каталог",
     node_gone: "«{name}» больше нет в каталоге",
     find_failed: "Не удалось найти этот узел в каталоге",
-    open_copied_failed: "Не удалось открыть копию каталога в этом месте",
     items: "{n} элемент | {n} элемента | {n} элементов | {n} элемента",
     path_copied: "Путь скопирован",
     path_copy_refused: "Браузер не разрешил скопировать путь",

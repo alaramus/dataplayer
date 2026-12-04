@@ -125,6 +125,29 @@ test("copies the path of the level it is standing on", async ({ page, context })
   await deleteConnector(page, name)
 })
 
+test("a reload opens the catalog in the folder it was left in", async ({ page }) => {
+  const name = `e2e-place-${Date.now()}`
+  await login(page)
+  await createFileConnector(page, name)
+  await openConnector(page, name)
+
+  await openNode(page, "reports")
+  await expect(page.getByTestId("catalog-list")).toContainText("q3.csv")
+  await page.reload()
+  const path = page.getByTestId("catalog-path")
+  await expect(path.getByRole("button", { name: "reports", exact: true })).toBeVisible()
+  await expect(page.getByTestId("catalog-list")).toContainText("q3.csv")
+
+  // Back at the top, the top is what the next reload opens.
+  await page.getByTestId("catalog-home").click()
+  await expect(catalogRow(page, "reports")).toBeVisible()
+  await page.reload()
+  await expect(catalogRow(page, "reports")).toBeVisible()
+  await expect(page.getByTestId("catalog-up")).toHaveCount(0)
+
+  await deleteConnector(page, name)
+})
+
 test("browses a personal directory and opens each implemented viewer", async ({ page }) => {
   const name = `e2e-files-${Date.now()}`
   await login(page)

@@ -16,6 +16,7 @@ import { POINTING_MS, useFadingMark } from "@/features/catalog/fadingMark"
 import { frameworksOf, toggleFrameworkFilter } from "@/features/catalog/frameworks"
 import { rememberGroups, rememberedGroups } from "@/features/catalog/groupsMemory"
 import { isPathTrail, locationOf } from "@/features/catalog/location"
+import { listPlace, treePlace } from "@/features/catalog/place"
 import type { Location } from "@/features/catalog/location"
 import { locationFromAncestors, revealPlan } from "@/features/catalog/reveal"
 import type { CatalogHolding } from "@/features/catalog/reveal"
@@ -54,6 +55,7 @@ import {
   AppInput,
   AppMenu,
   AppSelect,
+  AppSpinner,
   AppToolbarRule,
   AppTooltip,
   useConfirm,
@@ -70,7 +72,9 @@ const props = defineProps<{
   adapterType: string
   /** The card the connection was made from (D264). */
   face?: string
+  /** Where the tab was left: a list's level, a tree's open branches. */
   startAt?: string
+  open?: string[]
 }>()
 
 const toast = useToast()
@@ -409,14 +413,26 @@ void queue(async () => {
             parentId: current.id,
           })
         }
-      } catch (cause) {
-        toast.error(messageOf(cause, t("workspace.catalog.open_copied_failed")))
+      } catch {
+        // The place is gone, or the source cannot walk back up to it: the
+        // catalog stands at the top, which says enough by itself.
       }
     }
   } finally {
     answered.value = true
+    keepPlace()
   }
 })
+
+/**
+ * Write where a list stands into its tab, so a reload opens it there. A tree
+ * reports its open branches itself, and a source not yet known could be
+ * either, so nothing is written for it: a list's place would wipe a tree's.
+ */
+function keepPlace() {
+  if (!answered.value || sourceType.value === undefined || asTree.value) return
+  workspace.placeCatalog(props.panelId, listPlace(level.currentId.value))
+}
 
 watch(
   workspace.revealTarget,
@@ -638,6 +654,10 @@ const canSearchContents = computed(
  * none of it and the menu is fed from the selection instead.
  */
 const asTree = computed(() => sourceType.value?.catalog_shape === "tree")
+
+// Below `sourceType` and not beside keepPlace: a watch over a const not yet
+// declared throws while the panel is set up.
+watch([() => level.currentId.value, sourceType], keepPlace)
 
 /** Whether the line starts with where we are: a path or a choice of groupings. */
 const showsLocation = computed(
@@ -1353,8 +1373,11 @@ function markMade(made: string[]) {
       {{ found.notice }}
     </AppBanner>
 
+    <!-- Not before the first level has come back: the root is the grouping
+         chosen last time, and a tree read from the top first would spend the
+         branches the tab kept on a root it is about to leave. -->
     <KeyspaceTree
-      v-if="asTree"
+      v-if="asTree && answered"
       ref="tree"
       class="catalog-panel__body"
       :style="panelColorStyle(color)"
@@ -1362,10 +1385,13 @@ function markMade(made: string[]) {
       :root-id="treeRoot"
       :filter="level.filter.value"
       :found="treeFound?.matches ?? null"
+      :opened="open"
       @select="picked = $event"
       @open="onOpen"
       @describes="treeDescribes = $event"
+      @opened="workspace.placeCatalog(panelId, treePlace($event))"
     />
+    <AppSpinner v-else-if="asTree" />
 
     <CatalogList
       v-else

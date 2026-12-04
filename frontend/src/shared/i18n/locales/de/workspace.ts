@@ -104,7 +104,6 @@ export const workspace: Messages["workspace"] = {
     read_failed: "Der Katalog konnte nicht gelesen werden",
     node_gone: "{name} ist nicht mehr im Katalog",
     find_failed: "Dieser Knoten konnte im Katalog nicht gefunden werden",
-    open_copied_failed: "Der kopierte Katalog konnte an diesem Ort nicht geöffnet werden",
     items: "{n} Element | {n} Elemente",
     path_copied: "Pfad kopiert",
     path_copy_refused: "Dieser Browser ließ das Kopieren des Pfades nicht zu",

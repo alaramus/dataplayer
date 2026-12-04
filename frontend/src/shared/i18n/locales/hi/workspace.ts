@@ -103,7 +103,6 @@ export const workspace: Messages["workspace"] = {
     read_failed: "कैटलॉग पढ़ा नहीं जा सका",
     node_gone: "{name} अब कैटलॉग में नहीं है",
     find_failed: "यह नोड कैटलॉग में नहीं मिला",
-    open_copied_failed: "कॉपी किया गया कैटलॉग उस स्थान पर खोला नहीं जा सका",
     items: "{n} आइटम | {n} आइटम",
     path_copied: "पथ कॉपी किया गया",
     path_copy_refused: "इस ब्राउज़र ने पथ कॉपी नहीं होने दिया",

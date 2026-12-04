@@ -28,6 +28,8 @@ const props = defineProps<{
   filter?: string
   /** A search's matches, drawn in place of the tree while they are here. */
   found?: readonly NodeMatch[] | null
+  /** The branches the tab kept open, opened again on the first reading. */
+  opened?: readonly string[]
 }>()
 
 const emit = defineEmits<{
@@ -40,6 +42,8 @@ const emit = defineEmits<{
    * offers Details before anything is selected, as the list's does.
    */
   describes: [value: boolean]
+  /** The branches open now, for the tab to keep. Not while a search draws its own. */
+  opened: [ids: string[]]
 }>()
 
 const loadChildren = useCatalogLoader()
@@ -59,6 +63,13 @@ let openBefore: string[] = []
 const selected = ref<string | null>(null)
 const loading = ref(false)
 const error = ref("")
+/** What the tab kept open, until the first reading has opened it. */
+let kept: readonly string[] | null = props.opened ?? null
+/**
+ * Whether `expanded` is the person's to report. Not before the first reading
+ * is done: its empty start would overwrite what the tab kept.
+ */
+let settled = false
 
 async function load(refresh = false) {
   loading.value = true
@@ -80,13 +91,47 @@ async function load(refresh = false) {
     // would keep an arrow pointing at nothing.
     expanded.value = []
     selected.value = null
+    if (kept !== null) await openKept(kept)
   } catch (cause) {
     error.value = messageOf(cause, t("catalog.level.read_failed"))
     rows.value = []
   } finally {
+    kept = null
+    settled = true
     loading.value = false
+    // Said once settled as well: the last branch opened again changed
+    // `expanded` before this, and a branch gone since is forgotten here.
+    if (foundRows.value === null) emit("opened", [...expanded.value])
   }
 }
+
+/**
+ * Open again what the tab kept, a branch once the one above it is read. A
+ * branch gone since, or one that cannot be read, stays shut and is forgotten:
+ * the tree stands at its top rather than saying why.
+ */
+async function openKept(ids: readonly string[]) {
+  let left = [...ids]
+  try {
+    for (let progressed = true; progressed && left.length > 0;) {
+      progressed = false
+      for (const id of [...left]) {
+        const row = rowAt(rows.value, id)
+        if (row === null) continue
+        if (row.lazy === true) rows.value = withChildren(rows.value, id, await childrenOf(id))
+        if (!expanded.value.includes(id)) expanded.value = [...expanded.value, id]
+        left = left.filter((one) => one !== id)
+        progressed = true
+      }
+    }
+  } catch {
+    // Kept as far as it could be read.
+  }
+}
+
+watch(expanded, (open) => {
+  if (settled && foundRows.value === null) emit("opened", [...open])
+})
 
 // What an action made, outlined as the list outlines it (D536). Apart from
 // the selection, which is where a pointing from a tab lands here.

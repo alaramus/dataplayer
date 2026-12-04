@@ -343,7 +343,7 @@ test("deleting a connection asks whether its open tabs go with it", async ({ pag
   await expect(catalogTabs).toHaveCount(0)
 })
 
-test("a tree says where it stands and shuts every branch at once", async ({ page, request }) => {
+test("a tree says where it stands, keeps its branches over a reload and shuts them at once", async ({ page, request }) => {
   await requireE2EService("zookeeper")
   const name = `e2e-tree-${Date.now()}`
   await login(page)
@@ -373,7 +373,13 @@ test("a tree says where it stands and shuts every branch at once", async ({ page
     // By its arrow: a znode holds data, so a click on its name opens that.
     await row("zookeeper").locator(".q-tree__arrow").first().click()
     await expect(row("quota")).toBeVisible()
+    // The tab keeps what is open, so a reload opens it again.
+    await page.reload()
+    await expect(row("quota")).toBeVisible()
     await page.getByTestId("catalog-collapse-all").click()
+    await expect(row("quota")).toBeHidden()
+    await page.reload()
+    await expect(row("zookeeper")).toBeVisible()
     await expect(row("quota")).toBeHidden()
   } finally {
     await request.delete(`${api.base}/connectors/${id}`, { headers: api.headers })
