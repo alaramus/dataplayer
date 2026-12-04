@@ -13,6 +13,7 @@ export const logs: Messages["logs"] = {
     backend: "Бэкенд",
     metrics: "Метрики",
     search_keeper: "Поисковый индекс",
+    pipeline_runner: "Исполнитель конвейеров",
   },
   only_superuser: "Журнал сервера может читать только суперпользователь.",
   search: "Искать в тексте, по ref или пути",

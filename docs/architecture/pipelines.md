@@ -2,7 +2,7 @@
 
 Read this before changing the pipelines space, a pipeline's cards, links,
 run, schedule or history, the answer of what a person's connections can
-give each other, or a link that reads a topic on from where it stopped, into a table it may make or into keys holding the latest per key, and a pipeline following its topics, and a node whose moving rows are not its page's (D336). The switch that starts a pipeline, where a dragged row can go and a link drawn ready are [pipeline-switch.md](pipeline-switch.md) (D362–D364).
+give each other, or a link that reads a topic on from where it stopped, into a table it may make or into keys holding the latest per key, and a pipeline following its topics, and a node whose moving rows are not its page's (D336). The switch that starts a pipeline, where a dragged row can go and a link drawn ready are [pipeline-switch.md](pipeline-switch.md) (D362–D364); the process that runs all of it is [pipeline-runner.md](pipeline-runner.md) (D538).
 
 Decisions here: D174, D175, D176, D177, D178, D179, D180, D312, D313, D314, D315, D336.
 
@@ -109,7 +109,8 @@ Spec: [Pipelines: connections laid out on a canvas, and links run between them](
 ## D177. A pipeline runs as one job, link by link along its arrows
 
 - **Run once now, in the menu beside Switch on (D362), is the only Run.** It
-  saves the draft, then `POST /pipelines/{id}/run` runs the pipeline as saved. It refuses before
+  saves the draft, then `POST /pipelines/{id}/run` queues the pipeline as saved for the pipeline
+  runner (D538). It refuses before
   anything runs with no link drawn, and when a link lacks a choice its kind's
   workflow needs — a new table's name and columns, a pairing — naming those
   links, their ids beside the message; the screen opens the first. That is
@@ -121,7 +122,7 @@ Spec: [Pipelines: connections laid out on a canvas, and links run between them](
   other in a circle, the first link by that rule whose own waits all lie in
   the circle goes first, and carries `circle` — the cards, and why it — drawn
   as its number in the caution colour with a hint over it.
-- **One job of kind `pipeline.run`** carries the steps out. Its payload
+- **One job of kind `pipeline.run`**, carried out by the pipeline runner (D538), carries the steps out. Its payload
   (`record.py`) is what each step runs, copied in when the run starts, so an
   edit made while it runs changes nothing in it; and each step's outcome,
   with a transfer's own payload. Each step opens both ends again as the owner
@@ -224,15 +225,17 @@ Spec: [Chains: what one link makes, read by the next](../decisions/2026-09-26-pi
   the next time as a plain function: a time the clock skips runs as it moves
   past, one it repeats runs the first time round. The zones come from
   `tzdata` where the system keeps none.
-- **`scheduler.py` looks every `SCHEDULE_TICK_SECONDS`** (30) in the one
-  process (D124), from the application's lifespan. A schedule whose time has
-  come starts the Run of D177 as the owner, the record saying when the
+- **`scheduler.py` looks every `SCHEDULE_TICK_SECONDS`** (30) in the
+  pipeline runner (D538). A schedule whose time has
+  come queues the Run of D177 as the owner, the record saying when the
   schedule came (`scheduled_for`), and its next time is worked out from now.
   A run Run refuses — one going, too many a person, a link lacking a choice,
   no link — is not started, and the schedule notes it skipped, and why.
-- **A time more than two minutes past when the server starts is not caught
-  up**: noted as missed, "the server was off", and the next time is worked
-  out from then. One less late still runs: a restart takes seconds.
+- **A time more than two minutes past when the runner starts is not caught
+  up**: noted as missed, "the pipeline runner was off", and the next time is
+  worked out from then. One less late still runs: a restart takes seconds.
+  Times that pass while the runner lives but cannot reach the database are
+  D538's: the newest runs late, the others are noted missed.
 - **On the canvas** Schedule… in the menu beside Switch on opens the
   schedule's window; the status line says "next run tomorrow 03:00" in the
   browser's clock (D364). The skips and misses are rows of the history (D180).
@@ -240,7 +243,7 @@ Spec: [Chains: what one link makes, read by the next](../decisions/2026-09-26-pi
 
 Known deviations:
 
-- **A run starts up to half a minute after its time**: the server looks
+- **A run starts up to half a minute after its time**: the runner looks
   every thirty seconds rather than sleeping until each one.
 - **The zone is the browser's that last saved the schedule**; the owner's
   moving elsewhere changes nothing until it is saved again.
@@ -434,9 +437,9 @@ Spec: [The latest value per key, kept in Redis by a pipeline's link](../decision
   and 60 seconds and then every five minutes, its last failure in its panel.
   Ten in a row make it an item of Needs you, read from the follower's record
   by the screen and gone when it carries again.
-- **The scheduler's loop starts a follower** for every pipeline switched on
+- **The pipeline runner's loop queues a follower** for every pipeline switched on
   with a continuous link and no follower unfinished (`switch.ensure_followers`),
-  so the server starting picks following up again; one whose follower was
+  so the runner starting picks following up again (D538); one whose follower was
   cancelled since it was switched on — Stop in the footer — is switched off
   instead, its schedule with it.
 - **Run once and the schedule leave a continuous link out** while the
@@ -448,7 +451,8 @@ Spec: [The latest value per key, kept in Redis by a pipeline's link](../decision
   never the work standing beside the bell (`ProcessRow.standing`): a
   following lasts for hours, and the canvas's status line says it (D364).
 - **Bounds**: `PIPELINE_FOLLOW_MAX` (3) a person and
-  `PIPELINE_FOLLOW_SERVER_MAX` (20) on the server, refused with 429.
+  `PIPELINE_FOLLOW_SERVER_MAX` (20) on the server, refused with 429. Switching
+  on queues the follower for the pipeline runner (D538).
 
 Known deviations:
 

@@ -58,6 +58,7 @@ backend/app/
 ├── metrics/             agents, the metrics store, collection and history —
 │                        see dashboards.md
 ├── ai/                  the agent: models, keys, conversations, answers — see ai.md
+├── pipeline_runner.py   the pipeline runner's process, `python -m app.pipeline_runner` (D538)
 ├── seed_database.py     dev tool: rebuilds the demo_lab PostgreSQL fixtures
 ├── seed_storage.py      dev tool: sample files into a personal directory
 ├── core/                depends on nothing else in the app
@@ -447,6 +448,11 @@ and not a setting: every row above is answered first.
 but one, or a compose file names a count at all. Both were checked by putting
 `--workers 4` back in the image and `WEB_CONCURRENCY` into a compose file.
 
+Pipelines are not the backend's to run: the pipeline runner is a process of its
+own, handed jobs through the rows and heard through `NOTIFY` (D538). It shares
+none of the table's rows with the backend: no transaction, result, run or topic
+of the backend's crosses into it.
+
 Known deviation:
 
 - **Nothing checks at runtime.** A deployment that replaces the command, or
@@ -464,8 +470,9 @@ failed" and nothing else: the exception was dropped with `from None` and
 written nowhere, so neither the person nor anybody else could learn why.
 
 - **One configuration per process**, `core.logs.configure`, called before the
-  application is built, by the metrics collector and by the search keeper
-  (D214). Standard output keeps its text; with `LOG_DIR` set, each process also
+  application is built, by the metrics collector, by the search keeper (D214)
+  and by the pipeline runner (D538). `GET /logs/` lists the processes, and the
+  panel's filter is built from that list. Standard output keeps its text; with `LOG_DIR` set, each process also
   writes `<process>.log` as JSON lines, rotated by size (`LOG_FILE_MAX_BYTES`,
   `LOG_FILE_COUNT`). Compose puts every process's file on the `app-logs`
   volume, so a rebuild keeps them, and bounds every container's standard output

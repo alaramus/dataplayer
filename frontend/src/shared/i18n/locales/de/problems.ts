@@ -213,6 +213,7 @@ export const problems: Record<ProblemCode, string> = {
   "pipelines.no_links": "Ziehen Sie zuerst eine Verbindung",
   "pipelines.running": "Die Pipeline läuft bereits; warten Sie, bis sie beendet ist",
   "pipelines.too_many_running": "Es laufen bereits {count} Pipelines. Warten Sie, bis eine von ihnen beendet ist",
+  "pipelines.no_runner": "Der Pipeline-Runner läuft nicht, daher kann jetzt nichts laufen",
   "pipelines.run_not_found": "Ausführung nicht gefunden",
   "pipelines.no_schedule": "Legen Sie zuerst fest, wann die Verbindungen nach Zeitplan laufen",
   "pipelines.too_many_following": "Eine Person folgt mit höchstens {count} Pipelines zugleich",

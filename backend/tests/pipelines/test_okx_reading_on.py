@@ -11,10 +11,10 @@ from sqlmodel import col, select
 from app.connectors.bookmarks import ReadingBookmark
 from app.core.db import async_session_maker
 from app.jobs.models import Job
-from app.main import app
 from tests.adapters.okx_fixture import FakeOkx, install
 from tests.pipelines.canvas import Canvas, card, connector, link
 from tests.utils.database import working_postgres_options
+from tests.utils.pipeline_runner import runner
 from tests.utils.relation_fixture import conninfo, run
 
 pytestmark = pytest.mark.usefixtures("clean")
@@ -47,7 +47,7 @@ async def _ran(canvas: Canvas, link_id: str) -> str | None:
     started = await canvas.run()
     assert started.status_code == 200, started.text
     job_id = uuid.UUID(started.json()["job_id"])
-    await app.state.job_runner.wait_for(job_id)
+    await runner().finished(job_id)
     async with async_session_maker() as session:
         job = await session.get(Job, job_id)
         assert job is not None

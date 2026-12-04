@@ -14,6 +14,7 @@ export const logs: Messages["logs"] = {
     backend: "Backend",
     metrics: "Métriques",
     search_keeper: "Index de recherche",
+    pipeline_runner: "Exécuteur de pipelines",
   },
   only_superuser: "Seul un superutilisateur peut lire le journal du serveur.",
   search: "Rechercher dans le texte, une ref ou un chemin",

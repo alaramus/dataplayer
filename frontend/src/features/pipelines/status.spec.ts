@@ -20,6 +20,12 @@ describe("the status line at the foot of the canvas (D364)", () => {
     expect(line?.text).toBe("2 links run on the schedule, and no schedule is set")
   })
 
+  it("says the pipeline runner is not running rather than waiting silently (D538)", () => {
+    const line = statusLine({ kind: "no_runner", continuous: 1, scheduled: 1 }, NOW)
+    expect(line).toMatchObject({ tone: "caution", action: null })
+    expect(line?.text).toBe("The pipeline runner is not running, so nothing runs: start the pipeline-runner service")
+  })
+
   it("says what switching on will do", () => {
     expect(statusLine({ kind: "ready", continuous: 2, scheduled: 0 }, NOW)?.text).toBe(
       "Ready. Switch on and 2 links run continuously"

@@ -1,17 +1,17 @@
 """Starting pipelines when their schedules come (D179).
 
-In the one process (D124), every half minute: a schedule whose time has
-come starts the Run of D177 as the pipeline's owner, and a run Run would
-refuse is noted as skipped. A time that passed while the server was off is
-noted as missed when it starts again, and nothing is caught up. The notes are
-rows of the pipeline's history (D180).
+In the pipeline runner (D538), every half minute: a schedule whose time has
+come queues the Run of D177 as the pipeline's owner, and a run Run would
+refuse is noted as skipped. A time that passed while the runner was off is
+noted as missed when it starts again, and nothing is caught up; of the times
+that passed while it could not reach the database, the newest runs late and
+the others are noted as missed. The notes are rows of the pipeline's history
+(D180).
 """
 
-import asyncio
 import logging
 import uuid
-from collections.abc import AsyncIterator, Callable
-from contextlib import asynccontextmanager
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException
@@ -21,7 +21,6 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.core.config import settings as app_settings
 from app.core.db import async_session_maker
-from app.jobs.runner import JobRunner
 from app.pipelines.models import Pipeline, PipelineContent, PipelineSwitch, content_of
 from app.pipelines.runs import start_run
 from app.pipelines.schedule import (
@@ -32,16 +31,21 @@ from app.pipelines.schedule import (
     SchedulePublic,
     ScheduleSettings,
 )
-from app.pipelines.switch import ensure_followers
 from app.pipelines.timing import next_time
-from app.realtime.topics import TopicSet
 from app.users.models import User
 
 logger = logging.getLogger(__name__)
 
-# How late a time may be when the server comes back and still run: a restart
+# How late a time may be when the runner comes back and still run: a restart
 # takes seconds, and a night's run lost to one would be a surprise.
 MISSED_AFTER = timedelta(minutes=2)
+# The times between one that came late and now, noted one by one at most.
+NOTED_AT_MOST = 100
+
+# Why a time was noted as missed; no request writes them, so English (D226).
+RUNNER_OFF = "the pipeline runner was off"
+DATABASE_LOST = "the database could not be reached"
+LATE = "a later time came before it could start"
 
 
 def _utc_now() -> datetime:
@@ -101,6 +105,10 @@ async def _noted(
     )).all())
     if stale:
         await session.exec(delete(ScheduleNote).where(col(ScheduleNote.id).in_(stale)))
+    logger.info(
+        "Pipeline %s: the time %s was %s, because %s",
+        pipeline_id, at.isoformat(timespec="minutes"), kind, reason,
+    )
 
 
 def _why(refused: HTTPException) -> str:
@@ -116,19 +124,29 @@ def _why(refused: HTTPException) -> str:
     return said[:1].lower() + said[1:]
 
 
+def _passed(
+    chosen: ScheduleSettings, came: datetime, now: datetime, counted_from: datetime
+) -> list[datetime]:
+    """The schedule's times after `came` up to now, oldest first."""
+    times: list[datetime] = []
+    at = came
+    while len(times) <= NOTED_AT_MOST * 10:
+        at = next_time(chosen, at, counted_from)
+        if at > now:
+            break
+        times.append(at)
+    return times
+
+
 class Scheduler:
-    """What comes due, found and started. The clock is given, so a test can
+    """What comes due, found and queued. The clock is given, so a test can
     say what time it is."""
 
-    def __init__(
-        self, runner: JobRunner, topics: TopicSet, now: Callable[[], datetime] = _utc_now
-    ) -> None:
-        self._runner = runner
-        self._topics = topics
+    def __init__(self, now: Callable[[], datetime] = _utc_now) -> None:
         self._now = now
 
     async def settle_missed(self) -> int:
-        """Note every time that passed while the server was off, and move on."""
+        """Note every time that passed while the runner was off, and move on."""
         now = self._now()
         async with async_session_maker() as session:
             found = await session.exec(
@@ -140,14 +158,16 @@ class Scheduler:
                 if chosen is None or row.next_at is None:
                     row.next_at = None
                 else:
-                    await _noted(session, row.pipeline_id, "missed", row.next_at, "the server was off")
+                    await _noted(session, row.pipeline_id, "missed", row.next_at, RUNNER_OFF)
                     row.next_at = next_time(chosen, now, row.counted_from)
                 session.add(row)
             await session.commit()
         return len(missed)
 
-    async def tick(self) -> int:
-        """Start every run whose time has come; how many came."""
+    async def tick(self, missed_because: str = LATE) -> int:
+        """Queue every run whose time has come; how many came. Where several
+        times passed since the last look, the newest runs and the others are
+        noted as missed `missed_because`."""
         now = self._now()
         async with async_session_maker() as session:
             found = await session.exec(
@@ -155,23 +175,10 @@ class Scheduler:
             )
             due = list(found.all())
         for pipeline_id in due:
-            await self._due(pipeline_id, now)
+            await self._due(pipeline_id, now, missed_because)
         return len(due)
 
-    async def forever(self) -> None:
-        while True:
-            try:
-                await self.tick()
-                await ensure_followers(self._runner, self._topics)
-            except asyncio.CancelledError:
-                raise
-            except Exception:
-                # A failed look is not a reason to stop looking: the next one
-                # finds what this one did not start.
-                logger.exception("Starting scheduled pipelines failed")
-            await asyncio.sleep(app_settings.SCHEDULE_TICK_SECONDS)
-
-    async def _due(self, pipeline_id: uuid.UUID, now: datetime) -> None:
+    async def _due(self, pipeline_id: uuid.UUID, now: datetime, missed_because: str) -> None:
         async with async_session_maker() as session:
             row = await session.get(PipelineSchedule, pipeline_id)
             pipeline = await session.get(Pipeline, pipeline_id)
@@ -180,6 +187,13 @@ class Scheduler:
             chosen = _settings_of(row)
             owner = await session.get(User, pipeline.owner_id)
             came, counted_from = row.next_at, row.counted_from
+            passed = [] if chosen is None else _passed(chosen, came, now, counted_from)
+            if passed:
+                for at in [came, *passed[:-1]][-NOTED_AT_MOST:]:
+                    await _noted(session, pipeline_id, "missed", at, missed_because)
+                came = row.next_at = passed[-1]
+                session.add(row)
+                await session.commit()
         skipped: str | None = None
         content = content_of(pipeline) or PipelineContent()
         # Every link runs continuously: a run would only say so (D362).
@@ -188,15 +202,7 @@ class Scheduler:
             # A session of its own: a refused admission rolls it back.
             async with async_session_maker() as running:
                 try:
-                    await start_run(
-                        running,
-                        owner,
-                        self._runner,
-                        self._topics,
-                        pipeline,
-                        content,
-                        scheduled_for=came,
-                    )
+                    await start_run(running, owner, pipeline, content, scheduled_for=came)
                 except HTTPException as refused:
                     skipped = _why(refused)
         async with async_session_maker() as session:
@@ -209,22 +215,3 @@ class Scheduler:
             row.next_at = None if chosen is None else next_time(chosen, now, counted_from)
             session.add(row)
             await session.commit()
-
-
-@asynccontextmanager
-async def scheduling(runner: JobRunner, topics: TopicSet) -> AsyncIterator[None]:
-    """Look for due schedules for as long as the application runs."""
-    scheduler = Scheduler(runner, topics)
-    try:
-        missed = await scheduler.settle_missed()
-    except Exception:
-        logger.exception("Noting missed schedules failed")
-    else:
-        if missed:
-            logger.info("Noted %d schedules missed while the server was off", missed)
-    task = asyncio.create_task(scheduler.forever())
-    try:
-        yield
-    finally:
-        task.cancel()
-        await asyncio.gather(task, return_exceptions=True)

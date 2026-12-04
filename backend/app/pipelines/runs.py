@@ -22,8 +22,8 @@ from app.core.config import settings
 from app.core.problems import Problem
 from app.core.translation import N_, say
 from app.jobs import crud as job_crud
-from app.jobs.models import TERMINAL, Job, JobKind, JobState
-from app.jobs.runner import JobRunner
+from app.jobs.models import TERMINAL, Job, JobKind, JobProcess, JobState
+from app.jobs.worker import wake
 from app.pipelines.models import (
     Card,
     Link,
@@ -38,10 +38,15 @@ from app.pipelines.models import (
 from app.pipelines.order import ordered
 from app.pipelines.record import RunRecord, RunStep, StepOutcome
 from app.pipelines.results import Foresight
-from app.realtime.topics import TopicSet
+from app.transfers.handler import WAITING
 from app.users.models import User
 
 KIND: JobKind = "pipeline.run"
+# Every pipeline job is carried out by the pipeline runner, never the backend
+# (D538).
+PROCESS: JobProcess = "pipeline-runner"
+RUNNING = N_("running its links")
+STEPS = (RUNNING, WAITING)
 # The runs a pipeline keeps, newest first (D180). The history and the footer
 # read the same rows, so one removed here goes from both.
 KEPT_RUNS = 100
@@ -176,15 +181,14 @@ def link_step(content: PipelineContent, link: Link, foresight: Foresight) -> Run
 async def start_run(
     session: AsyncSession,
     user: User,
-    runner: JobRunner,
-    topics: TopicSet,
     pipeline: Pipeline,
     content: PipelineContent,
     *,
     scheduled_for: datetime | None = None,
 ) -> PipelineRunPublic:
-    """Every link, in order, as one job — or nothing, and why. A schedule
-    starts it the same way, saying when it came (D179)."""
+    """Every link, in order, as one job queued for the pipeline runner — or
+    nothing, and why. A schedule starts it the same way, saying when it came
+    (D179, D538)."""
     if not content.links:
         raise Problem(422, "pipelines.no_links")
     order = ordered(content)
@@ -211,9 +215,10 @@ async def start_run(
             kind=KIND,
             limit=settings.PIPELINE_MAX_ACTIVE,
             subject_id=pipeline.id,
-            step_count=len(runner.steps_of(KIND)),
+            step_count=len(STEPS),
             parameters=record.model_dump(mode="json"),
             alone=True,
+            process=PROCESS,
         )
     except job_crud.SubjectBusy:
         raise Problem(409, "pipelines.running") from None
@@ -221,8 +226,8 @@ async def start_run(
         raise Problem(
             429, "pipelines.too_many_running", count=settings.PIPELINE_MAX_ACTIVE
         ) from None
-    await runner.launch(job, topics)
     await job_crud.forget_finished(session, kind=KIND, subject_id=pipeline.id, keep=KEPT_RUNS)
+    await wake(session, PROCESS)
     await session.commit()
     return _public(job, content)
 

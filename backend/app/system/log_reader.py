@@ -12,13 +12,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from app.core.logs import PROCESSES, ProcessName
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 LevelChoice = Literal["all", "warning", "error"]
-ProcessChoice = Literal["all", "backend", "metrics", "search-keeper"]
+ProcessChoice = Literal["all", ProcessName]
 
 _RANK: dict[str, int] = {"DEBUG": 10, "INFO": 20, "WARNING": 30, "ERROR": 40, "CRITICAL": 50}
 _FLOOR: dict[LevelChoice, int] = {"all": 0, "warning": 30, "error": 40}
@@ -49,6 +49,9 @@ class LogPage(BaseModel):
     entries: list[LogEntry]
     # Reading stopped at the page or at the ceiling: older entries may match.
     more: bool
+    # Every process that writes a log, in order: the panel's filter is built
+    # from this rather than from a list of its own.
+    processes: list[ProcessName] = Field(default_factory=lambda: list(PROCESSES))
 
 
 def read_page(

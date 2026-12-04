@@ -214,6 +214,37 @@ services:
       dockerfile: backend/Dockerfile
     logging: *default-logging
 
+  # The one process that runs pipelines: Run once now, schedules and topics
+  # followed (D538). The backend's image; it reads and writes files where the
+  # backend does, and needs the database but not the backend, so stopping the
+  # backend stops no pipeline. Source changes need
+  # `docker compose up -d --build pipeline-runner`.
+  pipeline-runner:
+    image: backend:latest
+    depends_on:
+      # Not restarted with the database: a run going then ends saying the
+      # database was lost, and the runner waits for it to come back (D538).
+      db:
+        condition: service_healthy
+      prestart:
+        condition: service_completed_successfully
+      redis-cache:
+        condition: service_healthy
+        required: false
+    command: ["python", "-m", "app.pipeline_runner"]
+    environment: *backend-environment
+    volumes:
+      - user-storage:/data/users
+      # The backend reads this process's log file from the same volume.
+      - app-logs:/app/logs
+    restart: unless-stopped
+    # Room to end its runs as interrupted before Docker kills it.
+    stop_grace_period: 20s
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    logging: *default-logging
+
   # The local model the search finds meaning with (D220), started by the
   # `meaning` profile of the `full` preset. It downloads its model from Hugging
   # Face on the first start into its volume; HF_TOKEN, when set, spares that

@@ -8,6 +8,7 @@ from app.core.problems import Problem
 from app.jobs import crud
 from app.jobs.models import JobPublic, JobsPublic, is_terminal, public
 from app.jobs.runner import JobRunnerDep
+from app.jobs.worker import ask_stop
 from app.users.deps import CurrentUser
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -63,6 +64,10 @@ async def cancel_job(
         raise Problem(404, "jobs.not_found")
     if is_terminal(job.state):
         return public(job)
+    if job.process != "backend":
+        # Carried out by another process, which reads Stop from the row (D538).
+        stopped = await ask_stop(session, job_id)
+        return public(stopped if stopped is not None else job)
     if not await runner.cancel(job_id):
         # Not this process's to stop. One process carries out what it accepted,
         # so the honest answer is that this one cannot reach it.

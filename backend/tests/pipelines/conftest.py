@@ -10,7 +10,20 @@ from app.core.db import async_session_maker
 from app.jobs.models import Job
 from app.pipelines.models import Pipeline
 from app.users import crud, storage
+from tests.utils.pipeline_runner import InTest, set_current
 from tests.utils.relation_fixture import make_schema, run
+
+
+@pytest.fixture(autouse=True)
+async def pipeline_runner() -> AsyncIterator[InTest]:
+    """A pipeline runner said to be alive, which carries out only what a test
+    asks it to (D538)."""
+    current = InTest()
+    await current.worker.register()
+    set_current(current)
+    yield current
+    set_current(None)
+    await current.aclose()
 
 
 @pytest.fixture
@@ -19,7 +32,9 @@ async def clean() -> AsyncIterator[None]:
     yield
     async with async_session_maker() as session:
         await session.exec(delete(Pipeline))
-        await session.exec(delete(Job).where(col(Job.kind) == "pipeline.run"))
+        await session.exec(
+            delete(Job).where(col(Job.kind).in_(["pipeline.run", "pipeline.follow"]))
+        )
         await session.commit()
 
 

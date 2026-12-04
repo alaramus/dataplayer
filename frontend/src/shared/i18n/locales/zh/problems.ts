@@ -213,6 +213,7 @@ export const problems: Record<ProblemCode, string> = {
   "pipelines.no_links": "请先绘制一条连线",
   "pipelines.running": "此流水线已在运行；请等待它结束",
   "pipelines.too_many_running": "已有 {count} 条流水线正在运行；请等待其中一条结束",
+  "pipelines.no_runner": "流水线执行器未运行，因此现在无法运行任何内容",
   "pipelines.run_not_found": "找不到执行",
   "pipelines.no_schedule": "请先选择按计划的连线何时运行",
   "pipelines.too_many_following": "每人最多同时跟随 {count} 个管道",

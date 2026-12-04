@@ -14,6 +14,7 @@ export const logs: Messages["logs"] = {
     backend: "الخادم الخلفي",
     metrics: "المقاييس",
     search_keeper: "فهرس البحث",
+    pipeline_runner: "منفّذ خطوط الأنابيب",
   },
   only_superuser: "لا يقرأ سجل الخادم إلا مستخدم فائق.",
   search: "البحث في النص أو مرجع أو مسار",

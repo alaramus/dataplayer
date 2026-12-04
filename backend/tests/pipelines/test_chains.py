@@ -9,9 +9,9 @@ from httpx import AsyncClient
 
 from app.core.db import async_session_maker
 from app.jobs.models import Job
-from app.main import app
 from tests.pipelines.canvas import Canvas, card, connector, end, joined
 from tests.utils.database import working_postgres_options
+from tests.utils.pipeline_runner import runner
 
 pytestmark = pytest.mark.usefixtures("clean")
 
@@ -24,7 +24,7 @@ COLUMNS = [
 async def _ran(started: Any) -> dict[str, Any]:
     assert started.status_code == 200, started.text
     job_id = uuid.UUID(started.json()["job_id"])
-    await app.state.job_runner.wait_for(job_id)
+    await runner().finished(job_id)
     async with async_session_maker() as session:
         job = await session.get(Job, job_id)
         assert job is not None

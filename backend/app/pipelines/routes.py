@@ -22,7 +22,7 @@ from app.core.problems import Problem
 from app.core.schemas import Message
 from app.core.translation import say
 from app.jobs import crud as job_crud
-from app.jobs.runner import JobRunnerDep
+from app.jobs.worker import alive
 from app.pipelines.check import card_state
 from app.pipelines.history import PipelineHistory, history
 from app.pipelines.models import (
@@ -45,6 +45,7 @@ from app.pipelines.order import ordered
 from app.pipelines.results import Foresight
 from app.pipelines.runs import (
     KIND,
+    PROCESS,
     LastRun,
     PipelineRunPublic,
     lacking,
@@ -57,7 +58,6 @@ from app.pipelines.scheduler import public as schedule_public
 from app.pipelines.scheduler import save as save_schedule
 from app.pipelines.switch import SwitchRequest, SwitchState, switch, switch_state
 from app.pipelines.targets import Targets, TargetsRequest, targets
-from app.realtime.topics import TopicsDep
 from app.users.deps import CurrentUser
 from app.users.models import User
 
@@ -221,8 +221,6 @@ async def read_switch(session: SessionDep, current_user: CurrentUser, pipeline_i
 async def set_switch(
     session: SessionDep,
     current_user: CurrentUser,
-    runner: JobRunnerDep,
-    topics: TopicsDep,
     pipeline_id: uuid.UUID,
     body: SwitchRequest,
 ) -> Any:
@@ -230,7 +228,7 @@ async def set_switch(
     off, both stopped. Refused whole, before anything starts, for a link that
     lacks a choice or scheduled links with no schedule."""
     pipeline, content = await _content(session, current_user, pipeline_id)
-    return await switch(session, current_user, runner, topics, pipeline, content, body.on)
+    return await switch(session, current_user, pipeline, content, body.on)
 
 
 @router.get("/{pipeline_id}/run", response_model=LastRun)
@@ -264,17 +262,19 @@ async def read_run(
 async def run_pipeline(
     session: SessionDep,
     current_user: CurrentUser,
-    runner: JobRunnerDep,
-    topics: TopicsDep,
     pipeline_id: uuid.UUID,
 ) -> Any:
-    """Run every link of the pipeline as saved, one after another (D177).
+    """Queue every link of the pipeline as saved for the pipeline runner, which
+    runs them one after another (D177, D538).
 
     Refused whole, before anything runs, when a link lacks a choice its
-    operation needs; each link's own refusal is its step's outcome instead.
+    operation needs or the runner is not there to run it; each link's own
+    refusal is its step's outcome instead.
     """
     pipeline, content = await _content(session, current_user, pipeline_id)
-    return await start_run(session, current_user, runner, topics, pipeline, content)
+    if not await alive(session, PROCESS):
+        raise Problem(503, "pipelines.no_runner")
+    return await start_run(session, current_user, pipeline, content)
 
 
 @router.get("/{pipeline_id}/schedule", response_model=SchedulePublic)

@@ -14,6 +14,7 @@ export const logs: Messages["logs"] = {
     backend: "बैकएंड",
     metrics: "मीट्रिक",
     search_keeper: "खोज अनुक्रमणिका",
+    pipeline_runner: "पाइपलाइन रनर",
   },
   only_superuser: "सर्वर का लॉग केवल सुपरयूज़र पढ़ सकता है।",
   search: "पाठ, ref या पथ खोजें",

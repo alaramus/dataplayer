@@ -12,6 +12,7 @@ export const logs = {
     backend: "Backend",
     metrics: "Metrics",
     search_keeper: "Search index",
+    pipeline_runner: "Pipeline runner",
   },
   only_superuser: "Only a superuser can read the server's log.",
   search: "Search the text, a ref or a path",

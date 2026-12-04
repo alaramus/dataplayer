@@ -158,6 +158,7 @@ export const pipelines = {
     choose: "Choose",
     no_schedule:
       "{n} link runs on the schedule, and no schedule is set | {n} links run on the schedule, and no schedule is set",
+    no_runner: "The pipeline runner is not running, so nothing runs: start the pipeline-runner service",
     set_schedule: "Set the schedule",
     retrying: "A link is failing and is tried again: {reason}",
     open_link: "Open the link",

@@ -23,7 +23,7 @@ import {
 } from "@/shared/ui"
 
 import { useLogs } from "./api"
-import type { LevelChoice, LogFilter, ProcessChoice } from "./api"
+import type { LevelChoice, LogFilter, ProcessChoice, ProcessName } from "./api"
 import { textOf, timeOf, toneOf } from "./entries"
 
 /**
@@ -36,12 +36,15 @@ const LEVELS = computed<{ label: string; value: LevelChoice }[]>(() => [
   { label: t("logs.levels.warning"), value: "warning" },
   { label: t("logs.levels.error"), value: "error" },
 ])
-const PROCESSES = computed<{ label: string; value: ProcessChoice }[]>(() => [
-  { label: t("logs.processes.all"), value: "all" },
-  { label: t("logs.processes.backend"), value: "backend" },
-  { label: t("logs.processes.metrics"), value: "metrics" },
-  { label: t("logs.processes.search_keeper"), value: "search-keeper" },
-])
+// The processes come from the server, so one added there is in the filter at
+// once; one without a label here is shown by its own name.
+const PROCESS_LABELS: Record<ProcessName, () => string> = {
+  backend: () => t("logs.processes.backend"),
+  metrics: () => t("logs.processes.metrics"),
+  "search-keeper": () => t("logs.processes.search_keeper"),
+  "pipeline-runner": () => t("logs.processes.pipeline_runner"),
+}
+const processLabel = (name: ProcessName) => PROCESS_LABELS[name]?.() ?? name
 
 const me = useCurrentUser()
 const allowed = computed(() => me.data.value?.is_superuser === true)
@@ -67,6 +70,13 @@ const filter = computed<LogFilter>(() => ({
 const logs = useLogs(filter, { follow, enabled: allowed })
 const entries = computed(() => (logs.data.value?.pages ?? []).flatMap((page) => page.entries))
 const kept = computed(() => logs.data.value?.pages[0]?.kept ?? true)
+const PROCESSES = computed<{ label: string; value: ProcessChoice }[]>(() => [
+  { label: t("logs.processes.all"), value: "all" },
+  ...(logs.data.value?.pages[0]?.processes ?? []).map((name) => ({
+    label: processLabel(name),
+    value: name,
+  })),
+])
 
 // Which entries are open, by what identifies one: two lines of one process
 // never share a microsecond.

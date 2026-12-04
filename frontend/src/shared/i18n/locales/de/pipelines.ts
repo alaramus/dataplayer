@@ -159,6 +159,7 @@ export const pipelines: Messages["pipelines"] = {
     lacking: "Nicht bereit: {needs}",
     choose: "Auswählen",
     no_schedule: "{n} Verbindung läuft nach Zeitplan, aber kein Zeitplan ist festgelegt | {n} Verbindungen laufen nach Zeitplan, aber kein Zeitplan ist festgelegt",
+    no_runner: "Der Pipeline-Runner läuft nicht, daher läuft nichts: Starten Sie den Dienst pipeline-runner",
     set_schedule: "Zeitplan festlegen",
     retrying: "Eine Verbindung schlägt fehl und wird erneut versucht: {reason}",
     open_link: "Verbindung öffnen",

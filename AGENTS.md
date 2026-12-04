@@ -96,6 +96,7 @@ documentation.
 | A diagram of nodes and connections, in 2D or 3D | [graphs.md](docs/architecture/graphs.md) |
 | A pipeline, its cards, links, run, schedule and history, what connections can give each other, a link reading a topic on, a node's columns when rows move | [pipelines.md](docs/architecture/pipelines.md) |
 | Switching a pipeline on, the head of its canvas, where a dragged row can go, a link drawn ready, the status line under the canvas | [pipeline-switch.md](docs/architecture/pipeline-switch.md) |
+| The process pipelines run in, a job queued for another process, its heartbeat and Stop, what it says back to the backend | [pipeline-runner.md](docs/architecture/pipeline-runner.md) |
 | Metrics from agents and connections, their store, dashboards | [dashboards.md](docs/architecture/dashboards.md) |
 | Sockets, topics, server-pushed state | [realtime.md](docs/architecture/realtime.md) |
 | The agent, its tools, sending data to a third party, quick chat, the agent reading the user's guide | [ai.md](docs/architecture/ai.md) |
@@ -153,6 +154,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/explorer](docs/architecture/sources/explorer.md) | D150–D152, D324 |
 | [pipelines](docs/architecture/pipelines.md) | D174–D180, D312–D315, D336 |
 | [pipeline-switch](docs/architecture/pipeline-switch.md) | D362–D364 |
+| [pipeline-runner](docs/architecture/pipeline-runner.md) | D538 |
 | [search](docs/architecture/search.md) | D197–D205 |
 | [search-kept](docs/architecture/search-kept.md) | D212–D222 |
 | [localization](docs/architecture/localization.md) | D224–D227, D281 |
@@ -225,6 +227,7 @@ Demo connections for a full connections panel — the same PostgreSQL under
 several names, file storage, Redis and SSH — come from `bun run seed:connectors`,
 which reads `.env` and skips names that already exist.
 
+Pipelines run in `pipeline-runner` (D538), which needs `db`, not the backend.
 Kept lists for search are read by `search-keeper`, and search by meaning needs
 its model, which `docker compose up -d` starts only when `COMPOSE_PROFILES` in
 `.env` names `meaning` (D214, D220). A fresh checkout gets its `.env` from
@@ -306,6 +309,10 @@ a warmed dev server together.
   not depend on it. Dashboards still open, and no agent packet or connection
   poll is written. Start it with `docker compose up -d metrics`, or the whole
   stack with `docker compose up -d`.
+- `docker compose up -d db backend` does not start `pipeline-runner` either:
+  pipelines save and switch on, but nothing runs, Run once now is refused and
+  the status line says the runner is not running. Start it with
+  `docker compose up -d pipeline-runner`, and rebuild it as the backend.
 - The backend is one process (D124). Development's `fastapi dev` is one too, so
   a second worker breaks transactions, result pages and topics where nobody
   working on the code can see it.

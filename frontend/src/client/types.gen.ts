@@ -9312,7 +9312,7 @@ export type LogEntry = {
   /**
    * Process
    */
-  process: "backend" | "metrics" | "search-keeper"
+  process: "backend" | "metrics" | "search-keeper" | "pipeline-runner"
   /**
    * Level
    */
@@ -9355,6 +9355,10 @@ export type LogPage = {
    * More
    */
   more: boolean
+  /**
+   * Processes
+   */
+  processes?: Array<"backend" | "metrics" | "search-keeper" | "pipeline-runner">
 }
 
 /**
@@ -12052,7 +12056,7 @@ export type PipelineStatus = {
   /**
    * Kind
    */
-  kind: "empty" | "lacking" | "no_schedule" | "retrying" | "on" | "ready"
+  kind: "empty" | "lacking" | "no_schedule" | "no_runner" | "retrying" | "on" | "ready"
   /**
    * Link Id
    */
@@ -12636,6 +12640,7 @@ export type ProblemDetail = {
     | "pipelines.no_links"
     | "pipelines.running"
     | "pipelines.too_many_running"
+    | "pipelines.no_runner"
     | "pipelines.run_not_found"
     | "pipelines.no_schedule"
     | "pipelines.too_many_following"
@@ -16707,6 +16712,10 @@ export type SwitchState = {
    */
   on: boolean
   status: PipelineStatus
+  /**
+   * Runner
+   */
+  runner?: boolean
   follow?: FollowState
 }
 
@@ -19938,7 +19947,7 @@ export type logsReadLogsData = {
     /**
      * Process
      */
-    process?: "all" | "backend" | "metrics" | "search-keeper"
+    process?: "all" | "backend" | "metrics" | "search-keeper" | "pipeline-runner"
     /**
      * Q
      */

@@ -14,6 +14,7 @@ export const logs: Messages["logs"] = {
     backend: "后端",
     metrics: "指标",
     search_keeper: "搜索索引",
+    pipeline_runner: "流水线执行器",
   },
   only_superuser: "只有超级用户可以读取服务器的日志。",
   search: "搜索文本、ref 或路径",

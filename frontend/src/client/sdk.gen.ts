@@ -5162,10 +5162,12 @@ export class PipelinesService {
   /**
    * Run Pipeline
    *
-   * Run every link of the pipeline as saved, one after another (D177).
+   * Queue every link of the pipeline as saved for the pipeline runner, which
+   * runs them one after another (D177, D538).
    *
    * Refused whole, before anything runs, when a link lacks a choice its
-   * operation needs; each link's own refusal is its step's outcome instead.
+   * operation needs or the runner is not there to run it; each link's own
+   * refusal is its step's outcome instead.
    */
   public static runPipeline<ThrowOnError extends boolean = true>(
     options: Options<pipelinesRunPipelineData, ThrowOnError>

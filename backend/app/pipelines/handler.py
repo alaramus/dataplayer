@@ -8,6 +8,8 @@ reading what an earlier one makes reads the node made in this run (D178).
 """
 
 import asyncio
+import logging
+import time
 import uuid
 from datetime import UTC, datetime
 from typing import ClassVar
@@ -28,12 +30,10 @@ from app.core.translation import N_, say
 from app.jobs.models import TERMINAL, Job, JobKind
 from app.jobs.runner import JobFailed, JobHandler, Progress
 from app.pipelines.record import STEP_SAYS, RunRecord, RunStep, clipped
-from app.pipelines.runs import KIND
+from app.pipelines.runs import KIND, RUNNING, STEPS
 from app.transfers.handler import WAITING, RunTransfer
 from app.transfers.run import as_job, paste_now, planned
 from app.users.models import User
-
-RUNNING = N_("running its links")
 
 # An end the owner can no longer open, by what the one door answered.
 _REFUSED = {
@@ -48,6 +48,9 @@ _LOST_ACCESS: dict[Access, str] = {
     "structure": N_("You no longer have structure access to {name}"),
     "own": N_("You no longer have own access to {name}"),
 }
+
+
+logger = logging.getLogger(__name__)
 
 
 class StepFailed(Exception):
@@ -90,7 +93,7 @@ def _now() -> datetime:
 
 class RunPipeline:
     kind: ClassVar[JobKind] = KIND
-    steps: ClassVar[tuple[str, ...]] = (RUNNING, WAITING)
+    steps: ClassVar[tuple[str, ...]] = STEPS
 
     def __init__(
         self, cache: DataCache, resources: ResourceStore | None, transfers: RunTransfer
@@ -103,6 +106,20 @@ class RunPipeline:
 
     async def carry_out(self, job: Job, progress: Progress) -> str:
         record = _loaded(job)
+        began = time.monotonic()
+        _said_start(job, record)
+        try:
+            told = await self._steps(job, record, progress)
+        except JobFailed as failed:
+            logger.info("Run %s failed in %s: %s", job.id, _took(began), failed)
+            raise
+        except asyncio.CancelledError:
+            logger.info("Run %s stopped after %s", job.id, _took(began))
+            raise
+        logger.info("Run %s succeeded in %s: %s", job.id, _took(began), told)
+        return told
+
+    async def _steps(self, job: Job, record: RunRecord, progress: Progress) -> str:
         at = 0
         try:
             for at, step in enumerate(record.steps):
@@ -119,16 +136,19 @@ class RunPipeline:
                     continue
                 step.outcome, step.started_at = "running", _now()
                 await _kept(job, record, progress, RUNNING)
+                step_began = time.monotonic()
                 try:
                     message = await self._carried(job, record, step, progress)
                 except StepFailed as failed:
                     step.outcome, step.finished_at = "failed", _now()
                     step.message = clipped(failed.message, STEP_SAYS)
+                    _said_step(job, record, at, step_began)
                     record.not_run_after(at)
                     await _kept(job, record, progress, RUNNING)
                     raise JobFailed(record.failed_at(at)) from None
                 step.outcome, step.finished_at = "done", _now()
                 step.message = clipped(message, STEP_SAYS)
+                _said_step(job, record, at, step_began)
             await _kept(job, record, progress, RUNNING)
         except asyncio.CancelledError:
             step = record.steps[at]
@@ -235,6 +255,35 @@ class _StepKeeper:
     async def abandoned(self) -> None:
         # The run writes its record as it stopped, the step's outcome with it.
         return None
+
+
+def _took(began: float) -> str:
+    return f"{time.monotonic() - began:.1f} s"
+
+
+def _said_start(job: Job, record: RunRecord) -> None:
+    """The run's start in the runner's log: which pipeline, how late, how many
+    links. Names and counts only, never a row (D538)."""
+    late = ""
+    if record.scheduled_for is not None:
+        late = f", scheduled for {record.scheduled_for.isoformat(timespec='seconds')}"
+        behind = (_now() - record.scheduled_for).total_seconds()
+        if behind >= 60:
+            late += f", {behind:.0f} s late"
+    logger.info(
+        "Run %s of pipeline %s (%s) started: %d links%s",
+        job.id, record.pipeline_name, record.pipeline_id, len(record.steps), late,
+    )
+
+
+def _said_step(job: Job, record: RunRecord, at: int, began: float) -> None:
+    step = record.steps[at]
+    logger.info(
+        "Run %s, link %d of %d (%s → %s, %s) %s in %s: %s",
+        job.id, at + 1, len(record.steps), step.source_connection,
+        step.destination_connection, step.paste.kind, step.outcome, _took(began),
+        step.message,
+    )
 
 
 def _fed(record: RunRecord, step: RunStep) -> str | None:

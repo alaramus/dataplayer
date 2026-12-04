@@ -25,6 +25,8 @@ backend/app/jobs/
 ├── crud.py       database access only
 ├── runner.py     the handler protocol, the task, the restart sweep
 ├── recovery.py   settling what a stopped process left behind
+├── worker.py     another process's queue: claim, heartbeat, Stop (D538)
+├── relay.py      what that process says, to the sockets (D538)
 ├── topic.py      jobs on the socket
 └── routes.py     owned listing, detail and cancellation
 ```
@@ -93,11 +95,11 @@ Known deviations:
 - **No generic retry.** Services implement retry and idempotency under D84;
   the runner never replays a job on its own.
 - **A job is carried out by the process that accepted it, and there is one
-  (D124).** The startup sweep ends every non-terminal row, which is honest only
-  because no other process can be running one; under several, a worker
-  restarted by its supervisor would end its neighbours' live jobs. Work left
-  `queued` by a process that died before starting it is settled as
-  `interrupted`, never picked up.
+  (D124)** — except a pipeline's, which the backend queues for the pipeline
+  runner (`Job.process`, D538). The startup sweep ends every non-terminal row
+  of the backend's own, which is honest only because no other process runs
+  one; the runner's are ended by the runner, by heartbeat. Work the backend
+  left `queued` when it died is settled as `interrupted`, never picked up.
 - **Only transfers, pipeline runs and searches inside files are bounded per
   person.** `admit_within` refuses one over `TRANSFER_MAX_ACTIVE` (D168),
   `PIPELINE_MAX_ACTIVE` (D177) or a second search inside files (S7); other

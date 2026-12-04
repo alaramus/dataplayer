@@ -213,6 +213,7 @@ export const problems: Record<ProblemCode, string> = {
   "pipelines.no_links": "Crea primero un enlace",
   "pipelines.running": "Este flujo ya se está ejecutando; espera a que termine",
   "pipelines.too_many_running": "Ya hay {count} flujos en ejecución; espera a que termine uno",
+  "pipelines.no_runner": "El ejecutor de flujos no está en marcha, así que ahora no se puede ejecutar nada",
   "pipelines.run_not_found": "No se encontró la ejecución",
   "pipelines.no_schedule": "Primero elija cuándo se ejecutan los enlaces programados",
   "pipelines.too_many_following": "Una persona sigue como máximo {count} pipelines a la vez",

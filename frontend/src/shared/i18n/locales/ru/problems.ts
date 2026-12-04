@@ -213,6 +213,7 @@ export const problems: Record<ProblemCode, string> = {
   "pipelines.no_links": "Сначала проведите связь",
   "pipelines.running": "Конвейер уже выполняется; дождитесь окончания",
   "pipelines.too_many_running": "Конвейеров уже выполняется: {count}. Дождитесь окончания одного из них",
+  "pipelines.no_runner": "Исполнитель конвейеров не запущен, поэтому сейчас ничего не может выполниться",
   "pipelines.run_not_found": "Запуск не найден",
   "pipelines.no_schedule": "Сначала задайте, когда работают связи по расписанию",
   "pipelines.too_many_following": "Одновременно можно следить не больше чем конвейерами: {count}",

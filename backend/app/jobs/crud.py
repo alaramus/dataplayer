@@ -8,7 +8,7 @@ from sqlalchemy import func
 from sqlmodel import col, delete, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from app.jobs.models import TERMINAL, Job, JobKind, JobsPublic, public
+from app.jobs.models import TERMINAL, Job, JobKind, JobProcess, JobsPublic, public
 
 
 class TooManyActive(Exception):
@@ -53,14 +53,17 @@ async def create(
     subject_id: uuid.UUID | None,
     step_count: int,
     parameters: dict[str, Any] | None = None,
+    process: JobProcess = "backend",
 ) -> Job:
-    """Record a job as accepted. It is not running yet, and says so."""
+    """Record a job as accepted. It is not running yet, and says so. `process`
+    is who carries it out (D538)."""
     job = Job(
         owner_id=owner_id,
         kind=kind,
         subject_id=subject_id,
         step_count=step_count,
         parameters=parameters,
+        process=process,
     )
     session.add(job)
     await session.commit()
@@ -116,6 +119,7 @@ async def admit_within(
     step_count: int,
     parameters: dict[str, Any] | None = None,
     alone: bool = False,
+    process: JobProcess = "backend",
 ) -> Job:
     """Record a job unless its owner already has `limit` of this kind unfinished.
 
@@ -154,7 +158,7 @@ async def admit_within(
         raise TooManyActive
     return await create(
         session, owner_id=owner_id, kind=kind, subject_id=subject_id,
-        step_count=step_count, parameters=parameters,
+        step_count=step_count, parameters=parameters, process=process,
     )
 
 

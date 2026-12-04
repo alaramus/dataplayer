@@ -58,6 +58,8 @@ export function statusLine(status: PipelineStatus | undefined, now: number): Sta
         actionLabel: t("pipelines.status.set_schedule"),
         linkId: null,
       }
+    case "no_runner":
+      return { tone: "caution", text: t("pipelines.status.no_runner"), ...plain }
     case "retrying":
       return {
         tone: "caution",

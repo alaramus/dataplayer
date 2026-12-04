@@ -159,6 +159,7 @@ export const pipelines: Messages["pipelines"] = {
     lacking: "Pas prêt : {needs}",
     choose: "Choisir",
     no_schedule: "{n} lien s'exécute selon la planification, et aucune planification n'est définie | {n} liens s'exécutent selon la planification, et aucune planification n'est définie",
+    no_runner: "L'exécuteur de pipelines ne tourne pas, rien ne s'exécute : démarrez le service pipeline-runner",
     set_schedule: "Définir la planification",
     retrying: "Un lien échoue et est réessayé : {reason}",
     open_link: "Ouvrir le lien",

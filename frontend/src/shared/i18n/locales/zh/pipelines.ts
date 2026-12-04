@@ -159,6 +159,7 @@ export const pipelines: Messages["pipelines"] = {
     lacking: "尚未就绪：{needs}",
     choose: "选择",
     no_schedule: "{n} 条连线按计划运行，但尚未设置计划",
+    no_runner: "流水线执行器未运行，因此什么都不会运行：请启动 pipeline-runner 服务",
     set_schedule: "设置计划",
     retrying: "一条连线失败，正在重试：{reason}",
     open_link: "打开连线",

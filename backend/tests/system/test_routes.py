@@ -1,3 +1,7 @@
+import json
+from pathlib import Path
+
+import pytest
 from httpx import AsyncClient
 
 from app.core.config import settings
@@ -75,4 +79,33 @@ async def test_the_log_is_a_superusers_to_read(
 
     assert refused.status_code == 403
     assert allowed.status_code == 200
-    assert set(allowed.json()) == {"kept", "entries", "more"}
+    assert set(allowed.json()) == {"kept", "entries", "more", "processes"}
+
+
+async def test_the_pipeline_runner_is_a_process_of_the_log_and_its_lines_are_read(
+    client: AsyncClient,
+    superuser_token_headers: dict[str, str],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """D538: the panel's filter is the server's list, and the runner is in it."""
+    line = {
+        "time": "2026-12-04T10:00:00+00:00",
+        "process": "pipeline-runner",
+        "level": "INFO",
+        "logger": "app.pipelines.handler",
+        "message": "Run 1 of pipeline Nightly succeeded in 1.2 s: All 2 links ran",
+    }
+    (tmp_path / "pipeline-runner.log").write_text(json.dumps(line) + "\n", encoding="utf-8")
+    monkeypatch.setattr(settings, "LOG_DIR", tmp_path)
+
+    page = await client.get(
+        f"{settings.API_V1_STR}/logs/",
+        headers=superuser_token_headers,
+        params={"process": "pipeline-runner"},
+    )
+
+    assert page.status_code == 200, page.text
+    assert "pipeline-runner" in page.json()["processes"]
+    [entry] = page.json()["entries"]
+    assert (entry["process"], entry["message"]) == ("pipeline-runner", line["message"])

@@ -18,7 +18,7 @@ from app.core.db import async_session_maker
 from app.core.problems import Problem
 from app.core.translation import N_
 from app.jobs.models import TERMINAL
-from app.jobs.runner import JobRunner
+from app.jobs.worker import alive
 from app.pipelines.follow import (
     FollowState,
     follow_state,
@@ -27,10 +27,9 @@ from app.pipelines.follow import (
     stop_followers,
 )
 from app.pipelines.models import Pipeline, PipelineContent, PipelineSwitch, content_of
-from app.pipelines.runs import lacking, refuse_lacking
+from app.pipelines.runs import PROCESS, lacking, refuse_lacking
 from app.pipelines.schedule import PipelineSchedule, ScheduleSettings
 from app.pipelines.timing import next_time
-from app.realtime.topics import TopicSet
 from app.users.models import User
 
 
@@ -45,7 +44,9 @@ class SwitchRequest(BaseModel):
 
 
 # What the status line says first, in this order (D364): the screen words it.
-StatusKind = Literal["empty", "lacking", "no_schedule", "retrying", "on", "ready"]
+StatusKind = Literal[
+    "empty", "lacking", "no_schedule", "no_runner", "retrying", "on", "ready"
+]
 
 
 class PipelineStatus(BaseModel):
@@ -66,6 +67,8 @@ class PipelineStatus(BaseModel):
 class SwitchState(BaseModel):
     on: bool
     status: PipelineStatus
+    # Whether the pipeline runner says it lives: without it nothing runs (D538).
+    runner: bool = True
     follow: FollowState = Field(default_factory=FollowState)
 
 
@@ -109,6 +112,7 @@ def status_of(
     since: datetime | None,
     schedule: PipelineSchedule | None,
     follow: FollowState,
+    runner: bool = True,
 ) -> PipelineStatus:
     """The one thing the status line says, the first that applies."""
     continuous, scheduled = _counts(content)
@@ -123,6 +127,8 @@ def status_of(
         )
     if scheduled and schedule is None:
         return counted.model_copy(update={"kind": "no_schedule"})
+    if not runner:
+        return counted.model_copy(update={"kind": "no_runner"})
     if not on:
         return counted.model_copy(update={"kind": "ready"})
     drawn = {link.id for link in content.links if link.runs == "continuous"}
@@ -157,18 +163,20 @@ async def switch_state(
     on = row is not None and row.on
     follow = await follow_state(session, pipeline)
     schedule = await _schedule(session, pipeline.id)
+    runner = await alive(session, PROCESS)
     return SwitchState(
         on=on,
-        status=status_of(content, on, row.changed_at if row is not None else None, schedule, follow),
+        status=status_of(
+            content, on, row.changed_at if row is not None else None, schedule, follow, runner
+        ),
         follow=follow,
+        runner=runner,
     )
 
 
 async def switch(
     session: AsyncSession,
     user: User,
-    runner: JobRunner,
-    topics: TopicSet,
     pipeline: Pipeline,
     content: PipelineContent,
     on: bool,
@@ -188,9 +196,9 @@ async def switch(
         if scheduled and await _schedule(session, pipeline.id) is None:
             raise Problem(422, "pipelines.no_schedule")
         if continuous:
-            await start_follower(session, user, runner, topics, pipeline)
+            await start_follower(session, user, pipeline)
     else:
-        await stop_followers(session, runner, pipeline)
+        await stop_followers(session, pipeline)
     await arm(session, pipeline.id, on, moment)
     if row.on != on:
         row.changed_at = moment
@@ -200,9 +208,10 @@ async def switch(
     return await switch_state(session, pipeline, content)
 
 
-async def ensure_followers(runner: JobRunner, topics: TopicSet) -> int:
-    """Start a follower for every pipeline switched on with a continuous link
-    and none running; how many were started. A follower its owner stopped
+async def ensure_followers() -> int:
+    """Queue a follower for every pipeline switched on with a continuous link
+    and none unfinished; how many were queued. The pipeline runner's loop asks
+    it (D538). A follower its owner stopped
     from the footer since the pipeline was switched on switches it off."""
     async with async_session_maker() as session:
         switched = list(
@@ -238,7 +247,7 @@ async def ensure_followers(runner: JobRunner, topics: TopicSet) -> int:
             if owner is None:
                 continue
             try:
-                if await start_follower(session, owner, runner, topics, pipeline) is not None:
+                if await start_follower(session, owner, pipeline) is not None:
                     started += 1
                 await session.commit()
             except Problem:

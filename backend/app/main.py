@@ -1,4 +1,3 @@
-import base64
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import partial
@@ -12,10 +11,9 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from starlette.middleware.cors import CORSMiddleware
 
-from app.adapters.cache import DataCache, MemoryDataCache
+from app.adapters.caches import build_data_cache
 from app.adapters.explorer.copies import copies
 from app.adapters.postgres.checkpoint_pool import checkpoint_pool
-from app.adapters.redis.cache import RedisDataCache
 from app.adapters.resources import ResourceStore
 from app.ai import mcp_server
 from app.ai.catalog import catalog
@@ -32,12 +30,11 @@ from app.core.failures import RecordFailures
 from app.core.schemas import refusal_sentence
 from app.core.translation import RequestLanguage
 from app.jobs.recovery import settle_stranded
+from app.jobs.relay import relaying
 from app.jobs.runner import JobRunner
 from app.metrics.holder import StoreHolder
 from app.metrics.jobs import handlers as metrics_handlers
 from app.metrics.search import DashboardNames
-from app.pipelines.handler import handlers as pipeline_handlers
-from app.pipelines.scheduler import scheduling
 from app.pipelines.search import PipelineNames
 from app.queries.cleanup import sweeping
 from app.queries.execution import QueryRunner
@@ -74,25 +71,6 @@ def custom_generate_unique_id(route: APIRoute) -> str:
     return f"{route.tags[0]}-{route.name}"
 
 
-def build_data_cache() -> DataCache:
-    if settings.DATA_CACHE_BACKEND == "memory":
-        return MemoryDataCache(max_entries=settings.DATA_CACHE_MAX_ENTRIES)
-    url = settings.DATA_CACHE_REDIS_URL
-    encoded_key = settings.DATA_CACHE_SECRET_KEY
-    if url is None or encoded_key is None:
-        # Settings validation normally makes this unreachable. Keeping the
-        # assembly boundary explicit makes a partially constructed Settings
-        # double fail closed as well.
-        raise RuntimeError("Redis cache settings are incomplete")
-    cache = RedisDataCache.from_url(
-        url.get_secret_value(),
-        deployment=settings.DATA_CACHE_DEPLOYMENT,
-        encryption_key=base64.urlsafe_b64decode(encoded_key),
-        timeout_seconds=settings.DATA_CACHE_REDIS_TIMEOUT_SECONDS,
-        max_entries=settings.DATA_CACHE_MAX_ENTRIES,
-    )
-    cache.start()
-    return cache
 
 
 @asynccontextmanager
@@ -146,7 +124,6 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         **backup_handlers(engine),
         **source_operation_handlers(application.state.data_cache),
         **transfer_handlers(transfers),
-        **pipeline_handlers(application.state.data_cache, application.state.resources, transfers),
         **metrics_handlers(engine),
         **contents_handlers(application.state.contents_memory, application.state.resources),
     })
@@ -211,7 +188,9 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         try:
             async with (
                 sweeping(application.state.query_sessions),
-                scheduling(application.state.job_runner, application.state.topics),
+                # Pipelines run in the pipeline runner; what it says of its
+                # jobs reaches the sockets from here (D538).
+                relaying(application.state.topics, application.state.data_cache),
                 mcp_server.serving(
                     application,
                     resources=application.state.resources,

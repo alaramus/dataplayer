@@ -14,11 +14,11 @@ from app.core.config import settings
 from app.core.db import async_session_maker
 from app.jobs import crud as job_crud
 from app.jobs.models import Job
-from app.main import app
 from app.pipelines import handler as handler_module
 from app.users import crud as user_crud
 from tests.pipelines.canvas import BASE, Canvas, card, connector, link
 from tests.utils.database import working_postgres_options
+from tests.utils.pipeline_runner import runner
 
 pytestmark = pytest.mark.usefixtures("clean")
 
@@ -32,7 +32,7 @@ COLUMNS = [
 async def _finished(started: Any) -> dict[str, Any]:
     assert started.status_code == 200, started.text
     job_id = uuid.UUID(started.json()["job_id"])
-    await app.state.job_runner.wait_for(job_id)
+    await runner().finished(job_id)
     async with async_session_maker() as session:
         job = await session.get(Job, job_id)
         assert job is not None
@@ -196,6 +196,7 @@ async def test_stop_ends_the_link_running_and_the_rest_are_not_run(
     monkeypatch.setattr(handler_module, "paste_now", held)
     started = await canvas.run()
     assert started.status_code == 200, started.text
+    await runner().started(uuid.UUID(started.json()["job_id"]))
     await asyncio.wait_for(entered.wait(), timeout=10)
 
     stopped = await client.post(f"{JOBS}/{started.json()['job_id']}/cancel", headers=headers)

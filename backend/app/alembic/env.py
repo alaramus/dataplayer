@@ -37,7 +37,7 @@ from app.shares.models import AccessRequest, Share, ShareOpen  # noqa
 from app.queries.models import QueryDocument  # noqa
 from app.queries.runs import ExecutionRun, StatementRun  # noqa
 from app.queries.history import QueryRetention  # noqa
-from app.jobs.models import Job  # noqa
+from app.jobs.models import Job, JobWorker  # noqa
 from app.services.models import ManagedService  # noqa
 from app.metrics.models import MetricsAgent, MetricsConnector, MetricsStoreSetting  # noqa
 from app.metrics.dashboards import Dashboard, DashboardGrant  # noqa

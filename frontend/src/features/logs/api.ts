@@ -5,8 +5,11 @@ import type { MaybeRefOrGetter } from "vue"
 import { LogsService } from "@/client"
 import type { LogPage } from "@/client"
 
+/** A process that writes a log, as the server lists them (D184). */
+export type ProcessName = NonNullable<LogPage["processes"]>[number]
+
 export type LevelChoice = "all" | "warning" | "error"
-export type ProcessChoice = "all" | "backend" | "metrics" | "search-keeper"
+export type ProcessChoice = "all" | ProcessName
 
 export interface LogFilter {
   level: LevelChoice

@@ -213,6 +213,7 @@ export const problems: Record<ProblemCode, string> = {
   "pipelines.no_links": "Tracez d'abord un lien",
   "pipelines.running": "Ce pipeline s'exécute déjà ; attendez qu'il se termine",
   "pipelines.too_many_running": "{count} pipelines sont déjà en cours ; attendez que l'un d'eux se termine",
+  "pipelines.no_runner": "L'exécuteur de pipelines ne tourne pas, rien ne peut s'exécuter pour l'instant",
   "pipelines.run_not_found": "Exécution introuvable",
   "pipelines.no_schedule": "Choisissez d'abord quand les liens planifiés s'exécutent",
   "pipelines.too_many_following": "Une personne suit au plus {count} pipelines à la fois",

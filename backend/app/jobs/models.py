@@ -68,6 +68,11 @@ TERMINAL: frozenset[str] = frozenset(
     {"succeeded", "failed", "cancelled", "interrupted"}
 )
 
+# The process that carries a job out. The backend sweeps only its own at start;
+# the pipeline runner's are settled by the runner, or by a heartbeat gone stale
+# (D538).
+JobProcess = Literal["backend", "pipeline-runner"]
+
 
 class Job(SQLModel, table=True):
     """One piece of owned work, from the moment it is accepted."""
@@ -76,6 +81,8 @@ class Job(SQLModel, table=True):
         # Read as "mine, newest first", and as "everything about this thing".
         Index("ix_job_owner_created", "owner_id", "created_at"),
         Index("ix_job_subject_created", "subject_id", "created_at"),
+        # What a runner claims and settles: its own unfinished work.
+        Index("ix_job_process_state", "process", "state"),
     )
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
@@ -114,6 +121,28 @@ class Job(SQLModel, table=True):
     finished_at: datetime | None = Field(
         default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
     )
+    process: str = Field(default="backend", max_length=32)
+    # The worker that claimed it, and when that worker last said it still
+    # carries it (D538). Only the pipeline runner's jobs have them.
+    claimed_by: uuid.UUID | None = Field(default=None)
+    beat_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+    # Stop pressed for a job another process carries: that process reads it.
+    stop_asked_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+
+
+class JobWorker(SQLModel, table=True):
+    """A process that carries jobs out of the queue, while it says it lives (D538)."""
+
+    __tablename__ = "job_worker"
+
+    id: uuid.UUID = Field(primary_key=True)
+    process: str = Field(max_length=32, index=True)
+    started_at: datetime = Field(sa_column=Column(DateTime(timezone=True), nullable=False))
+    beat_at: datetime = Field(sa_column=Column(DateTime(timezone=True), nullable=False))
 
 
 class JobPublic(BaseModel):

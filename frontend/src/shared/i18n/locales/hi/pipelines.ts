@@ -159,6 +159,7 @@ export const pipelines: Messages["pipelines"] = {
     lacking: "तैयार नहीं: {needs}",
     choose: "चुनें",
     no_schedule: "{n} लिंक शेड्यूल पर चलता है, और कोई शेड्यूल तय नहीं है | {n} लिंक शेड्यूल पर चलते हैं, और कोई शेड्यूल तय नहीं है",
+    no_runner: "पाइपलाइन रनर नहीं चल रहा, इसलिए कुछ नहीं चलता: pipeline-runner सेवा शुरू करें",
     set_schedule: "शेड्यूल तय करें",
     retrying: "एक लिंक विफल हो रहा है और फिर से आज़माया जा रहा है: {reason}",
     open_link: "लिंक खोलें",

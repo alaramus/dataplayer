@@ -213,6 +213,7 @@ export const problems: Record<ProblemCode, string> = {
   "pipelines.no_links": "पहले एक लिंक बनाएँ",
   "pipelines.running": "यह पाइपलाइन पहले से चल रही है; इसके पूरा होने की प्रतीक्षा करें",
   "pipelines.too_many_running": "पहले से {count} पाइपलाइनें चल रही हैं; किसी एक के पूरा होने की प्रतीक्षा करें",
+  "pipelines.no_runner": "पाइपलाइन रनर नहीं चल रहा, इसलिए अभी कुछ नहीं चल सकता",
   "pipelines.run_not_found": "रन नहीं मिला",
   "pipelines.no_schedule": "पहले तय करें कि शेड्यूल वाले लिंक कब चलें",
   "pipelines.too_many_following": "एक व्यक्ति एक साथ अधिकतम {count} पाइपलाइन फ़ॉलो कर सकता है",

@@ -9,7 +9,7 @@ can read it and a restart can end it honestly (D81).
 import asyncio
 import logging
 import uuid
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Annotated, Protocol, cast, runtime_checkable
@@ -18,7 +18,7 @@ from fastapi import Depends, Request
 from sqlmodel import col, select, update
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from app.core.db import async_session_maker
+from app.core.db import async_session_maker, database_lost
 from app.core.logs import record_failure, with_ref
 from app.core.translation import N_, say
 from app.jobs.models import TERMINAL, Job, JobKind, JobState
@@ -26,6 +26,13 @@ from app.jobs.topic import JobEvent, announce
 from app.realtime.topics import TopicSet
 
 logger = logging.getLogger(__name__)
+
+# Said about a job in its own transaction, before the commit that moves it: how
+# a process without the sockets tells the backend (D538).
+Tell = Callable[[AsyncSession, Job], Awaitable[None]]
+
+# What a run reads when this application's own database went away under it.
+DATABASE_LOST = N_("DataPlayer's database could not be reached while this was running")
 
 
 class JobFailed(Exception):
@@ -88,6 +95,7 @@ class Progress:
         job: Job,
         topics: TopicSet | None,
         steps: tuple[str, ...],
+        tell: Tell | None = None,
     ) -> None:
         # Public: the handler writes its own rows in the same session and in
         # the same transaction as the progress it reports, so a step that was
@@ -96,6 +104,7 @@ class Progress:
         self._job = job
         self._topics = topics
         self._steps = steps
+        self._tell = tell
 
     async def reached(self, step: str) -> None:
         """Say which declared step is being done now.
@@ -111,16 +120,18 @@ class Progress:
         self._job.step_index = self._steps.index(step) + 1
         self._job.step_count = len(self._steps)
         self.session.add(self._job)
+        if self._tell is not None:
+            await self._tell(self.session, self._job)
         await self.session.commit()
         await self._announce()
 
     async def _announce(self) -> None:
         if self._topics is None:
             return
-        await announce(self._topics, self._job.owner_id, _event(self._job))
+        await announce(self._topics, self._job.owner_id, event_of(self._job))
 
 
-def _event(job: Job) -> JobEvent:
+def event_of(job: Job) -> JobEvent:
     # The two columns are strings, and every value written to them comes from
     # the two closed sets above: nothing outside this package writes a job.
     return JobEvent(
@@ -149,8 +160,12 @@ class JobRunner:
     not cross a process. What crosses is the row.
     """
 
-    def __init__(self, handlers: Mapping[str, JobHandler]) -> None:
+    def __init__(self, handlers: Mapping[str, JobHandler], *, tell: Tell | None = None) -> None:
         self._handlers = dict(handlers)
+        self._tell = tell
+        # Jobs whose end could not be written, the database gone: written by
+        # whoever settles them once it is back (D538).
+        self._unsettled: dict[uuid.UUID, tuple[JobState, str]] = {}
         self._active: dict[uuid.UUID, _Active] = {}
         # Which of them were asked to stop. Without this, a task that ends in
         # CancelledError cannot tell "somebody pressed stop" from "the process
@@ -201,6 +216,19 @@ class JobRunner:
         await active.started.wait()
         active.task.cancel()
         return True
+
+    async def active_ids(self) -> set[uuid.UUID]:
+        async with self._lock:
+            return set(self._active)
+
+    def unsettled(self) -> dict[uuid.UUID, tuple[JobState, str]]:
+        """The ends that could not be written yet."""
+        return dict(self._unsettled)
+
+    def settled(self, job_ids: set[uuid.UUID]) -> None:
+        """Those ends written after all."""
+        for job_id in job_ids:
+            self._unsettled.pop(job_id, None)
 
     async def active_count(self, owner_id: uuid.UUID) -> int:
         async with self._lock:
@@ -254,10 +282,18 @@ class JobRunner:
         except JobFailed as refusal:
             await self._finish_after_failure(job_id, "failed", str(refusal), topics)
         except Exception as failure:
-            ref = record_failure(logger, f"Job {job_id} ({kind}) failed", failure)
-            await self._finish_after_failure(
-                job_id, "failed", with_ref(say("The job could not be completed"), ref), topics
-            )
+            if database_lost(failure):
+                logger.warning("Job %s (%s) lost the database", job_id, kind)
+                message = say(DATABASE_LOST)
+            else:
+                ref = record_failure(logger, f"Job {job_id} ({kind}) failed", failure)
+                message = with_ref(say("The job could not be completed"), ref)
+            try:
+                await self._finish_after_failure(job_id, "failed", message, topics)
+            except Exception as unwritten:
+                if not database_lost(unwritten):
+                    raise
+                self._unsettled[job_id] = ("failed", message)
         finally:
             async with self._lock:
                 self._active.pop(job_id, None)
@@ -292,7 +328,7 @@ class JobRunner:
                 return
             await self._begin(session, job, handler, topics)
             progress = Progress(
-                session=session, job=job, topics=topics, steps=handler.steps
+                session=session, job=job, topics=topics, steps=handler.steps, tell=self._tell
             )
             message = await handler.carry_out(job, progress)
             await self._settle(session, job, "succeeded", message, topics)
@@ -308,10 +344,12 @@ class JobRunner:
         job.started_at = datetime.now(UTC)
         job.step_count = len(handler.steps)
         session.add(job)
+        if self._tell is not None:
+            await self._tell(session, job)
         await session.commit()
         await session.refresh(job)
         if topics is not None:
-            await announce(topics, job.owner_id, _event(job))
+            await announce(topics, job.owner_id, event_of(job))
 
     async def _settle(
         self,
@@ -327,10 +365,12 @@ class JobRunner:
         if state == "succeeded":
             job.step_index = job.step_count
         session.add(job)
+        if self._tell is not None:
+            await self._tell(session, job)
         await session.commit()
         await session.refresh(job)
         if topics is not None:
-            await announce(topics, job.owner_id, _event(job))
+            await announce(topics, job.owner_id, event_of(job))
 
 
 async def recover_interrupted(session: AsyncSession) -> int:
@@ -341,7 +381,8 @@ async def recover_interrupted(session: AsyncSession) -> int:
     create left behind is a question for whoever looks at the service, and
     starting it again by ourselves is how one container becomes two.
     """
-    statement = select(Job).where(col(Job.state).not_in(TERMINAL))
+    # Only this process's own: another's are its to settle (D538).
+    statement = select(Job).where(col(Job.state).not_in(TERMINAL), Job.process == "backend")
     stranded = list((await session.exec(statement)).all())
     if not stranded:
         return 0

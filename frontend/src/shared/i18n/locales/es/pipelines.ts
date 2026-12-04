@@ -160,6 +160,7 @@ export const pipelines: Messages["pipelines"] = {
     lacking: "No está listo: {needs}",
     choose: "Elegir",
     no_schedule: "{n} enlace se ejecuta según la programación y no hay programación | {n} enlaces se ejecutan según la programación y no hay programación",
+    no_runner: "El ejecutor de flujos no está en marcha, así que nada se ejecuta: inicia el servicio pipeline-runner",
     set_schedule: "Programar",
     retrying: "Un enlace falla y se vuelve a intentar: {reason}",
     open_link: "Abrir el enlace",

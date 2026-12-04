@@ -14,13 +14,13 @@ from app.core.config import settings
 from app.core.db import async_session_maker
 from app.jobs import crud as job_crud
 from app.jobs.models import Job
-from app.main import app
 from app.pipelines.models import PipelineSwitch
 from app.pipelines.record import RunRecord
 from app.pipelines.schedule import PipelineSchedule, ScheduleNote
-from app.pipelines.scheduler import Scheduler
+from app.pipelines.scheduler import DATABASE_LOST, Scheduler
 from app.users import crud as user_crud
 from tests.pipelines.canvas import BASE, Canvas, card, connector, link
+from tests.utils.pipeline_runner import runner
 
 pytestmark = pytest.mark.usefixtures("clean")
 
@@ -97,7 +97,7 @@ async def _owner() -> uuid.UUID:
 
 
 def _scheduler(moment: datetime) -> Scheduler:
-    return Scheduler(app.state.job_runner, app.state.topics, now=lambda: moment)
+    return Scheduler(now=lambda: moment)
 
 
 async def test_a_schedule_comes_only_while_its_pipeline_is_on_and_answers_its_owner_only(
@@ -149,7 +149,7 @@ async def test_a_schedule_that_comes_runs_the_pipeline_as_its_owner(
     assert started == 1
     runs = await _runs(canvas)
     assert len(runs) == 1
-    await app.state.job_runner.wait_for(runs[0].id)
+    await runner().finished(runs[0].id)
     async with async_session_maker() as session:
         job = await session.get(Job, runs[0].id)
         assert job is not None and job.state == "succeeded", job
@@ -210,10 +210,33 @@ async def test_a_time_missed_while_the_server_was_off_is_not_caught_up(
 
     assert await _scheduler(back).settle_missed() >= 1
 
-    assert await _notes(canvas) == [("missed", came, "the server was off")]
+    assert await _notes(canvas) == [("missed", came, "the pipeline runner was off")]
     assert (await _row(canvas)).next_at == _three_next_day(came)
     assert await _scheduler(back).tick() == 0
     assert await _runs(canvas) == []
+
+
+async def test_after_the_database_was_away_the_newest_time_runs_late_and_the_others_are_noted(
+    client: AsyncClient, normal_user_token_headers: dict[str, str], home: Path
+) -> None:
+    """D538: the runner lived through it, so one late run is owed, not many."""
+    canvas = await _copying(client, normal_user_token_headers, home)
+    await _schedule(canvas, EVERY_FIVE)
+    came = (await _row(canvas)).next_at
+    assert came is not None
+
+    assert await _scheduler(came + timedelta(minutes=17)).tick(DATABASE_LOST) == 1
+
+    reason = "the database could not be reached"
+    assert await _notes(canvas) == [
+        ("missed", came, reason),
+        ("missed", came + timedelta(minutes=5), reason),
+        ("missed", came + timedelta(minutes=10), reason),
+    ]
+    [late] = await _runs(canvas)
+    assert RunRecord.model_validate(late.parameters).scheduled_for == came + timedelta(minutes=15)
+    assert (await _row(canvas)).next_at == came + timedelta(minutes=20)
+    await runner().finished(late.id)
 
 
 async def test_a_schedule_keeps_its_last_hundred_skips_and_misses(

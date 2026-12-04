@@ -18,8 +18,8 @@ from typing import Any, Literal
 
 from app.core.config import settings
 
-ProcessName = Literal["backend", "metrics", "search-keeper"]
-PROCESSES: tuple[ProcessName, ...] = ("backend", "metrics", "search-keeper")
+ProcessName = Literal["backend", "metrics", "search-keeper", "pipeline-runner"]
+PROCESSES: tuple[ProcessName, ...] = ("backend", "metrics", "search-keeper", "pipeline-runner")
 
 # The request being answered, as its method and path, written beside anything
 # logged meanwhile. Set by `RecordFailures`; the query string is left out,

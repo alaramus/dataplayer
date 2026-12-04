@@ -39,7 +39,8 @@ from app.core.problems import Problem
 from app.core.translation import N_, say
 from app.jobs import crud as job_crud
 from app.jobs.models import TERMINAL, Job, JobKind
-from app.jobs.runner import JobFailed, JobRunner, Progress
+from app.jobs.runner import JobFailed, Progress
+from app.jobs.worker import ask_stop, wake
 from app.pipelines.handler import StepFailed, open_end, said_of
 from app.pipelines.models import (
     Link,
@@ -50,8 +51,7 @@ from app.pipelines.models import (
 from app.pipelines.order import ordered
 from app.pipelines.record import STEP_SAYS, clipped
 from app.pipelines.results import Foresight
-from app.pipelines.runs import KEPT_RUNS, link_step
-from app.realtime.topics import TopicSet
+from app.pipelines.runs import KEPT_RUNS, PROCESS, link_step
 from app.transfers.run import planned
 from app.users.models import User
 
@@ -147,6 +147,16 @@ class FollowPipeline:
     async def carry_out(self, job: Job, progress: Progress) -> str:
         record = _loaded(job)
         await progress.reached(FOLLOWING)
+        logger.info(
+            "Following of pipeline %s (%s) started as %s",
+            record.pipeline_name, record.pipeline_id, job.id,
+        )
+        try:
+            return await self._follow(job, record, progress)
+        finally:
+            logger.info("Following %s stopped: %s", job.id, record.told())
+
+    async def _follow(self, job: Job, record: FollowRecord, progress: Progress) -> str:
         written = time.monotonic()
         pending = False
         while True:
@@ -186,6 +196,11 @@ class FollowPipeline:
             entry.last_error = clipped(failed.message, STEP_SAYS)
             entry.retry_at = now + retry_after(entry.failures)
             entry.state = "retrying"
+            logger.info(
+                "Following %s, link %s failed (%d in a row), tried again at %s: %s",
+                job.id, link.id, entry.failures,
+                entry.retry_at.isoformat(timespec="seconds"), entry.last_error,
+            )
             return True
         changed = (
             entry.state != ("carrying" if carried else "idle") or entry.failures > 0
@@ -349,23 +364,23 @@ async def follow_state(session: AsyncSession, pipeline: Pipeline) -> FollowState
     )
 
 
-async def stop_followers(session: AsyncSession, runner: JobRunner, pipeline: Pipeline) -> None:
-    running = (
+async def stop_followers(session: AsyncSession, pipeline: Pipeline) -> None:
+    """Stop asked of every unfinished follower, through its row (D538)."""
+    running = list((
         await session.exec(followings_of(pipeline).where(col(Job.state).not_in(TERMINAL)))
-    ).all()
+    ).all())
     for job in running:
-        await runner.cancel(job.id)
+        await ask_stop(session, job.id)
 
 
 async def start_follower(
     session: AsyncSession,
     user: User,
-    runner: JobRunner,
-    topics: TopicSet,
     pipeline: Pipeline,
 ) -> Job | None:
-    """A follower for the pipeline, unless one runs already; refused past the
-    bounds. Commits nothing of the caller's but the job."""
+    """A follower for the pipeline, queued for the pipeline runner, unless one
+    is unfinished already; refused past the bounds. Commits nothing of the
+    caller's but the job; the runner wakes when the caller commits."""
     everyone = (
         await session.exec(
             select(func.count())
@@ -388,9 +403,10 @@ async def start_follower(
             kind=KIND,
             limit=settings.PIPELINE_FOLLOW_MAX,
             subject_id=pipeline.id,
-            step_count=len(runner.steps_of(KIND)),
+            step_count=len(FollowPipeline.steps),
             parameters=record.model_dump(mode="json"),
             alone=True,
+            process=PROCESS,
         )
     except job_crud.SubjectBusy:
         # Following already: switching on again changes nothing.
@@ -399,8 +415,8 @@ async def start_follower(
         raise Problem(
             429, "pipelines.too_many_following", count=settings.PIPELINE_FOLLOW_MAX
         ) from None
-    await runner.launch(job, topics)
     await job_crud.forget_finished(
         session, kind=KIND, subject_id=pipeline.id, keep=KEPT_RUNS
     )
+    await wake(session, PROCESS)
     return job

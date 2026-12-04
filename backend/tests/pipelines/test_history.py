@@ -13,10 +13,10 @@ from app.core.config import settings
 from app.core.db import async_session_maker
 from app.jobs import crud as job_crud
 from app.jobs.models import Job
-from app.main import app
 from app.pipelines.schedule import ScheduleNote
 from app.users import crud as user_crud
 from tests.pipelines.canvas import BASE, Canvas, card, connector, link
+from tests.utils.pipeline_runner import runner
 
 pytestmark = pytest.mark.usefixtures("clean")
 
@@ -104,10 +104,10 @@ async def test_an_older_run_is_shown_by_what_it_did_then(
     copy = link(source, name, folder, "reports", "file_copy", conflict="rename")
     await canvas.save([source, folder], [copy])
     first = await canvas.run()
-    await app.state.job_runner.wait_for(uuid.UUID(first.json()["job_id"]))
+    await runner().finished(uuid.UUID(first.json()["job_id"]))
     (home / name).unlink()
     second = await canvas.run()
-    await app.state.job_runner.wait_for(uuid.UUID(second.json()["job_id"]))
+    await runner().finished(uuid.UUID(second.json()["job_id"]))
 
     shown = await client.get(f"{BASE}/{canvas.id}/runs/{first.json()['job_id']}", headers=headers)
 
@@ -139,7 +139,7 @@ async def test_the_hundred_and_first_run_removes_the_oldest_and_never_one_going(
     await _written(*old)
 
     started = await canvas.run()
-    await app.state.job_runner.wait_for(uuid.UUID(started.json()["job_id"]))
+    await runner().finished(uuid.UUID(started.json()["job_id"]))
 
     kept = await _jobs_of(canvas.id)
     assert len(kept) == 100

@@ -33,6 +33,7 @@ from tests.adapters.kafka_fixture import (
 )
 from tests.pipelines.canvas import BASE, Canvas, card, connector, link
 from tests.utils.database import working_postgres_options
+from tests.utils.pipeline_runner import runner
 from tests.utils.relation_fixture import conninfo, run
 
 pytestmark = pytest.mark.usefixtures("clean")
@@ -141,7 +142,7 @@ async def _stopped(canvas: Canvas) -> None:
     assert answer.status_code == 200, answer.text
     job_id = answer.json()["follow"]["job_id"]
     if job_id is not None:
-        await app.state.job_runner.wait_for(uuid.UUID(job_id))
+        await runner().finished(uuid.UUID(job_id))
 
 
 async def test_a_followed_link_carries_what_arrives_without_a_run(
@@ -155,6 +156,8 @@ async def test_a_followed_link_carries_what_arrives_without_a_run(
         answer = await _switch(canvas, True)
         assert answer.status_code == 200, answer.text
         assert answer.json()["on"] is True and answer.json()["follow"]["running"] is True
+        # Queued for the pipeline runner, which claims it at its next look.
+        assert await runner().claim_all() == 1
         await _reaches(table, SENT)
 
         await on_server(lambda: _send(topic, 3))
@@ -198,7 +201,7 @@ async def test_run_leaves_a_followed_link_out_while_the_pipeline_follows(
         assert (await _switch(canvas, True)).status_code == 200
         started = await canvas.run()
         assert started.status_code == 200, started.text
-        await app.state.job_runner.wait_for(uuid.UUID(started.json()["job_id"]))
+        await runner().finished(uuid.UUID(started.json()["job_id"]))
         assert (await canvas.outcomes())[drawn["id"]] == (
             "not_run",
             "Runs continuously; not run",
@@ -253,27 +256,34 @@ async def test_the_switch_starts_a_new_follower_and_a_stop_switches_it_off(
     try:
         started = (await _switch(canvas, True)).json()
         first = uuid.UUID(started["follow"]["job_id"])
-        # A restart: the process's job is interrupted, the switch stays on.
-        await app.state.job_runner.cancel(first)
-        await app.state.job_runner.wait_for(first)
+        await runner().claim_all()
+        # The runner restarted: its job is interrupted, the switch stays on.
+        await runner().jobs.cancel(first)
+        await runner().jobs.wait_for(first)
         async with async_session_maker() as session:
             job = await session.get(Job, first)
             assert job is not None
             job.state = "interrupted"
             session.add(job)
             await session.commit()
-        assert await ensure_followers(app.state.job_runner, app.state.topics) == 1
+        assert await ensure_followers() == 1
         state = (
             await client.get(
                 f"{BASE}/{canvas.id}/switch", headers=normal_user_token_headers
             )
         ).json()["follow"]
         assert state["running"] is True and state["job_id"] != str(first)
+        await runner().claim_all()
 
-        # Stopped from the footer: the job is cancelled, and that switches it off.
-        await app.state.job_runner.cancel(uuid.UUID(state["job_id"]))
-        await app.state.job_runner.wait_for(uuid.UUID(state["job_id"]))
-        assert await ensure_followers(app.state.job_runner, app.state.topics) == 0
+        # Stopped from the footer, through the row: the job is cancelled, and
+        # that switches it off.
+        stopped = await client.post(
+            f"{settings.API_V1_STR}/jobs/{state['job_id']}/cancel",
+            headers=normal_user_token_headers,
+        )
+        assert stopped.status_code == 200, stopped.text
+        await runner().finished(uuid.UUID(state["job_id"]))
+        assert await ensure_followers() == 0
         async with async_session_maker() as session:
             row = (
                 await session.exec(
