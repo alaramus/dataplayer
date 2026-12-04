@@ -70,6 +70,7 @@ async function remove(option: SelectOption) {
     :error="error"
     :choices="rows"
     :makers="makers"
+    :loading="removeAccount.isPending.value"
     :empty-text="t('cloud_accounts.field.none')"
     @update="emit('update', $event)"
     @make="emit('make')"

@@ -5,7 +5,7 @@ import type { MailMessage } from "@/client"
 import { formatSize } from "@/features/catalog/nodes"
 import { t } from "@/shared/i18n"
 import { formatDateTime } from "@/shared/i18n/format"
-import { AppButton, AppIconButton, AppMenu, appIcons } from "@/shared/ui"
+import { AppButton, AppIconButton, AppMenu, appIcons, useTrackedWork } from "@/shared/ui"
 import type { MenuItem } from "@/shared/ui"
 
 import type { AnswerKind } from "./letter"
@@ -19,16 +19,22 @@ const props = defineProps<{
   busy: boolean
   /** Where it may be moved: the mailbox's folders but its own (D376). */
   targets: { id: string; label: string }[]
+  /*
+   * Listeners declared rather than emitted: the button pressed waits for the
+   * promise they return and says so itself (D537).
+   */
+  onMove?: (target: string) => unknown
+  onDelete?: () => unknown
+  onUnread?: () => unknown
+  onDownload?: (part: string, filename: string) => unknown
+  onKeep?: (part: string) => unknown
 }>()
 const emit = defineEmits<{
   answer: [kind: AnswerKind]
   edit: []
-  move: [target: string]
-  delete: []
-  unread: []
-  download: [part: string, filename: string]
-  keep: [part: string]
 }>()
+/** A move is chosen from a menu that closes; its button says it is under way. */
+const moveWork = useTrackedWork()
 
 // Asked for per letter: a second letter from the same sender is a second
 // chance to be told it was read (D369).
@@ -108,12 +114,13 @@ const copies = computed(() => props.message.cc.map(addressText).join(", "))
             :icon="appIcons.moveToFolder"
             :tooltip="t('mail.move_to')"
             :disable="busy || targets.length === 0"
+            :loading="moveWork.busy.value"
             data-testid="mail-move"
           />
           <AppMenu
             v-model="moving"
             :items="moves"
-            @select="(target: string) => emit('move', target)"
+            @select="(target: string) => moveWork.track(onMove?.(target))"
           />
         </span>
         <AppIconButton
@@ -121,7 +128,7 @@ const copies = computed(() => props.message.cc.map(addressText).join(", "))
           :tooltip="t('mail.mark_unread')"
           :disable="busy"
           data-testid="mail-mark-unread"
-          @click="emit('unread')"
+          @click="onUnread?.()"
         />
         <AppIconButton
           :icon="inTrash ? appIcons.deleteForever : appIcons.delete"
@@ -129,7 +136,7 @@ const copies = computed(() => props.message.cc.map(addressText).join(", "))
           variant="danger-quiet"
           :disable="busy"
           data-testid="mail-delete"
-          @click="emit('delete')"
+          @click="onDelete?.()"
         />
       </div>
       <h2 class="mail-reader__subject">
@@ -174,13 +181,13 @@ const copies = computed(() => props.message.cc.map(addressText).join(", "))
             :icon="appIcons.download"
             :tooltip="t('mail.download')"
             data-testid="mail-attachment-download"
-            @click="emit('download', file.part, file.filename)"
+            @click="onDownload?.(file.part, file.filename)"
           />
           <AppIconButton
             :icon="appIcons.createNewFolder"
             :tooltip="t('mail.keep')"
             data-testid="mail-attachment-keep"
-            @click="emit('keep', file.part)"
+            @click="onKeep?.(file.part)"
           />
         </li>
       </ul>

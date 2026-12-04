@@ -75,7 +75,8 @@ function rename() {
       :aria-label="t('workspace.groups.saved')"
       aria-haspopup="menu"
       :aria-expanded="listOpen"
-      :disable="busy || unavailable !== null"
+      :disable="unavailable !== null"
+      :loading="busy"
       data-testid="open-tab-groups"
     >
       <AppPopup

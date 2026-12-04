@@ -39,8 +39,9 @@ import { useKeptLists } from "@/features/searchIndex/api"
 import { useBackupSupport } from "@/features/services/backups"
 import { messageOf } from "@/shared/api/errors"
 import { saveNativeDownload } from "@/shared/download"
+import { openTabAt } from "@/shared/openTab"
 import { t } from "@/shared/i18n"
-import { AppIconButton, AppMenu, AppToolbarRule, useToast } from "@/shared/ui"
+import { AppIconButton, AppMenu, AppToolbarRule, forward, useToast, useTrackedWork } from "@/shared/ui"
 import type { MenuItem } from "@/shared/ui"
 
 /**
@@ -83,6 +84,11 @@ const props = defineProps<{
   drawableNodes: boolean
   /** What kind of source this is, for the one command about the connection. */
   adapterType: string
+  /**
+   * Declared, not emitted: a tree reads its level before it can draw, and the
+   * menu's button waits for that (D537).
+   */
+  onRelationships?: () => unknown
 }>()
 
 const emit = defineEmits<{
@@ -91,12 +97,15 @@ const emit = defineEmits<{
   untick: []
   sourceChanged: [connectorId: string]
   details: []
-  relationships: []
   backups: []
   searchIndex: []
   connector: [draft: ConnectorDraft]
 }>()
 const toast = useToast()
+/** Work a line of the menu started after the menu closed, said on its button (D537). */
+const menuWork = useTrackedWork()
+/** A paste between connections running with no window open (CrossPaste). */
+const crossRunning = ref(false)
 const downloadAction = useDownloadAction()
 const prepareConnector = usePrepareConnectorAction()
 
@@ -312,7 +321,7 @@ function run(command: ClientCommand) {
   // A diagram works without ticks: what is listed is the scope when nothing is
   // picked out of it.
   if (command === "relationships") {
-    if (props.drawableNodes) emit("relationships")
+    if (props.drawableNodes) menuWork.track(forward(props.onRelationships))
     return
   }
   // And copying the connection out is about no node in it at all.
@@ -408,33 +417,19 @@ function closeForm(key: string) {
 }
 
 /**
- * An action that opens a page of the source's own (D334). The tab is opened at
- * the click and pointed at the address when the answer comes: a tab opened
- * after a wait is one a browser takes for a pop-up and blocks.
+ * An action that opens a page of the source's own (D334). The tab opens at the
+ * click and is pointed at the address when the answer comes (D537).
  */
 async function openAddress(command: { name: string; targets: (string | null)[] }) {
-  const tab = window.open("", "_blank")
   try {
-    const result = (
-      await ConnectorsService.runAction({
+    const opened = await openTabAt(
+      ConnectorsService.runAction({
         path: { connector_id: props.connectorId, action_name: command.name },
         body: { node_id: command.targets[0] ?? null, params: {} },
-      })
-    ).data
-    const address = openableAddress(result.open_url)
-    if (address === null) {
-      tab?.close()
-      toast.error(t("catalog.catalog_actions.open_failed"))
-      return
-    }
-    if (tab === null) {
-      window.open(address, "_blank", "noopener,noreferrer")
-      return
-    }
-    tab.opener = null
-    tab.location.href = address
+      }).then((answer) => openableAddress(answer.data.open_url))
+    )
+    if (!opened) toast.error(t("catalog.catalog_actions.open_failed"))
   } catch (cause) {
-    tab?.close()
     toast.error(messageOf(cause, t("catalog.catalog_actions.open_failed")))
   }
 }
@@ -474,7 +469,7 @@ async function pick(name: string) {
   if (command === null || !command.enabled) return
   if (needsClipboard(command) && held.value === null) return
   if (command.opensAddress === true) {
-    void openAddress(command)
+    void menuWork.track(openAddress(command))
     return
   }
   if (command.preparesConnector) {
@@ -539,7 +534,7 @@ async function pick(name: string) {
         :icon="appIcons.moreVert"
         :tooltip="t('catalog.catalog_actions.actions')"
         data-testid="catalog-actions"
-        :loading="prepareConnector.isPending.value"
+        :loading="prepareConnector.isPending.value || downloadAction.isPending.value || menuWork.busy.value || crossRunning"
       />
       <AppMenu
         :items="items"
@@ -568,7 +563,8 @@ async function pick(name: string) {
       @done="emit('done', $event)"
       @started="emit('untick')"
       @source-changed="emit('sourceChanged', $event)"
-      @close="crossPasting = null"
+      @running="crossRunning = $event"
+      @close="crossPasting = null; crossRunning = false"
     />
   </span>
 </template>

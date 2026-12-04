@@ -4,7 +4,7 @@ import { computed, ref } from "vue"
 
 import type { ChatProjectPublic, ConversationSummary, QuickChatSummary } from "@/client"
 import { t } from "@/shared/i18n"
-import { AppButton, AppIconButton, AppMenu, AppTooltip, toneFill } from "@/shared/ui"
+import { AppButton, AppIconButton, AppMenu, AppTooltip, forward, toneFill, useTrackedWork } from "@/shared/ui"
 import type { MenuItem } from "@/shared/ui"
 
 import { chatStateOf, chatStateWords } from "./chatState"
@@ -14,14 +14,17 @@ const props = defineProps<{
   chat: ConversationSummary | QuickChatSummary
   active: boolean
   projects: ChatProjectPublic[]
+  /* Declared, not emitted: the pressed button waits for what they return (D537). */
+  onPin?: (pinned: boolean) => unknown
+  onArchive?: () => unknown
+  onMove?: (projectId: string | null) => unknown
 }>()
 const emit = defineEmits<{
   select: []
-  pin: [pinned: boolean]
-  archive: []
-  move: [projectId: string | null]
   newProject: []
 }>()
+/** A move is picked from a menu that closes; the folder button says it is under way. */
+const moveWork = useTrackedWork()
 
 // The buttons are revealed by the pointer, which leaves the row for the menu.
 const moving = ref(false)
@@ -52,7 +55,7 @@ const LOOK: Record<ChatState, string> = {
 
 function pick(name: string) {
   if (name === NEW_PROJECT) emit("newProject")
-  else emit("move", name === NO_PROJECT ? null : name)
+  else moveWork.track(forward(props.onMove, name === NO_PROJECT ? null : name))
 }
 </script>
 
@@ -97,13 +100,14 @@ function pick(name: string) {
         :active="chat.pinned"
         compact
         :data-testid="`ai-pin-${chat.id}`"
-        @click="emit('pin', !chat.pinned)"
+        @click="onPin?.(!chat.pinned)"
       />
       <span>
         <AppIconButton
           :icon="appIcons.folder"
           :tooltip="t('ai.row.move')"
           compact
+          :loading="moveWork.busy.value"
           :data-testid="`ai-move-${chat.id}`"
         />
         <AppMenu
@@ -117,7 +121,7 @@ function pick(name: string) {
         :tooltip="t('ai.row.archive')"
         compact
         :data-testid="`ai-archive-${chat.id}`"
-        @click="emit('archive')"
+        @click="onArchive?.()"
       />
     </span>
   </div>

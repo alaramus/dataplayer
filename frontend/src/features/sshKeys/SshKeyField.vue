@@ -73,6 +73,7 @@ async function remove(option: SelectOption) {
     :error="error"
     :choices="rows"
     :makers="makers"
+    :loading="removeKey.isPending.value"
     :empty-text="t('ssh_keys.field.none')"
     @update="emit('update', $event)"
     @make="emit('make', $event === 'import' ? 'import' : 'generate')"

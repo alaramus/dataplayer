@@ -298,7 +298,7 @@ async function save(scope: DownloadScope, destination: DownloadDestination) {
     :layout="layout"
     :has-more="hasMore"
     :loading="snapshot.isPending.value"
-    :refreshing="snapshot.isFetching.value && snapshot.data.value !== undefined"
+    :refreshing="snapshot.isFetching.value && !snapshot.isPending.value"
     :error="error"
     :show-reset="false"
     :empty-text="t('queries.result.empty')"

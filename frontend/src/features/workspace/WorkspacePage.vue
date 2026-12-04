@@ -542,7 +542,7 @@ function askToMake(type: AdapterTypeInfo) {
  * Made at once — there is nothing to pull or wait for. Not opened: a new
  * connection waits in the list however it was made (D263).
  */
-async function makeHere(payload: { adapterType: string; choice: MakeChoice }) {
+async function makeHere(payload: { adapterType: string; choice: MakeChoice }): Promise<boolean> {
   try {
     const connector = await makeConnectorHere.mutateAsync({
       adapter_type: payload.adapterType,
@@ -550,8 +550,10 @@ async function makeHere(payload: { adapterType: string; choice: MakeChoice }) {
     })
     const where = typeof connector.config.path === "string" ? connector.config.path : ""
     toast.success(t("connectors.make_here.made", { name: connector.name, where }))
+    return true
   } catch (cause) {
     toast.error(messageOf(cause, t("connectors.make_here.failed")))
+    return false
   }
 }
 
@@ -592,15 +594,17 @@ async function startService(payload: {
   templateKey: string
   start: StartRequest
   label: string
-}) {
+}): Promise<boolean> {
   try {
     const accepted = await requestService.mutateAsync({
       template_key: payload.templateKey,
       start: payload.start,
     })
     justStarted.value = accepted.service.id
+    return true
   } catch (cause) {
     toast.error(messageOf(cause, t("workspace.page.start_failed")))
+    return false
   }
 }
 

@@ -36,6 +36,7 @@ export const pipelines: Messages["pipelines"] = {
       "{card} sale de este flujo y, con ella, estos enlaces: {links}. Nada cambia en las conexiones.",
     take_off: "Quitar",
     max_links: "Un flujo admite como máximo {n} enlaces",
+    joining: "Consultando qué puede ir de {from} a {to}…",
     offers_failed: "No se pudo leer lo que estas filas pueden hacer",
     change_title: "¿Cambiar lo que hace este enlace?",
     change_message: "{operation} no produce nada para que lo lean los enlaces posteriores, así que se van: {links}.",

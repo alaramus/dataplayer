@@ -915,6 +915,7 @@ defineExpose({
             variant="secondary"
             :label="t('grid.retry')"
             size="sm"
+            :loading="refreshing"
             data-testid="grid-retry"
             @click="emit('retry')"
           />

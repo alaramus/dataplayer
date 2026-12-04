@@ -45,7 +45,8 @@ const emit = defineEmits<{ "update:modelValue": [open: boolean]; confirm: [] }>(
       />
       <AppButton
         :label="t('workspace.groups.confirm_save')"
-        :disable="Boolean(problem) || busy"
+        :disable="Boolean(problem)"
+        :loading="busy"
         data-testid="confirm-tab-group-name"
         @click="emit('confirm')"
       />

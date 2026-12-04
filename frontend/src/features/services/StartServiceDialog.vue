@@ -14,6 +14,7 @@ import {
   AppInput,
   AppNumberInput,
   AppSelect,
+  useTrackedWork,
 } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 
@@ -28,11 +29,15 @@ import { WindowDialog } from "@/shared/windows"
  */
 const props = defineProps<{
   template: ServiceTemplateInfo | null
+  /**
+   * Declared, not emitted: Start waits for the server to accept the job, and
+   * the window closes then — false keeps it for another try (D537).
+   */
+  onStart?: (payload: { templateKey: string; start: StartRequest; label: string }) => unknown
 }>()
 
 const emit = defineEmits<{
   "update:template": [value: ServiceTemplateInfo | null]
-  start: [payload: { templateKey: string; start: StartRequest; label: string }]
 }>()
 
 const mode = ref<"automatic" | "chosen">("automatic")
@@ -104,16 +109,22 @@ const form = computed<StartForm>(() => ({
 const ready = computed(() => canStart(form.value))
 const passwordSays = computed(() => passwordProblem(form.value) ?? "")
 
-function start() {
+/** Start waits for the server whether pressed or entered (D537). */
+const sending = useTrackedWork()
+function startFromForm(): Promise<void> {
+  return sending.track(start())
+}
+
+async function start() {
   const template = props.template
   if (!template || !ready.value) return
   const request: StartRequest = buildStart(form.value)
-  emit("start", {
+  const accepted = await props.onStart?.({
     templateKey: template.key,
     start: request,
     label: mode.value === "automatic" ? template.title : name.value.trim(),
   })
-  emit("update:template", null)
+  if (accepted !== false) emit("update:template", null)
 }
 
 const modes = computed(() => [
@@ -160,7 +171,7 @@ const modes = computed(() => [
           :label="t('services.start.name')"
           autocomplete="off"
           data-testid="service-name"
-          @keydown.enter="start"
+          @keydown.enter="startFromForm"
         />
         <AppInput
           v-if="asksFor.includes('user')"
@@ -252,8 +263,9 @@ const modes = computed(() => [
       <AppButton
         :label="t('services.start.start')"
         :disable="!ready"
+        :loading="sending.busy.value"
         data-testid="start-service-confirm"
-        @click="start"
+        @click="startFromForm"
       />
     </template>
   </WindowDialog>

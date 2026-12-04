@@ -65,8 +65,9 @@ async function check(url: string) {
   await cache.fetchQuery({ ...serverCheckOptions(url), staleTime: 0 })
 }
 
-function checkForm() {
-  void perform(async () => {
+function checkForm(): Promise<void> {
+  // Returned, so the button pressed says it is checking (D537).
+  return perform(async () => {
     await check(normalizeServerUrl(address.value))
     notice.value = t("servers.switcher.compatible")
   })
@@ -76,8 +77,9 @@ function nextPath(): string {
   return route.name === "login" ? safeLocalPath(route.query.next) ?? "/" : "/"
 }
 
-function connect(profile: ServerProfile) {
-  void perform(async () => {
+function connect(profile: ServerProfile): Promise<void> {
+  // Returned, so the button pressed says it is checking (D537).
+  return perform(async () => {
     await check(profile.url)
     if (profile.url === servers.active.url) {
       notice.value = t("servers.switcher.compatible")
@@ -87,8 +89,9 @@ function connect(profile: ServerProfile) {
   })
 }
 
-function save() {
-  void perform(async () => {
+function save(): Promise<void> {
+  // Returned, so the button pressed says it is checking (D537).
+  return perform(async () => {
     const url = normalizeServerUrl(address.value)
     const profile = parseProfile({ name: name.value, url })
     if (profile === null) throw new Error(t("servers.name_invalid"))
@@ -103,8 +106,9 @@ function save() {
   })
 }
 
-function remove(profile: ServerProfile) {
-  void perform(async () => {
+function remove(profile: ServerProfile): Promise<void> {
+  // Returned, so the button pressed says it is checking (D537).
+  return perform(async () => {
     if (profile.url === servers.active.url) {
       await check(servers.defaultServer.url)
       await switchServer(servers.defaultServer.url, "/", () => servers.remove(profile.url))

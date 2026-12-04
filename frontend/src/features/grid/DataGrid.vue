@@ -1426,7 +1426,7 @@ defineExpose({
     :layout="layout"
     :has-more="result?.has_more === true"
     :loading="rowsQuery.isPending.value"
-    :refreshing="rowsQuery.isFetching.value && result !== undefined"
+    :refreshing="rowsQuery.isFetching.value && !rowsQuery.isPending.value"
     :error="rowsQuery.isError.value ? messageOf(rowsQuery.error.value, t('grid.read_failed')) : ''"
     :empty-text="insertOpen ? '' : t('grid.no_rows')"
     :update-reason="result?.update_reason ?? ''"

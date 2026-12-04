@@ -4,17 +4,14 @@ import { computed, ref, useTemplateRef, watch } from "vue"
 import type { FetchRequest, NodeRepresentation, ReferencedRows, RowsView } from "@/client"
 import DataGrid from "@/features/grid/DataGrid.vue"
 import type { Filter } from "@/features/grid/types"
-import { emptyDraft, writeDraft } from "@/features/queries/draft"
+import { openConsoleFilledBy } from "@/features/queries/filling"
 import { useGenerateQuery, useQueryProfile } from "@/features/queries/runs"
 import PanelCommands from "@/features/workspace/PanelCommands.vue"
 import { useReloadable } from "@/features/workspace/reloadable"
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { useSiblingTables } from "@/features/catalog/api"
-import { messageOf } from "@/shared/api/errors"
 import type { Freshness } from "@/shared/freshness/freshness"
 import { t } from "@/shared/i18n"
-import { useToast } from "@/shared/ui"
-import { newId } from "@/shared/ids"
 
 /**
  * One relation, in its own tab.
@@ -119,7 +116,6 @@ const cacheWindow = computed(() => grid.value?.cacheWindow)
 const profile = useQueryProfile(() => props.connectorId)
 const canQuery = computed(() => profile.data.value?.supports_generated_query === true)
 const generate = useGenerateQuery()
-const toast = useToast()
 
 /**
  * Open a console on this relation, with a bounded SELECT the source wrote.
@@ -127,26 +123,25 @@ const toast = useToast()
  * The statement comes from the server because quoting a name belongs to the
  * dialect; this panel only says which node it is about (D65).
  */
-async function openAsQuery() {
-  try {
-    const generated = await generate.mutateAsync({
+/**
+ * The console opens at the press and fills when the text comes (D537): from a
+ * remote source the answer takes seconds, and a press that changed nothing
+ * for that long read as one that did not happen. Nothing is put in the
+ * library: the console holds the text until somebody keeps it (D65).
+ */
+function openAsQuery() {
+  const text = generate
+    .mutateAsync({
       connectorId: props.connectorId,
       body: { node_id: props.nodeId, kind: "select" },
     })
-    // Nothing is put in the library: pressing this used to leave a document
-    // behind every time, so a person who looked at six tables had six queries
-    // they never wrote. The console holds the text until they keep it (D65).
-    const draftId = newId()
-    writeDraft(draftId, { ...emptyDraft(props.title), body: generated.text })
-    workspace.openQueryDraft({
-      draftId,
-      connectorId: props.connectorId,
-      connectorName: props.connectorName,
-      title: props.title,
-    })
-  } catch (cause) {
-    toast.error(messageOf(cause, t("workspace.rows.query_failed")))
-  }
+    .then((generated) => generated.text)
+  openConsoleFilledBy(
+    workspace,
+    { connectorId: props.connectorId, connectorName: props.connectorName, title: props.title },
+    text,
+    t("workspace.rows.query_failed")
+  )
 }
 
 useReloadable(() => props.panelId, async () => {

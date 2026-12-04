@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue"
 
 import type { AdapterTypeInfo, MakeChoice } from "@/client"
 import { t } from "@/shared/i18n"
-import { AppButton, AppCheckbox, AppForm, AppInput, AppSelect } from "@/shared/ui"
+import { AppButton, AppCheckbox, AppForm, AppInput, AppSelect, useTrackedWork } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 
 /**
@@ -16,11 +16,15 @@ import { WindowDialog } from "@/shared/windows"
  */
 const props = defineProps<{
   type: AdapterTypeInfo | null
+  /**
+   * Declared, not emitted: Make waits for it, and the window closes only once
+   * the server has made it — false keeps the window for another try (D537).
+   */
+  onMake?: (payload: { adapterType: string; choice: MakeChoice }) => unknown
 }>()
 
 const emit = defineEmits<{
   "update:type": [value: AdapterTypeInfo | null]
-  make: [payload: { adapterType: string; choice: MakeChoice }]
 }>()
 
 const mode = ref<"automatic" | "chosen">("automatic")
@@ -59,11 +63,17 @@ const choice = computed<MakeChoice>(() => {
   }
 })
 
-function make() {
+/** Make waits for the server whether pressed or entered (D537). */
+const sending = useTrackedWork()
+function makeFromForm(): Promise<void> {
+  return sending.track(make())
+}
+
+async function make() {
   const type = props.type
   if (type === null) return
-  emit("make", { adapterType: type.name, choice: choice.value })
-  emit("update:type", null)
+  const made = await props.onMake?.({ adapterType: type.name, choice: choice.value })
+  if (made !== false) emit("update:type", null)
 }
 </script>
 
@@ -100,7 +110,7 @@ function make() {
           :placeholder="t('connectors.make_here.name_placeholder')"
           autocomplete="off"
           data-testid="make-here-name"
-          @keydown.enter="make"
+          @keydown.enter="makeFromForm"
         />
         <AppInput
           v-model="folder"
@@ -109,7 +119,7 @@ function make() {
           :hint="t('connectors.make_here.folder_hint')"
           autocomplete="off"
           data-testid="make-here-folder"
-          @keydown.enter="make"
+          @keydown.enter="makeFromForm"
         />
         <AppCheckbox
           v-model="sampleData"
@@ -138,8 +148,9 @@ function make() {
       />
       <AppButton
         :label="t('connectors.make_here.make')"
+        :loading="sending.busy.value"
         data-testid="make-here-submit"
-        @click="make"
+        @click="makeFromForm"
       />
     </template>
   </WindowDialog>

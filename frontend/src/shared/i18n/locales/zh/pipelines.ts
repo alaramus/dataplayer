@@ -35,6 +35,7 @@ export const pipelines: Messages["pipelines"] = {
       "{card} 将离开该流水线，同时移除以下连线：{links}。连接中不会有任何变化。",
     take_off: "移除",
     max_links: "一条流水线最多包含 {n} 条连线",
+    joining: "正在询问可以从 {from} 传到 {to} 的内容…",
     offers_failed: "无法读取这些行可执行的操作",
     change_title: "更改此连线执行的操作？",
     change_message: "{operation} 不会为后续连线产生可读取的内容，因此移除以下连线：{links}。",

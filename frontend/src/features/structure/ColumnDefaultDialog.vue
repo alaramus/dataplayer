@@ -18,6 +18,16 @@ const emit = defineEmits<{
   drop: []
 }>()
 const value = ref("")
+/** Which of the two commands the pending save came from, so only it spins (D537). */
+const dropping = ref(false)
+function save(): void {
+  dropping.value = false
+  emit("save", value.value)
+}
+function drop(): void {
+  dropping.value = true
+  emit("drop")
+}
 
 watch(
   () => props.modelValue,
@@ -62,9 +72,10 @@ watch(
         v-if="currentDefault !== null"
         :label="t('structure.default_dialog.drop')"
         variant="danger-quiet"
-        :disable="saving"
+        :disable="saving && !dropping"
+        :loading="saving && dropping"
         data-testid="structure-default-drop"
-        @click="emit('drop')"
+        @click="drop"
       />
       <AppButton
         :label="t('catalog.common.cancel')"
@@ -74,9 +85,10 @@ watch(
       />
       <AppButton
         :label="t('structure.default_dialog.set')"
-        :loading="saving"
+        :disable="saving && dropping"
+        :loading="saving && !dropping"
         data-testid="structure-default-save"
-        @click="emit('save', value)"
+        @click="save"
       />
     </template>
   </WindowDialog>

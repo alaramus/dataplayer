@@ -26,6 +26,7 @@ import {
   AppSpinner,
   appIcons,
   useConfirm,
+  useDelayedFlag,
   useToast,
 } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
@@ -599,6 +600,14 @@ async function remove(cardId: string) {
  * Join two rows: the server says what can go from one into the other, and
  * a link is drawn only when something can (D176).
  */
+/**
+ * What a drop between two rows is waiting for. Nothing is drawn until the
+ * server says what can go along the link (D176), so the line at the foot says
+ * it is asking (D537).
+ */
+const joining = ref<string | null>(null)
+const joiningShown = useDelayedFlag(() => joining.value !== null)
+
 async function join(from: LinkEnd, to: LinkEnd) {
   const problem = joinProblem(cards.value, from, to)
   if (problem !== null) {
@@ -618,6 +627,7 @@ async function join(from: LinkEnd, to: LinkEnd) {
   const target = sideOf(to)
   if (source === null || target === null) return
   let offers
+  joining.value = t("pipelines.view.joining", { from: nameEnd(from), to: nameEnd(to) })
   try {
     // The pipeline as kept answers: a card just placed, or the link making
     // what an end is, has to be there first (D178).
@@ -630,6 +640,8 @@ async function join(from: LinkEnd, to: LinkEnd) {
   } catch (cause) {
     toast.error(messageOf(cause, t("pipelines.view.offers_failed")))
     return
+  } finally {
+    joining.value = null
   }
   const fit = usable(offers)
   const first = fit[0]
@@ -834,6 +846,7 @@ defineExpose({ place })
           <AppIconButton
             :icon="appIcons.moreVert"
             :tooltip="t('pipelines.view.more')"
+            :loading="deleting.isPending.value"
             data-testid="pipeline-more"
           />
           <AppMenu
@@ -941,7 +954,19 @@ defineExpose({ place })
         </div>
       </div>
       <div
-        v-if="status && cards.length > 0"
+        v-if="joining !== null && joiningShown"
+        class="pipeline-view__status"
+        role="status"
+        data-testid="pipeline-joining"
+      >
+        <AppSpinner
+          inline
+          :delayed="false"
+        />
+        <span class="pipeline-view__status-text">{{ joining }}</span>
+      </div>
+      <div
+        v-else-if="status && cards.length > 0"
         class="pipeline-view__status"
         :class="`pipeline-view__status--${status.tone}`"
         role="status"

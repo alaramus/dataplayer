@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
 
-import { AppIconButton, AppSelect, appIcons, useConfirm, useToast } from "@/shared/ui"
+import { AppIconButton, AppSelect, appIcons, forward, useConfirm, useToast } from "@/shared/ui"
 import type { SelectOption } from "@/shared/ui"
 import { useCurrentUser } from "@/shared/auth/currentUser"
 import { t } from "@/shared/i18n"
@@ -45,10 +45,20 @@ const props = withDefaults(
     pending?: boolean
     /** Also offer the model Chrome runs on this computer (D223). */
     browserModel?: boolean
+    /** Declared, so the field holds the choice while the caller keeps it (D537). */
+    "onUpdate:modelValue"?: ((value: string) => unknown) | ((value: string) => unknown)[]
   }>(),
-  { compact: false, disable: false, keyButton: false, allowAuto: true, hint: true, pending: false, browserModel: false }
+  {
+    compact: false,
+    disable: false,
+    keyButton: false,
+    allowAuto: true,
+    hint: true,
+    pending: false,
+    browserModel: false,
+    "onUpdate:modelValue": undefined,
+  }
 )
-const emit = defineEmits<{ "update:modelValue": [value: string] }>()
 
 const models = useAiModels()
 const settings = useAiSettings()
@@ -161,7 +171,7 @@ async function choose(value: unknown) {
       },
     }))) return
   }
-  emit("update:modelValue", value)
+  await forward(props["onUpdate:modelValue"], value)
 }
 </script>
 

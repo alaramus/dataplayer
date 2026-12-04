@@ -5,6 +5,7 @@ import type { MessageAttachmentPublic } from "@/client"
 import { t } from "@/shared/i18n"
 import { useToast } from "@/shared/ui"
 import { messageOf } from "@/shared/api/errors"
+import { openTabAt } from "@/shared/openTab"
 
 import AiFileChip from "./AiFileChip.vue"
 import { fetchAiAttachment } from "./api"
@@ -39,9 +40,10 @@ watch(
   { immediate: true }
 )
 
+/** The tab opens at the press; the file is read into it (D537). */
 async function open(file: MessageAttachmentPublic) {
   try {
-    window.open(await addressOf(file), "_blank", "noopener")
+    await openTabAt(addressOf(file))
   } catch (cause) {
     toast.error(messageOf(cause, t("ai.file.open_failed", { name: file.name })))
   }

@@ -35,6 +35,7 @@ export const pipelines: Messages["pipelines"] = {
       "{card} verlässt diese Pipeline, und mit ihr diese Verbindungen: {links}. In den Verbindungen ändert sich nichts.",
     take_off: "Abnehmen",
     max_links: "Eine Pipeline enthält höchstens {n} Verbindungen",
+    joining: "Frage ab, was von {from} nach {to} gehen kann…",
     offers_failed: "Was diese Zeilen tun können, konnte nicht gelesen werden",
     change_title: "Ändern, was diese Verbindung tut?",
     change_message: "{operation} erzeugt nichts für spätere Verbindungen zum Lesen, daher gehen diese: {links}.",

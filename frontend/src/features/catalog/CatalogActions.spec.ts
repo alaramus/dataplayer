@@ -38,7 +38,7 @@ vi.mock("@/features/catalog/api", () => ({
   useNodeActions: (_connector: Ref<string>, ids: Ref<string[] | null>, enabled?: Ref<boolean>) => ({
     data: computed(() => enabled?.value === false ? undefined : replies.get(JSON.stringify(ids.value))),
   }),
-  useDownloadAction: () => ({ mutateAsync: vi.fn() }),
+  useDownloadAction: () => ({ isPending: computed(() => false), mutateAsync: vi.fn() }),
   usePrepareConnectorAction: () => ({ isPending: computed(() => false), mutateAsync: vi.fn() }),
 }))
 // Whether this kind of source can keep its names (D212): the line is drawn
@@ -49,7 +49,8 @@ vi.mock("@/features/searchIndex/api", () => ({
 vi.mock("@/features/services/backups", () => ({
   useBackupSupport: () => computed(() => ({ offered: false })),
 }))
-vi.mock("@/shared/ui", () => ({
+vi.mock("@/shared/ui", async () => ({
+  ...(await import("@/shared/ui/pressing")),
   AppIconButton: defineComponent({ template: "<button>Actions</button>" }),
   AppButton: defineComponent({ props: { label: { type: String, default: "" } }, template: "<button>{{ label }}</button>" }),
   AppMenu: defineComponent({ name: "AppMenu", props: { items: { type: Array, default: () => [] } }, emits: ["select"], template: "<div />" }),

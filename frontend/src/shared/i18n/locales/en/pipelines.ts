@@ -33,6 +33,7 @@ export const pipelines = {
       "{card} leaves this pipeline, and with it these links: {links}. Nothing in the connections changes.",
     take_off: "Take off",
     max_links: "A pipeline holds at most {n} links",
+    joining: "Asking what can go from {from} to {to}…",
     offers_failed: "What these rows can do could not be read",
     change_title: "Change what this link does?",
     change_message: "{operation} makes nothing for later links to read, so these go: {links}.",

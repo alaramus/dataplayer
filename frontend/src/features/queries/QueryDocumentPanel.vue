@@ -38,6 +38,7 @@ import {
 } from "@/features/queries/draft"
 import type { DraftState, SaveState } from "@/features/queries/draft"
 import ExplainView from "@/features/queries/ExplainView.vue"
+import { takeFilling } from "@/features/queries/filling"
 import ParameterForm from "@/features/queries/ParameterForm.vue"
 import TransactionBar from "@/features/queries/TransactionBar.vue"
 import RunOutcome from "@/features/queries/RunOutcome.vue"
@@ -89,6 +90,7 @@ import {
   AppTooltip,
   useConfirm,
   useToast,
+  useTrackedWork,
 } from "@/shared/ui"
 import { newId } from "@/shared/ids"
 
@@ -310,10 +312,13 @@ const connectorLabel = computed(() => {
   return loaded === undefined ? props.connectorName ?? null : loaded.connector_label
 })
 const searchPath = computed(() => server.value?.search_path ?? [])
+/** The text this console was opened before is still on its way (D537). */
+const filling = ref(false)
+const fillFailure = ref("")
 const error = computed(() =>
   document.isError.value
     ? messageOf(document.error.value, t("queries.console.open_failed"))
-    : ""
+    : fillFailure.value
 )
 /** Only states needing attention appear beside the editor commands. */
 const STATE_LABELS: Record<SaveState, MessageKey | null> = {
@@ -447,8 +452,24 @@ onMounted(() => {
   if (draftId === undefined || remembered.value) return
   draft.value = readDraft(draftId) ?? emptyDraft()
   state.value = "unremembered"
-  schedulePrepare()
+  const coming = takeFilling(draftId)
+  if (coming !== undefined) void fill(coming)
+  else schedulePrepare()
 })
+
+/** Opened before its text arrived (D537): waits in place, then takes it. */
+async function fill(coming: NonNullable<ReturnType<typeof takeFilling>>): Promise<void> {
+  filling.value = true
+  try {
+    const text = await coming.text
+    draft.value = { ...draft.value, body: text }
+  } catch (cause) {
+    fillFailure.value = messageOf(cause, coming.failed)
+  } finally {
+    filling.value = false
+    schedulePrepare()
+  }
+}
 
 watch(
   draft,
@@ -567,6 +588,20 @@ async function autosave() {
 }
 
 /** Run what Ctrl+Enter means: the selection, or the statement under the caret. */
+/**
+ * A run asks the server several things before it starts — where the
+ * statements are, what they cost — and from Ctrl+Enter there is no button
+ * pressed to say so. Run says it for both ways in (D537).
+ */
+const launchHere = useTrackedWork()
+const launchAll = useTrackedWork()
+function runFromKeys(): Promise<void> {
+  return launchHere.track(runHere())
+}
+function runScriptFromKeys(): Promise<void> {
+  return launchAll.track(runEverything())
+}
+
 async function runHere() {
   const current = await currentScript()
   if (current === null) return
@@ -1098,9 +1133,10 @@ onBeforeUnmount(() => {
             variant="primary"
             size="sm"
             :label="t('queries.console.run')"
-            :disable="!canRun"
+            :disable="!canRun || launchAll.busy.value"
+            :loading="launchHere.busy.value"
             data-testid="query-run"
-            @click="runHere"
+            @click="runFromKeys"
           />
           <AppButton
             v-if="profile.data.value?.supports_explain === true"
@@ -1115,9 +1151,10 @@ onBeforeUnmount(() => {
             variant="secondary"
             size="sm"
             :label="t('queries.console.run_script')"
-            :disable="!canRun"
+            :disable="!canRun || launchHere.busy.value"
+            :loading="launchAll.busy.value"
             data-testid="query-run-script"
-            @click="runEverything"
+            @click="runScriptFromKeys"
           />
         </template>
 
@@ -1261,7 +1298,10 @@ onBeforeUnmount(() => {
 
     <!-- A console nobody has kept has no document to wait for: it is the text
          in this tab, and it is ready the moment the tab is. -->
-    <AppSpinner v-if="remembered && document.isPending.value" />
+    <AppSpinner
+      v-if="(remembered && document.isPending.value) || filling"
+      data-testid="query-filling"
+    />
     <div
       v-else-if="!remembered || server !== undefined"
       ref="frame"
@@ -1285,8 +1325,8 @@ onBeforeUnmount(() => {
           class="query-panel__code dp-panel-scroll"
           @update:model-value="draft.body = $event"
           @update:selection="selection = $event"
-          @run="runHere"
-          @run-script="runEverything"
+          @run="runFromKeys"
+          @run-script="runScriptFromKeys"
         />
       </div>
 

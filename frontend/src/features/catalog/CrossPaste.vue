@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue"
+import { computed, onMounted, ref, watch } from "vue"
 
 import { ConnectorsService } from "@/client"
 import type { PasteColumn, PasteOffer, TablesChoice } from "@/client"
@@ -36,6 +36,11 @@ const emit = defineEmits<{
   started: []
   sourceChanged: [connectorId: string]
   close: []
+  /**
+   * A paste with no window of its own is under way: the menu it came from has
+   * closed, so the menu's button says it (D537).
+   */
+  running: [running: boolean]
 }>()
 
 const toast = useToast()
@@ -47,6 +52,7 @@ const failure = ref(
   step.value === "conflict" ? only?.reason ?? t("catalog.cross_paste.exists_here") : ""
 )
 const pending = ref(false)
+watch(pending, (now) => emit("running", now))
 const nameHint = computed(() =>
   offer.value?.name_conflict === true && name.value.trim() === offer.value.suggested_name
     ? t("catalog.cross_paste.name_taken")
@@ -153,8 +159,8 @@ function closeFrom(from: PasteStep | "choose") {
   if (step.value === from) emit("close")
 }
 
-function save() {
-  if (name.value.trim() && !pending.value) void paste("refuse")
+function save(): Promise<void> | undefined {
+  return name.value.trim() && !pending.value ? paste("refuse") : undefined
 }
 
 function createTable(made: { name: string; columns: PasteColumn[] }) {

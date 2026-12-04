@@ -9,6 +9,7 @@ import {
 } from "@/features/queries/api"
 import { statusWord } from "@/features/queries/console"
 import { clearShadow, emptyDraft, writeDraft } from "@/features/queries/draft"
+import { openConsoleFilledBy } from "@/features/queries/filling"
 import {
   useDeleteRuns,
   useRunHistory,
@@ -162,27 +163,21 @@ function when(moment: string | null | undefined): string {
  * A copy rather than a restoration: the run is immutable and stays exactly as
  * it was, and what comes back is a new console holding the same text (D63).
  */
-async function openAsQuery(run: { id: string; connector_id: string | null }) {
+function openAsQuery(run: { id: string; connector_id: string | null }) {
   const connector = run.connector_id
   if (connector === null) {
     toast.info(t("queries.library.connection_gone"))
     return
   }
-  try {
-    const text = await runText.mutateAsync(run.id)
-    // A console holding what it ran, and not a second copy in the library:
-    // the run is already the record of what was executed (D63).
-    const draftId = newId()
-    writeDraft(draftId, { ...emptyDraft(), body: text.text })
-    workspace.openQueryDraft({
-      draftId,
-      connectorId: connector,
-      connectorName: nameOf(connector),
-      title: null,
-    })
-  } catch (cause) {
-    toast.error(messageOf(cause, t("queries.library.open_run_failed")))
-  }
+  // A console holding what it ran, and not a second copy in the library: the
+  // run is already the record of what was executed (D63). Opened at the press
+  // and filled when the text comes (D537).
+  openConsoleFilledBy(
+    workspace,
+    { connectorId: connector, connectorName: nameOf(connector), title: null },
+    runText.mutateAsync(run.id).then((text) => text.text),
+    t("queries.library.open_run_failed")
+  )
 }
 
 async function forget(runId: string) {

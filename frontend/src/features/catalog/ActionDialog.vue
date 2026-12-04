@@ -681,12 +681,12 @@ async function normalizedParams(): Promise<Record<string, unknown> | null> {
   return accepted ? params : null
 }
 
-function retryConflict(policy: "replace" | "rename") {
+function retryConflict(policy: "replace" | "rename"): Promise<void> | undefined {
   const field = conflictField.value
-  if (field === null) return
+  if (field === null) return undefined
   conflict.value = false
   values.value = { ...values.value, [field.name]: policy }
-  void submit()
+  return submit()
 }
 
 async function runWorkflow(value: {

@@ -29,6 +29,8 @@ const props = defineProps<{
   emptyText: string
   /** Why the form refused this field, said under it as any field says it. */
   error?: string
+  /** A row's own command is under way after the list closed: the field spins (D537). */
+  loading?: boolean
 }>()
 const emit = defineEmits<{
   update: [value: unknown]
@@ -96,6 +98,7 @@ function choose(value: unknown) {
     :hint="field.description"
     :error="error"
     :disable="disable"
+    :loading="loading"
     @update:model-value="choose"
     @option-action="emit('action', $event)"
     @option-remove="emit('remove', $event)"

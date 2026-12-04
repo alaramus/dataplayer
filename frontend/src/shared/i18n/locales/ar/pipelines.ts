@@ -35,6 +35,7 @@ export const pipelines: Messages["pipelines"] = {
       "{card} يخرج من خط الأنابيب هذا، ومعه هذه الروابط: {links}. لا يتغير شيء في الاتصالات.",
     take_off: "إخراج",
     max_links: "يضم خط الأنابيب {n} من الروابط كحد أقصى",
+    joining: "جارٍ السؤال عمّا يمكن أن ينتقل من {from} إلى {to}…",
     offers_failed: "تعذّرت قراءة ما يمكن لهذه الصفوف فعله",
     change_title: "تغيير ما يفعله هذا الرابط؟",
     change_message: "{operation} لا يصنع شيئًا لتقرأه الروابط اللاحقة، لذا ترحل هذه: {links}.",

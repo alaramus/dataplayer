@@ -367,13 +367,11 @@ function selectHistory(entry: HistoryChat) {
   if (entry.kind === "agent") select(entry.chat.id)
   else openQuickChat({ kind: "chat", id: entry.chat.id })
 }
-function pinHistory(entry: HistoryChat, pinned: boolean) {
-  if (entry.kind === "agent") void setPinned(entry.chat.id, pinned)
-  else void setQuickPinned(entry.chat.id, pinned)
+function pinHistory(entry: HistoryChat, pinned: boolean): Promise<void> {
+  return entry.kind === "agent" ? setPinned(entry.chat.id, pinned) : setQuickPinned(entry.chat.id, pinned)
 }
-function archiveHistory(entry: HistoryChat) {
-  if (entry.kind === "agent") void archive(entry.chat.id)
-  else void archiveQuick(entry.chat.id)
+function archiveHistory(entry: HistoryChat): Promise<void> {
+  return entry.kind === "agent" ? archive(entry.chat.id) : archiveQuick(entry.chat.id)
 }
 function beginRename(id: string, title: string) {
   renaming.value = id
@@ -734,6 +732,7 @@ onScopeDispose(stop)
         <AppButton
           :label="t('ai.common.rename')"
           :disable="!titleDraft.trim()"
+          :loading="updateConversation.isPending.value"
           data-testid="ai-rename-save"
           @click="finishRename"
         />
@@ -766,6 +765,7 @@ onScopeDispose(stop)
         <AppButton
           :label="renamingProject === null ? t('ai.common.create') : t('ai.common.rename')"
           :disable="!projectDraft.trim()"
+          :loading="renameProject.isPending.value || createProject.isPending.value"
           data-testid="ai-project-save"
           @click="saveProject"
         />

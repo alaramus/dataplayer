@@ -4,7 +4,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 
 import { AiService } from "@/client"
 import type { AgentRunPublic, ConversationMessagePublic, ConversationUpdate, ScreenContext } from "@/client"
-import { AppBanner, AppButton, AppIconButton, AppInput, AppMenu, AppSelect, AppSpinner, AppTooltip, useToast } from "@/shared/ui"
+import { AppBanner, AppButton, AppIconButton, AppInput, AppMenu, AppSelect, AppSpinner, AppTooltip, useToast, useTrackedWork } from "@/shared/ui"
 import type { MenuItem, SelectOption } from "@/shared/ui"
 import { messageOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
@@ -171,6 +171,8 @@ const serverItems = computed<MenuItem[]>(() =>
     icon: serversOff.value.includes(server.id) ? appIcons.checkBoxBlank : appIcons.checkBox,
   }))
 )
+/** A server is switched from a menu that closes; its button says it is saving (D537). */
+const serverSwitch = useTrackedWork()
 async function switchServer(serverId: string) {
   const off = new Set(serversOff.value)
   if (off.has(serverId)) off.delete(serverId)
@@ -231,9 +233,9 @@ const EXAMPLES = [
  * asking their own question, and a press would throw it away.
  */
 const examplesShown = computed(() => draft.value.trim() === "" && pending.value.length === 0)
-function ask(text: string) {
+function ask(text: string): Promise<void> {
   draft.value = text
-  void submit()
+  return submit()
 }
 
 const starting = ref(false)
@@ -814,11 +816,12 @@ onBeforeUnmount(() => {
                     :tooltip="t('ai.conversation.servers', { on: usableServers.length - usableServers.filter((one) => serversOff.includes(one.id)).length, n: usableServers.length })"
                     data-testid="ai-mcp-servers"
                     :disable="activeRun !== null"
+                    :loading="serverSwitch.busy.value"
                   />
                   <AppMenu
                     v-if="activeRun === null"
                     :items="serverItems"
-                    @select="switchServer"
+                    @select="(id: string) => serverSwitch.track(switchServer(id))"
                   />
                 </span>
                 <AppSelect
@@ -865,7 +868,8 @@ onBeforeUnmount(() => {
                   :label="t('ai.composer.send')"
                   icon-only
                   class="ai-conversation__send"
-                  :disable="!canSend"
+                  :disable="!canSend && !starting"
+                  :loading="starting"
                   data-testid="ai-send"
                   @click="submit"
                 />
