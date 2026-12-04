@@ -73,6 +73,8 @@ async def test_several_things_go_at_once(actions: ExplorerActions, root: Path) -
     assert result.message == "2 items moved"
     assert (root / "archive" / "notes.txt").exists()
     assert (root / "archive" / "reports" / "q3.csv").exists()
+    # Each, where it landed and in the order it was pasted (D536).
+    assert result.made_node_ids == ["archive/notes.txt", "archive/reports"]
 
 
 async def test_a_taken_name_is_refused_by_default(
@@ -92,10 +94,12 @@ async def test_a_taken_name_can_be_kept_beside_the_one_that_is_there(
 ) -> None:
     (root / "archive" / "notes.txt").write_text("already", encoding="utf-8")
 
-    await _paste(
+    result = await _paste(
         actions, "archive", sources=["notes.txt"], mode="copy", conflict="rename"
     )
 
+    # The one it was kept as, not the one that was there.
+    assert result.made_node_ids == ["archive/notes.txt (1)"]
     assert (root / "archive" / "notes.txt").read_text(encoding="utf-8") == "already"
     assert (root / "archive" / "notes.txt (1)").read_text(encoding="utf-8") == "first\n"
 

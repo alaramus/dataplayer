@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue"
 
+import { markableOf } from "@/features/catalog/actions"
 import { useCatalogLoader } from "@/features/catalog/api"
+import { POINTING_MS, useFadingMark } from "@/features/catalog/fadingMark"
 import type { NodeMatch } from "@/client"
-import { filterTree, foundTree, keepRead, toTreeRows, rowAt, withChildren } from "@/features/catalog/keyspaceRows"
+import { drawnIds, filterTree, foundTree, keepRead, toTreeRows, rowAt, withChildren } from "@/features/catalog/keyspaceRows"
 import type { TreeRow } from "@/features/catalog/keyspaceRows"
 import { toListNodes } from "@/features/catalog/nodes"
 import type { ListNode } from "@/features/catalog/nodes"
@@ -86,15 +88,35 @@ async function load(refresh = false) {
   }
 }
 
+// What an action made, outlined as the list outlines it (D536). Apart from
+// the selection, which is where a pointing from a tab lands here.
+const { value: marked, show: showMarked, clear: clearMark } = useFadingMark<ReadonlySet<string>>(POINTING_MS)
+
 // The reading in progress, so `reveal` opens branches of the tree that is
 // about to be drawn rather than of the one it replaces.
 let reading: Promise<void> = Promise.resolve()
 
 watch(
   [() => props.connectorId, () => props.rootId],
-  () => { reading = load() },
+  () => {
+    clearMark()
+    reading = load()
+  },
   { immediate: true }
 )
+
+/**
+ * Point at the made rows that are drawn once the reading in progress is done:
+ * a branch nobody opened stays shut, and its rows go unmarked.
+ */
+async function mark(made: string[]) {
+  await reading
+  const found = markableOf(made, drawnIds(shown.value, expanded.value))
+  if (found === null) return
+  showMarked(found)
+  await nextTick()
+  root.value?.querySelector('[data-revealed="true"]')?.scrollIntoView({ block: "nearest" })
+}
 
 async function childrenOf(id: string, refresh = false): Promise<TreeRow[]> {
   return toTreeRows(toListNodes((await loadChildren(props.connectorId, id, refresh)).nodes))
@@ -238,7 +260,7 @@ function reload(): Promise<void> {
   return reading
 }
 
-defineExpose({ reload, reveal, refreshLevels, expandedIds, collapseAll })
+defineExpose({ reload, reveal, mark, refreshLevels, expandedIds, collapseAll })
 </script>
 
 <template>
@@ -277,7 +299,9 @@ defineExpose({ reload, reveal, refreshLevels, expandedIds, collapseAll })
              about it. -->
         <div
           class="keyspace__row"
+          :class="{ 'keyspace__row--revealed': marked?.has((node as TreeRow).id) === true }"
           :data-testid="`keyspace-row-${(node as TreeRow).id}`"
+          :data-revealed="marked?.has((node as TreeRow).id) === true ? 'true' : undefined"
           :aria-selected="selected === (node as TreeRow).id"
           @click="onClick(node as TreeRow)"
         >
@@ -309,6 +333,19 @@ defineExpose({ reload, reveal, refreshLevels, expandedIds, collapseAll })
   gap: var(--dp-space-2);
   min-width: 0;
   flex: 1;
+  /* The list's mark, on the same terms: carried transparent so it fades. */
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  border-radius: var(--dp-radius-control);
+  transition: outline-color 400ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .keyspace__row {
+    transition: none;
+  }
+}
+.keyspace__row--revealed {
+  outline-color: var(--dp-panel-background, var(--dp-panel-plain));
 }
 .keyspace__label {
   font-size: var(--dp-font-size);

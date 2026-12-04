@@ -292,9 +292,9 @@ export type ActionResult = {
   reload_node_ids: Array<string | null>
   replacement?: NodeReplacement | null
   /**
-   * Created Node Id
+   * Made Node Ids
    */
-  created_node_id?: string | null
+  made_node_ids?: Array<string>
   /**
    * Open Node Id
    */

@@ -155,6 +155,7 @@ async def test_a_taken_name_requires_an_explicit_choice(sides: Sides) -> None:
 
     kept = await transferred(FileCopy(), source, destination, run(conflict="rename"))
     assert kept.items[0].published_as == "report (1).csv"
+    assert kept.items[0].published_id == "incoming/report (1).csv"
     assert (right / "incoming" / "report (1).csv").read_bytes() == b"id,name\n1,Ada\n"
 
 

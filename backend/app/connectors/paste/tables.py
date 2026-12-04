@@ -450,11 +450,16 @@ class TablesCopy:
             raise
         except (AdapterError, ValueError) as failure:
             raise _stopped(transfer, _said(failure)) from None
+        made = {target.table.node_id: target.name for target in resolved.request.tables}
         for item in transfer.items:
             item.outcome = "done"
             item.arrived = 1
             item.rows = (item.rows or 0) if resolved.request.rows else None
-            item.published_id = f"{transfer.destination_node_id}.{item.published_as}"
+            # The destination names its copy: a place is not always the
+            # parent of the id (D536).
+            item.published_id = await making.copied_node_id(
+                resolved.request.place_node_id, made[item.node_id]
+            )
         transfer.current = None
         transfer.published += len(transfer.items)
 

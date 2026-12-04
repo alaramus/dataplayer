@@ -104,8 +104,8 @@ guard.
 - `ActionResult.open_node_id` names a node the catalog or a view action opens
   as soon as one action is done, through the source's path and in its preferred
   representation — a record of what the action read, such as a look inside a
-  RabbitMQ queue (D330) — apart from `created_node_id`, which names something
-  made and is only offered. A set of nodes opens nothing.
+  RabbitMQ queue (D330). A set of nodes opens nothing. What an action made is
+  `made_node_ids`, marked rather than opened ([D536](catalog.md)).
 - An action that declares `opens_address` changes nothing and has no form: the
   menu performs it at once and opens its result's `open_url`, an http or https
   address, in a new browser tab opened at the click (D334).

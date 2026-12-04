@@ -314,7 +314,7 @@ class NewTopicAction(_KafkaAction, JsonAction[NewTopicParams]):
         return ActionResult(
             message=say("{name} created", name=params.name),
             reload_node_ids=[TOPICS],
-            created_node_id=TOPIC_PREFIX + params.name,
+            made_node_ids=[TOPIC_PREFIX + params.name],
         )
 
 

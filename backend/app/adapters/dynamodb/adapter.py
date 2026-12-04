@@ -120,6 +120,10 @@ class DynamodbAdapter:
     async def free_table_names(self, place_node_id: str, wanted: list[str]) -> list[str]:
         return await self._table_copy.free_table_names(place_node_id, wanted)
 
+    async def copied_node_id(self, place_node_id: str, name: str) -> str:
+        del place_node_id  # A table lives in the region itself.
+        return name
+
     async def plan_table_copy(self, request: TableCopyRequest) -> TableCopyPlan:
         return await self._table_copy.plan_table_copy(request)
 

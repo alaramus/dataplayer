@@ -44,13 +44,14 @@ const props = defineProps<{
    */
   hasParent?: boolean
   /**
-   * Which row was arrived at, from the tab of a table that lives in it.
+   * Which rows to point at: the one arrived at from the tab of a table that
+   * lives in it, or what an action has just made here (D536).
    *
    * Apart from `checked`, and marked differently: a tick means an action will
-   * be done to the row, this means "here it is". Null, or an id this level
-   * does not hold, marks nothing.
+   * be done to the row, this means "here it is". Null, or ids this level does
+   * not hold, mark nothing.
    */
-  revealed?: string | null
+  revealed?: ReadonlySet<string> | null
   /**
    * The mark of the connection this level belongs to, drawn in the tick column
    * of a row that has no box to tick: a report, a section of reports or a level
@@ -103,7 +104,8 @@ async function copyName(node: ListNode) {
 }
 
 /**
- * Bring the pointed-at row into view.
+ * Bring the first pointed-at row into view: of several, the one the eye
+ * reaches first reading down.
  *
  * After the next render: the row may have arrived in the same change that
  * named it, when the level was read because the catalog had just been opened.
@@ -112,8 +114,8 @@ async function copyName(node: ListNode) {
  */
 watch(
   () => props.revealed,
-  async (id) => {
-    if (id === null || id === undefined) return
+  async (ids) => {
+    if (ids === null || ids === undefined || ids.size === 0) return
     await nextTick()
     root.value?.querySelector('[data-revealed="true"]')?.scrollIntoView({ block: "nearest" })
   },
@@ -265,11 +267,11 @@ const countLabel = computed(() => {
         class="catalog-list__row"
         :class="{
           'catalog-list__row--checked': checked.includes(node.id),
-          'catalog-list__row--revealed': node.id === revealed,
+          'catalog-list__row--revealed': revealed?.has(node.id) === true,
           'catalog-list__row--sentence': node.kind === 'report',
         }"
         :data-testid="`catalog-node-${node.label}`"
-        :data-revealed="node.id === revealed ? 'true' : undefined"
+        :data-revealed="revealed?.has(node.id) === true ? 'true' : undefined"
         @click="emit('open', node)"
         @keydown.enter="emit('open', node)"
         @keydown.space.prevent="emit('open', node)"

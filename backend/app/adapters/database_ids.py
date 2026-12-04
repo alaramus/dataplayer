@@ -15,6 +15,12 @@ def relation_id(database: str, relation: str) -> str:
     return f"{database_id(database)}.{relation}"
 
 
+def relation_in(place_node_id: str, relation: str) -> str:
+    """A relation in the database a place names, the place being a database
+    or a relation in it."""
+    return relation_id(parse(place_node_id)[0], relation)
+
+
 def parse(node_id: str) -> tuple[str, str | None]:
     """The database and the relation an id names; no relation for a database."""
     name: list[str] = []

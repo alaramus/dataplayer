@@ -199,7 +199,7 @@ async def test_a_topic_is_made_with_its_settings(scratch: str) -> None:
     result = await _action("new_topic").perform(
         "topics", {"name": scratch, "partitions": 2, "settings": "retention.ms=3600000"}
     )
-    assert result.created_node_id == f"topic:{scratch}"
+    assert result.made_node_ids == [f"topic:{scratch}"]
     summary = (await adapter().node_summary(f"topic:{scratch}")).contents
     assert isinstance(summary, KafkaTopicContents)
     assert len(summary.partitions) == 2

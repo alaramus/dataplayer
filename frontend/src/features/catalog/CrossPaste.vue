@@ -107,7 +107,12 @@ async function paste(
       emit("sourceChanged", intent.sourceConnectorId)
     }
     emit("done", {
-      done: [{ message: answer.message, reload_node_ids: answer.reload_node_ids }],
+      done: [{
+        message: answer.message,
+        reload_node_ids: answer.reload_node_ids,
+        // The table a paste made, marked in the catalog it landed in (D536).
+        made_node_ids: answer.made_node_id === null || answer.made_node_id === undefined ? [] : [answer.made_node_id],
+      }],
       failures: [],
       total: 1,
     })

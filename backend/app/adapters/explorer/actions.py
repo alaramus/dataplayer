@@ -305,6 +305,7 @@ class CreateFolder(_Bound, JsonAction[NameParams]):
         return ActionResult(
             message=say("Folder {name} created", name=made.name),
             reload_node_ids=[node_id or None],
+            made_node_ids=_ids_of([made]),
         )
 
     def _make(self, node_id: str | None, name: str) -> Place:
@@ -336,6 +337,7 @@ class CreateBucket(CreateFolder):
         return ActionResult(
             message=say("Bucket {name} created", name=made.name),
             reload_node_ids=[node_id or None],
+            made_node_ids=_ids_of([made]),
         )
 
     def _make(self, node_id: str | None, name: str) -> Place:
@@ -369,6 +371,7 @@ class CreateFile(_Bound, JsonAction[FileNameParams]):
         return ActionResult(
             message=say("{name} created", name=made.name),
             reload_node_ids=[node_id or None],
+            made_node_ids=_ids_of([made]),
         )
 
     def _make(self, node_id: str | None, name: str) -> Place:
@@ -389,22 +392,24 @@ class Rename(_ActsOnNode, JsonAction[RenameParams]):
     params_model = RenameParams
 
     async def run(self, node_id: str | None, params: RenameParams) -> ActionResult:
-        parent_id = await to_thread.run_sync(self._rename, node_id, params.new_name)
+        renamed, parent_id = await to_thread.run_sync(self._rename, node_id, params.new_name)
         return ActionResult(
             message=say("Renamed to {name}", name=params.new_name),
             reload_node_ids=[parent_id],
+            made_node_ids=_ids_of([renamed]),
         )
 
-    def _rename(self, node_id: str | None, new_name: str) -> str | None:
+    def _rename(self, node_id: str | None, new_name: str) -> tuple[Place, str | None]:
         place = self._target(node_id)
         parent = self._storage.parent(place)
+        renamed = self._storage.child(parent, new_name)
         try:
-            self._storage.rename(place, self._storage.child(parent, new_name))
+            self._storage.rename(place, renamed)
         except FileExistsError:
             raise ActionRefused(
                 "conflict", say("{name} is already there", name=new_name)
             ) from None
-        return node_id_of(parent)
+        return renamed, node_id_of(parent)
 
 
 class Delete(_ActsOnNode, JsonAction[DeleteParams]):
@@ -491,7 +496,7 @@ class PasteHere(_Bound, JsonAction[PasteParams]):
     async def run(self, node_id: str | None, params: PasteParams) -> ActionResult:
         if not params.sources:
             raise ActionRefused("not_applicable", say("Copy or cut something first"))
-        count, left = await to_thread.run_sync(self._paste, node_id, params)
+        made, left = await to_thread.run_sync(self._paste, node_id, params)
         # Both ends change: the folder that gained the nodes, and — for a move
         # — every folder that lost one. Named by the server, because deriving
         # them from the action's name is the rule this exists to avoid.
@@ -501,12 +506,14 @@ class PasteHere(_Bound, JsonAction[PasteParams]):
                 if parent not in changed:
                     changed.append(parent)
         return ActionResult(
-            message=_pasted(count, params.mode), reload_node_ids=changed
+            message=_pasted(len(made), params.mode),
+            reload_node_ids=changed,
+            made_node_ids=_ids_of(made),
         )
 
     def _paste(
         self, node_id: str | None, params: PasteParams
-    ) -> tuple[int, list[str | None]]:
+    ) -> tuple[list[Place], list[str | None]]:
         """Copy or move every source into one folder.
 
         Bounded by the same two ceilings an archive is: a copy of a hundred
@@ -519,6 +526,7 @@ class PasteHere(_Bound, JsonAction[PasteParams]):
             _may_go_into(self._storage, source, destination)
         _within_bounds(self._storage, sources)
         left = [node_id_of(self._storage.parent(source)) for source in sources]
+        made: list[Place] = []
         for source in sources:
             target = self._storage.child(destination, source.name)
             if self._storage.entry(target) is not None:
@@ -534,7 +542,8 @@ class PasteHere(_Bound, JsonAction[PasteParams]):
                 self._storage.rename(source, target)
             else:
                 self._storage.copy(source, target)
-        return len(sources), left
+            made.append(target)
+        return made, left
 
     def _source(self, node_id: str) -> Place:
         place = self._storage.place(node_id)
@@ -545,6 +554,11 @@ class PasteHere(_Bound, JsonAction[PasteParams]):
         if self._storage.entry(place) is None:
             raise ValueError(say("No such node: {node_id}", node_id=node_id))
         return place
+
+
+def _ids_of(places: Sequence[Place]) -> list[str]:
+    """What an action made, as the catalog names it; the root is never made."""
+    return [key for key in map(node_id_of, places) if key is not None]
 
 
 def _may_go_into(storage: Storage, source: Place, destination: Place) -> None:
@@ -639,14 +653,16 @@ class CreateArchive(_ActsOnNode, JsonAction[ArchiveParams]):
     async def _archive(
         self, node_ids: Sequence[str | None], params: ArchiveParams
     ) -> ActionResult:
-        name, parent_id = await to_thread.run_sync(self._pack, node_ids, params)
+        into, parent_id = await to_thread.run_sync(self._pack, node_ids, params)
         return ActionResult(
-            message=say("{name} created", name=name), reload_node_ids=[parent_id]
+            message=say("{name} created", name=into.name),
+            reload_node_ids=[parent_id],
+            made_node_ids=_ids_of([into]),
         )
 
     def _pack(
         self, node_ids: Sequence[str | None], params: ArchiveParams
-    ) -> tuple[str, str | None]:
+    ) -> tuple[Place, str | None]:
         targets = [self._packable(node_id) for node_id in node_ids]
         parents = {self._storage.parent(target) for target in targets}
         if len(parents) != 1:
@@ -667,7 +683,7 @@ class CreateArchive(_ActsOnNode, JsonAction[ArchiveParams]):
             ) from None
         except OSError:
             raise ValueError(say("The archive could not be written")) from None
-        return into.name, node_id_of(parent)
+        return into, node_id_of(parent)
 
 
 class ExtractArchive(_ActsOnNode, JsonAction[ExtractParams]):
@@ -688,7 +704,13 @@ class ExtractArchive(_ActsOnNode, JsonAction[ExtractParams]):
         entries, made, parent_id = await to_thread.run_sync(
             self._extract, node_id, params
         )
-        return ActionResult(message=_extracted(entries, made), reload_node_ids=[parent_id])
+        # Without a folder of its own nothing is named: unpacking counts what
+        # it wrote rather than listing it.
+        return ActionResult(
+            message=_extracted(entries, made),
+            reload_node_ids=[parent_id],
+            made_node_ids=_ids_of([made] if made is not None else []),
+        )
 
     def _extract(
         self, node_id: str | None, params: ExtractParams
@@ -788,6 +810,7 @@ class Upload(_Bound, FileAction[UploadParams]):
         return ActionResult(
             message=say("{name} uploaded", name=published.name),
             reload_node_ids=[node_id or None],
+            made_node_ids=_ids_of([published]),
         )
 
     def _target(

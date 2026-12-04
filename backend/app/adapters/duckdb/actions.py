@@ -185,6 +185,7 @@ class CreateSchema(JsonAction[CreateSchemaParams]):
         return ActionResult(
             message=say("Schema {name} created", name=params.name),
             reload_node_ids=[None, ids.database_id(params.name)],
+            made_node_ids=[ids.database_id(params.name)],
         )
 
 
@@ -589,7 +590,7 @@ class LoadCsv(FileAction[LoadCsvParams]):
         return ActionResult(
             message=say("{name} created with {count} rows", name=name, count=result.inserted),
             reload_node_ids=[schema.id],
-            created_node_id=result.node.id,
+            made_node_ids=[result.node.id],
         )
 
 
@@ -628,7 +629,7 @@ class CreateTable(JsonAction[CreateTableParams]):
         return ActionResult(
             message=say("{name} created", name=params.definition.name),
             reload_node_ids=[node_id],
-            created_node_id=node.id,
+            made_node_ids=[node.id],
         )
 
 

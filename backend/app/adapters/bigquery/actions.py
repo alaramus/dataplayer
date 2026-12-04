@@ -221,7 +221,7 @@ class CreateDataset(JsonAction[CreateDatasetParams]):
         return ActionResult(
             message=say("Dataset {name} created", name=params.name),
             reload_node_ids=[project_id(project)],
-            created_node_id=dataset_id(project, params.name),
+            made_node_ids=[dataset_id(project, params.name)],
         )
 
 
@@ -596,7 +596,7 @@ class CopyTable(JsonAction[CopyTableParams]):
         return ActionResult(
             message=say("{name} created", name=name),
             reload_node_ids=[dataset_id(facts.project, dataset)],
-            created_node_id=table_id(facts.project, dataset, name),
+            made_node_ids=[table_id(facts.project, dataset, name)],
         )
 
 
@@ -774,7 +774,7 @@ class CreateTable(JsonAction[CreateTableParams]):
         return ActionResult(
             message=say("{name} created", name=params.definition.name),
             reload_node_ids=[node_id],
-            created_node_id=node.id,
+            made_node_ids=[node.id],
         )
 
 
@@ -836,7 +836,7 @@ class LoadCsv(FileAction[LoadCsvParams]):
         return ActionResult(
             message=say("{name} created with {count} rows", name=name, count=result.inserted),
             reload_node_ids=[project_id(where.project), dataset] if params.create_schema else [dataset],
-            created_node_id=result.node.id,
+            made_node_ids=[result.node.id],
         )
 
 

@@ -157,6 +157,8 @@ async def test_creating_a_folder_makes_it(actions: ExplorerActions, root: Path) 
 
     assert (root / "reports" / "2026").is_dir()
     assert result.reload_node_ids == ["reports"]
+    # The id the catalog lists it under, so the new row can be marked (D536).
+    assert result.made_node_ids == ["reports/2026"]
 
 
 async def test_creating_a_folder_in_the_root_reloads_the_root(
@@ -166,6 +168,7 @@ async def test_creating_a_folder_in_the_root_reloads_the_root(
 
     assert (root / "inbox").is_dir()
     assert result.reload_node_ids == [None]
+    assert result.made_node_ids == ["inbox"]
 
 
 async def test_default_folder_names_are_numbered_when_taken(
@@ -268,6 +271,8 @@ async def test_renaming_a_file_moves_it_within_its_folder(
     assert not (root / "reports" / "q3.csv").exists()
     assert (root / "reports" / "q4.csv").read_text(encoding="utf-8").startswith("id,")
     assert result.reload_node_ids == ["reports"]
+    # The new name's id, not the old one's.
+    assert result.made_node_ids == ["reports/q4.csv"]
 
 
 async def test_renaming_a_folder_keeps_what_is_inside(
@@ -349,6 +354,7 @@ async def test_uploading_writes_the_file(actions: ExplorerActions, root: Path) -
         "id,name\n7,seven\n"
     )
     assert result.reload_node_ids == ["reports"]
+    assert result.made_node_ids == ["reports/uploaded.csv"]
 
 
 async def test_uploading_leaves_no_temporary_file_behind(
@@ -397,6 +403,8 @@ async def test_uploading_over_a_taken_name_can_keep_both(
     )
     assert (root / "reports" / "q3 (2).csv").read_text(encoding="utf-8") == "new"
     assert result.message == "q3 (2).csv uploaded"
+    # The name it was kept under, which is the row the catalog shows.
+    assert result.made_node_ids == ["reports/q3 (2).csv"]
 
 
 @pytest.mark.parametrize("filename", ["../evil.txt", "/etc/passwd", "C:evil", "", None])

@@ -9,6 +9,10 @@ import type { Ref } from "vue"
  * something else. A composable of its own, so the timing is tested with a fake
  * clock and without mounting anything.
  */
+/** How long a catalog points at a row: long enough for the eye to catch it,
+    short enough not to read as a state the row is in. */
+export const POINTING_MS = 3000
+
 export interface FadingMark<T> {
   value: Readonly<Ref<T | null>>
   show: (what: T) => void

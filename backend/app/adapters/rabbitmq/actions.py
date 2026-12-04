@@ -377,7 +377,7 @@ class NewQueue(_RabbitmqAction, JsonAction[NewQueueParams]):
         return ActionResult(
             message=say("{name} created", name=params.name),
             reload_node_ids=[folder_id("queues", vhost)],
-            created_node_id=leaf_id("queue", vhost, params.name),
+            made_node_ids=[leaf_id("queue", vhost, params.name)],
         )
 
 
@@ -404,7 +404,7 @@ class NewStream(_RabbitmqAction, JsonAction[NewStreamParams]):
         return ActionResult(
             message=say("{name} created", name=params.name),
             reload_node_ids=[folder_id("streams", vhost)],
-            created_node_id=leaf_id("stream", vhost, params.name),
+            made_node_ids=[leaf_id("stream", vhost, params.name)],
         )
 
 
@@ -456,7 +456,7 @@ class NewExchange(_RabbitmqAction, JsonAction[NewExchangeParams]):
         return ActionResult(
             message=say("{name} created", name=params.name),
             reload_node_ids=[folder_id("exchanges", vhost)],
-            created_node_id=leaf_id("exchange", vhost, params.name),
+            made_node_ids=[leaf_id("exchange", vhost, params.name)],
         )
 
 

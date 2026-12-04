@@ -41,6 +41,7 @@ from app.adapters.redis.keyspace import (
     RedisKeyspace,
     database_id,
     folder_id,
+    key_id,
     key_ref,
     place_ref,
 )
@@ -362,6 +363,7 @@ class _NewKey[P: KeyForm](_KeyAction, JsonAction[P]):
         return ActionResult(
             message=say("{name} written", name=name),
             reload_node_ids=[self._branch_of(KeyRef(place.database, name))],
+            made_node_ids=[key_id(place.database, name)],
         )
 
 

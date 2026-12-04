@@ -186,7 +186,7 @@ async def test_the_reviewed_plan_is_created_through_the_action(
     body = created.json()
     assert body["message"] == "invoices created"
     assert body["reload_node_ids"] == [schema]
-    assert body["created_node_id"] == f"{schema}.invoices"
+    assert body["made_node_ids"] == [f"{schema}.invoices"]
 
     again = await client.post(
         f"{BASE}/{connector_id}/actions/create_table",

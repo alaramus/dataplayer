@@ -110,7 +110,7 @@ class RestoreVersion(_OnAFile, JsonAction[RestoreParams]):
         return ActionResult(
             message=say("{name} restored", name=restored.name),
             reload_node_ids=[node_id_of(parent) if parent != ROOT else None],
-            created_node_id=node_id_of(restored),
+            made_node_ids=[made] if (made := node_id_of(restored)) is not None else [],
         )
 
 

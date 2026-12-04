@@ -150,6 +150,7 @@ class CreateSchema(JsonAction[CreateSchemaParams]):
             # Clear a branch left under the same opaque id by an earlier drop,
             # as well as the root that gained this grouping.
             reload_node_ids=[None, params.name],
+            made_node_ids=[params.name],
         )
 
 
@@ -436,7 +437,7 @@ class CreateTable(JsonAction[CreateTableParams]):
         return ActionResult(
             message=say("{name} created", name=params.definition.name),
             reload_node_ids=[node_id],
-            created_node_id=node.id,
+            made_node_ids=[node.id],
         )
 
 
@@ -541,6 +542,7 @@ class LoadCsv(FileAction[LoadCsvParams]):
             # A new schema itself is a child of the root. Existing schemas only
             # gain the relation below them.
             reload_node_ids=[None, schema] if params.create_schema else [schema],
+            made_node_ids=[result.node.id],
         )
 
 

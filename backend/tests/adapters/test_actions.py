@@ -13,6 +13,7 @@ from app.adapters.actions import (
     FileAction,
     FilePayload,
     JsonAction,
+    NodeReplacement,
     TakesFile,
     TakesParams,
     UnknownAction,
@@ -301,3 +302,26 @@ def test_a_reason_for_another_action_cannot_replace_the_default() -> None:
         [[ActionUnavailability(name="create_thing", reason="Cannot create here")]],
     )
     assert answer.unavailable_reason == "This action is not available for every selected target"
+
+
+def test_a_renamed_node_is_among_what_was_made() -> None:
+    """A rename names its new id once, in `replacement`; the catalog still
+    marks it with everything else that was made (D536)."""
+    result = ActionResult(
+        message="Renamed",
+        reload_node_ids=["public"],
+        replacement=NodeReplacement(old_node_id="public.a", new_node_id="public.b", title="b"),
+    )
+
+    assert result.made_node_ids == ["public.b"]
+
+
+def test_a_rename_already_named_as_made_is_not_named_twice() -> None:
+    result = ActionResult(
+        message="Renamed",
+        reload_node_ids=["public"],
+        made_node_ids=["public.b"],
+        replacement=NodeReplacement(old_node_id="public.a", new_node_id="public.b", title="b"),
+    )
+
+    assert result.made_node_ids == ["public.b"]

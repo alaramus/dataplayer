@@ -140,7 +140,7 @@ async def test_znodes_are_made_and_deleted_through_the_routes(
         json={"node_id": "/services", "params": {"name": "via-route", "data": "x"}},
     )
     assert made.status_code == 200, made.text
-    assert made.json()["created_node_id"] == "/services/via-route"
+    assert made.json()["made_node_ids"] == ["/services/via-route"]
 
     hints = await client.post(
         f"{BASE}/{connector}/actions/change_acl/hints",

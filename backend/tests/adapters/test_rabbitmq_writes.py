@@ -187,7 +187,7 @@ async def test_a_queue_is_made_bound_published_to_and_deleted(vhost: str) -> Non
         {"name": "made.here", "queue_type": "quorum", "arguments": "x-max-length=50"},
     )
     queue = _id("queue", vhost, "made.here")
-    assert made.created_node_id == queue
+    assert made.made_node_ids == [queue]
     hints = await adapter.action("bind").field_hints(queue)
     choices = [choice.value for choice in hints.choices["other"]]
     assert choices[0] == f"exchange:{EXCHANGE}"

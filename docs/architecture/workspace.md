@@ -218,7 +218,7 @@ Consequences:
 - **Being pointed at is not being ticked.** A tick selects a row for an action;
   arriving from a table's tab only points at one. So an outline rather than a fill,
   cleared after three seconds, because one held indefinitely reads as a row state.
-  Every row carries the outline transparent so it can fade: a colour cannot be
+  What an action made is pointed at the same way ([D536](sources/catalog.md)). Every row carries the outline transparent so it can fade: a colour cannot be
   transitioned out of a rule that no longer applies. The pointing travels as state
   the panel takes, not as a call — the panel may have been opened by the very press
   that asked for it and not be mounted yet.

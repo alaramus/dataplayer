@@ -753,7 +753,7 @@ class NewVolume(JsonAction[NewVolumeParams]):
         return ActionResult(
             message=say("{name} created", name=params.name),
             reload_node_ids=["volumes"],
-            created_node_id=leaf_id("volume", params.name),
+            made_node_ids=[leaf_id("volume", params.name)],
         )
 
 
@@ -783,7 +783,7 @@ class NewNetwork(JsonAction[NewNetworkParams]):
         return ActionResult(
             message=say("{name} created", name=params.name),
             reload_node_ids=["networks"],
-            created_node_id=leaf_id("network", made) if made else None,
+            made_node_ids=[leaf_id("network", made)] if made else [],
         )
 
 

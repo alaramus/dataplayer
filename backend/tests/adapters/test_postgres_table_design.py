@@ -213,9 +213,9 @@ async def _create(schema: str, definition: TableDefinition) -> RelationModel:
     )
     assert plan.problems == [], plan.problems
     result = await _run(adapter, schema, definition, plan.fingerprint)
-    assert result.created_node_id is not None
+    assert result.made_node_ids
     assert result.reload_node_ids == [schema]
-    return await adapter.relation_model(result.created_node_id)
+    return await adapter.relation_model(result.made_node_ids[0])
 
 
 async def test_a_schema_publishes_the_vocabulary_this_server_has(

@@ -357,12 +357,15 @@ export function useCatalogLevel(connectorId: Ref<string>, rootLabel: Ref<string>
       ...selectedGroups.value,
     ])
     for (const nodeId of branches) await forget(nodeId)
-    // The same level read again keeps what is ticked and still there. `show`
-    // lets every tick go, which is right for walking elsewhere and wrong here:
-    // the ticks an action failed on (`ticksAfter`) were meant to outlive the
-    // re-read that action asks for.
+    // The same level read again keeps what is ticked and still there, and the
+    // words it is filtered by. `show` lets both go, which is right for walking
+    // elsewhere and wrong here: the ticks an action failed on (`ticksAfter`)
+    // were meant to outlive the re-read that action asks for, and a filter
+    // that vanished would show rows the user had put out of sight (D536).
     const ticked = [...checked.value]
+    const words = filter.value
     await show(currentId.value, groupsToKeep, true)
+    filter.value = words
     const present = new Set(rows.value.map((node) => node.id))
     checked.value = ticked.filter((id) => present.has(id))
   }

@@ -5,7 +5,7 @@ names are a catalog only once they are grouped. What every source must answer is
 in [contract.md](contract.md); how the tree behaves on screen is in
 [../workspace.md](../workspace.md).
 
-Decisions here: D75, D76, D91, D265.
+Decisions here: D75, D76, D91, D265, D536.
 
 ## D75. A node describes itself, and that is neither a viewer nor an action
 
@@ -383,6 +383,36 @@ Known deviations:
   holds.
 
 Spec: [A key space, walked and written](../../decisions/2026-09-03-redis-keyspace-design.md)
+
+## D536. What an action made is marked where it landed
+
+`ActionResult.made_node_ids` names every node an action made and the new id of
+every node it renamed, in the source's own ids (D21). It replaced
+`created_node_id`, which named one node and was read by nothing.
+
+- **Every action that makes or renames a node fills it**, in every source:
+  upload, paste, new folder, file, archive, bucket, schema, database,
+  keyspace, collection, table, topic, queue, key, znode, a CSV loaded as a
+  table. A `replacement` adds its new id by itself, so a rename says it once.
+  A set done one request per node merges the lists.
+- **What arrives without an action result says it elsewhere.** A paste done in
+  the request gives its `made_node_id` (D178); a transfer gives each item's
+  `published_id`, handed to the destination's catalogs when a transfer this
+  tab started ends. A copy of tables asks the destination for each copy's id
+  (`copied_node_id`) rather than composing `place.name`.
+- **Marked as "Show in catalog" marks**: the same outline, three seconds and
+  fading (D112). The catalog's mark is a set; a pointing is a set of one.
+- **After the reading the action asked for**, so the outline falls on rows that
+  are drawn.
+- **Only on rows the level draws.** Another level, a filter, a search or a shut
+  branch of a tree hides them, and nothing walks, opens a catalog or clears a
+  filter to show them; of many, the drawn ones are marked and the first is
+  scrolled to. Reading the same level again keeps its filter, as it keeps its
+  ticks.
+- **The key space's tree** outlines its rows the same way; a pointing from a
+  tab still lands on its selection.
+
+Spec: [What an action made, marked in the catalog](../../decisions/2026-12-04-made-nodes-marked-design.md)
 
 ## D265. Redis reports a fixed view of its server in the catalog
 

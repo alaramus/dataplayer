@@ -27,7 +27,7 @@ async def test_a_file_becomes_a_table_keyed_by_its_first_column(stand: Stand, lo
     answer = await local.action("load_csv").perform_with_file(
         "", {"name": name}, _Upload(f"city,people\n{rows}Oslo,\n".encode(), "cities.csv")
     )
-    assert answer.created_node_id == name and "61" in answer.message and answer.reload_node_ids == [None]
+    assert answer.made_node_ids == [name] and "61" in answer.message and answer.reload_node_ids == [None]
     table = stand.client.describe_table(TableName=name)["Table"]
     assert table["KeySchema"] == [{"AttributeName": "city", "KeyType": "HASH"}]
     assert table["BillingModeSummary"]["BillingMode"] == "PAY_PER_REQUEST"

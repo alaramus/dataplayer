@@ -14,7 +14,7 @@ from collections.abc import AsyncIterator, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, ClassVar, Literal, Protocol, runtime_checkable
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.adapters.catalog import NodeKind
 from app.adapters.features import FeatureCode
@@ -55,14 +55,13 @@ class ActionResult(BaseModel):
     # A node whose source identity changed. Panels holding the old opaque id
     # replace it with the new one; the client never derives either id.
     replacement: NodeReplacement | None = None
-    # What the action made, when it made one thing worth opening. The id is the
-    # source's own (D21), so offering to open a new table costs the client no
-    # knowledge of what the action was: it holds an id it can walk to, or it
-    # holds nothing.
-    created_node_id: str | None = None
+    # Every node the action made, or renamed into, in the source's own ids
+    # (D21): the catalog marks them once their level is read again (D536).
+    # A rename's new id is added from `replacement`, so no action names it twice.
+    made_node_ids: list[str] = Field(default_factory=list)
     # What the client opens as soon as the action is done: a record of what
     # the action read, such as a look inside a queue (D330), rather than
-    # something it made. Apart from `created_node_id`, which is offered.
+    # something it made.
     open_node_id: str | None = None
     # An address the client opens in a new browser tab: a page of the source's
     # own, such as RabbitMQ's management (D334). Only ever an http(s) address
@@ -75,6 +74,12 @@ class ActionResult(BaseModel):
     # and kept out of the copy history (D460): a signed link reads a file
     # without signing in (D496).
     copy_text: str | None = None
+
+    @model_validator(mode="after")
+    def _renamed_is_made(self) -> ActionResult:
+        if self.replacement is not None and self.replacement.new_node_id not in self.made_node_ids:
+            self.made_node_ids.append(self.replacement.new_node_id)
+        return self
 
 
 class ActionDownloadMetadata(BaseModel):

@@ -217,6 +217,7 @@ async def test_a_copy_in_the_same_file_keeps_its_link_and_its_names_free(
     await _carry(source, source, request)
 
     assert names == ["items_copy", "Items_copy_x"]
+    assert await source.copied_node_id("main", names[0]) == "main.items_copy"
     assert plan.problems == []
     assert 'REFERENCES "labels"' in plan.statements[0].sql
     assert plan.statements[1].sql.startswith(

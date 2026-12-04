@@ -25,6 +25,8 @@ export interface TransferItemRecord {
   outcome: TransferOutcome
   message: string | null
   publishedAs: string | null
+  /** Its id at the destination once it arrived, as the destination issued it. */
+  publishedId: string | null
   rows: number | null
   files: number
   arrived: number
@@ -100,6 +102,7 @@ function itemOf(value: unknown): TransferItemRecord | null {
     outcome: outcome as TransferOutcome,
     message: text(value.message),
     publishedAs: text(value.published_as),
+    publishedId: text(value.published_id),
     rows: count(value.rows),
     files: files ?? 0,
     arrived: arrived ?? 0,
@@ -267,8 +270,11 @@ export function toldInThisTab(jobId: string) {
 
 export interface TransferChanges {
   seen: Map<string, string>
-  /** Connections whose catalogs should read again; `settled` when it ended. */
-  touched: { connectorId: string; settled: boolean }[]
+  /**
+   * Connections whose catalogs should read again; `settled` when it ended,
+   * and what arrived there when this tab started it, to be marked (D536).
+   */
+  touched: { connectorId: string; settled: boolean; made: string[] }[]
   /** Transfers this tab started that have just ended. */
   ended: JobPublic[]
 }
@@ -280,6 +286,8 @@ export interface TransferChanges {
 export interface Writing {
   signature: string
   connectorIds: string[]
+  /** What arrived in the first of them, by the ids it issued. */
+  made?: string[]
 }
 
 export function transferWriting(job: JobPublic): Writing | null {
@@ -291,6 +299,7 @@ export function transferWriting(job: JobPublic): Writing | null {
       transfer.destinationConnectorId,
       ...(transfer.mode === "move" ? [transfer.sourceConnectorId] : []),
     ],
+    made: transfer.items.flatMap((item) => item.publishedId === null ? [] : [item.publishedId]),
   }
 }
 
@@ -319,7 +328,13 @@ export function transferChanges(
     const before = previous.get(job.id) ?? (started.has(job.id) ? "started" : undefined)
     if (before === undefined || before === writing.signature) continue
     const settled = !isWorking(job)
-    for (const connectorId of writing.connectorIds) touched.push({ connectorId, settled })
+    // Marked once, at the end, and only in the tab whose paste it was: rows
+    // lit while files are still arriving, or in somebody else's catalog,
+    // would point at what nobody there did.
+    const marks = settled && started.has(job.id) ? writing.made ?? [] : []
+    writing.connectorIds.forEach((connectorId, index) => {
+      touched.push({ connectorId, settled, made: index === 0 ? marks : [] })
+    })
     if (settled && started.has(job.id)) ended.push(job)
   }
   return { seen, touched, ended }
@@ -333,25 +348,25 @@ export const REREAD_MS = 2000
  * never dropping the last arrival, and at once when it ends.
  */
 export function createRereader(
-  announce: (connectorId: string) => void,
+  announce: (connectorId: string, made: string[]) => void,
   now: () => number = () => Date.now()
 ) {
   const lastRead = new Map<string, number>()
   const waiting = new Map<string, ReturnType<typeof setTimeout>>()
 
-  function read(connectorId: string) {
+  function read(connectorId: string, made: string[] = []) {
     const timer = waiting.get(connectorId)
     if (timer !== undefined) clearTimeout(timer)
     waiting.delete(connectorId)
     lastRead.set(connectorId, now())
-    announce(connectorId)
+    announce(connectorId, made)
   }
 
   return {
-    reread(connectorId: string, settled: boolean) {
+    reread(connectorId: string, settled: boolean, made: string[] = []) {
       const since = now() - (lastRead.get(connectorId) ?? Number.NEGATIVE_INFINITY)
       if (settled || since >= REREAD_MS) {
-        read(connectorId)
+        read(connectorId, made)
         return
       }
       if (waiting.has(connectorId)) return

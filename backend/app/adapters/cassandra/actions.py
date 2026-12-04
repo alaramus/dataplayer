@@ -141,6 +141,7 @@ class CreateKeyspace(JsonAction[CreateKeyspaceParams]):
         return ActionResult(
             message=say("Keyspace {name} created", name=params.name),
             reload_node_ids=[None, database_id(params.name)],
+            made_node_ids=[database_id(params.name)],
         )
 
 
@@ -456,7 +457,7 @@ class CreateTable(JsonAction[CreateTableParams]):
         return ActionResult(
             message=say("{name} created", name=params.definition.name),
             reload_node_ids=[node_id],
-            created_node_id=node.id,
+            made_node_ids=[node.id],
         )
 
 

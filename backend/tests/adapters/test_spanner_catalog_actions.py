@@ -178,7 +178,7 @@ async def test_databases_are_made_and_dropped_in_either_dialect(spanner_stand: S
     assert names == ["create_database"]
     google, postgres = _unique("mk_g"), _unique("mk_p")
     made = await _perform(adapter, "create_database", instance, {"name": google})
-    assert made.created_node_id == database_id(spanner_stand.instance, google)
+    assert made.made_node_ids == [database_id(spanner_stand.instance, google)]
     await _perform(adapter, "create_database", instance, {"name": postgres, "dialect": "postgres"})
     with pytest.raises(ActionRefused, match="already there"):
         await _perform(adapter, "create_database", instance, {"name": postgres})
@@ -289,8 +289,8 @@ async def test_a_csv_file_becomes_a_table_in_a_schema(spanner_stand: Stand) -> N
     shop = schema_id(spanner_stand.instance, spanner_stand.google, "shop")
     name = _unique("Codes")
     result = await action.perform_with_file(shop, {"name": name}, Upload(b"code,label\nA1,first\nB2,second\n"))
-    assert result.created_node_id == table_id(spanner_stand.instance, spanner_stand.google, "shop", name)
-    page = await adapter.fetch(FetchRequest(node_id=result.created_node_id))
+    assert result.made_node_ids == [table_id(spanner_stand.instance, spanner_stand.google, "shop", name)]
+    page = await adapter.fetch(FetchRequest(node_id=result.made_node_ids[0]))
     assert page.rows == [["A1", "first"], ["B2", "second"]]
     with pytest.raises(ActionRefused, match="the key"):
         await action.perform_with_file(shop, {"name": _unique("Twice")}, Upload(b"code,label\nA1,x\nA1,y\n"))

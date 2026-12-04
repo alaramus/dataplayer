@@ -85,6 +85,7 @@ from app.adapters.sqlite.explain import SqliteExplain
 from app.adapters.sqlite.export import SqliteExport
 from app.adapters.sqlite.features import SqliteFeatures
 from app.adapters.sqlite.fetch import SqliteFetch
+from app.adapters.sqlite.ids import relation_id
 from app.adapters.sqlite.keys import SqliteKeys
 from app.adapters.sqlite.metadata import SqliteGeneration, SqliteMetadata
 from app.adapters.sqlite.options import SqliteOptions
@@ -207,6 +208,10 @@ class SqliteAdapter:
 
     async def free_table_names(self, place_node_id: str, wanted: list[str]) -> list[str]:
         return await self._table_copy.free_table_names(place_node_id, wanted)
+
+    async def copied_node_id(self, place_node_id: str, name: str) -> str:
+        del place_node_id  # One file, one schema.
+        return relation_id(name)
 
     async def plan_table_copy(self, request: TableCopyRequest) -> TableCopyPlan:
         return await self._table_copy.plan_table_copy(request)

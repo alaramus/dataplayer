@@ -7,12 +7,12 @@ import CatalogActions from "@/features/catalog/CatalogActions.vue"
 import CatalogList from "@/features/catalog/CatalogList.vue"
 import KeyspaceTree from "@/features/catalog/KeyspaceTree.vue"
 import { useLiveChanges } from "@/features/catalog/liveChanges"
-import { openedBy, reloadedBy, replacementsOf, tickableKindsOf, ticksAfter } from "@/features/catalog/actions"
+import { madeBy, markableOf, openedBy, reloadedBy, replacementsOf, tickableKindsOf, ticksAfter } from "@/features/catalog/actions"
 import type { ActionOutcome } from "@/features/catalog/actions"
 import { useCatalogLoader, useNodeActions, useNodePathLoader, useNodeSearcher } from "@/features/catalog/api"
 import type { SearchScope } from "@/features/catalog/api"
 import { rememberAnswer, shouldAsk } from "@/features/catalog/contentSearch"
-import { useFadingMark } from "@/features/catalog/fadingMark"
+import { POINTING_MS, useFadingMark } from "@/features/catalog/fadingMark"
 import { frameworksOf, toggleFrameworkFilter } from "@/features/catalog/frameworks"
 import { rememberGroups, rememberedGroups } from "@/features/catalog/groupsMemory"
 import { isPathTrail, locationOf } from "@/features/catalog/location"
@@ -235,15 +235,16 @@ watch(
   async (at, before) => {
     if (at === 0 || at === before || at === ownChangeAt) return
     await level.reload(level.path.value[level.path.value.length - 1]?.id ?? null)
+    const made = [...changes.madeBy(props.connectorId, at)]
+    if (made.length === 0) return
+    if (asTree.value) void tree.value?.mark(made)
+    else markMade(made)
   }
 )
 
-/** Long enough for the eye to catch the row, short enough not to read as a
-    state the row is in. */
-const REVEAL_SECONDS = 3
-
 /**
- * The node this catalog was told to point at.
+ * The rows this catalog points at: the node it was told to point at, or what
+ * an action has just made on the level it stands on (D536).
  *
  * Taken from the workspace rather than passed in: the panel may have been
  * opened by the very press that asked for the pointing, so `immediate` is what
@@ -258,7 +259,11 @@ const {
   value: revealedNode,
   show: showRevealed,
   clear: clearReveal,
-} = useFadingMark<string>(REVEAL_SECONDS * 1000)
+} = useFadingMark<ReadonlySet<string>>(POINTING_MS)
+
+function point(nodeId: string) {
+  showRevealed(new Set([nodeId]))
+}
 
 const loadPath = useNodePathLoader()
 const loadChildren = useCatalogLoader()
@@ -284,7 +289,7 @@ async function reveal(target: RevealTarget) {
       // That is a fact about it rather than an event, so nothing is said: the
       // node is marked if it happens to be on the level already, which is all
       // this could do before D21.
-      showRevealed(nodeId)
+      point(nodeId)
       return
     }
     if (asTree.value) {
@@ -303,7 +308,7 @@ async function reveal(target: RevealTarget) {
     if (plan === "leave-search") leaveSearchFor(nodeId)
     else if (plan === "walk") await level.showLocation(location)
     await nextTick()
-    showRevealed(nodeId)
+    point(nodeId)
   } catch (cause) {
     const status = statusOf(cause)
     if (status === 404) {
@@ -982,9 +987,22 @@ async function afterAction(outcome: ActionOutcome) {
       await level.reloadMany(branches)
       await tree.value?.reload()
     }
+    void tree.value?.mark(madeBy(outcome))
     return
   }
   if (branches.length > 0) await level.reloadMany(branches)
+  markMade(madeBy(outcome))
+}
+
+/**
+ * Point at what an action made, once the level it landed on has been read
+ * again: marked before, the outline would fall on rows not drawn yet (D536).
+ * Only on the rows this level draws; nothing walks, searches or clears a
+ * filter to show the rest.
+ */
+function markMade(made: string[]) {
+  const marked = markableOf(made, level.items.value.map((node) => node.id))
+  if (marked !== null) showRevealed(marked)
 }
 </script>
 
@@ -1339,6 +1357,7 @@ async function afterAction(outcome: ActionOutcome) {
       v-if="asTree"
       ref="tree"
       class="catalog-panel__body"
+      :style="panelColorStyle(color)"
       :connector-id="connectorId"
       :root-id="treeRoot"
       :filter="level.filter.value"

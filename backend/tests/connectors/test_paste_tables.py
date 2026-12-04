@@ -142,6 +142,8 @@ async def test_the_copy_runs_as_one_transfer_and_says_what_arrived(schema: str) 
         (REGIONS, "done", 2),
     ]
     assert kind.told(done) == f"2 tables copied into {PLACE} with 4 rows"
+    # Each copy by the id its destination lists it under (D536).
+    assert [item.published_id for item in done.items] == [f"{PLACE}.customers", f"{PLACE}.regions"]
     page = await _adapter().fetch(FetchRequest(node_id=f"{PLACE}.customers", limit=10))
     assert len(page.rows) == 2
 

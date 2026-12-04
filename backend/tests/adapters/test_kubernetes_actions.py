@@ -138,7 +138,7 @@ async def test_yaml_is_applied_rehearsed_first_and_deleted(adapter: KubernetesAd
     assert (await apply.preview(level, {"manifest": good})).items == ["ConfigMap/from-yaml will be created"]
     result = await apply.perform(level, {"manifest": good})
     made = f"ns/{stand.NAMESPACE}/o/core/configmaps/from-yaml"
-    assert result.created_node_id == made and result.message == "ConfigMap/from-yaml applied"
+    assert result.made_node_ids == [made] and result.message == "ConfigMap/from-yaml applied"
     delete = _action(adapter, "kubernetes_delete")
     assert (await delete.preview(made, {})).summary == "ConfigMap/from-yaml will be deleted"
     await delete.perform(made, {})

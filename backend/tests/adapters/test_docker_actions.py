@@ -137,7 +137,7 @@ async def test_a_volume_and_a_network_are_made_and_removed(
 ) -> None:
     await engine.request("DELETE", "/volumes/dp-test-made", expected=(204, 404))
     made = await _json(adapter, "docker_new_volume").perform("volumes", {"name": "dp-test-made"})
-    assert made.created_node_id == "volume:dp-test-made"
+    assert made.made_node_ids == ["volume:dp-test-made"]
     with pytest.raises(ActionRefused):
         await _json(adapter, "docker_new_volume").perform("volumes", {"name": "dp-test-made"})
     await _json(adapter, "docker_remove_volume").perform("volume:dp-test-made", {})
@@ -146,7 +146,7 @@ async def test_a_volume_and_a_network_are_made_and_removed(
     network = await _json(adapter, "docker_new_network").perform(
         "networks", {"name": "dp-test-made-net", "internal": True}
     )
-    assert network.created_node_id is not None
+    assert network.made_node_ids
     inspected = await engine.request("GET", "/networks/dp-test-made-net", expected=(200,))
     assert inspected.json()["Internal"] is True
     prune = _json(adapter, "docker_prune_networks")

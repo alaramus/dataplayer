@@ -369,7 +369,7 @@ def _renames(result: object) -> bool:
     """Whether an action's result says nodes were created, replaced or reloaded."""
     if not isinstance(result, ActionResult):
         return False
-    return bool(result.created_node_id or result.replacement or result.reload_node_ids)
+    return bool(result.made_node_ids or result.replacement or result.reload_node_ids)
 
 
 def _split_or_422(
@@ -3448,6 +3448,7 @@ async def _perform_in_parts(
     return ActionResult(
         message="; ".join(result.message for result in done),
         reload_node_ids=reloads,
+        made_node_ids=list(dict.fromkeys(node for result in done for node in result.made_node_ids)),
         refused=[*refused, *(_refusal(node_id, failed[node_id]) for node_id in pending)],
     )
 

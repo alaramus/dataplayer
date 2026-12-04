@@ -44,7 +44,7 @@ from app.adapters.column_changes import (
     RenameColumnRequest,
 )
 from app.adapters.content import ContentRequest, ContentResult
-from app.adapters.database_ids import database_id
+from app.adapters.database_ids import database_id, relation_in
 from app.adapters.export import ExportBatch, ExportRequest
 from app.adapters.features import SourceFeatures
 from app.adapters.fetch import FetchRequest, FetchResult
@@ -282,6 +282,9 @@ class CassandraAdapter:
         self, place_node_id: str, wanted: list[str]
     ) -> list[str]:
         return await self._table_copy.free_table_names(place_node_id, wanted)
+
+    async def copied_node_id(self, place_node_id: str, name: str) -> str:
+        return relation_in(place_node_id, name)
 
     async def plan_table_copy(self, request: TableCopyRequest) -> TableCopyPlan:
         return await self._table_copy.plan_table_copy(request)

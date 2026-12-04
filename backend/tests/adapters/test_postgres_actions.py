@@ -118,6 +118,7 @@ async def test_renames_a_view_with_a_source_issued_replacement(schema: str) -> N
     assert result.replacement is not None
     assert result.replacement.old_node_id == f"{schema}.rich_customers"
     assert result.replacement.new_node_id == f"{schema}.valuable_customers"
+    assert result.made_node_ids == [f"{schema}.valuable_customers"]
     path = await source.path_to(result.replacement.new_node_id)
     assert path[-1].name == "valuable_customers"
 

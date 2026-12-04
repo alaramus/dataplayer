@@ -104,9 +104,9 @@ describe("a pipeline's run as its job records it", () => {
       step("Add rows", "running", { destination_connector_id: "warehouse", changes_source: true }),
     ])
     expect(transferChanges(first.seen, [later], new Set(), writing).touched).toEqual([
-      { connectorId: "files", settled: false },
-      { connectorId: "warehouse", settled: false },
-      { connectorId: "sales", settled: false },
+      { connectorId: "files", settled: false, made: [] },
+      { connectorId: "warehouse", settled: false, made: [] },
+      { connectorId: "sales", settled: false, made: [] },
     ])
     const done = job({ state: "succeeded", message: "All 3 links ran" }, [
       step("Save as CSV", "done"), step("Create a table", "done"), step("Add rows", "done"),

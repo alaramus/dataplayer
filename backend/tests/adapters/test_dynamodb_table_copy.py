@@ -85,6 +85,8 @@ async def test_a_taken_name_is_a_conflict_and_a_free_one_is_offered(stand: Stand
     orders = stand.orders()
     [described] = await local.describe_for_copy([orders])
     assert await local.free_table_names("", [orders, "fresh_name"]) == [f"{orders}_copy", "fresh_name"]
+    # A table's id is its name: the region is no part of it (D536).
+    assert await local.copied_node_id("", "fresh_name") == "fresh_name"
     plan = await local.plan_table_copy(_request(local, [TableCopyTarget(table=described, name=orders)]))
     assert [problem.kind for problem in plan.problems] == ["conflict"]
     wrong = await local.plan_table_copy(

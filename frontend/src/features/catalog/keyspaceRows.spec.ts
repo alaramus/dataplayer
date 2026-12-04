@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { NodeMatch } from "@/client"
 
-import { filterTree, foundTree, keepRead, rowAt, toTreeRows, withChildren } from "./keyspaceRows"
+import { drawnIds, filterTree, foundTree, keepRead, rowAt, toTreeRows, withChildren } from "./keyspaceRows"
 import type { TreeRow } from "./keyspaceRows"
 import type { ListNode } from "./nodes"
 
@@ -134,6 +134,21 @@ function match(name: string, ancestors: [string, string][]): NodeMatch {
     ancestors: ancestors.map(([node_id, label]) => ({ node_id, name: label })),
   } as NodeMatch
 }
+
+describe("the rows a tree draws (D536)", () => {
+  it("is every row whose branches above it are open", () => {
+    const leaf = (id: string): TreeRow => ({ id, label: id, icon: "vpn_key", node: node({ id }) })
+    const rows: TreeRow[] = [
+      { ...leaf("k0:shut"), children: [leaf("k0:shut:a")] },
+      { ...leaf("k0:open"), children: [leaf("k0:open:b"), { ...leaf("k0:open:deep"), children: [leaf("k0:open:deep:c")] }] },
+      leaf("k0:top"),
+    ]
+
+    expect(drawnIds(rows, ["k0:open", "k0:shut:a"])).toEqual([
+      "k0:shut", "k0:open", "k0:open:b", "k0:open:deep", "k0:top",
+    ])
+  })
+})
 
 describe("filtering what the tree has read", () => {
   const rows = [

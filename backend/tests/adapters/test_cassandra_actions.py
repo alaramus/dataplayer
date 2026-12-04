@@ -253,7 +253,7 @@ async def test_a_designed_table_is_created_with_its_index(target: Target) -> Non
     )
     model = await adapter.relation_model(f"{KEYSPACE}.designed_here")
 
-    assert result.created_node_id == f"{KEYSPACE}.designed_here"
+    assert result.made_node_ids == [f"{KEYSPACE}.designed_here"]
     assert [column.name for column in model.columns[:3]] == ["tenant", "day", "seq"]
     assert (
         model.columns[0].comment == "Partition key"

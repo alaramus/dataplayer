@@ -281,7 +281,7 @@ class _NewZnode(_ZnodeAction, JsonAction[NewZnodeParams]):
         return ActionResult(
             message=say("{name} created", name=name_of(made)),
             reload_node_ids=[None if parent == "/" else parent],
-            created_node_id=made,
+            made_node_ids=[made],
         )
 
 

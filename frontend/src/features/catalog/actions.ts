@@ -558,6 +558,27 @@ export function reloadedBy(outcome: ActionOutcome): (string | null)[] {
   return [...seen]
 }
 
+/** Every node the action made or renamed into, each named once, in order (D536). */
+export function madeBy(outcome: ActionOutcome): string[] {
+  return [...new Set(outcome.done.flatMap((result) => result.made_node_ids ?? []))]
+}
+
+/**
+ * Which of the made nodes to mark: those among the rows on screen, or null
+ * when none of them is (D536).
+ *
+ * Only what is drawn: a level walked away from, a filter or a search hiding
+ * the rows, and the action leaves no mark, rather than taking the catalog
+ * somewhere it was not standing. A mark on rows that are not drawn would
+ * light up the moment a filter is cleared, seconds later and for no reason
+ * anybody remembers.
+ */
+export function markableOf(made: readonly string[], shown: readonly string[]): ReadonlySet<string> | null {
+  const drawn = new Set(shown)
+  const marked = new Set(made.filter((id) => drawn.has(id)))
+  return marked.size === 0 ? null : marked
+}
+
 /**
  * What an action asks to be opened once it is done: a record of what it read,
  * such as a look inside a queue (D330). Only for one node: a set of them would

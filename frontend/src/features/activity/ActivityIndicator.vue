@@ -94,8 +94,8 @@ watch(serverJobs, (listed) => {
 const changes = useSourceChangesStore()
 // Rows carried a block at a time (D43) land in a table that may be open: its
 // page is read again with the catalogs.
-const rereader = createRereader((connectorId) => {
-  changes.announce(connectorId)
+const rereader = createRereader((connectorId, made) => {
+  changes.announce(connectorId, made)
   void queryClient.invalidateQueries({ queryKey: ["rows", connectorId] })
 })
 onBeforeUnmount(() => { rereader.dispose() })
@@ -105,7 +105,7 @@ watch([serverJobs, startedHere], ([listed, started]) => {
     transferSignatures, listed, started, (job) => transferWriting(job) ?? pipelineWriting(job)
   )
   transferSignatures = seen
-  for (const { connectorId, settled } of touched) rereader.reread(connectorId, settled)
+  for (const { connectorId, settled, made } of touched) rereader.reread(connectorId, settled, made)
   // What it ended as is told below, with every other job's ending (D181).
   for (const job of ended) toldInThisTab(job.id)
   if (touched.some((change) => change.settled)) {

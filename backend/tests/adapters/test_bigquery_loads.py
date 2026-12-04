@@ -224,7 +224,7 @@ async def test_a_csv_becomes_a_table_of_text() -> None:
     result = await source.action("load_csv").perform_with_file(  # type: ignore[attr-defined]
         dataset_id(P, DS), {"name": "", "schema_name": "", "create_schema": False}, Upload("people.csv", b"name,age\nAda,36\n")
     )
-    assert result.created_node_id == table_id(P, DS, "people")
+    assert result.made_node_ids == [table_id(P, DS, "people")]
     config, records = google.loads[0]
     assert [field["type"] for field in config["configuration"]["load"]["schema"]["fields"]] == ["STRING", "STRING"]
     assert records == [{"name": "Ada", "age": "36"}]

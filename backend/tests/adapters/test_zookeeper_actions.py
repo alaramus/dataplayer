@@ -55,7 +55,7 @@ async def test_a_znode_is_made_under_the_selected_one_with_its_data(root: str) -
     result = await _perform(
         adapter(), "new_child_znode", f"{root}/services", name="fresh", data='{"a": 1}'
     )
-    assert result.created_node_id == f"{root}/services/fresh"
+    assert result.made_node_ids == [f"{root}/services/fresh"]
     assert result.reload_node_ids == [f"{root}/services"]
     data, _ = await on_server(lambda client: client.get(f"{root}/services/fresh"))
     assert data == b'{"a": 1}'
@@ -65,14 +65,14 @@ async def test_a_sequential_znode_gets_the_number_zookeeper_chooses(root: str) -
     result = await _perform(
         adapter(), "new_child_znode", root, name="job-", sequential=True
     )
-    made = result.created_node_id
+    made = result.made_node_ids[0]
     assert made.startswith(f"{root}/job-") and made[-10:].isdigit()
 
 
 async def test_a_znode_at_the_top_is_made_under_the_root_path(root: str) -> None:
     confined = adapter(chroot=root)
     result = await _perform(confined, "new_top_znode", None, name="top")
-    assert result.created_node_id == "/top"
+    assert result.made_node_ids == ["/top"]
     assert result.reload_node_ids == [None]
     assert await _exists(f"{root}/top") is not None
 

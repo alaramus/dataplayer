@@ -163,7 +163,7 @@ class CreateDatabase(JsonAction[CreateDatabaseParams]):
         return ActionResult(
             message=say("Database {name} created", name=params.name),
             reload_node_ids=[None, database_id(params.name)],
-            created_node_id=relation_id(params.name, params.collection),
+            made_node_ids=[relation_id(params.name, params.collection)],
         )
 
 
@@ -191,7 +191,7 @@ class CreateCollection(JsonAction[CreateCollectionParams]):
         return ActionResult(
             message=say("{name} created", name=params.name),
             reload_node_ids=[node.id],
-            created_node_id=relation_id(node.name, params.name),
+            made_node_ids=[relation_id(node.name, params.name)],
         )
 
 
@@ -477,7 +477,7 @@ class LoadCsv(FileAction[LoadCsvParams]):
         return ActionResult(
             message=say("{name} created with {count} documents", name=name, count=len(documents)),
             reload_node_ids=[node.id],
-            created_node_id=relation_id(node.name, name),
+            made_node_ids=[relation_id(node.name, name)],
         )
 
 

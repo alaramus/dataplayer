@@ -30,7 +30,7 @@ async def test_a_table_is_previewed_as_its_request_then_made(stand: Stand, local
     assert request["KeySchema"] == [{"AttributeName": "id", "KeyType": "HASH"}, {"AttributeName": "at", "KeyType": "RANGE"}]
     assert request["ProvisionedThroughput"] == {"ReadCapacityUnits": 3, "WriteCapacityUnits": 5}
     result = await action.perform(None, params)
-    assert result.created_node_id == name
+    assert result.made_node_ids == [name]
     assert name in stand.client.list_tables()["TableNames"]
     with pytest.raises(ActionRefused, match="already there"):
         await action.perform(None, params)

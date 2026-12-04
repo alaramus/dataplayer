@@ -962,6 +962,13 @@ class SupportsTableCopy(Protocol):
         `…_copy` one; no two of the answers the same."""
         ...
 
+    async def copied_node_id(self, place_node_id: str, name: str) -> str:
+        """The id a copy named `name` has in the place it was made in (D536).
+
+        The destination's to say: a place is not always the parent of the id,
+        and the client never composes one (D21)."""
+        ...
+
     async def plan_table_copy(self, request: TableCopyRequest) -> TableCopyPlan:
         """The statements the copy would run, and its problems; runs nothing."""
         ...

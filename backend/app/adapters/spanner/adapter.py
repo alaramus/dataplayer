@@ -293,6 +293,9 @@ class SpannerAdapter:
     async def free_table_names(self, place_node_id: str, wanted: list[str]) -> list[str]:
         return await self._table_copy.free_table_names(place_node_id, wanted)
 
+    async def copied_node_id(self, place_node_id: str, name: str) -> str:
+        return await self._table_copy.copied_node_id(place_node_id, name)
+
     async def plan_table_copy(self, request: TableCopyRequest) -> TableCopyPlan:
         return await self._table_copy.plan_table_copy(request)
 

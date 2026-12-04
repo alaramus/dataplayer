@@ -158,12 +158,12 @@ describe("following a transfer", () => {
 
     const later = job({}, { published: 3 })
     const second = transferChanges(first.seen, [later], new Set())
-    expect(second.touched).toEqual([{ connectorId: "ssh", settled: false }])
+    expect(second.touched).toEqual([{ connectorId: "ssh", settled: false, made: [] }])
 
     const moving = job({ state: "succeeded" }, { mode: "move", published: 3 })
     expect(transferChanges(second.seen, [moving], new Set()).touched).toEqual([
-      { connectorId: "ssh", settled: true },
-      { connectorId: "files", settled: true },
+      { connectorId: "ssh", settled: true, made: [] },
+      { connectorId: "files", settled: true, made: [] },
     ])
   })
 
@@ -172,10 +172,40 @@ describe("following a transfer", () => {
 
     const told = transferChanges(new Map(), [done], new Set(["job-1"]))
 
-    expect(told.touched).toEqual([{ connectorId: "ssh", settled: true }])
+    expect(told.touched).toEqual([{ connectorId: "ssh", settled: true, made: [] }])
     expect(told.ended.map((ended) => ended.id)).toEqual(["job-1"])
     // Another tab re-reads nothing it never saw run, and tells nothing.
     expect(transferChanges(new Map(), [done], new Set())).toMatchObject({ touched: [], ended: [] })
+  })
+
+  // What arrived is marked in the destination's catalog once, when the paste
+  // this tab started has ended; a move's source gains nothing to mark (D536).
+  it("names what arrived to the tab that started it, once it has ended", () => {
+    const arrived = [
+      item("q1.csv", "done", { published_id: "inbox/q1.csv" }),
+      item("q2.csv", "done", { published_id: "inbox/q2 (1).csv" }),
+      item("q3.csv", "failed"),
+    ]
+    const running = job({}, { mode: "move", items: arrived, published: 2 })
+    expect(transferChanges(new Map(), [running], new Set(["job-1"])).touched.map((one) => one.made)).toEqual([[], []])
+
+    const done = job({ state: "succeeded" }, { mode: "move", items: arrived, published: 2 })
+    expect(transferChanges(new Map(), [done], new Set(["job-1"])).touched).toEqual([
+      { connectorId: "ssh", settled: true, made: ["inbox/q1.csv", "inbox/q2 (1).csv"] },
+      { connectorId: "files", settled: true, made: [] },
+    ])
+    const elsewhere = transferChanges(new Map([["job-1", "running:1"]]), [done], new Set())
+    expect(elsewhere.touched.map((one) => one.made)).toEqual([[], []])
+  })
+
+  it("hands what arrived to the catalogs with the reading it asks for", () => {
+    const announced: [string, string[]][] = []
+    const rereader = createRereader((connectorId, made) => { announced.push([connectorId, made]) })
+
+    rereader.reread("ssh", true, ["inbox/q1.csv"])
+
+    expect(announced).toEqual([["ssh", ["inbox/q1.csv"]]])
+    rereader.dispose()
   })
 
   it("re-reads at most every two seconds while it runs, and at once when it ends", () => {

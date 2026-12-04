@@ -391,7 +391,7 @@ class RunNow(ObjectAction[NoParams]):
         return ActionResult(
             message=say("Job {job} started", job=job["metadata"]["name"]),
             reload_node_ids=[kind_id(target.namespace, jobs)] if jobs is not None else [],
-            created_node_id=object_id(target.namespace, "batch", "jobs", job["metadata"]["name"]),
+            made_node_ids=[object_id(target.namespace, "batch", "jobs", job["metadata"]["name"])],
         )
 
 
@@ -644,11 +644,10 @@ class Apply(JsonAction[ApplyParams]):
             if len(done) == 1
             else say("{count} objects applied", count=len(done)),
             reload_node_ids=list[str | None](sorted({kind_id(one.namespace, one.resource) for one in done})),
-            created_node_id=object_id(
-                done[0].namespace, done[0].resource.group, done[0].resource.resource, str(done[0].document["metadata"]["name"])
-            )
-            if len(done) == 1
-            else None,
+            made_node_ids=[
+                object_id(one.namespace, one.resource.group, one.resource.resource, str(one.document["metadata"]["name"]))
+                for one in done
+            ],
         )
 
 

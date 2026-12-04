@@ -86,6 +86,15 @@ export function rowAt(rows: TreeRow[], id: string | null): TreeRow | null {
   return null
 }
 
+/** The ids of the rows drawn: every row whose branches above it are open. */
+export function drawnIds(rows: TreeRow[], expanded: readonly string[]): string[] {
+  const open = new Set(expanded)
+  return rows.flatMap((row) => [
+    row.id,
+    ...(open.has(row.id) ? drawnIds(row.children ?? [], expanded) : []),
+  ])
+}
+
 /**
  * What the filter leaves of the rows already read, and the branches to open.
  *

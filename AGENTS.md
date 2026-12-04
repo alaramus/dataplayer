@@ -34,7 +34,7 @@ documentation.
 | --- | --- |
 | A source type, a capability, a node kind, untrusted input, the user's guide | [sources/contract.md](docs/architecture/sources/contract.md) |
 | Building a new source type: the slices, every place outside its package, the traps | [sources/adding-a-source.md](docs/architecture/sources/adding-a-source.md) |
-| What a catalog shows of a node, searching it, a key space | [sources/catalog.md](docs/architecture/sources/catalog.md) |
+| What a catalog shows of a node, searching it, a key space, what an action made marked where it landed | [sources/catalog.md](docs/architecture/sources/catalog.md) |
 | Query documents, SQL execution, results, history, transactions | [querying.md](docs/architecture/querying.md) |
 | SQL over files, the DuckDB sandbox behind it | [sources/file-sql.md](docs/architecture/sources/file-sql.md) |
 | MySQL and MariaDB, their catalog, values, pages, row and structure edits, console, reports, search, catalog actions, copying tables, backups, metrics | [sources/mysql.md](docs/architecture/sources/mysql.md) |
@@ -134,7 +134,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/downloads](docs/architecture/sources/downloads.md) | D49, D55, D73 |
 | [sharing](docs/architecture/sharing.md) | D58–D61 |
 | [querying](docs/architecture/querying.md) | D62–D66, D160, D206, D383 |
-| [sources/catalog](docs/architecture/sources/catalog.md) | D75, D76, D91, D265 |
+| [sources/catalog](docs/architecture/sources/catalog.md) | D75, D76, D91, D265, D536 |
 | [sources/file-sql](docs/architecture/sources/file-sql.md) | D77, D78, D96 |
 | [services](docs/architecture/services.md) | D80, D83–D85, D88–D90, D333 |
 | [jobs](docs/architecture/jobs.md) | D81, D95 |

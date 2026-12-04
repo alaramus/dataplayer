@@ -148,7 +148,7 @@ async def test_a_file_becomes_a_table_of_text() -> None:
         database_id(SHOP), {}, Upload(b"sku,note\nA1,it's\nB2,\n")
     )
 
-    assert result.created_node_id == _id("prices")
+    assert result.made_node_ids == [_id("prices")]
     page = await source.fetch(FetchRequest(node_id=_id("prices")))
     assert sorted(page.rows, key=lambda row: row[0] or "") == [["A1", "it's"], ["B2", ""]]
     model = await source.relation_model(_id("prices"))

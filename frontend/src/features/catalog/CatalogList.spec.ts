@@ -24,9 +24,10 @@ function table(id: string, label: string): ListNode {
 
 const items: ListNode[] = [table("public.orders", "orders"), table("public.users", "users")]
 
-function mountList(revealed: string | null = null, checked: string[] = []) {
+function mountList(revealed: string | string[] | null = null, checked: string[] = []) {
+  const marked = revealed === null ? null : new Set(typeof revealed === "string" ? [revealed] : revealed)
   return mount(CatalogList, {
-    props: { items, checked, loading: false, revealed },
+    props: { items, checked, loading: false, revealed: marked },
     global: { plugins: [[Quasar, { plugins: { Notify } }]] },
   })
 }
@@ -300,6 +301,20 @@ describe("a row that was pointed at", () => {
     mountList()
     await flushPromises()
     expect(scroll).not.toHaveBeenCalled()
+  })
+
+  // What an action made: every row of it is marked, and the list is brought
+  // to the first of them as it is drawn (D536).
+  it("marks every row of a set and brings the first into view", async () => {
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView")
+    const wrapper = mountList(["public.users", "public.orders"])
+    await flushPromises()
+    expect(wrapper.findAll('[data-revealed="true"]').map((row) => row.attributes("data-testid"))).toEqual([
+      "catalog-node-orders",
+      "catalog-node-users",
+    ])
+    expect(scroll).toHaveBeenCalledTimes(1)
+    expect(scroll.mock.contexts[0]).toBe(wrapper.get('[data-testid="catalog-node-orders"]').element)
   })
 
   // The level may not hold the node at all — arrived at from a table opened

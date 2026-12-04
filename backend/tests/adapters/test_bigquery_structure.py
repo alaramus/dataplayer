@@ -398,7 +398,7 @@ async def test_a_dataset_is_made_by_a_job_in_its_own_location() -> None:
     statement = f'CREATE SCHEMA `{P}`.`fresh`\nOPTIONS(location="EU", default_table_expiration_days=3, description="a \\"b\\"")'
     assert preview.items == [statement]
     result = await make.perform(project_id(P), raw)  # type: ignore[attr-defined]
-    assert result.created_node_id == dataset_id(P, "fresh")
+    assert result.made_node_ids == [dataset_id(P, "fresh")]
     assert google.sent[-1] == (statement, False, "EU")
     with pytest.raises(ActionRefused, match="already exists"):
         await make.preview(project_id(P), {**raw, "name": DS})  # type: ignore[attr-defined]
@@ -458,7 +458,7 @@ async def test_a_copy_is_a_free_job_within_one_location() -> None:
     hints = await copy.field_hints(T)  # type: ignore[attr-defined]
     assert hints.values == {"target_dataset": dataset_id(P, DS), "new_name": "t_copy"}
     result = await copy.perform(T, {"target_dataset": dataset_id(P, DS), "new_name": "t_copy"})  # type: ignore[attr-defined]
-    assert result.created_node_id == table_id(P, DS, "t_copy")
+    assert result.made_node_ids == [table_id(P, DS, "t_copy")]
     job = google.copies[0]["configuration"]["copy"]
     assert job["destinationTable"] == {"projectId": P, "datasetId": DS, "tableId": "t_copy"}
     assert job["writeDisposition"] == "WRITE_EMPTY"
@@ -577,7 +577,7 @@ async def test_the_designer_composes_one_create_table_with_its_layout() -> None:
     result = await made.action("create_table").perform(  # type: ignore[attr-defined]
         dataset_id(P, DS), {"definition": _definition().model_dump(), "fingerprint": plan.fingerprint}
     )
-    assert result.created_node_id == table_id(P, DS, "events")
+    assert result.made_node_ids == [table_id(P, DS, "events")]
     assert google.sent[-1][1:] == (False, "US")
 
 

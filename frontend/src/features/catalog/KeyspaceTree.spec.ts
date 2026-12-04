@@ -174,6 +174,33 @@ describe("pointing the key space at a key", () => {
   })
 })
 
+describe("what an action made in the key space (D536)", () => {
+  type Marks = { mark: (made: string[]) => Promise<void> }
+
+  it("outlines the made keys it draws, and only those", async () => {
+    const wrapper = mountTree()
+    await flushPromises()
+
+    // A key under a branch nobody opened is not drawn, so it is not marked.
+    await (wrapper.vm as unknown as Marks).mark(["k0:greeting", "k0:cache:hidden"])
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-revealed="true"]').map((row) => row.attributes("data-testid"))).toEqual([
+      "keyspace-row-k0:greeting",
+    ])
+  })
+
+  it("marks nothing when none of what was made is drawn", async () => {
+    const wrapper = mountTree()
+    await flushPromises()
+
+    await (wrapper.vm as unknown as Marks).mark(["k0:cache:hidden"])
+    await flushPromises()
+
+    expect(wrapper.findAll("[data-revealed]")).toHaveLength(0)
+  })
+})
+
 describe("what the tree tells the menu", () => {
   it("says the source describes its nodes before anything is selected (D75)", async () => {
     const znode = {

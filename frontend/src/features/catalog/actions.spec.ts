@@ -9,6 +9,8 @@ import {
   clientCommandOf,
   clientMenu,
   groupingChoices,
+  madeBy,
+  markableOf,
   nodeSetOf,
   openableAddress,
   openedBy,
@@ -449,6 +451,34 @@ describe("what became of a set", () => {
     }
 
     expect(reloadedBy(outcome)).toEqual(["reports", "archive", null])
+  })
+
+  it("names what was made once, in the order it was made (D536)", () => {
+    const outcome = {
+      done: [
+        { message: "a", reload_node_ids: ["inbox"], made_node_ids: ["inbox/a.csv"] },
+        { message: "b", reload_node_ids: ["inbox"], made_node_ids: ["inbox/b.csv", "inbox/a.csv"] },
+        { message: "c", reload_node_ids: ["inbox"] },
+      ],
+      failures: [],
+      total: 3,
+    }
+
+    expect(madeBy(outcome)).toEqual(["inbox/a.csv", "inbox/b.csv"])
+  })
+
+  it("marks what was made only where it is drawn (D536)", () => {
+    const shown = ["inbox/a.csv", "inbox/b.csv", "inbox/old.csv"]
+
+    // One of many, or several at once: each row that is on screen.
+    expect(markableOf(["inbox/b.csv"], shown)).toEqual(new Set(["inbox/b.csv"]))
+    expect(markableOf(["inbox/a.csv", "inbox/b.csv"], shown)).toEqual(new Set(["inbox/a.csv", "inbox/b.csv"]))
+    // More made than drawn: the drawn ones, and no count of the rest.
+    expect(markableOf(["inbox/a.csv", "inbox/z.csv"], shown)).toEqual(new Set(["inbox/a.csv"]))
+    // Walked to another level, or hidden by a filter: nothing at all.
+    expect(markableOf(["inbox/a.csv"], ["archive/x.csv"])).toBeNull()
+    expect(markableOf(["inbox/a.csv"], [])).toBeNull()
+    expect(markableOf([], shown)).toBeNull()
   })
 
   it("opens only a page over http or https (D334)", () => {

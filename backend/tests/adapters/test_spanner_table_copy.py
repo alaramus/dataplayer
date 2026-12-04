@@ -109,6 +109,10 @@ async def test_postgres_tables_arrive_in_a_google_schema(spanner_stand: Stand) -
     assert await _carry(source, destination, request) == {name: len(original.rows)}
     page = await destination.fetch(FetchRequest(node_id=table_id(spanner_stand.instance, spanner_stand.google, "shop", name), limit=1000))
     assert [row[0] for row in page.rows] == [row[0] for row in original.rows]
+    # A database for a place stands for its default schema, which is part of
+    # the id the catalog lists a table under (D536).
+    google = database_id(spanner_stand.instance, spanner_stand.google)
+    assert await destination.copied_node_id(google, name) == table_id(spanner_stand.instance, spanner_stand.google, "", name)
 
 
 async def test_a_failed_copy_leaves_nothing_behind(spanner_stand: Stand) -> None:  # noqa: F811

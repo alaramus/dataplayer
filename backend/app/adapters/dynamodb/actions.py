@@ -208,7 +208,7 @@ class CreateTable(_DynamodbAction[CreateTableParams]):
         return ActionResult(
             message=say("Table {name} is being made", name=params.name),
             reload_node_ids=[None],
-            created_node_id=params.name,
+            made_node_ids=[params.name],
         )
 
 

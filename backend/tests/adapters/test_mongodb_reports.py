@@ -181,7 +181,7 @@ class _Upload:
 async def test_a_database_is_made_with_its_first_collection_and_dropped() -> None:
     source = adapter()
     made = await source.action("create_database").perform(None, {"name": SCRATCH, "collection": "first"})
-    assert made.created_node_id == relation_id(SCRATCH, "first")
+    assert made.made_node_ids == [relation_id(SCRATCH, "first")]
     with pytest.raises(Exception, match="already exists"):
         await source.action("create_database").perform(None, {"name": SCRATCH, "collection": "x"})
 
@@ -221,7 +221,7 @@ async def test_a_csv_becomes_a_collection_of_text() -> None:
         database_id(DATABASE), {"name": "cities"}, _Upload(b"name,people\nRiga,600000\nOslo,\n", "cities.csv")
     )
 
-    assert answer.created_node_id == relation_id(DATABASE, "cities")
+    assert answer.made_node_ids == [relation_id(DATABASE, "cities")]
     client = raw_client()
     try:
         documents = await client[DATABASE]["cities"].find({}, {"_id": 0}).to_list()

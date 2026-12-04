@@ -225,6 +225,14 @@ class SpannerTableCopy:
         place.taken |= {str(row[1]).lower() for row in keys.rows if str(row[0] or "") == schema}
         return place
 
+    async def copied_node_id(self, place_node_id: str, name: str) -> str:
+        where = named(place_node_id)
+        database = where.database or ""
+        schema = where.schema
+        if schema is None:
+            schema = Dialect.of(await self._session.dialect(where.instance, database)).default_schema
+        return table_id(where.instance, database, schema, name)
+
     async def free_table_names(self, place_node_id: str, wanted: list[str]) -> list[str]:
         place = await self._place(place_node_id)
         taken = set(place.taken) if place is not None else set()

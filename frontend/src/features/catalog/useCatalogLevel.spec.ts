@@ -416,6 +416,21 @@ describe("the filter", () => {
 })
 
 describe("re-reading after a change", () => {
+  // What an action made under the words is not brought into sight by taking
+  // them away: the rows stay as the user narrowed them (D536).
+  it("keeps the words the level is filtered by", async () => {
+    answers([table("a", "orders"), table("b", "leads")], [table("a", "orders"), table("b", "leads"), table("c", "orders_copy")])
+
+    await withLevel(async (level) => {
+      await level.load()
+      level.filter.value = "lead"
+      await level.reload(null)
+
+      expect(level.filter.value).toBe("lead")
+      expect(level.items.value.map((node) => node.id)).toEqual(["b"])
+    })
+  })
+
   it("shows what the level holds now, not what it held before", async () => {
     const spy = answers([table("a", "a"), table("b", "b")], [table("a", "a")])
 

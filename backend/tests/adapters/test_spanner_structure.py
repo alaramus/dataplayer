@@ -199,8 +199,8 @@ async def test_the_designer_plans_and_makes_a_table_with_its_indexes(spanner_sta
     assert any("STORING (`Title`)" in one.sql for one in plan.statements)
     action = adapter.action("create_table")
     result = await action.perform(database, {"definition": definition.model_dump(mode="json"), "fingerprint": plan.fingerprint})
-    assert result.created_node_id == table_id(spanner_stand.instance, spanner_stand.google, "", "Designed1")
-    model = await adapter.relation_model(result.created_node_id)
+    assert result.made_node_ids == [table_id(spanner_stand.instance, spanner_stand.google, "", "Designed1")]
+    model = await adapter.relation_model(result.made_node_ids[0])
     assert {index.name for index in model.indexes} >= {"PRIMARY_KEY", "UX_Designed1_Title", "IX_Designed1_Score"}
     again = await adapter.plan_table(TablePlanRequest(node_id=database, definition=definition))
     assert again.problems and again.problems[0].kind == "conflict"
@@ -233,7 +233,7 @@ async def test_a_postgresql_table_is_designed_in_its_dialect_in_a_schema(spanner
     result = await adapter.action("create_table").perform(
         shop, {"definition": definition.model_dump(mode="json"), "fingerprint": plan.fingerprint}
     )
-    node = result.created_node_id
+    node = result.made_node_ids[0]
     assert node == table_id(spanner_stand.instance, spanner_stand.postgres, "shop", "designed3")
     blocked = await adapter.change_column_nullability(ColumnNullabilityRequest(node_id=node, name="Score", nullable=False))
     assert isinstance(blocked, NullabilityChanged)

@@ -134,7 +134,7 @@ class LoadCsv(FileAction[LoadCsvParams]):
         return ActionResult(
             message=say("{name} created with {count} items, keyed by {key}", name=name, count=len(items), key=targets[0]),
             reload_node_ids=[None],
-            created_node_id=name,
+            made_node_ids=[name],
         )
 
 
