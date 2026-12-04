@@ -444,8 +444,10 @@ there. The tab is the layout's, so a saved tab group and a catalog's copy carry
 the same place.
 
 - A list keeps the level it stands on as `startAt`, written on every step and
-  dropped at the top. It is reached again the way a copy reaches its level: the
-  source is asked for the path (D21).
+  dropped at the top. The source is asked for the path to it (D21) and that
+  level is read straight away: the top is not read first, which on a remote
+  source is a request for the top and one for every grouping ticked there. The
+  top's choice of groupings is handed over for when it is walked back up to.
 - A tree keeps its open branches as `open`, at most 200, and opens them again a
   branch at a time once the one above is read. It is drawn only after the first
   level has come back, because its root is the grouping chosen last time.

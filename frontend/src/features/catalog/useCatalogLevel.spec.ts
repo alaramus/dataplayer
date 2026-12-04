@@ -167,6 +167,45 @@ describe("walking a catalog", () => {
   })
 })
 
+describe("opening on a level kept from before", () => {
+  it("reads that level alone, and the top only when walked back up to", async () => {
+    const spy = answers(
+      [table("reports/q3.csv", "q3.csv")],
+      [schema("pg_catalog", true), schema("public"), schema("sales")],
+      []
+    )
+
+    await withLevel(async (level) => {
+      const opened = await level.openAt(
+        { crumbs: [{ id: "reports", label: "reports", kind: "directory" }], groups: [], parentId: "reports" },
+        ["sales"]
+      )
+
+      expect(opened).toBe(true)
+      expect(spy).toHaveBeenCalledTimes(1)
+      expect(spy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: expect.objectContaining({ node_id: "reports" }) })
+      )
+      expect(level.path.value.map((crumb) => crumb.label)).toEqual(["mydb", "reports"])
+      expect(level.items.value.map((node) => node.label)).toEqual(["q3.csv"])
+
+      // The top's choice was handed over rather than read there first.
+      await level.up()
+      expect(level.selectedGroups.value).toEqual(["sales"])
+    })
+  })
+
+  it("says so when the level cannot be read", async () => {
+    vi.spyOn(ConnectorsService, "readCatalog").mockRejectedValue(new Error("gone"))
+
+    await withLevel(async (level) => {
+      const opened = await level.openAt({ crumbs: [], groups: [], parentId: "reports" })
+
+      expect(opened).toBe(false)
+    })
+  })
+})
+
 describe("groupings", () => {
   it("turns schemas into a filter and shows every real one while there are few", async () => {
     // A database with two or three schemas is one where a person wants to see

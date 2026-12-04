@@ -69,6 +69,8 @@ export interface CatalogLevel {
   up: () => Promise<void>
   goTo: (index: number) => Promise<void>
   showLocation: (location: Location) => Promise<void>
+  /** Open on a level kept from before without reading the top; false when it could not be read. */
+  openAt: (location: Location, rootGroups?: string[]) => Promise<boolean>
   reload: (nodeId: string | null) => Promise<void>
   reloadMany: (nodeIds: (string | null)[]) => Promise<void>
   /** Apply one exact source-issued identity change before the reload lands. */
@@ -307,6 +309,19 @@ export function useCatalogLevel(connectorId: Ref<string>, rootLabel: Ref<string>
     await show(null, groupIds)
   }
 
+  /**
+   * Open straight on a level kept from before, without reading the top first:
+   * on a remote source the top and every grouping ticked there are requests
+   * thrown away. The top's choice of groupings is put where walking back up
+   * finds it. False when the level could not be read.
+   */
+  async function openAt(location: Location, rootGroups?: string[]): Promise<boolean> {
+    if (rootGroups !== undefined) levelGroups.set(null, [...rootGroups])
+    path.value = [{ id: null, label: rootLabel.value }, ...location.crumbs]
+    await show(location.parentId, location.groups)
+    return error.value === ""
+  }
+
   async function enter(node: ListNode) {
     if (node.role !== "container") return
     path.value = [...path.value, { id: node.id, label: node.label, kind: node.kind }]
@@ -460,6 +475,7 @@ export function useCatalogLevel(connectorId: Ref<string>, rootLabel: Ref<string>
     up,
     goTo,
     showLocation,
+    openAt,
     reload,
     reloadMany,
     replaceNode,

@@ -133,10 +133,20 @@ test("a reload opens the catalog in the folder it was left in", async ({ page })
 
   await openNode(page, "reports")
   await expect(page.getByTestId("catalog-list")).toContainText("q3.csv")
+  // The kept level is read straight away: the top is not read and drawn first.
+  const levelsRead: (string | null)[] = []
+  page.on("request", (request) => {
+    const url = new URL(request.url())
+    if (/\/api\/v1\/connectors\/[^/]+\/catalog$/.test(url.pathname)) {
+      levelsRead.push(url.searchParams.get("node_id"))
+    }
+  })
   await page.reload()
   const path = page.getByTestId("catalog-path")
   await expect(path.getByRole("button", { name: "reports", exact: true })).toBeVisible()
   await expect(page.getByTestId("catalog-list")).toContainText("q3.csv")
+  expect(levelsRead.length).toBeGreaterThan(0)
+  expect(levelsRead).not.toContain(null)
 
   // Back at the top, the top is what the next reload opens.
   await page.getByTestId("catalog-home").click()

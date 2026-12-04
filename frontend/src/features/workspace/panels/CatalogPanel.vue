@@ -400,29 +400,35 @@ void queue(async () => {
   try {
     // What was ticked here last time, when anybody has said. The default rule
     // is for a connection nobody has an opinion about yet.
-    await level.load(rememberedGroups(props.connectorId))
-    if (props.startAt) {
-      try {
-        const path = await loadPath(props.connectorId, props.startAt)
-        const current = path[path.length - 1]
-        if (current) {
-          const location = locationOf(path)
-          await level.showLocation({
-            ...location,
-            crumbs: [...location.crumbs, { id: current.id, label: current.name, kind: current.kind }],
-            parentId: current.id,
-          })
-        }
-      } catch {
-        // The place is gone, or the source cannot walk back up to it: the
-        // catalog stands at the top, which says enough by itself.
-      }
-    }
+    const groups = rememberedGroups(props.connectorId)
+    if (!(await openWhereLeft(groups))) await level.load(groups)
   } finally {
     answered.value = true
     keepPlace()
   }
 })
+
+/**
+ * Stand on the level the tab kept, read straight away rather than after the
+ * top. False when there is none, or it is gone or cannot be read: the place
+ * is not said, and the catalog opens at the top instead.
+ */
+async function openWhereLeft(rootGroups: string[] | undefined): Promise<boolean> {
+  if (!props.startAt) return false
+  try {
+    const path = await loadPath(props.connectorId, props.startAt)
+    const current = path[path.length - 1]
+    if (current === undefined) return false
+    const location = locationOf(path)
+    return await level.openAt({
+      ...location,
+      crumbs: [...location.crumbs, { id: current.id, label: current.name, kind: current.kind }],
+      parentId: current.id,
+    }, rootGroups)
+  } catch {
+    return false
+  }
+}
 
 /**
  * Write where a list stands into its tab, so a reload opens it there. A tree
@@ -1402,7 +1408,7 @@ function markMade(made: string[]) {
       :tickable="tickable"
       :no-ticks="!ticks"
       :source-icon="adapterIcon(face ?? adapterType)"
-      :loading="level.loading.value"
+      :loading="level.loading.value || !answered"
       :show-group="level.selectedGroups.value.length > 1"
       :has-parent="level.path.value.length > 1"
       :revealed="revealedNode"
