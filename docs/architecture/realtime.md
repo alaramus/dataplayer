@@ -91,6 +91,14 @@ doubles that connection's interval up to a cap: a dead host answers by timing
 out, so probing it as often as a live one makes every round as slow as its worst
 member.
 
+A probe that times out or cannot reach a connection that answered last time,
+or was never probed, is made once more before the result is announced. A
+serverless database such as Neon sleeps when idle and takes the first
+connection to wake, which can outlast the probe's wait; without the second
+probe the dot of a working connection went red on opening the page and stayed
+so for the doubled interval. A connection already down is not asked twice, and
+a refusal, such as a wrong password, is an answer and is believed at once.
+
 How often a connection falls due is the user's own choice, read from their
 preferences at the start of every round, so changing it takes effect under a
 monitor already running. The choices are a closed set — a free interval is a

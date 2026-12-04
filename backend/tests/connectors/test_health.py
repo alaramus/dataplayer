@@ -11,13 +11,16 @@ patching them takes effect on a monitor that is already running.
 import asyncio
 import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from httpx import AsyncClient
 from httpx_ws import AsyncWebSocketSession
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from app.adapters.protocol import ConnectionCheckResult
+from app.connectors import health
+from app.connectors.models import Connector
 from app.core.config import settings
 from tests.utils.database import working_postgres_options
 from tests.utils.socket import authenticated_socket
@@ -294,6 +297,56 @@ async def test_a_connection_switched_back_on_is_reported_again(
         health = await _health_after(ws, connector_id, switched_on_at)
 
     assert health["result"]["ok"] is True
+
+
+def _scripted_probes(
+    monkeypatch: pytest.MonkeyPatch, answers: list[ConnectionCheckResult]
+) -> list[ConnectionCheckResult]:
+    """Make each probe say the next of `answers`; what is left shows how many ran."""
+    left = list(answers)
+
+    async def probe(_connector: object) -> ConnectionCheckResult:
+        return left.pop(0)
+
+    monkeypatch.setattr(health, "_probe", probe)
+    return left
+
+
+_TIMED_OUT = ConnectionCheckResult(ok=False, message="late", error_kind="timeout")
+_UP = ConnectionCheckResult(ok=True, message="fine", latency_ms=1)
+_REFUSED = ConnectionCheckResult(ok=False, message="no", error_kind="auth")
+
+
+async def test_a_sleeping_server_is_given_a_second_probe_before_it_is_called_down(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Neon wakes on the first connection and answers the next one."""
+    left = _scripted_probes(monkeypatch, [_TIMED_OUT, _UP])
+
+    result = await health._settled_probe(cast(Connector, None), misses=0)
+
+    assert result.ok is True
+    assert left == []
+
+
+async def test_a_connection_already_down_is_not_probed_twice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    left = _scripted_probes(monkeypatch, [_TIMED_OUT, _UP])
+
+    result = await health._settled_probe(cast(Connector, None), misses=1)
+
+    assert result.error_kind == "timeout"
+    assert left == [_UP]
+
+
+async def test_a_refusal_is_believed_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    left = _scripted_probes(monkeypatch, [_REFUSED, _UP])
+
+    result = await health._settled_probe(cast(Connector, None), misses=0)
+
+    assert result.error_kind == "auth"
+    assert left == [_UP]
 
 
 async def test_a_user_who_turned_checks_off_is_not_probed(

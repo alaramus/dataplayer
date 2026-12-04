@@ -258,9 +258,9 @@ class HealthTopic:
         loop = asyncio.get_running_loop()
 
         async def one(connector: Connector) -> None:
-            async with limit:
-                result = await _probe(connector)
             probe = probes.setdefault(connector.id, _Probe())
+            async with limit:
+                result = await _settled_probe(connector, misses=probe.misses)
             probe.misses = 0 if result.ok else probe.misses + 1
             probe.due_at = loop.time() + delay_after(
                 misses=probe.misses, base=base, cap=cap
@@ -315,6 +315,22 @@ async def _probe(connector: Connector) -> ConnectionCheckResult:
         return ConnectionCheckResult(
             ok=False, message=say("The check could not be made")
         )
+
+
+async def _settled_probe(connector: Connector, *, misses: int) -> ConnectionCheckResult:
+    """A probe whose silence is asked once more before the dot goes red.
+
+    A serverless database (Neon, Aurora Serverless) sleeps when idle and wakes
+    on the first connection, which can outlast the probe's wait; the next
+    connection finds it awake. Only a connection that answered last time, or
+    was never probed, is asked twice: one already down is on its backoff, and a
+    second wait for a dead host would double every round it is in. A refusal
+    was an answer and is believed at once.
+    """
+    result = await _probe(connector)
+    if result.ok or misses > 0 or result.error_kind not in UNANSWERED:
+        return result
+    return await _probe(connector)
 
 
 async def announce_check(
