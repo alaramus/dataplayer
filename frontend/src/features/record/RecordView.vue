@@ -54,7 +54,7 @@ const props = defineProps<{
 function firstPage(nodeId: string): FetchRequest {
   return { node_id: nodeId, limit: 100, offset: 0, filters: [], sort: [] }
 }
-const emit = defineEmits<{ follow: [target: ReferencedRows] }>()
+const emit = defineEmits<{ follow: [target: Promise<ReferencedRows | null>, title: string] }>()
 
 const toast = useToast()
 const request = ref<FetchRequest>({ ...(props.request ?? firstPage(props.nodeId)) })
@@ -94,7 +94,7 @@ const { cellReferences, cellArriving, follow, followBack, isPending: jumping } =
     // key's handle always sits on the first of its columns.
     visible: computed(() => columns.value.map((column) => column.name)),
     references: computed(() => result.value?.references ?? []),
-    onFollow: (target) => emit("follow", target),
+    onFollow: (target, title) => emit("follow", target, title),
   })
 
 const COLUMNS = computed(() =>

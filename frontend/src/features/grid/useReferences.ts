@@ -31,11 +31,8 @@ export interface RowReferences {
   cellReferences: (columnId: string, value: string | null) => FetchReference[]
   /** The ways back drawn in this cell, for this row. */
   cellArriving: (columnId: string, value: string | null) => ArrivingReference[]
-  follow: (values: readonly (string | null)[], reference: FetchReference) => Promise<void>
-  followBack: (
-    values: readonly (string | null)[],
-    reference: ArrivingReference
-  ) => Promise<void>
+  follow: (values: readonly (string | null)[], reference: FetchReference) => void
+  followBack: (values: readonly (string | null)[], reference: ArrivingReference) => void
   /** Whether a jump is under way; both marks give way to it. */
   isPending: Ref<boolean>
 }
@@ -49,7 +46,12 @@ export function useReferences(options: {
   visible: Ref<readonly string[]>
   /** The keys of this relation, as the page reported them. */
   references: Ref<readonly FetchReference[]>
-  onFollow: (target: ReferencedRows) => void
+  /**
+   * Called at the press, before the source has said where the key leads: the
+   * tab opens now under `title` and is filled when `target` settles (D537).
+   * Null is a key that names nothing or a failure, already said in a toast.
+   */
+  onFollow: (target: Promise<ReferencedRows | null>, title: string) => void
 }): RowReferences {
   const toast = useToast()
   const followReference = useFollowReference(options.connectorId)
@@ -89,40 +91,50 @@ export function useReferences(options: {
     return arrivingByColumn.value.get(columnId) ?? NO_ARRIVING
   }
 
-  async function jump(
-    values: readonly (string | null)[],
+  async function ask(
     reference: FetchReference | ArrivingReference,
-    direction: "outgoing" | "incoming"
-  ) {
-    const taken = keyValues(reference, options.columns.value, values)
-    if (taken === null) {
-      toast.info(t("grid.references.stale"))
-      return
-    }
+    direction: "outgoing" | "incoming",
+    values: NonNullable<ReturnType<typeof keyValues>>
+  ): Promise<ReferencedRows | null> {
     try {
       const target = await followReference.mutateAsync({
         node_id: options.nodeId.value,
         reference: reference.name,
         direction,
-        values: taken,
+        values,
       })
       // The source answered that the key names nothing. Not a failure: an
       // empty key is a fact about the row, and it says so in its own words.
       if (target.kind === "none") {
         toast.info(target.reason)
-        return
+        return null
       }
-      options.onFollow(target)
+      return target
     } catch (error) {
       toast.error(messageOf(error, t("grid.references.follow_failed")))
+      return null
     }
+  }
+
+  function jump(
+    values: readonly (string | null)[],
+    reference: FetchReference | ArrivingReference,
+    direction: "outgoing" | "incoming",
+    title: string
+  ): void {
+    const taken = keyValues(reference, options.columns.value, values)
+    if (taken === null) {
+      toast.info(t("grid.references.stale"))
+      return
+    }
+    options.onFollow(ask(reference, direction, taken), title)
   }
 
   return {
     cellReferences,
     cellArriving,
-    follow: (values, reference) => jump(values, reference, "outgoing"),
-    followBack: (values, reference) => jump(values, reference, "incoming"),
+    follow: (values, reference) => jump(values, reference, "outgoing", reference.target_title),
+    followBack: (values, reference) => jump(values, reference, "incoming", reference.source_title),
     isPending: computed(() => followReference.isPending.value),
   }
 }

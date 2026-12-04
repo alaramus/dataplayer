@@ -11,6 +11,7 @@ import type {
   ConnectorPublic,
   MakeChoice,
   NodeReplacement,
+  ReferencedRows,
   ServiceTemplateInfo,
 } from "@/client"
 import AdapterCatalogDialog from "@/features/connectors/AdapterCatalogDialog.vue"
@@ -86,6 +87,7 @@ import {
   roleOf,
   recordPanelId,
   rowsPanelId,
+  followingPanelId,
   SEARCH_PANEL_ID,
   serviceLogsPanelId,
   structurePanelId,
@@ -274,6 +276,25 @@ function openPanel(panel: Panel) {
   }
   space.show("data")
   workspace.open(panel, routing?.beside === undefined ? {} : { beside: routing.beside })
+}
+
+/** Open the rows a reference led to and hand their tab the predicate. */
+function openFollowed(request: FollowReferenceCommand, target: ReferencedRows) {
+  const opened = followedRows(target, {
+    connectorId: request.connectorId,
+    connectorName: request.connectorName,
+    adapterType: request.adapterType,
+  })
+  openPanel({
+    id: rowsPanelId(opened.connectorId, opened.nodeId),
+    kind: "rows",
+    ...opened,
+  })
+  followTarget.value = {
+    connectorId: opened.connectorId,
+    nodeId: opened.nodeId,
+    filters: target.filters,
+  }
 }
 
 function openWith(how: OpenHow, open: () => void) {
@@ -1106,21 +1127,29 @@ const actions: WorkspaceActions = {
    * it, and the answer to the last one is what a tab shows.
    */
   followReference: (request: FollowReferenceCommand) => {
-    const opened = followedRows(request.target, {
+    const target = request.target
+    if (!(target instanceof Promise)) {
+      openFollowed(request, target)
+      return
+    }
+    // The tab opens at the press and waits; the rows take its place once the
+    // source has said where the key leads (D537).
+    const standIn = followingPanelId(newId())
+    openPanel({
+      id: standIn,
+      kind: "following",
+      title: request.title,
       connectorId: request.connectorId,
       connectorName: request.connectorName,
-      adapterType: request.adapterType,
     })
-    openPanel({
-      id: rowsPanelId(opened.connectorId, opened.nodeId),
-      kind: "rows",
-      ...opened,
+    void target.then((answer) => {
+      // Closed while it waited: the person no longer wants to go there.
+      if (!workspace.panels.value.some((one) => one.id === standIn)) return
+      // Opened before the stand-in closes, so its strip is still there to take
+      // it, at the end where the stand-in stood.
+      if (answer !== null) openFollowed(request, answer)
+      workspace.context.close(standIn)
     })
-    followTarget.value = {
-      connectorId: opened.connectorId,
-      nodeId: opened.nodeId,
-      filters: request.target.filters,
-    }
   },
   followTarget,
   takeFollow: (connectorId: string, nodeId: string) => {

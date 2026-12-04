@@ -173,7 +173,7 @@ const emit = defineEmits<{
   /** Open a console on this relation, with SQL the source wrote. */
   query: []
   chart: [request: FetchRequest, columns: string[]]
-  follow: [target: ReferencedRows]
+  follow: [target: Promise<ReferencedRows | null>, title: string]
   /** Read one row downwards, in a panel of its own (D111). */
   record: [value: { request: FetchRequest; index: number }]
 }>()
@@ -310,7 +310,7 @@ const { cellReferences, cellArriving, follow, followBack, isPending: jumping } =
     columns: computed(() => result.value?.columns ?? []),
     visible: computed(() => visibleGridColumns.value.map((column) => column.id)),
     references: computed(() => result.value?.references ?? []),
-    onFollow: (target) => emit("follow", target),
+    onFollow: (target, title) => emit("follow", target, title),
   })
 
 const forgetRowsPage = useForgetRowsPage(toRef(props, "connectorId"))

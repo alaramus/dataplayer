@@ -27,6 +27,7 @@ function openRelated(view: RelatedView) {
     connectorId: props.connectorId,
     connectorName: props.connectorName,
     adapterType: props.adapterType,
+    title: view.node.name,
     target: {
       kind: "rows",
       node: { ...view.node, kind: "report" },

@@ -15,7 +15,7 @@ export interface AiOpenIntent {
   representations: NodeRepresentation[]
 }
 
-function contextLabel(panel: Exclude<Panel, { kind: "connectors" | "widget" | "service-logs" | "search" | "mail" }>): string {
+function contextLabel(panel: Exclude<Panel, { kind: "connectors" | "widget" | "service-logs" | "search" | "mail" | "following" }>): string {
   const look = lookOf(panel)
   const parts = [connectionNameOf(panel), look.title, t(`ai.context.kinds.${panel.kind}`)].filter(
     (part, index, all): part is string => Boolean(part) && all.indexOf(part) === index
@@ -46,7 +46,9 @@ export function screenContexts(panels: readonly Panel[]): ScreenContext[] {
       panel.kind === "service-logs" ||
       panel.kind === "search" ||
       // A mailbox is its owner's alone and never reaches the agent (D367).
-      panel.kind === "mail"
+      panel.kind === "mail" ||
+      // A tab waiting for the rows a reference leads to has none yet.
+      panel.kind === "following"
     ) {
       return []
     }

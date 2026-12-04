@@ -34,11 +34,12 @@ useReloadable(() => props.panelId, async () => {
   await view.value?.reload()
 })
 
-function showReferenced(target: ReferencedRows) {
+function showReferenced(target: Promise<ReferencedRows | null>, title: string) {
   workspace.followReference({
     connectorId: props.connectorId,
     connectorName: props.connectorName,
     adapterType: props.adapterType,
+    title,
     target,
   })
 }

@@ -151,7 +151,7 @@ describe("Details report navigation", () => {
     if (button === undefined) throw new Error("The Chunks link is missing")
     await button.trigger("click")
     expect(followReference).toHaveBeenCalledWith({
-      connectorId: "connector", connectorName: "Source", adapterType: "postgres",
+      connectorId: "connector", connectorName: "Source", adapterType: "postgres", title: "Chunks",
       target: { kind: "rows", node: related.node, filters: related.filters },
     })
   })

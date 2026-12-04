@@ -28,6 +28,7 @@ import {
   SEARCH_PANEL_ID,
   serviceLogsPanelId,
   mailPanelId,
+  followingPanelId,
   structurePanelId,
   summaryPanelId,
   widgetPanelId,
@@ -49,6 +50,7 @@ const KINDS: PanelKind[] = [
   "service-logs",
   "search",
   "mail",
+  "following",
 ]
 
 const samples: Record<PanelKind, Panel> = {
@@ -167,6 +169,13 @@ const samples: Record<PanelKind, Panel> = {
     connectorId: "c1",
     connectorName: "Work mail",
     adapterType: "mail",
+  },
+  following: {
+    id: followingPanelId("u1"),
+    kind: "following",
+    title: "public.organizations",
+    connectorId: "c1",
+    connectorName: "local pg",
   },
 }
 
@@ -460,10 +469,14 @@ describe("the panel registry", () => {
     }
   )
 
-  it("takes the query library for a retired kind, and nothing else", () => {
+  it("takes the query library and a reference being followed for retired kinds, and nothing else", () => {
     // It moved to the panel at the foot (D143); a stored layout drops its tab.
     expect(isRetiredPanel({ id: "queries", kind: "queries" })).toBe(true)
-    for (const kind of KINDS) expect(isRetiredPanel(samples[kind])).toBe(false)
+    // What it waited for went with the page that asked (D537).
+    expect(isRetiredPanel(samples.following)).toBe(true)
+    for (const kind of KINDS) {
+      if (kind !== "following") expect(isRetiredPanel(samples[kind])).toBe(false)
+    }
     expect(isRetiredPanel(null)).toBe(false)
   })
 

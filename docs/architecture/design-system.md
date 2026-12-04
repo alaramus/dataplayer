@@ -371,7 +371,8 @@ Whatever was pressed shows, from the press on, that it was taken.
 - **Work started from what disappears shows its result at once.** A line of a
   menu, a command that closes its window: the result opens now and fills
   later. "Open as query" opens its console at the press and puts the text in
-  when it comes (`openConsoleFilledBy`); an address of the source's own opens
+  when it comes (`openConsoleFilledBy`); a followed key opens a `following`
+  tab that the rows replace when the source answers; an address of the source's own opens
   its browser tab at the press (`openTabAt`). Where nothing can open early,
   the button that opened the menu spins (`useTrackedWork`), or the place the
   result will appear says it is waiting.

@@ -343,7 +343,14 @@ export interface FollowReferenceCommand {
   connectorId: string
   connectorName: string
   adapterType: string
-  target: ReferencedRows
+  /** What the reference says it leads to, for the tab that stands until the answer. */
+  title: string
+  /**
+   * Where the key leads. A promise while the source is still being asked: a
+   * tab stands in for the rows meanwhile, and null closes it (nowhere, or a
+   * failure already said).
+   */
+  target: ReferencedRows | Promise<ReferencedRows | null>
 }
 
 /** What a grid asks for when somebody opens one of its rows. */

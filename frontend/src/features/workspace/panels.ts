@@ -18,6 +18,7 @@ import CatalogPanelView from "@/features/workspace/panels/CatalogPanel.vue"
 import ConnectorRailView from "@/features/workspace/panels/ConnectorRail.vue"
 import ConnectorsHeadView from "@/features/workspace/panels/ConnectorsHead.vue"
 import ConnectorsPanelView from "@/features/workspace/panels/ConnectorsPanel.vue"
+import FollowingPanelView from "@/features/workspace/panels/FollowingPanel.vue"
 import RowsPanelView from "@/features/workspace/panels/RowsPanel.vue"
 import RecordPanelView from "@/features/workspace/panels/RecordPanel.vue"
 import StructurePanelView from "@/features/workspace/panels/StructurePanel.vue"
@@ -285,17 +286,29 @@ export const panelSchema = z.discriminatedUnion("kind", [
   // it is opened and never written into a layout or a tab group, so a tab
   // restored from either comes back empty.
   z.object({ id: z.string(), kind: z.literal("search") }),
+  // A reference being followed: the tab stands from the press until the source
+  // says which rows the key leads to, and the rows open in its place (D537).
+  // Never restored — see RETIRED_KINDS.
+  z.object({
+    id: z.string(),
+    kind: z.literal("following"),
+    title: z.string(),
+    connectorId: z.string(),
+    connectorName: z.string(),
+  }),
 ])
 
 export type Panel = z.infer<typeof panelSchema>
 export type PanelKind = Panel["kind"]
 
 /**
- * Kinds a stored layout may still hold that are panels no longer: the query
- * library moved to the panel at the foot of the screen (D143). A layout or tab
- * group saved with one open drops that tab rather than being refused whole.
+ * Kinds a stored layout may hold that are not to come back: the query library
+ * moved to the panel at the foot of the screen (D143), and a reference being
+ * followed waited for an answer that is gone with the page that asked (D537).
+ * A layout or tab group saved with one open drops that tab rather than being
+ * refused whole.
  */
-const RETIRED_KINDS: ReadonlySet<unknown> = new Set(["queries"])
+const RETIRED_KINDS: ReadonlySet<unknown> = new Set(["queries", "following"])
 
 export function isRetiredPanel(panel: unknown): boolean {
   return typeof panel === "object" && panel !== null && RETIRED_KINDS.has((panel as { kind?: unknown }).kind)
@@ -342,6 +355,7 @@ export const serviceLogsPanelId = (serviceId: string) => `service-logs:${service
 export const mailPanelId = (connectorId: string) => `mail:${connectorId}`
 /** One Search tab: searching again brings it forward with the new words. */
 export const SEARCH_PANEL_ID = "search"
+export const followingPanelId = (uid: string) => `following:${uid}`
 
 /**
  * The whole Markdown stack — parser, sanitiser, KaTeX — is loaded only when a
@@ -498,6 +512,7 @@ export function roleOf(panel: Panel): PanelRole {
     case "service-logs":
     case "relationships":
     case "mail":
+    case "following":
       return "work"
   }
 }
@@ -726,6 +741,12 @@ function baseLookOf(panel: Panel): PanelLook {
         title: t("workspace.look.search"),
         icon: appIcons.search,
         reloadTooltip: t("workspace.look.search_again"),
+      }
+    case "following":
+      return {
+        title: panel.title,
+        icon: REPRESENTATION_ICONS.table,
+        iconTooltip: panel.connectorName,
       }
   }
 }
@@ -1019,5 +1040,7 @@ function componentFor(panel: Panel, key: string, bind: Bind): Component {
       )
     case "search":
       return bind(key, () => h(SearchTabView, { panelId: panel.id }))
+    case "following":
+      return FollowingPanelView
   }
 }

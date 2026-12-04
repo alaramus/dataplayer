@@ -1598,7 +1598,11 @@ describe("following a reference out of a row", () => {
         },
       })
     )
-    expect(wrapper.findComponent(DataGrid).emitted("follow")?.[0]?.[0]).toMatchObject({
+    // Emitted at the press, named as the reference names its target, so the
+    // tab can open before the source answers (D537).
+    const [target, title] = wrapper.findComponent(DataGrid).emitted("follow")?.[0] ?? []
+    expect(title).toBe("sales.regions")
+    expect(await target).toMatchObject({
       node: { id: "sales.regions" },
       filters: [{ column: "id", op: "eq", value: "7" }],
     })
@@ -1697,7 +1701,7 @@ describe("following a reference out of a row", () => {
         },
       })
     )
-    expect(wrapper.findComponent(DataGrid).emitted("follow")?.[0]?.[0]).toMatchObject({
+    expect(await wrapper.findComponent(DataGrid).emitted("follow")?.[0]?.[0]).toMatchObject({
       node: { id: "sales.shops" },
     })
   })
@@ -1725,7 +1729,7 @@ describe("following a reference out of a row", () => {
     expect(wrapper.find('[data-testid="grid-follow-1-region_id"]').exists()).toBe(false)
   })
 
-  it("says what the source said when a key names nothing, and opens no tab", async () => {
+  it("says what the source said when a key names nothing, and leads the tab nowhere", async () => {
     mockKeyedPage()
     vi.spyOn(ConnectorsService, "followReference").mockResolvedValue({
       data: { kind: "none", reason: "This row has no value for that reference" },
@@ -1738,7 +1742,8 @@ describe("following a reference out of a row", () => {
     document.body.querySelector<HTMLElement>('[data-testid="menu-item-customers_region_fkey"]')?.click()
     await flushPromises()
 
-    expect(wrapper.findComponent(DataGrid).emitted("follow")).toBeUndefined()
+    // The tab that stood in for the rows is told there are none.
+    expect(await wrapper.findComponent(DataGrid).emitted("follow")?.[0]?.[0]).toBeNull()
     // What was said, not where it was drawn: the card is the notification
     // log's business and this grid is mounted without one (D114).
     expect(notices().entries.value.map((entry) => entry.message).join(" "))

@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test"
 import { catalogAction, catalogCheck, openNode, pickSchema } from "./utils/catalog"
 import { createFileConnector, createPostgresConnector } from "./utils/connectors"
 import { login } from "./utils/login"
-import { deleteConnector, openConnector } from "./utils/workspace"
+import { deleteConnector, openConnector, rowsTabs } from "./utils/workspace"
 
 /**
  * No press looks stuck (D537).
@@ -102,6 +102,38 @@ test("a dialog's command waits on its own button and takes no second press", asy
   await submit.click({ force: true })
   await expect(page.getByTestId("catalog-list")).toContainText(folder)
   expect(sent).toBe(1)
+
+  await deleteConnector(page, name)
+})
+
+test("following a key opens the tab it leads to at once and fills it when the source answers", async ({
+  page,
+}) => {
+  const name = `e2e-press-follow-${Date.now()}`
+  await login(page)
+  await createPostgresConnector(page, name)
+  await openConnector(page, name)
+  await pickSchema(page, "demo_lab")
+  await openNode(page, "projects")
+  await expect(page.getByTestId("grid-cell-0-organization_id")).toBeVisible()
+
+  await hold(page, "**/api/v1/connectors/*/references")
+  await page.getByTestId("grid-cell-0-organization_id").hover()
+  await page.getByTestId("grid-follow-0-organization_id").click()
+  await page.getByTestId("menu-item-projects_organization_id_fkey").click()
+
+  // The tab is there before the answer, named as the key names its target,
+  // and waits inside itself.
+  const standIn = page.locator('[data-testid^="workspace-tab-following:"]')
+  await expect(standIn).toContainText("organizations", { timeout: SOON_MS })
+  await expect(page.getByTestId("following-panel").locator(".q-spinner")).toBeVisible({ timeout: SOON_MS })
+  await expect(rowsTabs(page)).toHaveCount(1)
+
+  // The rows take its place.
+  await expect(rowsTabs(page)).toHaveCount(2)
+  await expect(standIn).toHaveCount(0)
+  await expect(rowsTabs(page).last()).toContainText("organizations")
+  await expect(page.getByTestId("grid-page-range")).toHaveText("Rows 1–1")
 
   await deleteConnector(page, name)
 })
