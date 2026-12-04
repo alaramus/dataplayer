@@ -274,4 +274,14 @@ MESSAGES: dict[str, str] = {
     'Only a file in your personal storage can be connected as DuckDB': 'لا يُوصَل بـ DuckDB إلا ملف في تخزينك الشخصي',
     "Only a file in your personal storage can be connected as SQLite": "لا يُوصَل بـ SQLite إلا ملف في تخزينك الشخصي",
     "Choose a database file to connect": "اختر ملف قاعدة بيانات للاتصال به",
+    # Records as cards (D535).
+    'View as cards': 'عرض كبطاقات',
+    'Record {number}': 'السجل {number}',
+    'Line {line}': 'السطر {line}',
+    'The file is larger than {megabytes} MB, the most read as one JSON document.': 'الملف أكبر من {megabytes} ميغابايت، وهو الحد الأقصى لقراءته كمستند JSON واحد.',
+    'The file holds a single value, not an object.': 'يحتوي الملف على قيمة واحدة وليس على كائن.',
+    'The object holds several arrays of objects ({names}), and none of them is the obvious one.': 'يحتوي الكائن على عدة مصفوفات من الكائنات ({names})، ولا يوجد بينها خيار واضح.',
+    'The array holds values, not objects.': 'تحتوي المصفوفة على قيم وليس على كائنات.',
+    'The array mixes objects with other values: item {number} is not an object.': 'تخلط المصفوفة الكائنات بقيم أخرى: العنصر {number} ليس كائنًا.',
+    'Line {line} is not an object.': 'السطر {line} ليس كائنًا.',
 }

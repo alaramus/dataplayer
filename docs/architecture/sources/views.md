@@ -7,9 +7,10 @@ and wants to say what those facts mean. How a node opens at all is
 Docker's views and pages are D422–D423 in [docker.md](docker.md).
 
 A page of documents drawn as cards built by rules rather than by its source is
-D525; an address outside the application and a picture as values are D526.
+D525; an address outside the application and a picture as values are D526; a
+JSON file's records drawn by the same rules are D535.
 
-Decisions here: D419, D420, D421, D424, D444, D445, D525, D526.
+Decisions here: D419, D420, D421, D424, D444, D445, D525, D526, D535.
 
 ## D419. A node may open as a view of its document
 
@@ -143,6 +144,13 @@ reveal and window.
   switched in one tab, and `switchRepresentation` is gone. One binding still
   draws both kinds, so a tab stored before this opens as it was saved.
 
+The other viewers do the same with the representations they offer: a file's
+editor, a tree, a SQL definition and a rendered document draw *View as table*,
+*View as cards* and *View as text* as icons titled by the source's words, a
+rule (`AppToolbarRule`) between the viewer's own commands, those
+representations and the panel's reload, reveal and window. Commands of the
+viewer itself — Save, Export, Contents — keep their words.
+
 Docker puts each container's lifecycle verbs, Remove, Commit to an image,
 Terminal and Open as connection over its view. The lifecycle verbs also act on
 a Compose project, which has no view.
@@ -242,3 +250,31 @@ referrer, opening full size in a new tab. The server fetches and keeps
 nothing.
 
 Spec: [Documents as cards](../../decisions/2026-11-30-document-cards-design.md)
+
+## D535. A JSON file's records may be drawn as cards
+
+A `.json`, `.jsonl` or `.ndjson` file offers `cards` between its text and its
+table: `[json, cards, table]`, `[jsonl, cards, table]` (D47). It is a content
+representation answered by the explorer (`app/adapters/explorer/cards.py`), so
+every file source has it and none has a line of its own; an archive entry has
+it too (D53). `CardsContent` carries a page of `DocumentView`s drawn by
+`plain_cards` in `document_cards.py`, the rules of D525.
+
+- **The shape decides.** An array of objects, each line of JSON lines, the one
+  array of objects among an object's values (its key said as `found_in`), or a
+  lone object. Anything else is `refusal` with its reason and no items: a
+  scalar, an array of scalars or of mixed values, several arrays of objects,
+  JSON that does not parse, a line that is not an object, a file past the
+  4 MB a JSON document is parsed whole under. An empty array is no records.
+- **Plain JSON.** The notation `plain_json` reads no key as a type, so a
+  `$date` or `$oid` in somebody's file is a field; ISO text with an offset is
+  still a moment.
+- **Paged as the viewers are.** `limit` and `offset`, one plan per page. A
+  whole document is parsed per page under its ceiling and `total` said; JSON
+  lines are read a page at a time under the JSON lines viewer's ceilings.
+- **Read only, in a tab of its own.** The editor offers it beside the table and
+  opens it as the table opens; the tab draws the documents panel's entry, card
+  and pager (`features/content/documents/`) and no commands. A card with no
+  title of its own is called *Record n* or *Line n*.
+
+Spec: [A JSON file's records as cards](../../decisions/2026-12-04-json-file-cards-design.md)

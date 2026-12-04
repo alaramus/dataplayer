@@ -107,6 +107,7 @@ async def test_the_catalog_declares_the_default_and_alternative_file_views(
     document = next(node for node in response.json() if node["name"] == "document.json")
     assert [item["kind"] for item in document["representations"]] == [
         "json",
+        "cards",
         "table",
     ]
     image = next(node for node in response.json() if node["name"] == "pixel.png")
@@ -165,6 +166,36 @@ async def test_a_json_document_is_read_through_the_content_route(
     assert body["kind"] == "json"
     fields = {entry["name"]: entry["value"] for entry in body["value"]["entries"]}
     assert fields["id"] == {"kind": "number", "value": "10000000000000001"}
+
+
+async def test_a_json_file_is_read_as_cards_through_the_content_route(
+    client: AsyncClient, normal_user_token_headers: dict[str, str], home: Path
+) -> None:
+    (home / "records.json").write_text(
+        '{"meta": {"$date": "x"}, "items": [{"name": "one"}, {"name": "two"}, {"name": "three"}]}'
+    )
+    (home / "scalars.json").write_text("[1, 2, 3]")
+    connector_id = await _create_connector(client, normal_user_token_headers)
+
+    page = await client.post(
+        f"{BASE}/{connector_id}/content",
+        headers=normal_user_token_headers,
+        json={"node_id": "records.json", "representation": "cards", "limit": 2, "offset": 1},
+    )
+    refused = await client.post(
+        f"{BASE}/{connector_id}/content",
+        headers=normal_user_token_headers,
+        json={"node_id": "scalars.json", "representation": "cards"},
+    )
+
+    assert page.status_code == 200
+    body = page.json()
+    assert body["kind"] == "cards"
+    assert [item["header"]["title"] for item in body["items"]] == ["two", "three"]
+    assert (body["found_in"], body["total"], body["offset"], body["has_more"]) == ("items", 3, 1, False)
+    assert refused.status_code == 200
+    assert refused.json()["items"] == []
+    assert "not objects" in refused.json()["refusal"]
 
 
 @pytest.mark.usefixtures("home")

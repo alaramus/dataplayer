@@ -33,6 +33,7 @@ import {
   AppButton,
   AppCheckbox,
   AppIconButton,
+  AppToolbarRule,
   AppInput,
   AppMenu,
   AppSpinner,
@@ -612,16 +613,16 @@ onBeforeUnmount(() => {
           </AppButton>
           <!-- A Word document is rendered from Markdown made on the server,
                which is not its source, so it offers none (D462). -->
-          <AppButton
-            v-if="sourceTitle !== undefined"
-            variant="quiet"
-            size="sm"
-            :icon="appIcons.code"
-            :label="sourceTitle ?? t('content.markdown.view_as_text')"
-            layout="toolbar"
-            data-testid="markdown-view-source"
-            @click="showSource"
-          />
+          <template v-if="sourceTitle !== undefined">
+            <AppToolbarRule />
+            <AppIconButton
+              :icon="appIcons.code"
+              :tooltip="sourceTitle ?? t('content.markdown.view_as_text')"
+              data-testid="markdown-view-source"
+              @click="showSource"
+            />
+          </template>
+          <AppToolbarRule />
         </template>
         <PanelCommands
           :panel-id="panelId"

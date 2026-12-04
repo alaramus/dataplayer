@@ -115,6 +115,7 @@ TABLE = NodeRepresentation(kind="table", title=N_("View as table"))
 TEXT = NodeRepresentation(kind="text", title=N_("View as text"))
 JSON = NodeRepresentation(kind="json", title=N_("View JSON"))
 JSON_LINES = NodeRepresentation(kind="jsonl", title=N_("View JSON lines"))
+CARDS = NodeRepresentation(kind="cards", title=N_("View as cards"))
 IMAGE = NodeRepresentation(kind="image", title=N_("View image"))
 MARKDOWN = NodeRepresentation(kind="markdown", title=N_("View as document"))
 AUDIO = NodeRepresentation(kind="audio", title=N_("Play"))
@@ -174,9 +175,11 @@ def representations_of(name: str) -> list[NodeRepresentation]:
         case "delimited":
             return [TABLE]
         case "json":
-            return [JSON, TABLE]
+            # Text first, as ever; cards and the table are other readings of
+            # the same records, each opened from the editor (D535).
+            return [JSON, CARDS, TABLE]
         case "jsonl":
-            return [JSON_LINES, TABLE]
+            return [JSON_LINES, CARDS, TABLE]
         case "log":
             # Text first, because that is what a log is and reading it is what
             # people do to one. A table second, because a log line is not
@@ -265,7 +268,7 @@ def is_container(name: str) -> bool:
 # are streamed by range, and a nested archive would need a reader inside a
 # reader — those entries are listed with no viewer at all (D53).
 INSIDE_ARCHIVE: frozenset[str] = frozenset(
-    {"table", "text", "json", "jsonl", "markdown", "image"}
+    {"table", "text", "json", "jsonl", "markdown", "image", "cards"}
 )
 
 

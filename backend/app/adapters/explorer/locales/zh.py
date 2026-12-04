@@ -274,4 +274,14 @@ MESSAGES: dict[str, str] = {
     'Only a file in your personal storage can be connected as DuckDB': '只有你个人存储中的文件才能作为 DuckDB 连接',
     'Only a file in your personal storage can be connected as SQLite': '只有你个人存储中的文件才能作为 SQLite 连接',
     'Choose a database file to connect': '请选择要连接的数据库文件',
+    # Records as cards (D535).
+    'View as cards': '以卡片查看',
+    'Record {number}': '记录 {number}',
+    'Line {line}': '第 {line} 行',
+    'The file is larger than {megabytes} MB, the most read as one JSON document.': '文件大于 {megabytes} MB，超过了作为单个 JSON 文档读取的上限。',
+    'The file holds a single value, not an object.': '文件只包含一个值，而不是对象。',
+    'The object holds several arrays of objects ({names}), and none of them is the obvious one.': '该对象包含多个对象数组（{names}），无法确定使用哪一个。',
+    'The array holds values, not objects.': '数组包含的是值，而不是对象。',
+    'The array mixes objects with other values: item {number} is not an object.': '数组中对象与其他值混在一起：第 {number} 项不是对象。',
+    'Line {line} is not an object.': '第 {line} 行不是对象。',
 }

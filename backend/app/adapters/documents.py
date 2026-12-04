@@ -20,8 +20,10 @@ MAX_DOCUMENT_TEXT = 1024 * 1024
 
 # How a document is written, and so how its tree is read out: MongoDB's
 # relaxed Extended JSON, or DynamoDB's own JSON, where every value is an
-# object of one type name — `{"S": "text"}`, `{"N": "1"}`, `{"M": {…}}` (D519).
-Notation = Literal["extended_json", "dynamodb_json"]
+# object of one type name — `{"S": "text"}`, `{"N": "1"}`, `{"M": {…}}` (D519);
+# or plain JSON, where `{"$date": …}` is an object with a key like any other:
+# a file's own records drawn as cards (D535).
+Notation = Literal["extended_json", "dynamodb_json", "plain_json"]
 
 
 class DocumentsRequest(FetchRequest):

@@ -75,6 +75,11 @@ Möglichkeit gibt, sie zu öffnen, werden die anderen über ihr angeboten.
   angibt.
 - **JSON** und **JSON lines** öffnen sich als Text, und **Als Tabelle anzeigen**
   macht Zeilen daraus.
+- **Als Karten anzeigen** zeigt jeden Datensatz einer JSON-Datei als Karte in
+  einem eigenen Tab: jedes Objekt eines Arrays, jede Zeile von JSON lines, das
+  eine Array von Objekten in einem Objekt oder ein einzelnes Objekt. Eine Datei
+  anderer Form sagt, warum sie nicht als Karten angezeigt werden kann. Karten
+  sind schreibgeschützt; geändert wird die Datei im Editor.
 - **Logs** (`.log`) öffnen sich als Text, und **Als Tabelle anzeigen** teilt jede
   Zeile in ihre Zeit, Stufe und Nachricht.
 - **Markdown** öffnet sich als Dokument, mit Inhaltsverzeichnis, Code, Formeln,

@@ -324,6 +324,7 @@ export type {
   Capability,
   Card,
   CardRow,
+  CardsContent,
   CardState,
   Cast,
   Cell,

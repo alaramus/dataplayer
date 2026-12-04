@@ -235,6 +235,27 @@ class JsonLinesContent(BaseModel):
     offset: int = Field(ge=0)
 
 
+class CardsContent(BaseModel):
+    """A page of a JSON file's records as cards, or why it has none (D535).
+
+    Read only: the file is edited as its text (D48). A refusal is an answer
+    rather than an error, because the file is fine and only this reading of it
+    is not; `items` is then empty.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["cards"] = "cards"
+    items: list[DocumentView]
+    has_more: bool
+    offset: int = Field(ge=0)
+    # How many records the file holds, where the whole of it was read.
+    total: int | None = Field(default=None, ge=0)
+    # The key of the one array the records were found under: `{"items": [...]}`.
+    found_in: str | None = None
+    refusal: str | None = None
+
+
 class ImageContent(BaseModel):
     """Verified facts about one bounded image preview."""
 
@@ -379,7 +400,8 @@ ContentResult = Annotated[
     | VideoContent
     | PdfContent
     | DatabaseContent
-    | DocumentView,
+    | DocumentView
+    | CardsContent,
     Field(discriminator="kind"),
 ]
 

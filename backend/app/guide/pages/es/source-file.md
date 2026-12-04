@@ -73,6 +73,11 @@ abrirlo, las demás se ofrecen encima.
   archivo.
 - **JSON** y **JSON lines** se abren como texto, y **Ver como tabla** los
   convierte en filas.
+- **Ver como tarjetas** muestra cada registro de un archivo JSON como una
+  tarjeta, en una pestaña propia: cada objeto de un array, cada línea de JSON
+  lines, el único array de objetos dentro de un objeto o un objeto solo. Un
+  archivo de otra forma dice por qué no se puede mostrar como tarjetas. Las
+  tarjetas son de solo lectura; el archivo se cambia en el editor.
 - **Registros** (`.log`) se abren como texto, y **Ver como tabla** divide cada
   línea en su hora, su nivel y su mensaje.
 - **Markdown** se abre como documento, con una tabla de contenidos, código,

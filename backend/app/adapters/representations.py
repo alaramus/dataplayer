@@ -26,9 +26,12 @@ RepresentationKind = Literal[
     # What a node's document means, as a page of blocks; declared before the
     # `tree` of the same document (D419).
     "view",
+    # A file's JSON records drawn as cards, a page at a time, read only (D535).
+    "cards",
 ]
 ContentRepresentationKind = Literal[
-    "text", "json", "jsonl", "image", "markdown", "audio", "video", "pdf", "sql", "database", "tree", "view"
+    "text", "json", "jsonl", "image", "markdown", "audio", "video", "pdf", "sql", "database", "tree", "view",
+    "cards",
 ]
 # The representations whose bytes a client reads through the ranged transport
 # of D52 rather than holding whole.

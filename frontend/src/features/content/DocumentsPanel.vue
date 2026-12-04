@@ -8,14 +8,15 @@ import JsonTreeNode from "@/features/content/JsonTreeNode.vue"
 import { useChangeDocument, useDeleteDocuments, useDocuments, useInsertDocument } from "@/features/content/api"
 import { loadDocumentLayout, saveDocumentLayout } from "@/features/content/documentsLayout"
 import type { DocumentLayout } from "@/features/content/documentsLayout"
+import DocumentCard from "@/features/content/documents/DocumentCard.vue"
+import DocumentEntry from "@/features/content/documents/DocumentEntry.vue"
+import DocumentsPager from "@/features/content/documents/DocumentsPager.vue"
 import {
-  DOCUMENT_PAGE_SIZES,
   isDocumentPageSize,
   loadDocumentPageSize,
   saveDocumentPageSize,
 } from "@/features/content/documentsPageSize"
 import { cloneText, documentId } from "@/features/content/jsonTree"
-import ViewDocument from "@/features/content/view/ViewDocument.vue"
 import { useOpenLinkedNode } from "@/features/content/view/openNode"
 import { loadGridState } from "@/features/grid/persist"
 import DictateButton from "@/features/speech/DictateButton.vue"
@@ -32,10 +33,8 @@ import {
   AppBanner,
   AppButton,
   AppIconButton,
-  AppSelect,
   AppSpinner,
   AppToolbarRule,
-  AppTooltip,
   appIcons,
   useConfirm,
   useToast,
@@ -75,7 +74,6 @@ function gridQuery(): Pick<DocumentsRequest, "filters" | "sort"> {
 const query = ref(gridQuery())
 const offset = ref(0)
 const pageSize = ref(loadDocumentPageSize())
-const pageSizeOptions = DOCUMENT_PAGE_SIZES.map((size) => ({ label: String(size), value: size }))
 const layout = ref<DocumentLayout>(loadDocumentLayout(props.connectorId, props.nodeId))
 const request = computed<DocumentsRequest>(() => ({
   node_id: props.nodeId,
@@ -109,10 +107,6 @@ function chooseLayout(chosen: DocumentLayout) {
 
 const openLinked = useOpenLinkedNode(() => props.connectorId)
 const fromTable = computed(() => (query.value.filters?.length ?? 0) + (query.value.sort?.length ?? 0) > 0)
-const range = computed(() => {
-  const count = page.value?.items.length ?? 0
-  return count === 0 ? "" : t("content.documents.range", { from: offset.value + 1, to: offset.value + count })
-})
 
 // One document is edited at a time, by its handle.
 const editing = ref<string | null>(null)
@@ -349,14 +343,11 @@ useClosable(props.panelId, leaveEdit)
       v-else-if="page !== null"
       class="documents-panel__list dp-panel-scroll"
     >
-      <section
+      <DocumentEntry
         v-if="adding"
-        class="documents-panel__document"
+        :title="addingTitle"
         data-testid="document-new"
       >
-        <div class="documents-panel__document-head">
-          <span class="documents-panel__id">{{ addingTitle }}</span>
-        </div>
         <AppBanner
           v-if="addError"
           tone="error"
@@ -389,7 +380,7 @@ useClosable(props.panelId, leaveEdit)
             @click="add"
           />
         </div>
-      </section>
+      </DocumentEntry>
       <div
         v-if="page.items.length === 0"
         class="documents-panel__empty"
@@ -397,51 +388,45 @@ useClosable(props.panelId, leaveEdit)
       >
         {{ t("content.documents.none") }}
       </div>
-      <section
+      <DocumentEntry
         v-for="(item, index) in page.items"
         :key="item.row_handle ?? `${offset + index}`"
-        class="documents-panel__document"
+        :number="offset + index + 1"
+        :title="titleOf(item)"
+        :card="layout === 'cards' && item.view != null"
         data-testid="document"
       >
-        <div class="documents-panel__document-head">
-          <span class="documents-panel__number">{{ offset + index + 1 }}</span>
-          <span
-            class="documents-panel__id"
-            :class="{ 'documents-panel__id--card': layout === 'cards' && item.view }"
-            data-testid="document-title"
-          >{{ titleOf(item) }}</span>
-          <div class="documents-panel__document-actions">
-            <AppIconButton
-              :icon="appIcons.copy"
-              :tooltip="t('content.documents.copy')"
-              data-testid="document-copy"
-              @click="copy(item)"
-            />
-            <AppIconButton
-              v-if="canClone(item)"
-              :icon="appIcons.clone"
-              :tooltip="t('content.documents.clone')"
-              data-testid="document-clone"
-              @click="startAdd(item)"
-            />
-            <AppIconButton
-              v-if="canEdit(item) && editing !== item.row_handle"
-              :icon="appIcons.edit"
-              :tooltip="t('content.documents.edit')"
-              data-testid="document-edit"
-              @click="startEdit(item)"
-            />
-            <AppIconButton
-              v-if="canDelete(item)"
-              :icon="appIcons.delete"
-              variant="danger-quiet"
-              :tooltip="t('content.documents.delete')"
-              :disable="deleteDocuments.isPending.value"
-              data-testid="document-delete"
-              @click="remove(item)"
-            />
-          </div>
-        </div>
+        <template #actions>
+          <AppIconButton
+            :icon="appIcons.copy"
+            :tooltip="t('content.documents.copy')"
+            data-testid="document-copy"
+            @click="copy(item)"
+          />
+          <AppIconButton
+            v-if="canClone(item)"
+            :icon="appIcons.clone"
+            :tooltip="t('content.documents.clone')"
+            data-testid="document-clone"
+            @click="startAdd(item)"
+          />
+          <AppIconButton
+            v-if="canEdit(item) && editing !== item.row_handle"
+            :icon="appIcons.edit"
+            :tooltip="t('content.documents.edit')"
+            data-testid="document-edit"
+            @click="startEdit(item)"
+          />
+          <AppIconButton
+            v-if="canDelete(item)"
+            :icon="appIcons.delete"
+            variant="danger-quiet"
+            :tooltip="t('content.documents.delete')"
+            :disable="deleteDocuments.isPending.value"
+            data-testid="document-delete"
+            @click="remove(item)"
+          />
+        </template>
 
         <template v-if="editing !== null && editing === item.row_handle">
           <AppBanner
@@ -499,17 +484,11 @@ useClosable(props.panelId, leaveEdit)
           >
             {{ t("content.documents.truncated") }}
           </AppBanner>
-          <div
+          <DocumentCard
             v-if="layout === 'cards' && item.view"
-            class="documents-panel__card"
-            data-testid="document-card"
-          >
-            <ViewDocument
-              :view="item.view"
-              untitled
-              @open="openLinked"
-            />
-          </div>
+            :view="item.view"
+            @open="openLinked"
+          />
           <JsonTreeNode
             v-else-if="item.value"
             :value="item.value"
@@ -522,53 +501,18 @@ useClosable(props.panelId, leaveEdit)
             class="documents-panel__text"
           >{{ item.text }}</pre>
         </template>
-      </section>
+      </DocumentEntry>
     </div>
 
-    <!-- The pager at the foot, the way the grid's is, so a node read as rows
-         and as documents turns its pages in one place. -->
-    <div
-      class="documents-panel__pager"
-      data-testid="documents-pager"
-    >
-      <!-- A mark with the words on hover: a line over the documents was read
-           on every page turn. -->
-      <q-icon
-        v-if="page?.notice"
-        :name="appIcons.info"
-        class="documents-panel__notice"
-        tabindex="0"
-        :aria-label="page.notice"
-        data-testid="documents-notice"
-      >
-        <AppTooltip>{{ page.notice }}</AppTooltip>
-      </q-icon>
-      <span class="documents-panel__pager-start" />
-      <AppSelect
-        :model-value="pageSize"
-        :options="pageSizeOptions"
-        :label="t('content.documents.per_page')"
-        compact
-        class="documents-panel__page-size"
-        data-testid="documents-page-size"
-        @update:model-value="choosePageSize"
-      />
-      <span data-testid="documents-range">{{ range }}</span>
-      <AppIconButton
-        :icon="appIcons.chevronLeft"
-        :tooltip="t('content.documents.previous')"
-        :disable="offset === 0"
-        data-testid="documents-previous"
-        @click="turn(-1)"
-      />
-      <AppIconButton
-        :icon="appIcons.chevronRight"
-        :tooltip="t('content.documents.next')"
-        :disable="page?.has_more !== true"
-        data-testid="documents-next"
-        @click="turn(1)"
-      />
-    </div>
+    <DocumentsPager
+      :page-size="pageSize"
+      :offset="offset"
+      :count="page?.items.length ?? 0"
+      :has-more="page?.has_more === true"
+      :notice="page?.notice"
+      @page-size="choosePageSize"
+      @turn="turn"
+    />
   </div>
 </template>
 
@@ -590,18 +534,11 @@ useClosable(props.panelId, leaveEdit)
   border-bottom: 1px solid var(--dp-border-faint);
 }
 .documents-panel__details,
-.documents-panel__number,
 .documents-panel__empty {
   color: var(--dp-text-muted);
   font-size: var(--dp-font-size-xs);
 }
-.documents-panel__notice {
-  font-size: var(--dp-icon-sm);
-  color: var(--dp-text-muted);
-  cursor: help;
-}
 .documents-panel__commands,
-.documents-panel__document-actions,
 .documents-panel__edit-actions {
   display: flex;
   align-items: center;
@@ -618,71 +555,6 @@ useClosable(props.panelId, leaveEdit)
   min-height: 0;
   overflow: auto;
   padding: var(--dp-space-2);
-}
-.documents-panel__document {
-  /* A page holds up to a hundred documents, a card thousands of nodes; one
-     out of sight is neither laid out, painted nor hit-tested, which stalled
-     the wheel at the start of a scroll. `auto` keeps the height it last had,
-     so the scrollbar does not jump. */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 480px;
-  /* Skipped, its content no longer holds it open in the list's column. */
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--dp-space-1);
-  padding: var(--dp-space-2);
-  border: 1px solid var(--dp-border-faint);
-  border-radius: var(--dp-radius-panel);
-}
-.documents-panel__document-head {
-  display: flex;
-  align-items: center;
-  gap: var(--dp-space-2);
-}
-.documents-panel__id {
-  flex: 1;
-  overflow: hidden;
-  font-family: var(--dp-font-mono);
-  font-size: var(--dp-font-size-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.documents-panel__id--card {
-  font-family: inherit;
-  font-size: var(--dp-font-size-lg);
-  font-weight: 600;
-}
-.documents-panel__card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--dp-space-2);
-  min-width: 0;
-}
-/* A card's secret field is a pair (D421), a grid of its own whose names are
-   wider for an environment's long ones; on a card it sits among fields and
-   lines up with them. */
-.documents-panel__card :deep(.view-pairs__list) {
-  grid-template-columns: minmax(auto, var(--dp-width-name)) 1fr;
-}
-.documents-panel__pager {
-  display: flex;
-  flex: none;
-  min-height: var(--dp-toolbar-height);
-  align-items: center;
-  gap: var(--dp-space-1);
-  /* At the foot while a page loads or fails too, not under the head. */
-  margin-top: auto;
-  border-top: 1px solid var(--dp-border-faint);
-  color: var(--dp-text-muted);
-}
-.documents-panel__pager-start {
-  flex: 1;
-}
-.documents-panel__page-size {
-  width: max-content;
-  min-width: 140px;
-  flex: none;
 }
 .documents-panel__editor {
   height: 320px;

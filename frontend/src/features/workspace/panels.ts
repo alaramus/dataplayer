@@ -79,6 +79,7 @@ export const CONTENT_REPRESENTATIONS = [
   "documents",
   "market",
   "view",
+  "cards",
 ] as const
 export type ContentRepresentation = (typeof CONTENT_REPRESENTATIONS)[number]
 
@@ -188,6 +189,9 @@ export const panelSchema = z.discriminatedUnion("kind", [
     adapterType: z.string(),
     representation: z.enum(CONTENT_REPRESENTATIONS),
     tableTitle: z.string().min(1).optional(),
+    // What the source calls a file's records drawn as cards, offered beside
+    // its table (D535). Optional, as every field added to a stored panel is.
+    cardsTitle: z.string().min(1).optional(),
     // What the source calls this document's other representation, so the
     // button says the source's words rather than this screen's.
     sourceTitle: z.string().min(1).optional(),
@@ -390,6 +394,10 @@ const ViewPanelView = defineAsyncComponent(
 )
 const DocumentsPanelView = defineAsyncComponent(
   () => import("@/features/content/DocumentsPanel.vue")
+)
+// A JSON file's records as cards, read only (D535).
+const FileCardsPanelView = defineAsyncComponent(
+  () => import("@/features/content/FileCardsPanel.vue")
 )
 
 const SearchTabView = defineAsyncComponent(
@@ -864,6 +872,16 @@ function componentFor(panel: Panel, key: string, bind: Bind): Component {
           })
         )
       }
+      if (representation === "cards") {
+        return bind(key, () =>
+          h(FileCardsPanelView, {
+            panelId: panel.id,
+            connectorId: panel.connectorId,
+            nodeId: panel.nodeId,
+            title: panel.title,
+          })
+        )
+      }
       if (representation === "market") {
         return bind(key, () =>
           h(MarketPanelView, {
@@ -920,6 +938,7 @@ function componentFor(panel: Panel, key: string, bind: Bind): Component {
           adapterType: panel.adapterType,
           representation,
           tableTitle: panel.tableTitle,
+          cardsTitle: panel.cardsTitle,
         })
       )
     }

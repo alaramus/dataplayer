@@ -12,7 +12,7 @@ import { useReloadable } from "@/features/workspace/reloadable"
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { errorKindOf, messageOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
-import { AppBanner, AppButton, AppSpinner } from "@/shared/ui"
+import { AppBanner, AppIconButton, AppSpinner, AppToolbarRule } from "@/shared/ui"
 
 const props = defineProps<{
   panelId: string
@@ -64,15 +64,16 @@ function showTable() {
           :listen-label="t('content.sql.listen')"
           testid="sql-listen"
         />
-        <AppButton
-          v-if="tableTitle"
-          variant="quiet"
-          size="sm"
-          :icon="appIcons.gridOn"
-          :label="tableTitle"
-          data-testid="sql-view-table"
-          @click="showTable"
-        />
+        <template v-if="tableTitle">
+          <AppToolbarRule v-if="ddl" />
+          <AppIconButton
+            :icon="appIcons.gridOn"
+            :tooltip="tableTitle"
+            data-testid="sql-view-table"
+            @click="showTable"
+          />
+        </template>
+        <AppToolbarRule v-if="ddl || tableTitle" />
         <PanelCommands
           :panel-id="panelId"
           :reveal="{ connectorId, nodeId, label: title }"

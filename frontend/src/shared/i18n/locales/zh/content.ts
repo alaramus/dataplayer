@@ -74,6 +74,13 @@ export const content: Messages["content"] = {
     lost: "连接已断开；{seconds} 秒后重试",
     nothing_yet: "暂无数据",
   },
+  // A JSON file's records as cards (D535).
+  cards: {
+    refused: "此 JSON 无法以卡片显示",
+    none: "没有记录",
+    found_in: "来自“{key}”的记录",
+    total: "记录：{count}",
+  },
   documents: {
     definition: "定义：选项、验证器和索引",
     as_tree: "以树形阅读",

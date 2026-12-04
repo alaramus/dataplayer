@@ -1058,6 +1058,9 @@ const actions: WorkspaceActions = {
       return
     }
     const table = request.representations.find((representation) => representation.kind === "table")
+    const cards = request.representations.find(
+      (representation) => representation.kind === "cards" && preferred.kind !== "cards"
+    )
     const source = request.representations.find(
       (representation) => representation.kind === "text" && preferred.kind !== "text"
     )
@@ -1071,6 +1074,7 @@ const actions: WorkspaceActions = {
       adapterType: request.adapterType,
       representation: preferred.kind,
       ...(table === undefined ? {} : { tableTitle: table.title }),
+      ...(cards === undefined ? {} : { cardsTitle: cards.title }),
       ...(source === undefined ? {} : { sourceTitle: source.title }),
       // Carried only where there is a view, which offers the others as tabs
       // of their own (D424), so a stored panel of any other kind is what it was.

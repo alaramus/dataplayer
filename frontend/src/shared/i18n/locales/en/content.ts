@@ -72,6 +72,13 @@ export const content = {
     lost: "Connection lost; trying again in {seconds} s",
     nothing_yet: "Nothing yet",
   },
+  // A JSON file's records as cards (D535).
+  cards: {
+    refused: "This JSON cannot be shown as cards",
+    none: "No records",
+    found_in: "Records from “{key}”",
+    total: "Records: {count}",
+  },
   documents: {
     definition: "Definition: options, validator and indexes",
     as_tree: "Read as trees",

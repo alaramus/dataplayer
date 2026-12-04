@@ -73,6 +73,13 @@ export const content: Messages["content"] = {
     lost: "Связь потеряна; новая попытка через {seconds} с",
     nothing_yet: "Пока ничего",
   },
+  // A JSON file's records as cards (D535).
+  cards: {
+    refused: "Этот JSON невозможно показать карточками",
+    none: "Записей нет",
+    found_in: "Записи из «{key}»",
+    total: "Записей: {count}",
+  },
   documents: {
     definition: "Определение: параметры, валидатор и индексы",
     as_tree: "Читать деревьями",

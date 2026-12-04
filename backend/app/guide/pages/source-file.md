@@ -68,6 +68,11 @@ open it, the others are offered above it.
 - **Parquet** opens as a table with the column types the file declares.
 - **JSON** and **JSON lines** open as text, and **View as table** turns them
   into rows.
+- **View as cards** shows each record of a JSON file as a card, in a tab of its
+  own: each object of an array, each line of JSON lines, the one array of
+  objects inside an object, or a single object. A file of any other shape says
+  why it cannot be shown as cards. Cards are read only; change the file in its
+  editor.
 - **Logs** (`.log`) open as text, and **View as table** splits each line into
   its time, level and message.
 - **Markdown** opens as a document, with a table of contents, code, maths,

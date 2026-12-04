@@ -70,8 +70,8 @@ async def test_a_file_carries_its_size(catalog: ExplorerCatalog, root: Path) -> 
     ("name", "representations"),
     [
         ("q3.csv", ["table"]),
-        ("people.json", ["json", "table"]),
-        ("events.jsonl", ["jsonl", "table"]),
+        ("people.json", ["json", "cards", "table"]),
+        ("events.jsonl", ["jsonl", "cards", "table"]),
         ("notes.txt", ["text"]),
         ("readme.md", ["markdown", "text"]),
         ("logo.png", ["image"]),
@@ -196,5 +196,6 @@ async def test_a_russian_request_reads_how_a_file_opens_in_russian(
 
     assert [item.title for item in node.representations] == [
         "Открыть JSON",
+        "Открыть как карточки",
         "Открыть как таблицу",
     ]

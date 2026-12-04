@@ -15,7 +15,15 @@ import { useClosable } from "@/features/workspace/closable"
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { errorKindOf, messageOf, statusOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
-import { AppBanner, AppButton, AppSpinner, useConfirm, useToast } from "@/shared/ui"
+import {
+  AppBanner,
+  AppButton,
+  AppIconButton,
+  AppSpinner,
+  AppToolbarRule,
+  useConfirm,
+  useToast,
+} from "@/shared/ui"
 
 const props = defineProps<{
   panelId: string
@@ -26,6 +34,7 @@ const props = defineProps<{
   adapterType: string
   representation: "text" | "json" | "jsonl"
   tableTitle?: string
+  cardsTitle?: string
 }>()
 
 const connectorId = computed(() => props.connectorId)
@@ -138,6 +147,20 @@ function showTable() {
   })
 }
 
+/** The file's records as cards, in a tab of their own beside this one (D535). */
+function showCards() {
+  if (!props.cardsTitle) return
+  workspace.openRepresentation({
+    connectorId: props.connectorId,
+    nodeId: props.nodeId,
+    title: props.title,
+    connectorName: props.connectorName,
+    adapterType: props.adapterType,
+    representations: [{ kind: "cards", title: props.cardsTitle }],
+    describable: false,
+  })
+}
+
 watch(
   () => editor.data.value,
   (value) => {
@@ -184,15 +207,26 @@ watch(
           data-testid="content-save"
           @click="save"
         />
-        <AppButton
-          v-if="tableTitle"
-          variant="quiet"
-          size="sm"
-          :icon="appIcons.gridOn"
-          :label="tableTitle"
-          data-testid="content-view-table"
-          @click="showTable"
-        />
+        <!-- Other readings of the file, each opening a tab of its own: icons
+             named by the source's words, as a view's are (D424). -->
+        <template v-if="cardsTitle || tableTitle">
+          <AppToolbarRule v-if="editor.data.value || dirty || writable" />
+          <AppIconButton
+            v-if="cardsTitle"
+            :icon="appIcons.viewAgenda"
+            :tooltip="cardsTitle"
+            data-testid="content-view-cards"
+            @click="showCards"
+          />
+          <AppIconButton
+            v-if="tableTitle"
+            :icon="appIcons.gridOn"
+            :tooltip="tableTitle"
+            data-testid="content-view-table"
+            @click="showTable"
+          />
+        </template>
+        <AppToolbarRule v-if="editor.data.value || cardsTitle || tableTitle" />
         <PanelCommands
           :panel-id="panelId"
           :reveal="{ connectorId, nodeId, label: title }"
@@ -272,8 +306,9 @@ watch(
 }
 .content-panel__actions {
   display: flex;
+  align-self: stretch;
   align-items: center;
-  gap: var(--dp-space-1);
+  gap: var(--dp-space-half);
 }
 .content-panel__kind,
 .content-panel__dirty {

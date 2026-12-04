@@ -74,6 +74,13 @@ export const content: Messages["content"] = {
     lost: "انقطع الاتصال؛ محاولة جديدة بعد {seconds} ث",
     nothing_yet: "لا شيء بعد",
   },
+  // A JSON file's records as cards (D535).
+  cards: {
+    refused: "لا يمكن عرض ملف JSON هذا كبطاقات",
+    none: "لا توجد سجلات",
+    found_in: "سجلات من «{key}»",
+    total: "السجلات: {count}",
+  },
   documents: {
     definition: "التعريف: الخيارات والمدقق والفهارس",
     as_tree: "اقرأ كأشجار",

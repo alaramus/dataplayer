@@ -15,6 +15,7 @@ import { withWindowHost } from "@/shared/testing/windows"
 import ContentPanel from "./ContentPanel.vue"
 
 const openRows = vi.fn()
+const openRepresentation = vi.fn()
 let registry = createReloadRegistry()
 let closings = createCloseRegistry()
 
@@ -76,7 +77,7 @@ function mountPanel(overrides: Record<string, unknown> = {}) {
         ],
       ],
       provide: {
-        [workspaceActionsKey as symbol]: { openRows },
+        [workspaceActionsKey as symbol]: { openRows, openRepresentation },
       },
       stubs: { CodeEditor: CodeEditorStub },
     },
@@ -108,6 +109,7 @@ function failure(status: number, message: string): AxiosError {
 beforeEach(() => {
   vi.restoreAllMocks()
   openRows.mockReset()
+  openRepresentation.mockReset()
   registry = createReloadRegistry()
   closings = createCloseRegistry()
 })
@@ -236,6 +238,30 @@ describe("the file content editor", () => {
     await json.get('[data-testid="content-view-table"]').trigger("click")
 
     expect(openRows).toHaveBeenCalledWith(expect.objectContaining({ nodeId: "people.json" }))
+  })
+
+  it("opens a JSON file's cards in a tab of their own, as the table opens (D535)", async () => {
+    vi.spyOn(ConnectorsService, "readEditorContent").mockResolvedValue(editorAnswer())
+
+    const text = mountPanel()
+    await flushPromises()
+    expect(text.find('[data-testid="content-view-cards"]').exists()).toBe(false)
+
+    const json = mountPanel({
+      nodeId: "people.json",
+      title: "people.json",
+      representation: "json",
+      cardsTitle: "View as cards",
+    })
+    await flushPromises()
+    await json.get('[data-testid="content-view-cards"]').trigger("click")
+
+    expect(openRepresentation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nodeId: "people.json",
+        representations: [{ kind: "cards", title: "View as cards" }],
+      })
+    )
   })
 
   it("refuses to re-read a file that has unsaved changes", async () => {

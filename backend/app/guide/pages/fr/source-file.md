@@ -74,6 +74,11 @@ façon de l'ouvrir, les autres sont proposées au-dessus.
   déclare.
 - **JSON** et **JSON lines** s'ouvrent comme du texte, et **Afficher comme table**
   les transforme en lignes.
+- **Afficher en cartes** montre chaque enregistrement d'un fichier JSON comme
+  une carte, dans un onglet à part : chaque objet d'un tableau, chaque ligne de
+  JSON lines, l'unique tableau d'objets d'un objet, ou un objet seul. Un
+  fichier d'une autre forme dit pourquoi il ne peut pas être affiché en cartes.
+  Les cartes sont en lecture seule ; le fichier se modifie dans l'éditeur.
 - **Journaux** (`.log`) s'ouvrent comme du texte, et **Afficher comme table**
   découpe chaque ligne en son heure, son niveau et son message.
 - **Markdown** s'ouvre comme un document, avec une table des matières, du code,

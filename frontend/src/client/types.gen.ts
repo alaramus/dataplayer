@@ -2056,6 +2056,46 @@ export type CardState = {
 }
 
 /**
+ * CardsContent
+ *
+ * A page of a JSON file's records as cards, or why it has none (D535).
+ *
+ * Read only: the file is edited as its text (D48). A refusal is an answer
+ * rather than an error, because the file is fine and only this reading of it
+ * is not; `items` is then empty.
+ */
+export type CardsContent = {
+  /**
+   * Kind
+   */
+  kind?: "cards"
+  /**
+   * Items
+   */
+  items: Array<DocumentView>
+  /**
+   * Has More
+   */
+  has_more: boolean
+  /**
+   * Offset
+   */
+  offset: number
+  /**
+   * Total
+   */
+  total?: number | null
+  /**
+   * Found In
+   */
+  found_in?: string | null
+  /**
+   * Refusal
+   */
+  refusal?: string | null
+}
+
+/**
  * Cast
  */
 export type Cast = {
@@ -3566,6 +3606,7 @@ export type ContentRequest = {
     | "database"
     | "tree"
     | "view"
+    | "cards"
   /**
    * Limit
    */
@@ -5468,7 +5509,7 @@ export type DocumentsPage = {
   /**
    * Notation
    */
-  notation?: "extended_json" | "dynamodb_json"
+  notation?: "extended_json" | "dynamodb_json" | "plain_json"
   /**
    * Notice
    */
@@ -10550,6 +10591,7 @@ export type NodeRepresentation = {
     | "documents"
     | "market"
     | "view"
+    | "cards"
   /**
    * Title
    */
@@ -20391,6 +20433,9 @@ export type connectorsReadContentResponses = {
     | ({
         kind: "view"
       } & DocumentView)
+    | ({
+        kind: "cards"
+      } & CardsContent)
 }
 
 export type connectorsReadContentResponse =

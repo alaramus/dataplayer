@@ -276,4 +276,14 @@ MESSAGES: dict[str, str] = {
     'Only a file in your personal storage can be connected as DuckDB': 'Seul un fichier de votre stockage personnel peut être connecté en DuckDB',
     'Only a file in your personal storage can be connected as SQLite': 'Seul un fichier de votre stockage personnel peut être connecté en SQLite',
     'Choose a database file to connect': 'Choisissez un fichier de base de données à connecter',
+    # Records as cards (D535).
+    'View as cards': 'Afficher en cartes',
+    'Record {number}': 'Enregistrement {number}',
+    'Line {line}': 'Ligne {line}',
+    'The file is larger than {megabytes} MB, the most read as one JSON document.': 'Le fichier dépasse {megabytes} Mo, le maximum lu comme un seul document JSON.',
+    'The file holds a single value, not an object.': 'Le fichier contient une seule valeur, pas un objet.',
+    'The object holds several arrays of objects ({names}), and none of them is the obvious one.': 'L’objet contient plusieurs tableaux d’objets ({names}), et aucun n’est le bon de façon évidente.',
+    'The array holds values, not objects.': 'Le tableau contient des valeurs, pas des objets.',
+    'The array mixes objects with other values: item {number} is not an object.': 'Le tableau mélange des objets et d’autres valeurs : l’élément {number} n’est pas un objet.',
+    'Line {line} is not an object.': 'La ligne {line} n’est pas un objet.',
 }

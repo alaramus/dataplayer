@@ -276,4 +276,14 @@ MESSAGES: dict[str, str] = {
     'Only a file in your personal storage can be connected as DuckDB': 'केवल आपके व्यक्तिगत स्टोरेज की फ़ाइल को DuckDB के रूप में कनेक्ट किया जा सकता है',
     'Only a file in your personal storage can be connected as SQLite': 'केवल आपके व्यक्तिगत स्टोरेज की फ़ाइल को SQLite के रूप में कनेक्ट किया जा सकता है',
     'Choose a database file to connect': 'कनेक्ट करने के लिए डेटाबेस फ़ाइल चुनें',
+    # Records as cards (D535).
+    'View as cards': 'कार्ड के रूप में देखें',
+    'Record {number}': 'रिकॉर्ड {number}',
+    'Line {line}': 'पंक्ति {line}',
+    'The file is larger than {megabytes} MB, the most read as one JSON document.': 'फ़ाइल {megabytes} MB से बड़ी है, जो एक JSON दस्तावेज़ के रूप में पढ़ी जाने वाली सीमा है।',
+    'The file holds a single value, not an object.': 'फ़ाइल में एक ही मान है, ऑब्जेक्ट नहीं।',
+    'The object holds several arrays of objects ({names}), and none of them is the obvious one.': 'ऑब्जेक्ट में ऑब्जेक्ट की कई सरणियाँ हैं ({names}), और उनमें से कोई भी स्पष्ट नहीं है।',
+    'The array holds values, not objects.': 'सरणी में मान हैं, ऑब्जेक्ट नहीं।',
+    'The array mixes objects with other values: item {number} is not an object.': 'सरणी में ऑब्जेक्ट अन्य मानों के साथ मिले हैं: आइटम {number} ऑब्जेक्ट नहीं है।',
+    'Line {line} is not an object.': 'पंक्ति {line} ऑब्जेक्ट नहीं है।',
 }

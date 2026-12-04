@@ -10,7 +10,7 @@ import { useReloadable } from "@/features/workspace/reloadable"
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { errorKindOf, messageOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
-import { AppButton, AppSpinner, appIcons } from "@/shared/ui"
+import { AppIconButton, AppSpinner, AppToolbarRule, appIcons } from "@/shared/ui"
 
 /**
  * A source's own description of a node, drawn as a JSON tree (D295).
@@ -92,26 +92,21 @@ useReloadable(() => props.panelId, async () => {
       <!-- One block, so the head puts it at the end as the other panels do;
            the commands are several elements, each a flex item of their own. -->
       <div class="tree-panel__commands">
-        <AppButton
+        <AppIconButton
           v-if="sourceTitle"
-          variant="quiet"
-          size="sm"
           :icon="appIcons.code"
-          :label="sourceTitle"
-          layout="toolbar"
+          :tooltip="sourceTitle"
           data-testid="tree-view-source"
           @click="showSource"
         />
-        <AppButton
+        <AppIconButton
           v-if="tableTitle"
-          variant="quiet"
-          size="sm"
           :icon="appIcons.gridOn"
-          :label="tableTitle"
-          layout="toolbar"
+          :tooltip="tableTitle"
           data-testid="tree-view-table"
           @click="showTable"
         />
+        <AppToolbarRule v-if="sourceTitle || tableTitle" />
         <PanelCommands
           :panel-id="panelId"
           :reveal="{ connectorId, nodeId, label: title }"

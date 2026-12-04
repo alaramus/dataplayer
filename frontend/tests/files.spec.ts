@@ -268,6 +268,45 @@ test("opens JSON natively and turns it into a table only when asked", async ({ p
   await expect(connectorRow(page, name)).toHaveCount(0)
 })
 
+test("opens a JSON file's records as cards in a tab of their own (D535)", async ({ page }) => {
+  const name = `e2e-json-cards-${Date.now()}`
+  await login(page)
+  await createFileConnector(page, name)
+  await openConnector(page, name)
+
+  // The file opens as its text, as ever; cards are asked for, as the table is.
+  await openNode(page, "people.json")
+  await expect(page.getByTestId("content-editor")).toContainText("Ann")
+  await expect(page.getByTestId("document-card")).toHaveCount(0)
+  await page.getByTestId("content-view-cards").click()
+
+  const cards = page.getByTestId("document").filter({ visible: true })
+  await expect(cards).toHaveCount(3)
+  await expect(cards.getByTestId("document-title")).toHaveText(["Ann", "Bo", "Cyd"])
+  await expect(cards.nth(1).getByTestId("document-card")).toContainText("Riga")
+  // Read only: the file is changed in its editor, not here.
+  await expect(cards.getByTestId("document-edit")).toHaveCount(0)
+  // The editor's tab is still there beside the cards'.
+  await openNode(page, "people.json")
+  await expect(page.getByTestId("content-editor").filter({ visible: true })).toContainText("Ann")
+
+  // A line each, for JSON lines.
+  await openNode(page, "events.jsonl")
+  await page.getByTestId("content-view-cards").filter({ visible: true }).click()
+  await expect(page.getByTestId("document-card").filter({ visible: true })).toHaveCount(5)
+
+  // A file that is not records is refused in so many words, not guessed at.
+  await openNode(page, "broken.json")
+  await page.getByTestId("content-view-cards").filter({ visible: true }).click()
+  const refused = page.getByTestId("cards-refused").filter({ visible: true })
+  await expect(refused).toContainText("This JSON cannot be shown as cards")
+  await expect(refused).toContainText("not valid JSON")
+  await expect(page.getByTestId("document-card").filter({ visible: true })).toHaveCount(0)
+
+  await deleteConnector(page, name)
+  await expect(connectorRow(page, name)).toHaveCount(0)
+})
+
 /**
  * Reach a block the way a reader does.
  *

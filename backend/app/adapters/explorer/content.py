@@ -24,6 +24,7 @@ from app.adapters import jsontext
 from app.adapters.content import (
     AudioContent,
     BoundedContentPreview,
+    CardsContent,
     ContentConflict,
     ContentRequest,
     ContentResult,
@@ -45,7 +46,7 @@ from app.adapters.content import (
     database_reader,
     json_tree,
 )
-from app.adapters.explorer import archive, docx
+from app.adapters.explorer import archive, cards, docx
 from app.adapters.explorer.binary import bytes_look_binary
 from app.adapters.explorer.formats import (
     database_engine,
@@ -276,6 +277,8 @@ class ExplorerContent:
                 return _read_json(source)
             case "jsonl":
                 return _read_json_lines(source, request.limit, request.offset)
+            case "cards":
+                return _read_cards(source, request.limit, request.offset)
             case "markdown":
                 if format_of(source.name) == "document":
                     return _read_docx(source)
@@ -701,6 +704,18 @@ def _read_json(source: _Source) -> JsonContent:
             source_text=text,
             notice=say("This JSON document is too deeply nested to show safely."),
         )
+
+
+def _read_cards(source: _Source, limit: int, offset: int) -> CardsContent:
+    """Records as cards under the same ceilings as their JSON viewer (D535)."""
+    if format_of(source.name) == "jsonl":
+        return cards.json_lines_cards(
+            _bounded_lines(source), MAX_JSON_LINE_BYTES, MAX_JSON_LINES_PAGE_BYTES, limit, offset
+        )
+    raw, truncated = (
+        (b"", True) if source.size_bytes > MAX_JSON_BYTES else _byte_prefix(source, MAX_JSON_BYTES)
+    )
+    return cards.json_cards(None if truncated else raw, MAX_JSON_BYTES, limit, offset)
 
 
 def _read_json_lines(source: _Source, limit: int, offset: int) -> JsonLinesContent:

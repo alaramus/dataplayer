@@ -74,6 +74,13 @@ export const content: Messages["content"] = {
     lost: "Verbindung verloren; neuer Versuch in {seconds} s",
     nothing_yet: "Noch nichts",
   },
+  // A JSON file's records as cards (D535).
+  cards: {
+    refused: "Dieses JSON lässt sich nicht als Karten anzeigen",
+    none: "Keine Datensätze",
+    found_in: "Datensätze aus „{key}“",
+    total: "Datensätze: {count}",
+  },
   documents: {
     definition: "Definition: Optionen, Validator und Indizes",
     as_tree: "Als Bäume lesen",

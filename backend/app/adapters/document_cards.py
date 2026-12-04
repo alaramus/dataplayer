@@ -1,7 +1,7 @@
 """A page of documents drawn as cards, by rules rather than by its source (D525).
 
 Two steps. A document's tree is first read out of its notation — MongoDB's
-Extended JSON or DynamoDB's typed JSON — into plain kinds: text, a number, a
+Extended JSON, DynamoDB's typed JSON or a file's plain JSON — into plain kinds: text, a number, a
 moment, an identifier, bytes, a vector. Then the page is planned once — which
 field is the title, the summary, the picture, the state, and the order of the
 fields — and every document is drawn by that plan, so cards of one collection
@@ -200,8 +200,7 @@ def raw_of(tree: JsonValue) -> Any:
 
 
 def read(raw: Any, notation: Notation) -> Read:
-    reader = _read_dynamodb_item if notation == "dynamodb_json" else _read_extended
-    return reader(raw)
+    return _READERS[notation](raw)
 
 
 def _read_scalar(raw: Any) -> Read:
@@ -224,6 +223,15 @@ def _moment_of_text(value: str) -> Moment | None:
     except ValueError:
         return None
     return Moment(parsed) if parsed.tzinfo is not None else None
+
+
+def _read_plain(raw: Any) -> Read:
+    """JSON as written: no key is a type, so `$date` is a field (D535)."""
+    if isinstance(raw, list):
+        return Seq([_read_plain(item) for item in raw], raw)
+    if isinstance(raw, dict):
+        return Obj({key: _read_plain(value) for key, value in raw.items()}, raw)
+    return _read_scalar(raw)
 
 
 def _read_extended(raw: Any) -> Read:
@@ -345,6 +353,13 @@ def _read_dynamodb(raw: Any) -> Read:
                 return Other(raw)
             return Blob(sum(len(data or b"") for data in sizes))
     return Other(raw)
+
+
+_READERS: dict[Notation, Callable[[Any], Read]] = {
+    "extended_json": _read_extended,
+    "dynamodb_json": _read_dynamodb_item,
+    "plain_json": _read_plain,
+}
 
 
 # --- step two: the page planned ---------------------------------------------------
@@ -652,15 +667,23 @@ def _state(word: str) -> StateValue:
 def _fallback_title(item: DocumentItem, document: Obj | None) -> str:
     if item.title:
         return _clip(item.title)
+    return _identifier_title(document) or say("Document")
+
+
+def _identifier_title(document: Obj | None) -> str | None:
     identifier = document.fields.get(ID) if document else None
     if identifier is not None:
         found = _scalar_text(identifier).strip()
         if found:
             return _clip(found)
-    return say("Document")
+    return None
 
 
 def draw(item: DocumentItem, document: Obj, found: Plan) -> DocumentView:
+    return _drawn(document, found, _fallback_title(item, document))
+
+
+def _drawn(document: Obj, found: Plan, fallback: str) -> DocumentView:
     card = _Card()
     placed = found.placed
     for name in found.order:
@@ -711,7 +734,7 @@ def draw(item: DocumentItem, document: Obj, found: Plan) -> DocumentView:
         blocks.append(
             NoticeBlock(text=say("{count} more sections are only in the tree", count=left_out))
         )
-    return DocumentView(header=_header(document, found, _fallback_title(item, document)), blocks=blocks)
+    return DocumentView(header=_header(document, found, fallback), blocks=blocks)
 
 
 def cards(items: Sequence[DocumentItem], notation: Notation) -> list[DocumentItem]:
@@ -724,6 +747,18 @@ def cards(items: Sequence[DocumentItem], notation: Notation) -> list[DocumentIte
     return [
         item.model_copy(update={"view": _card(item, document, found)})
         for item, document in zip(items, read_out, strict=True)
+    ]
+
+
+def plain_cards(objects: Sequence[dict[str, Any]], fallback: Callable[[int], str]) -> list[DocumentView]:
+    """Objects read from a file as plain JSON, one page drawn by one plan as
+    `cards` draws a source's page (D535). `fallback(index)` titles a card
+    whose object names no title, `_id` or otherwise."""
+    documents = [Obj({key: _read_plain(value) for key, value in raw.items()}, raw) for raw in objects]
+    found = plan(documents)
+    return [
+        _drawn(document, found, _identifier_title(document) or fallback(index))
+        for index, document in enumerate(documents)
     ]
 
 

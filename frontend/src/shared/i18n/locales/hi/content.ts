@@ -75,6 +75,13 @@ export const content: Messages["content"] = {
     lost: "कनेक्शन टूट गया; {seconds} से. में फिर कोशिश",
     nothing_yet: "अभी कुछ नहीं",
   },
+  // A JSON file's records as cards (D535).
+  cards: {
+    refused: "यह JSON कार्ड के रूप में नहीं दिखाया जा सकता",
+    none: "कोई रिकॉर्ड नहीं",
+    found_in: "“{key}” से रिकॉर्ड",
+    total: "रिकॉर्ड: {count}",
+  },
   documents: {
     definition: "परिभाषा: विकल्प, वैलिडेटर और इंडेक्स",
     as_tree: "ट्री के रूप में पढ़ें",
