@@ -16,7 +16,6 @@ export const content: Messages["content"] = {
     saved: "«{name}» сохранён",
     could_not_save: "Не удалось сохранить файл",
     listen: "Прослушать файл",
-    unsaved: "Есть несохранённые изменения",
     save: "Сохранить",
     reload_file: "Перезагрузить файл",
     invalid_json: "Недопустимое значение JSON",

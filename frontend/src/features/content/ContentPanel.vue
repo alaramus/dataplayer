@@ -189,13 +189,6 @@ watch(
           testid="content-dictate"
           @start="code?.startSpeech()"
         />
-        <span
-          v-if="dirty"
-          class="content-panel__dirty"
-          data-testid="content-dirty"
-        >
-          {{ t("content.editor.unsaved") }}
-        </span>
         <AppButton
           v-if="writable"
           variant="primary"
@@ -210,7 +203,7 @@ watch(
         <!-- Other readings of the file, each opening a tab of its own: icons
              named by the source's words, as a view's are (D424). -->
         <template v-if="cardsTitle || tableTitle">
-          <AppToolbarRule v-if="editor.data.value || dirty || writable" />
+          <AppToolbarRule v-if="editor.data.value || writable" />
           <AppIconButton
             v-if="cardsTitle"
             :icon="appIcons.viewAgenda"
@@ -310,8 +303,7 @@ watch(
   align-items: center;
   gap: var(--dp-space-half);
 }
-.content-panel__kind,
-.content-panel__dirty {
+.content-panel__kind {
   color: var(--dp-text-muted);
   font-size: var(--dp-font-size-xs);
 }

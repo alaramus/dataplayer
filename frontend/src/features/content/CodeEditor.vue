@@ -16,6 +16,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue"
 
 import { syntaxColours } from "@/features/content/highlight"
 import { languageFor } from "@/features/content/language"
+import { lineBreakOf } from "@/features/content/lineBreaks"
 import { SpeechWriter } from "@/features/speech/dictation"
 import { t } from "@/shared/i18n"
 
@@ -77,6 +78,12 @@ const validationSlot = new Compartment()
 const wrapSlot = new Compartment()
 const completionSlot = new Compartment()
 const marksSlot = new Compartment()
+const lineBreakSlot = new Compartment()
+
+function lineBreakExtension(text: string): Extension {
+  const lineBreak = lineBreakOf(text)
+  return lineBreak === undefined ? [] : EditorState.lineSeparator.of(lineBreak)
+}
 let view: EditorView | null = null
 let languageRequest = 0
 
@@ -269,6 +276,7 @@ onMounted(() => {
         wrapSlot.of(wrapExtension()),
         completionSlot.of(completionExtension()),
         marksSlot.of(marksExtension()),
+        lineBreakSlot.of(lineBreakExtension(props.modelValue)),
         EditorView.contentAttributes.of({
           "aria-label": t("content.editor.source_aria", { name: props.filename }),
           spellcheck: "false",
@@ -299,7 +307,7 @@ onMounted(() => {
           // Somebody typed or pasted: the place dictation had is gone, and the
           // next words go where they left the caret rather than over their work.
           if (update.docChanged && !speechWriting) speech.interrupt()
-          if (update.docChanged) emit("update:modelValue", update.state.doc.toString())
+          if (update.docChanged) emit("update:modelValue", update.state.sliceDoc())
           if (update.selectionSet || update.docChanged) {
             const range = update.state.selection.main
             emit("update:selection", { from: range.from, to: range.to })
@@ -426,7 +434,11 @@ onBeforeUnmount(() => {
 watch(
   () => props.modelValue,
   (value) => {
-    if (!view || view.state.doc.toString() === value) return
+    if (!view || view.state.sliceDoc() === value) return
+    // Before the text, which is split by the break of the state it arrives in.
+    if (lineBreakOf(value) !== (view.state.facet(EditorState.lineSeparator) ?? undefined)) {
+      view.dispatch({ effects: lineBreakSlot.reconfigure(lineBreakExtension(value)) })
+    }
     view.dispatch({
       changes: { from: 0, to: view.state.doc.length, insert: value },
       // Text that arrived from outside is its own step in the history:

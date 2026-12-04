@@ -168,7 +168,8 @@ describe("the file content editor", () => {
         body: { node_id: "worker.py", text: "print('after')\n", version: "version-one" },
       })
     )
-    expect(wrapper.find('[data-testid="content-dirty"]').exists()).toBe(false)
+    // Saved, the button goes quiet again: it alone says there is a change.
+    expect(wrapper.get('[data-testid="content-save"]').attributes("disabled")).toBeDefined()
 
     await wrapper.get('[data-testid="content-editor"]').setValue("print('again')\n")
     await wrapper.get('[data-testid="content-save"]').trigger("click")
