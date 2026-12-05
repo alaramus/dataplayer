@@ -14,11 +14,13 @@ from app.adapters.actions import (
     Action,
     ActionDownload,
     ActionDownloadMetadata,
+    ActionOffers,
     ActionPreview,
     ActionRefused,
     ActionResult,
     ActionSet,
     ActionType,
+    ActionUnavailability,
     ActsOn,
     FileAction,
     FilePayload,
@@ -43,12 +45,19 @@ from app.adapters.relation_changes import (
     NewColumn,
     RelationCreated,
 )
+from app.adapters.spanner.backup_actions import (
+    BACKUP_ACTION_TYPES,
+    ON_BACKUP,
+    CreateBackup,
+)
+from app.adapters.spanner.backups import refusal_here
 from app.adapters.spanner.catalog import SpannerCatalog
 from app.adapters.spanner.columns import checked_name
 from app.adapters.spanner.design import SpannerTableDesign
 from app.adapters.spanner.ids import (
     Named,
     database_id,
+    in_backups,
     instance_id,
     named,
     schema_id,
@@ -728,15 +737,17 @@ SPANNER_ACTION_TYPES: tuple[SpannerActionType, ...] = (
     DropSchema,
     DropDatabase,
     DescribeModel,
+    *BACKUP_ACTION_TYPES,
 )
 # By level: an instance makes databases, a database makes schemas and is
 # dropped, a schema holds tables; the database's own schema is not dropped.
 _ON_INSTANCE = frozenset({CreateDatabase.name})
-_ON_DATABASE = frozenset({CreateSchema.name, DropDatabase.name, DescribeModel.name})
+_ON_DATABASE = frozenset({CreateSchema.name, DropDatabase.name, DescribeModel.name, CreateBackup.name})
 
 
 class SpannerActions:
     def __init__(self, session: SpannerSession, catalog: SpannerCatalog, relation: SpannerRelation) -> None:
+        self._session = session
         self._catalog = catalog
         self._actions = ActionSet([action_type(session, catalog, relation) for action_type in SPANNER_ACTION_TYPES])
 
@@ -747,13 +758,30 @@ class SpannerActions:
         return list(self._actions)
 
     async def available(self, node_id: str | None) -> list[Action[Any]]:
+        return list((await self.action_offers(node_id)).actions)
+
+    async def action_offers(self, node_id: str | None) -> ActionOffers:
+        """What a node offers; a database of an instance with no backups says why it has none (D541)."""
         if node_id is None or in_section(node_id):
-            return []
+            return ActionOffers([])
         node = (await self._catalog.path_to(node_id))[-1]
         actions = self._actions.for_kind(node.kind)
+        if in_backups(node_id) is not None:
+            return ActionOffers([action for action in actions if action.name in ON_BACKUP])
+        if isinstance(node, DirectoryNode) and named(node_id).database is None:
+            return ActionOffers([action for action in actions if action.name in _ON_INSTANCE])
         if isinstance(node, DirectoryNode):
-            kept = _ON_INSTANCE if named(node_id).database is None else _ON_DATABASE
-            return [action for action in actions if action.name in kept]
+            offered = [action for action in actions if action.name in _ON_DATABASE]
+            reason = refusal_here(self._session, await self._session.instance(named(node_id).instance))
+            if reason is None:
+                return ActionOffers(offered)
+            return ActionOffers(
+                [action for action in offered if action.name != CreateBackup.name],
+                [ActionUnavailability(name=CreateBackup.name, reason=reason)],
+            )
+        return ActionOffers(self._available(node_id, node, actions))
+
+    def _available(self, node_id: str, node: Any, actions: list[Action[Any]]) -> list[Action[Any]]:
         if isinstance(node, SchemaNode) and named(node_id).schema in ("", "public"):
             return [action for action in actions if action.name != DropSchema.name]
         return actions

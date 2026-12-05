@@ -276,6 +276,7 @@ export type {
   AutomaticStart,
   Availability,
   BackupFile,
+  BackupNode,
   BackupOffer,
   BackupRequest,
   backupsBackUpData,

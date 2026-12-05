@@ -17,8 +17,10 @@ from app.adapters.catalog import (
     ViewNode,
 )
 from app.adapters.protocol import NodeNotFound
+from app.adapters.spanner.backups import SpannerBackups, backups_node, refusal_here
 from app.adapters.spanner.ids import (
     database_id,
+    in_backups,
     instance_id,
     named,
     schema_id,
@@ -94,6 +96,7 @@ def relation_node(instance: str, database: str, row: RelationRow) -> CatalogNode
 class SpannerCatalog:
     def __init__(self, session: SpannerSession) -> None:
         self._session = session
+        self.backups = SpannerBackups(session)
 
     async def dialect(self, instance: str, database: str) -> Dialect:
         return Dialect.of(await self._session.dialect(instance, database))
@@ -109,6 +112,12 @@ class SpannerCatalog:
         if in_section(node_id):
             await self.path_to(node_id)
             return []
+        kept = in_backups(node_id)
+        if kept is not None:
+            if kept.backup is not None:
+                await self.path_to(node_id)
+                return []
+            return list(await self.backups.list_children(kept.instance))
         try:
             where = named(node_id)
         except ValueError:
@@ -118,11 +127,14 @@ class SpannerCatalog:
             return []
         try:
             if where.database is None:
-                if await self._session.instance(where.instance) is None:
+                instance = await self._session.instance(where.instance)
+                if instance is None:
                     raise NodeNotFound(node_id)
                 databases = await self._session.databases(where.instance)
                 names = sorted(short_name(str(item.get("name") or "")) for item in databases)
-                return [database_node(where.instance, name) for name in names]
+                # The instance's backups first, as the System section is first at the root (D540).
+                folder = [backups_node(where.instance)] if refusal_here(self._session, instance) is None else []
+                return [*folder, *[database_node(where.instance, name) for name in names]]
             dialect = await self.dialect(where.instance, where.database)
             schemas = await self._schemas(where.instance, where.database, dialect)
             if where.schema is None:
@@ -149,13 +161,21 @@ class SpannerCatalog:
             if report is None:
                 raise NodeNotFound(node_id)
             return [section_node(), report_node(report)]
+        kept = in_backups(node_id)
+        if kept is not None:
+            if not await self.backups.offered(kept.instance):
+                raise NodeNotFound(node_id)
+            path: list[CatalogNode] = [instance_node(kept.instance), backups_node(kept.instance)]
+            if kept.backup is not None:
+                path.append(await self.backups.node(kept.instance, kept.backup))
+            return path
         try:
             where = named(node_id)
         except ValueError:
             raise NodeNotFound(node_id) from None
         if await self._session.instance(where.instance) is None:
             raise NodeNotFound(node_id)
-        path: list[CatalogNode] = [instance_node(where.instance)]
+        path = [instance_node(where.instance)]
         if where.database is None:
             return path
         if await self._session.database(where.instance, where.database) is None:

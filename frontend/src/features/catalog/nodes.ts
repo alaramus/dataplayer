@@ -88,6 +88,8 @@ const ROLES: Record<CatalogNode["kind"], NodeRole> = {
   // Read as the statement that makes them; the folder above is a directory (D486).
   routine: "leaf",
   ml_model: "leaf",
+  // A copy a database keeps in its own instance, opened as its view (D540).
+  backup: "leaf",
 }
 
 export interface ListNode {
@@ -206,6 +208,7 @@ export const ICONS: Record<CatalogNode["kind"], string> = {
   k8s_object: "widgets",
   routine: "function",
   ml_model: "model_training",
+  backup: "settings_backup_restore",
 }
 
 /** A market's feeds drawn by what they hold (D317). */
@@ -437,7 +440,8 @@ function captionOf(node: CatalogNode): string | undefined {
       return node.summary ?? undefined
     case "routine":
     case "ml_model":
-      // What the warehouse says it is: "Function · SQL", "LINEAR_REGRESSION" (D486).
+    case "backup":
+      // What the source says it is: "Function · SQL" (D486), "bk_google · READY" (D540).
       return node.summary ?? undefined
     case "network":
       return usedCaption(

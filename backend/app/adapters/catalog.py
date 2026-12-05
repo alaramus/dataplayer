@@ -478,6 +478,26 @@ class MlModelNode(BaseNode):
     summary: str | None = None
 
 
+class BackupNode(BaseNode):
+    """A copy of a database the source keeps inside itself, restored from there (D540).
+
+    Not a file: its bytes are the source's and are never read through here.
+    Its facts travel on the node so the catalog can say them beside the name.
+    """
+
+    kind: Literal["backup"] = "backup"
+    has_children: bool = False
+    database: str | None = None
+    state: str | None = None
+    size_bytes: int | None = None
+    version_time: datetime | None = None
+    expire_time: datetime | None = None
+    created_at: datetime | None = None
+    encryption: str | None = None
+    # What the source says beside the name: "bk_google · READY".
+    summary: str | None = None
+
+
 # Adding a kind means adding a class here. The friction is intended: a key can
 # be added to a dict silently, a class cannot.
 CatalogNode = Annotated[
@@ -506,7 +526,8 @@ CatalogNode = Annotated[
     | NetworkNode
     | KubeObjectNode
     | RoutineNode
-    | MlModelNode,
+    | MlModelNode
+    | BackupNode,
     Field(discriminator="kind"),
 ]
 
@@ -542,6 +563,7 @@ NodeKind = Literal[
     "k8s_object",
     "routine",
     "ml_model",
+    "backup",
 ]
 
 

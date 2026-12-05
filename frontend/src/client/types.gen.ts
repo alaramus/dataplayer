@@ -182,6 +182,7 @@ export type ActionInfo = {
     | "k8s_object"
     | "routine"
     | "ml_model"
+    | "backup"
   >
   /**
    * Bulk
@@ -1482,6 +1483,77 @@ export type BackupFile = {
 }
 
 /**
+ * BackupNode
+ *
+ * A copy of a database the source keeps inside itself, restored from there (D540).
+ *
+ * Not a file: its bytes are the source's and are never read through here.
+ * Its facts travel on the node so the catalog can say them beside the name.
+ */
+export type BackupNode = {
+  /**
+   * Id
+   */
+  id: string
+  /**
+   * Name
+   */
+  name: string
+  /**
+   * Has Children
+   */
+  has_children?: boolean
+  /**
+   * Representations
+   */
+  representations: Array<NodeRepresentation>
+  /**
+   * Describable
+   */
+  describable?: boolean
+  /**
+   * Summarizable
+   */
+  summarizable?: boolean
+  /**
+   * Kind
+   */
+  kind?: "backup"
+  /**
+   * Database
+   */
+  database?: string | null
+  /**
+   * State
+   */
+  state?: string | null
+  /**
+   * Size Bytes
+   */
+  size_bytes?: number | null
+  /**
+   * Version Time
+   */
+  version_time?: string | null
+  /**
+   * Expire Time
+   */
+  expire_time?: string | null
+  /**
+   * Created At
+   */
+  created_at?: string | null
+  /**
+   * Encryption
+   */
+  encryption?: string | null
+  /**
+   * Summary
+   */
+  summary?: string | null
+}
+
+/**
  * BackupOffer
  *
  * Whether this server can copy a database out at all, and why not.
@@ -2024,6 +2096,7 @@ export type CardRow = {
     | "k8s_object"
     | "routine"
     | "ml_model"
+    | "backup"
     | null
   /**
    * Trail
@@ -10507,6 +10580,9 @@ export type NodeMatch = {
     | ({
         kind: "ml_model"
       } & MlModelNode)
+    | ({
+        kind: "backup"
+      } & BackupNode)
   /**
    * Parent Id
    */
@@ -10689,6 +10765,7 @@ export type NodeSummary = {
     | "k8s_object"
     | "routine"
     | "ml_model"
+    | "backup"
   /**
    * Representations
    */
@@ -10913,6 +10990,9 @@ export type NodeTarget = {
     | ({
         kind: "ml_model"
       } & MlModelNode)
+    | ({
+        kind: "backup"
+      } & BackupNode)
     | null
 }
 
@@ -13746,6 +13826,9 @@ export type ReferencedRows = {
     | ({
         kind: "ml_model"
       } & MlModelNode)
+    | ({
+        kind: "backup"
+      } & BackupNode)
   connector?: ReferenceConnection | null
   /**
    * Filters
@@ -14069,6 +14152,9 @@ export type RelationCreated = {
     | ({
         kind: "ml_model"
       } & MlModelNode)
+    | ({
+        kind: "backup"
+      } & BackupNode)
   /**
    * Inserted
    */
@@ -14582,6 +14668,7 @@ export type ResultRow = {
     | "k8s_object"
     | "routine"
     | "ml_model"
+    | "backup"
 }
 
 /**
@@ -20630,6 +20717,9 @@ export type connectorsReadCatalogResponses = {
     | ({
         kind: "ml_model"
       } & MlModelNode)
+    | ({
+        kind: "backup"
+      } & BackupNode)
   >
 }
 
@@ -22024,6 +22114,9 @@ export type connectorsReadNodePathResponses = {
     | ({
         kind: "ml_model"
       } & MlModelNode)
+    | ({
+        kind: "backup"
+      } & BackupNode)
   >
 }
 

@@ -82,12 +82,21 @@ DATABASE_COLUMNS = [
 OPERATION_COLUMNS = [
     listed_column("instance", "string"),
     listed_column("database", "string"),
+    listed_column("kind", "string"),
     listed_column("committed", "datetime", nullable=True),
     listed_column("statement", "string", nullable=True),
+    listed_column("progress", "number", nullable=True),
     listed_column("done", "boolean"),
     listed_column("error", "string", nullable=True),
     listed_column("operation", "string"),
 ]
+# What an operation's metadata type says it is (D541); a DDL batch is said statement by statement.
+_KINDS = {
+    "CreateBackupMetadata": "backup",
+    "CopyBackupMetadata": "copy",
+    "RestoreDatabaseMetadata": "restore",
+    "OptimizeRestoredDatabaseMetadata": "optimize",
+}
 
 
 def _units(item: dict[str, Any]) -> str | None:
@@ -152,23 +161,50 @@ async def _databases(session: SpannerSession) -> Listed:
 
 
 def operation_rows(instance: str, database: str, operation: dict[str, Any]) -> list[Row]:
-    """One row per statement of a DDL operation, with the moment it was kept."""
+    """One row per statement of a DDL operation, with the moment it was kept,
+    and one per backup, copy, restore or optimization (D541)."""
     metadata = operation.get("metadata") or {}
-    if "UpdateDatabaseDdlMetadata" not in str(metadata.get("@type") or ""):
-        return []
-    statements = [str(one) for one in metadata.get("statements") or []]
-    stamps = [str(one) for one in metadata.get("commitTimestamps") or []]
+    kind = str(metadata.get("@type") or "").rsplit(".", 1)[-1]
     error = operation.get("error") or {}
     message = _text(error.get("message")) if isinstance(error, dict) else None
     name = _short(operation.get("name"))
     done = "true" if operation.get("done") else "false"
+    if kind in _KINDS:
+        return [_long_row(instance, database, _KINDS[kind], metadata, done, message, name)]
+    if kind != "UpdateDatabaseDdlMetadata":
+        return []
+    statements = [str(one) for one in metadata.get("statements") or []]
+    stamps = [str(one) for one in metadata.get("commitTimestamps") or []]
     rows: list[Row] = []
     for index, statement in enumerate(statements):
         committed = stamps[index] if index < len(stamps) else None
         # The error belongs to the first statement Spanner did not keep.
         failed = message if committed is None and index == len(stamps) else None
-        rows.append([instance, database, committed, statement, done, failed, name])
+        rows.append([instance, database, "ddl", committed, statement, None, done, failed, name])
     return rows
+
+
+def _long_row(
+    instance: str, database: str, kind: str, metadata: dict[str, Any], done: str, error: str | None, name: str
+) -> Row:
+    """A backup made or copied, a database restored or optimized: what, how far, when it ended."""
+    progress = metadata.get("progress") or {}
+    progress = progress if isinstance(progress, dict) else {}
+    what = {
+        "backup": lambda: say("Backup {name} of {database}", name=_short(metadata.get("name")), database=_short(metadata.get("database"))),
+        "copy": lambda: say("Copy {name} of {source}", name=_short(metadata.get("name")), source=_short(metadata.get("sourceBackup"))),
+        "restore": lambda: say(
+            "Restore {backup} into {name}",
+            backup=_short((metadata.get("backupInfo") or {}).get("backup")),
+            name=_short(metadata.get("name")),
+        ),
+        "optimize": lambda: say("Optimize the restored {name}", name=_short(metadata.get("name"))),
+    }[kind]()
+    if metadata.get("cancelTime"):
+        error = error or say("Cancelled")
+    # Spanner leaves the percentage out until it has one (checked).
+    percent = _text(progress.get("progressPercent")) or ("100" if done == "true" and error is None else None)
+    return [instance, database, kind, _text(progress.get("endTime")), what, percent, done, error, name]
 
 
 async def _operations(session: SpannerSession) -> Listed:
@@ -193,9 +229,37 @@ async def _operations(session: SpannerSession) -> Listed:
                 rows.extend(operation_rows(instance, database, operation))
         return rows
 
+    async def backups_of(item: dict[str, Any]) -> list[Row]:
+        """The instance's backup and copy operations; a free instance and the emulator keep none."""
+        instance = _short(item.get("name"))
+        if session.emulated or item.get("instanceType") == "FREE_INSTANCE":
+            return []
+        async with gate:
+            try:
+                answer = await session.call(
+                    "GET", f"/projects/{project}/instances/{instance}/backupOperations", params={"pageSize": OPERATIONS_SHOWN}
+                )
+            except (AdapterError, Gone):
+                return []
+        rows: list[Row] = []
+        for operation in answer.get("operations") or []:
+            if isinstance(operation, dict):
+                metadata = operation.get("metadata") or {}
+                database = _short(metadata.get("database")) if isinstance(metadata, dict) else ""
+                rows.extend(operation_rows(instance, database, operation))
+        return rows
+
     found = await _databases_of(session)
-    gathered = await asyncio.gather(*(of(instance, _short(item.get("name"))) for instance, item in found))
-    rows = sorted((row for rows in gathered for row in rows), key=lambda row: row[2] or "", reverse=True)
+    gathered = await asyncio.gather(
+        *(of(instance, _short(item.get("name"))) for instance, item in found),
+        *(backups_of(item) for item in await session.instances()),
+    )
+    every = [row for rows in gathered for row in rows]
+    # What is still running first, then the newest finished.
+    rows = [
+        *[row for row in every if row[6] != "true"],
+        *sorted((row for row in every if row[6] == "true"), key=lambda row: row[3] or "", reverse=True),
+    ]
     return Listed(OPERATION_COLUMNS, rows)
 
 
@@ -325,8 +389,8 @@ REPORTS: tuple[SystemReport, ...] = (
     ),
     SystemReport(
         "operations",
-        N_("Structure changes"),
-        N_("The DDL statements each database was sent, when each was kept, and what was refused"),
+        N_("Operations"),
+        N_("Structure changes statement by statement, and backups made, copied and restored: how far, when done, what was refused"),
         _operations,
     ),
     SystemReport(

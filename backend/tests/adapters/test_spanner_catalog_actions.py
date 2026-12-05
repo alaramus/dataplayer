@@ -102,9 +102,9 @@ async def test_the_reports_read_instances_databases_and_ddl(spanner_stand: Stand
     dialects = {row[1]: row[2] for row in databases.rows}
     assert dialects[spanner_stand.google] == "GoogleSQL" and dialects[spanner_stand.postgres] == "PostgreSQL"
     operations = await adapter.fetch(FetchRequest(node_id=f"{SECTION_ID}/operations", limit=500))
-    statements = [row[3] or "" for row in operations.rows if row[1] == spanner_stand.postgres]
+    statements = [row[4] or "" for row in operations.rows if row[1] == spanner_stand.postgres]
     assert any(statement.startswith("CREATE SCHEMA shop") for statement in statements)
-    assert all(row[2] is not None for row in operations.rows if row[1] == spanner_stand.postgres)
+    assert all(row[3] is not None for row in operations.rows if row[1] == spanner_stand.postgres)
     queries = await adapter.fetch(FetchRequest(node_id=f"{SECTION_ID}/queries"))
     assert queries.rows == [] and queries.update_reason == "The Spanner emulator keeps no statistics"
     exported = [batch async for batch in adapter.export_rows(ExportRequest(node_id=f"{SECTION_ID}/databases", columns=["database", "dialect"]))]
@@ -126,7 +126,7 @@ def test_a_refused_ddl_statement_carries_the_error_and_no_moment() -> None:
             "error": {"code": 3, "message": "B is wrong"},
         },
     )
-    assert [(row[2], row[3], row[5]) for row in rows] == [
+    assert [(row[3], row[4], row[7]) for row in rows] == [
         ("2026-12-01T10:00:00Z", "CREATE TABLE A", None),
         (None, "CREATE TABLE B", "B is wrong"),
         (None, "CREATE TABLE C", None),

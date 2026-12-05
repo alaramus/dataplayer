@@ -4,7 +4,7 @@ from typing import Any
 
 import httpx
 
-from app.adapters.actions import Action, ActionType
+from app.adapters.actions import Action, ActionOffers, ActionType
 from app.adapters.cache import CacheArea
 from app.adapters.catalog import CatalogNode
 from app.adapters.cloud import CloudAccess
@@ -75,6 +75,7 @@ from app.adapters.spanner.design import SpannerTableDesign
 from app.adapters.spanner.edits import SpannerEdits
 from app.adapters.spanner.explain import SpannerExplain
 from app.adapters.spanner.fetch import SpannerFetch
+from app.adapters.spanner.ids import in_backups
 from app.adapters.spanner.metrics import PRESETS, SpannerMetrics
 from app.adapters.spanner.new_tables import SpannerNewTables
 from app.adapters.spanner.options import SpannerConnection, SpannerOptions
@@ -191,7 +192,10 @@ class SpannerAdapter:
         return await self._relation.node_summary(node_id)
 
     async def read_content(self, request: ContentRequest) -> ContentResult:
-        """The table's DDL as Spanner keeps it (D528)."""
+        """A table's DDL as Spanner keeps it (D528), or a backup's view and JSON (D540)."""
+        kept = in_backups(request.node_id)
+        if kept is not None and kept.backup is not None:
+            return await self._catalog.backups.read_content(kept.instance, kept.backup, request)
         return await self._relation.read_content(request)
 
 
@@ -308,6 +312,9 @@ class SpannerAdapter:
     @classmethod
     def action_types(cls) -> tuple[ActionType, ...]:
         return SPANNER_ACTION_TYPES
+
+    async def action_offers(self, node_id: str | None) -> ActionOffers:
+        return await self._actions.action_offers(node_id)
 
     async def available(self, node_id: str | None) -> list[Action[Any]]:
         return await self._actions.available(node_id)

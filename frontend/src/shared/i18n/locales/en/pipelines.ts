@@ -103,6 +103,7 @@ export const pipelines = {
       k8s_object: "Kubernetes object",
       routine: "routine",
       ml_model: "model",
+      backup: "backup",
     },
   },
   card_picker: {

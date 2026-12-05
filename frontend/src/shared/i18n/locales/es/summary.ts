@@ -34,6 +34,7 @@ export const summary: Messages["summary"] = {
     k8s_object: "Objeto de Kubernetes",
     routine: "Rutina",
     ml_model: "Modelo",
+    backup: "Copia de seguridad",
   },
   encodings: {
     utf_8: "UTF-8",

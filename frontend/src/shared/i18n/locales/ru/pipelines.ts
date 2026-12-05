@@ -104,6 +104,7 @@ export const pipelines: Messages["pipelines"] = {
       k8s_object: "объект Kubernetes",
       routine: "подпрограмма",
       ml_model: "модель",
+      backup: "резервная копия",
     },
   },
   card_picker: {

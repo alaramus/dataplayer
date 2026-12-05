@@ -32,6 +32,7 @@ export const summary = {
     k8s_object: "Kubernetes object",
     routine: "Routine",
     ml_model: "Model",
+    backup: "Backup",
   },
   encodings: {
     utf_8: "UTF-8",

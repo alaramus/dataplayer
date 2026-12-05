@@ -58,7 +58,7 @@ _GRPC = {
 
 # The 404s that say the thing asked about is not there, rather than a row a
 # statement needed (a missing parent row is NOT_FOUND too, checked).
-_GONE = ("Instance not found", "Database not found", "Session not found", "Operation not found")
+_GONE = ("Instance not found", "Database not found", "Session not found", "Operation not found", "Backup not found")
 
 
 class Gone(Exception):
@@ -104,6 +104,9 @@ def refusal(code: int, body: Any) -> Exception:
         return Gone(message)
     if status == "ABORTED":
         return Aborted()
+    if code == 501 or status == "UNIMPLEMENTED":
+        # The emulator answers 501 with no message for what it lacks: backups (checked).
+        return AdapterError("config", say("This Spanner does not offer that; the emulator keeps no backups"))
     if code == 401 or status == "UNAUTHENTICATED":
         return AdapterError("auth", say("Google refused the account's token; test the account in Preferences"))
     if code == 403 or status == "PERMISSION_DENIED":
@@ -392,6 +395,20 @@ class SpannerSession:
             return None
         self._dialects[(instance, database)] = str(body.get("databaseDialect") or "GOOGLE_STANDARD_SQL")
         return body
+
+    async def backups(self, instance: str) -> list[dict[str, Any]]:
+        """The instance's backups (D540), cut at the listing's bound."""
+        project = await self.project()
+        return (await self._listed(f"/projects/{project}/instances/{instance}/backups", "backups")).items
+
+    async def backup(self, instance: str, backup: str) -> dict[str, Any] | None:
+        if await self.instance(instance) is None:
+            return None
+        project = await self.project()
+        try:
+            return await self.call("GET", f"/projects/{project}/instances/{instance}/backups/{backup}")
+        except Gone:
+            return None
 
     async def dialect(self, instance: str, database: str) -> str:
         """`GOOGLE_STANDARD_SQL` or `POSTGRESQL`, read once per database."""
