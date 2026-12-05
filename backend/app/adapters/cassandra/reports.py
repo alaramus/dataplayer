@@ -16,7 +16,11 @@ from typing import Any
 from app.adapters.cassandra.session import CassandraSession, ServerProfile
 from app.adapters.cassandra.types import build_column_type, scalar_text
 from app.adapters.relation import ColumnType
-from app.adapters.row_cards import RowCard
+from app.adapters.row_cards import (
+    CardLayout,
+    RowCard,
+    SheetCard,
+)
 from app.core.translation import N_
 
 SECTION_ID = "\\cluster"
@@ -52,7 +56,7 @@ class ClusterReport:
     refresh_seconds: int | None = None
 
     # How its rows are laid out as cards, where they read better so (D543).
-    card: RowCard | None = None
+    card: CardLayout | None = None
 
     @property
     def node_id(self) -> str:
@@ -302,6 +306,7 @@ REPORTS: tuple[ClusterReport, ...] = (
             _SCYLLA_SETTINGS if profile.scylla else _CASSANDRA_SETTINGS
         ],
         read=_settings,
+        card=SheetCard(),
     ),
     ClusterReport(
         key="roles",

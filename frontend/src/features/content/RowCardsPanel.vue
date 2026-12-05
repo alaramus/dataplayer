@@ -38,7 +38,8 @@ import { AppButton, AppIconButton, AppSpinner, AppToolbarRule } from "@/shared/u
  * switching shows the same rows. *View as table* puts the table back in this
  * tab; any other representation opens beside it, as from the table. A card's
  * head offers what its row offers in the grid (D70), and the panel's head what
- * the source offers over the rows (D79).
+ * the source offers over the rows (D79). A report of names and values comes
+ * back as one card of all of it, with nothing to page.
  */
 const props = defineProps<{
   panelId: string
@@ -274,7 +275,9 @@ useReloadable(() => props.panelId, async () => {
       @update:command="openAction = $event"
       @done="overRows.done"
     />
+    <!-- A report of names and values is one card of all of it: no pages. -->
     <DocumentsPager
+      v-if="page?.single !== true"
       holds="rows"
       :page-size="pageSize"
       :offset="offset"

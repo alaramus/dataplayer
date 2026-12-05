@@ -327,17 +327,40 @@ list; the object is looked for in `information_schema` first, so one dropped
 since is a missing node, and a body the server keeps from this account says
 so rather than showing nothing.
 
-Every other source follows one rule. A report of a name and a value per row —
-settings, counters, an overview — stays a table: a card per pair says less
-than a line. A list of things with several columns gets cards; it opens as
-them when it is short and read one thing at a time (users, roles, nodes,
-triggers, datasets), and as a table, switchable, when it is long or scanned
-down a column (processes, events, sizes, metrics). A statement a report has
-already read — SQLite's trigger SQL, DuckDB's macros and sequences, a
-ClickHouse mutation's command, a job's or a query's text — is a `RowCard.code`
-column, drawn monospaced with a copy button. TimescaleDB's reports are
-PostgreSQL's and are found by `row_card` beside them. Kafka, RabbitMQ, Redis,
-SSH, ZooKeeper and the exchanges publish only names and values, and have no
-cards.
+**Every report may be read as cards**, so the button is never there in one
+report and missing in the next. A list of things with several columns is a
+card a row; it opens as them when it is short and read one thing at a time
+(users, roles, nodes, triggers, datasets), and as a table, switchable, when it
+is long or scanned down a column (processes, events, sizes, metrics). A
+statement a report has already read — SQLite's trigger SQL, DuckDB's macros
+and sequences, a ClickHouse mutation's command, a job's or a query's text — is
+a `RowCard.code` column, drawn monospaced with a copy button. TimescaleDB's
+reports are PostgreSQL's and are found by `row_card` beside them.
+
+**A report of a name and a value per row is one card, its passport**
+(`SheetCard`, `sheet_cards.py`): a card per pair would be a line with a border.
+The route reads the whole report for it, the first `MAX_LIMIT` rows under the
+table's filters and order, and answers `single`, so no pager is drawn; past
+that, a notice says the table holds the rest. Each value is read as what it
+is: a whole number as a count, `true` and `false` as a flag, a moment, a JSON
+list as chips, a name ending in `bytes` as a size; a name holding `id`, `port`,
+`pid` or `version` keeps its number as text, since a separator of thousands
+would misread it. A layout may take the title and subtitle from pairs, group
+pairs under titles (what no group names follows under *Other*), name a value's
+kind where a guess would be wrong, and give pairs a tone — `0` partitions
+without a leader is good, anything else bad — one of them shown in the card's
+head. A report of one column is one card of its values as chips, with one state
+for all of them: SQLite's integrity check is good only when every finding is
+`ok`.
+
+Passports laid out by hand open as their card: SQLite's file, DuckDB's
+database, Docker's engine, Kubernetes' overview, GKE and EKS, Kafka's cluster,
+RabbitMQ's overview, Redis's server, SSH's connection and filesystem, and
+ZooKeeper's server. Long lists of pairs — MySQL's variables and status, a
+broker's settings, Redis's settings, ZooKeeper's counters — open as a table and
+may be switched to their card. Every other report of Kafka, RabbitMQ, Redis,
+SSH and ZooKeeper is a sheet by default. An exchange's reports are short
+passports and open as their cards; its status is good while it says `normal`,
+compared in English and as the source words it.
 
 Spec: [A report's rows as cards](../../decisions/2026-12-05-report-row-cards-design.md)

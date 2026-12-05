@@ -106,7 +106,10 @@ from app.adapters.listed import listed_column, listed_page
 from app.adapters.metrics import MetricPreset, MetricSample
 from app.adapters.protocol import AdapterError, ConnectionCheckResult, NodeNotFound
 from app.adapters.registry import AdapterContext, CatalogFace, register
-from app.adapters.row_cards import RowCard
+from app.adapters.row_cards import (
+    CardLayout,
+    laid_out,
+)
 from app.adapters.search import (
     LastSearch,
     NameBatch,
@@ -326,9 +329,9 @@ class KubernetesAdapter:
 
     # --- rows (D465, D466) ---------------------------------------------------
 
-    def row_card(self, node_id: str) -> RowCard | None:
+    def row_card(self, node_id: str) -> CardLayout | None:
         report = report_for(node_id)
-        return report.card if report is not None else None
+        return laid_out(report.card, report.title) if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         named = parse(request.node_id)

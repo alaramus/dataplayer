@@ -141,4 +141,8 @@ MESSAGES: dict[str, str] = {
     # Rows kept as keys (D314).
     "Each row needs a value for every field": "每行都需要为每个字段提供值",
     "The value for {key} is longer than {limit} bytes": "{key} 的值超过 {limit} 字节",
+    # A report as one card (D543).
+    'Activity': '活动',
+    'Persistence': '持久化',
+    'Replication': '复制',
 }

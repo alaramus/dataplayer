@@ -65,7 +65,7 @@ from app.adapters.relation_changes import (
     CreateRelationResult,
     NewRelationOptions,
 )
-from app.adapters.row_cards import RowCard
+from app.adapters.row_cards import CardLayout
 from app.adapters.search import (
     ExtractedText,
     LastSearch,
@@ -289,9 +289,10 @@ class SupportsFetch(Protocol):
 
 @runtime_checkable
 class SupportsRowCards(Protocol):
-    def row_card(self, node_id: str) -> RowCard | None:
+    def row_card(self, node_id: str) -> CardLayout | None:
         """How this node's rows are laid out as cards, or None for the rules
-        alone (D543). Cards of any fetched page are drawn either way."""
+        alone (D543). Cards of any fetched page are drawn either way; a
+        `SheetCard` draws the whole report as one."""
         ...
 
 

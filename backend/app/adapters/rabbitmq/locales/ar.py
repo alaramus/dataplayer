@@ -198,4 +198,6 @@ MESSAGES: dict[str, str] = {
     "idle": "خامل",
     "flow": "التحكم في التدفق",
     "blocked": "محظور",
+    # A report as one card (D543).
+    'Objects': 'الكائنات',
 }

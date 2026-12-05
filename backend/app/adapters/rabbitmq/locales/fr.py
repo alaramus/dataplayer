@@ -198,4 +198,6 @@ MESSAGES: dict[str, str] = {
     "idle": "inactif",
     "flow": "régulation du flux",
     "blocked": "bloqué",
+    # A report as one card (D543).
+    'Objects': 'Objets',
 }

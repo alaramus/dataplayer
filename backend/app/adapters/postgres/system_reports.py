@@ -15,7 +15,11 @@ from dataclasses import dataclass
 
 from psycopg import sql
 
-from app.adapters.row_cards import RowCard, RowDeferred
+from app.adapters.row_cards import (
+    CardLayout,
+    RowCard,
+    RowDeferred,
+)
 from app.core.translation import N_
 
 # PostgreSQL refuses to create a schema whose name begins with "pg_", so this
@@ -42,7 +46,7 @@ class SystemReport:
     refresh_seconds: int | None = None
     stable_order: tuple[str, ...] = ()
     # How its rows are laid out as cards, and whether it opens as them (D543).
-    card: RowCard | None = None
+    card: CardLayout | None = None
 
     @property
     def node_id(self) -> str:

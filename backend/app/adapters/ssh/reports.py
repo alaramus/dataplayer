@@ -10,8 +10,15 @@ from app.adapters.content import NodeRepresentation
 from app.adapters.fetch import FetchRequest, FetchResult
 from app.adapters.protocol import AdapterError, NodeNotFound
 from app.adapters.report_rows import page as report_page
+from app.adapters.row_cards import (
+    CardLayout,
+    SheetCard,
+    SheetGroup,
+    table_and_cards,
+)
 from app.adapters.ssh import keys
 from app.adapters.ssh.session import Remote, SshSession
+from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
 # A leading slash cannot be an SSH explorer node id: the explorer rejects it
@@ -31,6 +38,8 @@ class SystemReport:
     title: str
     description: str
     kind: Literal["connection", "filesystem"]
+    # How its rows are laid out as cards (D543).
+    card: CardLayout | None = SheetCard()
 
     @property
     def node_id(self) -> str:
@@ -45,6 +54,16 @@ REPORTS: tuple[SystemReport, ...] = (
             "Server identity, saved connection options and negotiated SSH and SFTP details"
         ),
         kind="connection",
+        card=SheetCard(
+            title_from="Host",
+            subtitle_from="User",
+            groups=(
+                SheetGroup(N_("Connection"), ("Port", "Authentication", "Folder")),
+                SheetGroup(N_("Server"), ("Server key algorithm", "Server key fingerprint", "Server banner")),
+                SheetGroup(N_("SFTP"), ("SFTP version", "Remote copy")),
+            ),
+            opens=True,
+        ),
     ),
     SystemReport(
         key="filesystem",
@@ -53,6 +72,15 @@ REPORTS: tuple[SystemReport, ...] = (
             "Capacity of the folder's filesystem, when the SFTP server reports it"
         ),
         kind="filesystem",
+        card=SheetCard(
+            kinds=(
+                ("Filesystem block size bytes", "bytes"),
+                ("Filesystem total bytes", "bytes"),
+                ("Filesystem free bytes", "bytes"),
+                ("Filesystem available bytes", "bytes"),
+            ),
+            opens=True,
+        ),
     ),
 )
 _BY_ID = {report.node_id: report for report in REPORTS}
@@ -86,7 +114,7 @@ def report_node(report: SystemReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=[_TABLE.model_copy(update={"title": say(_TABLE.title)})],
+        representations=worded_titles(table_and_cards(_TABLE, report.card)),
     )
 
 

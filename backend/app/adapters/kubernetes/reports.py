@@ -34,7 +34,14 @@ from app.adapters.kubernetes.tables import (
 from app.adapters.listed import listed_column
 from app.adapters.protocol import AdapterError, NodeNotFound
 from app.adapters.report_rows import page as report_page
-from app.adapters.row_cards import RowCard, table_and_cards
+from app.adapters.row_cards import (
+    CardLayout,
+    RowCard,
+    SheetCard,
+    SheetGroup,
+    SheetState,
+    table_and_cards,
+)
 from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
@@ -306,7 +313,7 @@ class ClusterReport:
     way_in: str | None = None
 
     # How its rows are laid out as cards, where they read better so (D543).
-    card: RowCard | None = None
+    card: CardLayout | None = None
 
     @property
     def node_id(self) -> str:
@@ -319,6 +326,16 @@ REPORTS: tuple[ClusterReport, ...] = (
         N_("Overview"),
         N_("Version, nodes ready, namespaces, pods by phase, and who you are to it"),
         _overview,
+        card=SheetCard(
+            title_from="Server",
+            subtitle_from="Version",
+            groups=(
+                SheetGroup(N_("Cluster"), ("Context", "Identity", "Nodes ready", "Platforms", "Namespaces")),
+                SheetGroup(N_("Pods"), ("Pods Running", "Pods Pending", "Pods Succeeded", "Pods Failed", "Pods Unknown")),
+            ),
+            states=(SheetState("Pods Failed", good=("0",)),),
+            opens=True,
+        ),
     ),
     ClusterReport(
         "nodes",
@@ -333,6 +350,12 @@ REPORTS: tuple[ClusterReport, ...] = (
         N_("Location, release channel, versions, node pools and endpoints, as Google describes the cluster"),
         _gke,
         way_in="gke",
+        card=SheetCard(
+            title_from="Name",
+            subtitle_from="Location",
+            states=(SheetState("Status", good=("RUNNING",), heads=True),),
+            opens=True,
+        ),
     ),
     ClusterReport(
         "eks",
@@ -340,6 +363,12 @@ REPORTS: tuple[ClusterReport, ...] = (
         N_("Versions, endpoint access, authentication mode, network and node groups, as AWS describes the cluster"),
         _eks,
         way_in="eks",
+        card=SheetCard(
+            title_from="Name",
+            subtitle_from="Kubernetes version",
+            states=(SheetState("Status", good=("ACTIVE",), heads=True),),
+            opens=True,
+        ),
     ),
     ClusterReport(
         "top",

@@ -142,4 +142,8 @@ MESSAGES: dict[str, str] = {
     # Rows kept as keys (D314).
     "Each row needs a value for every field": "Chaque ligne doit avoir une valeur pour chaque champ",
     "The value for {key} is longer than {limit} bytes": "La valeur de {key} dépasse {limit} octets",
+    # A report as one card (D543).
+    'Activity': 'Activité',
+    'Persistence': 'Persistance',
+    'Replication': 'Réplication',
 }

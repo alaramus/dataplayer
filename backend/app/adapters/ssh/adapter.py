@@ -26,6 +26,10 @@ from app.adapters.explorer.explorer import Explorer
 from app.adapters.fetch import FetchRequest, FetchResult
 from app.adapters.protocol import ConnectionCheckResult, NodeNotFound
 from app.adapters.registry import AdapterContext, register
+from app.adapters.row_cards import (
+    CardLayout,
+    laid_out,
+)
 from app.adapters.ssh import keys
 from app.adapters.ssh.options import SshOptions
 from app.adapters.ssh.reports import (
@@ -113,6 +117,10 @@ class SshAdapter(Explorer):
                 raise NodeNotFound(node_id)
             return [system_section_node(), system_report_node(report)]
         return await super().path_to(node_id)
+
+    def row_card(self, node_id: str) -> CardLayout | None:
+        report = system_report_for(node_id)
+        return laid_out(report.card, report.title) if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         if is_system_section(request.node_id) or is_system_report(request.node_id):

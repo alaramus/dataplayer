@@ -46,6 +46,10 @@ from app.adapters.market.shape import Market
 from app.adapters.metrics import MetricPreset, MetricSample
 from app.adapters.protocol import ConnectionCheckResult, NodeNotFound
 from app.adapters.reading_on import Bookmark, ReadBlock, ReadStart, UnreadSpan
+from app.adapters.row_cards import (
+    CardLayout,
+    laid_out,
+)
 from app.adapters.search import (
     LastSearch,
     NameBatch,
@@ -316,6 +320,10 @@ class MarketAdapter[M: Market]:
             yield rows
 
     # --- the feeds as rows (D318) ------------------------------------------------
+
+    def row_card(self, node_id: str) -> CardLayout | None:
+        report = self._reports.report_for(node_id)
+        return laid_out(report.card, report.title) if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         if in_section(request.node_id):

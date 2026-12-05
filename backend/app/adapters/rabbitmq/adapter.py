@@ -77,6 +77,10 @@ from app.adapters.reading_on import (
 )
 from app.adapters.registry import AdapterContext, register
 from app.adapters.resources import Pooling
+from app.adapters.row_cards import (
+    CardLayout,
+    laid_out,
+)
 from app.adapters.search import (
     LastSearch,
     NameBatch,
@@ -283,6 +287,10 @@ class RabbitmqAdapter:
             folder_node("streams" if stream else "queues", named.vhost),
             queue_node(named.vhost, described),
         ]
+
+    def row_card(self, node_id: str) -> CardLayout | None:
+        report = report_for(node_id)
+        return laid_out(report.card, report.title) if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         if in_section(request.node_id):

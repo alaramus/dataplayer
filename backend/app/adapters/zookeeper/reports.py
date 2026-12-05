@@ -18,6 +18,13 @@ from app.adapters.fetch import FetchRequest, FetchResult
 from app.adapters.protocol import NodeNotFound
 from app.adapters.report_rows import export as export_report_rows
 from app.adapters.report_rows import page as report_page
+from app.adapters.row_cards import (
+    CardLayout,
+    SheetCard,
+    SheetState,
+    table_and_cards,
+)
+from app.adapters.words import worded_titles
 from app.adapters.zookeeper.session import ZookeeperSession
 from app.core.translation import N_, say
 
@@ -94,6 +101,8 @@ class ServerReport:
     description: str
     read: Callable[[str], Rows]
     refresh_seconds: int | None = None
+    # How its rows are laid out as cards (D543).
+    card: CardLayout | None = SheetCard()
 
     @property
     def node_id(self) -> str:
@@ -107,6 +116,11 @@ REPORTS: tuple[ServerReport, ...] = (
         N_("Version, mode, latency, connections and the number of znodes"),
         _colon_pairs,
         refresh_seconds=10,
+        card=SheetCard(
+            subtitle_from="Zookeeper version",
+            states=(SheetState("Mode", heads=True),),
+            opens=True,
+        ),
     ),
     ServerReport(
         "mntr",
@@ -167,7 +181,7 @@ def report_node(report: ServerReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=[_TABLE.model_copy(update={"title": say(_TABLE.title)})],
+        representations=worded_titles(table_and_cards(_TABLE, report.card)),
     )
 
 

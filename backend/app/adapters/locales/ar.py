@@ -339,4 +339,7 @@ MESSAGES: dict[str, str] = {
     'This document is too large to draw as a card': 'هذا المستند أكبر من أن يُعرض كبطاقة',
     "Row {number}": "الصف {number}",
     "View as cards": "عرض كبطاقات",
+    # A report as one card (D543).
+    'Values': 'القيم',
+    'Only the first {count} rows are on this card; the table holds the rest.': 'تعرض هذه البطاقة أول {count} صف فقط؛ والباقي في الجدول.',
 }

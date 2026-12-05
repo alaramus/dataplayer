@@ -69,7 +69,10 @@ from app.adapters.query import (
 from app.adapters.registry import AdapterContext, CatalogFace, register
 from app.adapters.relation import RelationModel, RelationModelsRequest
 from app.adapters.resources import Pooling
-from app.adapters.row_cards import RowCard
+from app.adapters.row_cards import (
+    CardLayout,
+    laid_out,
+)
 from app.adapters.search import (
     LastSearch,
     NameBatch,
@@ -221,9 +224,9 @@ class CassandraAdapter:
     async def path_to(self, node_id: str) -> list[CatalogNode]:
         return await self._catalog.path_to(node_id)
 
-    def row_card(self, node_id: str) -> RowCard | None:
+    def row_card(self, node_id: str) -> CardLayout | None:
         report = report_for(node_id)
-        return report.card if report is not None else None
+        return laid_out(report.card, report.title) if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         """A page by offset, served from the paging state before it (D342)."""

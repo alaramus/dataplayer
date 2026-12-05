@@ -10,7 +10,13 @@ one schema is `main` (D248).
 
 from dataclasses import dataclass, field
 
-from app.adapters.row_cards import RowCard
+from app.adapters.row_cards import (
+    CardLayout,
+    RowCard,
+    SheetCard,
+    SheetGroup,
+    SheetState,
+)
 from app.core.translation import N_
 
 SECTION_ID = "\\system"
@@ -27,7 +33,7 @@ class SystemReport:
     stable_order: tuple[str, ...] = field(default=())
 
     # How its rows are laid out as cards, where they read better so (D543).
-    card: RowCard | None = None
+    card: CardLayout | None = None
 
     @property
     def node_id(self) -> str:
@@ -59,6 +65,15 @@ REPORTS: tuple[SystemReport, ...] = (
             ]
         ),
         stable_order=("name",),
+        card=SheetCard(
+            groups=(
+                SheetGroup(N_("Size"), ("size_bytes", "page_size", "page_count", "freelist_count")),
+                SheetGroup(N_("Format"), ("encoding", "journal_mode", "auto_vacuum")),
+                SheetGroup(N_("Versions"), ("schema_version", "user_version", "application_id")),
+            ),
+            kinds=(("page_size", "bytes"),),
+            opens=True,
+        ),
     ),
     SystemReport(
         key="integrity",
@@ -66,6 +81,7 @@ REPORTS: tuple[SystemReport, ...] = (
         description=N_("SQLite's quick check of the file: ok, or what is damaged"),
         statement="SELECT quick_check AS finding FROM pragma_quick_check",
         stable_order=("finding",),
+        card=SheetCard(states=(SheetState("finding", good=("ok",), otherwise="bad", heads=True),), opens=True),
     ),
     SystemReport(
         key="broken_keys",
@@ -107,6 +123,7 @@ REPORTS: tuple[SystemReport, ...] = (
         # Every pragma is a module of its own; they are not what this lists.
         statement="SELECT name FROM pragma_module_list WHERE substr(name, 1, 7) <> 'pragma_'",
         stable_order=("name",),
+        card=SheetCard(opens=True),
     ),
     SystemReport(
         key="collations",
@@ -114,6 +131,7 @@ REPORTS: tuple[SystemReport, ...] = (
         description=N_("The rules text can be compared by"),
         statement="SELECT name FROM pragma_collation_list",
         stable_order=("name",),
+        card=SheetCard(opens=True),
     ),
     SystemReport(
         key="compile_options",
@@ -121,6 +139,7 @@ REPORTS: tuple[SystemReport, ...] = (
         description=N_("How this server's SQLite library was built"),
         statement="SELECT compile_options AS option FROM pragma_compile_options",
         stable_order=("option",),
+        card=SheetCard(opens=True),
     ),
 )
 _BY_ID = {report.node_id: report for report in REPORTS}

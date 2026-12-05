@@ -91,4 +91,6 @@ MESSAGES: dict[str, str] = {
     'The SSH server could not reach {host}:{port}': "Le serveur SSH n'a pas pu joindre {host}:{port}",
     # A socket forwarded for a Docker source (D405).
     "The SSH server could not open {socket}: nothing may be listening there, {user} may not be allowed to use it (the docker group), or AllowStreamLocalForwarding is off": "Le serveur SSH n'a pas pu ouvrir {socket} : rien n'y écoute peut-être, {user} n'a peut-être pas le droit de l'utiliser (le groupe docker), ou AllowStreamLocalForwarding est désactivé",
+    # A report as one card (D543).
+    'SFTP': 'SFTP',
 }

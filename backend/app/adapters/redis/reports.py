@@ -14,6 +14,14 @@ from app.adapters.protocol import NodeNotFound
 from app.adapters.redis.session import RedisSession, text
 from app.adapters.report_rows import export as export_report_rows
 from app.adapters.report_rows import page as report_page
+from app.adapters.row_cards import (
+    CardLayout,
+    SheetCard,
+    SheetGroup,
+    SheetState,
+    table_and_cards,
+)
+from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
 SECTION_ID = "\\system"
@@ -33,6 +41,8 @@ class SystemReport:
     info_sections: tuple[str, ...] = ()
     settings: tuple[str, ...] = ()
     refresh_seconds: int | None = None
+    # How its rows are laid out as cards (D543).
+    card: CardLayout | None = SheetCard()
 
     @property
     def node_id(self) -> str:
@@ -105,6 +115,25 @@ REPORTS: tuple[SystemReport, ...] = (
         description=N_("Version, uptime, clients, memory, persistence and replication"),
         info_sections=tuple(_INFO_FIELDS),
         refresh_seconds=10,
+        card=SheetCard(
+            subtitle_from="server.redis_version",
+            groups=(
+                SheetGroup(N_("Server"), tuple(f"server.{name}" for name in _INFO_FIELDS["server"])),
+                SheetGroup(N_("Clients"), tuple(f"clients.{name}" for name in _INFO_FIELDS["clients"])),
+                SheetGroup(N_("Memory"), tuple(f"memory.{name}" for name in _INFO_FIELDS["memory"])),
+                SheetGroup(N_("Persistence"), tuple(f"persistence.{name}" for name in _INFO_FIELDS["persistence"])),
+                SheetGroup(N_("Replication"), tuple(f"replication.{name}" for name in _INFO_FIELDS["replication"])),
+                SheetGroup(N_("Activity"), tuple(f"stats.{name}" for name in _INFO_FIELDS["stats"])),
+            ),
+            kinds=(("server.uptime_in_seconds", "seconds"),),
+            states=(
+                SheetState("replication.role", heads=True),
+                SheetState("persistence.rdb_last_bgsave_status", good=("ok",), otherwise="bad"),
+                SheetState("persistence.aof_last_write_status", good=("ok",), otherwise="bad"),
+                SheetState("replication.master_link_status", good=("up",), otherwise="bad"),
+            ),
+            opens=True,
+        ),
     ),
     SystemReport(
         key="settings",
@@ -144,7 +173,7 @@ def report_node(report: SystemReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=[_TABLE.model_copy(update={"title": say(_TABLE.title)})],
+        representations=worded_titles(table_and_cards(_TABLE, report.card)),
     )
 
 

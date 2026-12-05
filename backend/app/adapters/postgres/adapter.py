@@ -115,7 +115,10 @@ from app.adapters.relation_changes import (
     NewRelationOptions,
 )
 from app.adapters.resources import Pooling
-from app.adapters.row_cards import RowCard
+from app.adapters.row_cards import (
+    CardLayout,
+    laid_out,
+)
 from app.adapters.row_commands import (
     PickedRowsAction,
     PickedRowsTarget,
@@ -448,9 +451,9 @@ class PostgresAdapter:
     async def fetch(self, request: FetchRequest) -> FetchResult:
         return await self._fetch.fetch(request)
 
-    def row_card(self, node_id: str) -> RowCard | None:
+    def row_card(self, node_id: str) -> CardLayout | None:
         report = report_for(node_id) or TIMESCALE_BY_ID.get(node_id)
-        return report.card if report is not None else None
+        return laid_out(report.card, report.title) if report is not None else None
 
     def row_commands(self, node_id: str) -> list[RowCommand]:
         return self._row_commands.for_node(node_id)

@@ -94,4 +94,6 @@ MESSAGES: dict[str, str] = {
     '{folder} is a file, not a folder': '{folder} ملف وليس مجلدًا',
     # The table designer's engine.
     'SQLite keeps every table one way': 'يحفظ SQLite كل الجداول بالطريقة نفسها',
+    # A report as one card (D543).
+    'Versions': 'الإصدارات',
 }

@@ -141,4 +141,8 @@ MESSAGES: dict[str, str] = {
     # Rows kept as keys (D314).
     "Each row needs a value for every field": "हर पंक्ति में हर फ़ील्ड का मान होना चाहिए",
     "The value for {key} is longer than {limit} bytes": "{key} का मान {limit} बाइट से लंबा है",
+    # A report as one card (D543).
+    'Activity': 'गतिविधि',
+    'Persistence': 'स्थायित्व',
+    'Replication': 'प्रतिकृति',
 }

@@ -18,6 +18,13 @@ from app.adapters.kafka.session import TIMEOUT_SECONDS, KafkaClients, KafkaSessi
 from app.adapters.protocol import NodeNotFound
 from app.adapters.report_rows import export as export_report_rows
 from app.adapters.report_rows import page as report_page
+from app.adapters.row_cards import (
+    CardLayout,
+    SheetCard,
+    SheetState,
+    table_and_cards,
+)
+from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
 SECTION_ID = "cluster"
@@ -149,6 +156,8 @@ class ClusterReport:
     description: str
     read: Callable[[KafkaClients], Rows]
     refresh_seconds: int | None = None
+    # How its rows are laid out as cards (D543).
+    card: CardLayout | None = SheetCard()
 
     @property
     def node_id(self) -> str:
@@ -162,12 +171,21 @@ REPORTS: tuple[ClusterReport, ...] = (
         N_("Its id, the controller, and how many brokers, topics and partitions"),
         _cluster,
         refresh_seconds=10,
+        card=SheetCard(
+            title_from="Cluster id",
+            states=(
+                SheetState("Partitions without a leader", good=("0",), otherwise="bad", heads=True),
+                SheetState("Partitions short of replicas", good=("0",)),
+            ),
+            opens=True,
+        ),
     ),
     ClusterReport(
         "brokers",
         N_("Brokers"),
         N_("Every broker, its address and rack, the controller marked"),
         _brokers,
+        card=SheetCard(opens=True),
     ),
     ClusterReport(
         "broker-settings",
@@ -183,6 +201,7 @@ REPORTS: tuple[ClusterReport, ...] = (
         ),
         _attention,
         refresh_seconds=10,
+        card=SheetCard(opens=True),
     ),
 )
 
@@ -217,7 +236,7 @@ def report_node(report: ClusterReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=[_TABLE.model_copy(update={"title": say(_TABLE.title)})],
+        representations=worded_titles(table_and_cards(_TABLE, report.card)),
     )
 
 

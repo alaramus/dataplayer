@@ -24,6 +24,10 @@ from app.adapters.fetch import FetchRequest, FetchResult
 from app.adapters.metrics import MetricPreset, MetricSample
 from app.adapters.protocol import ConnectionCheckResult, NodeNotFound
 from app.adapters.registry import AdapterContext, register
+from app.adapters.row_cards import (
+    CardLayout,
+    laid_out,
+)
 from app.adapters.search import (
     LastSearch,
     NameBatch,
@@ -152,6 +156,10 @@ class ZookeeperAdapter:
                 path,
             )
         )
+
+    def row_card(self, node_id: str) -> CardLayout | None:
+        report = report_for(node_id)
+        return laid_out(report.card, report.title) if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         if in_section(request.node_id):

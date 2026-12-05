@@ -24,7 +24,11 @@ from app.adapters.export import ExportRequest
 from app.adapters.fetch import FetchColumn, FetchRequest, FetchResult, PageCommand
 from app.adapters.listed import listed_column, listed_page
 from app.adapters.protocol import AdapterError, NodeNotFound
-from app.adapters.row_cards import RowCard, table_and_cards
+from app.adapters.row_cards import (
+    CardLayout,
+    RowCard,
+    table_and_cards,
+)
 from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
@@ -234,7 +238,7 @@ class SystemReport:
     read: Callable[[BigquerySession], Awaitable[Listed]]
 
     # How its rows are laid out as cards, where they read better so (D543).
-    card: RowCard | None = None
+    card: CardLayout | None = None
 
     @property
     def node_id(self) -> str:

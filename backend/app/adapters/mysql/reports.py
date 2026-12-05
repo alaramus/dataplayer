@@ -16,7 +16,12 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from app.adapters.mysql.session import ServerProfile
-from app.adapters.row_cards import RowCard, RowDeferred
+from app.adapters.row_cards import (
+    CardLayout,
+    RowCard,
+    RowDeferred,
+    SheetCard,
+)
 from app.core.translation import N_
 
 SECTION_ID = "\\system"
@@ -54,7 +59,7 @@ class SystemReport:
     tidb_as_mariadb: bool = False
     refresh_seconds: int | None = None
     stable_order: tuple[str, ...] = field(default=())
-    card: RowCard | None = None
+    card: CardLayout | None = None
 
     @property
     def node_id(self) -> str:
@@ -102,7 +107,6 @@ REPORTS: tuple[SystemReport, ...] = (
     ),
     SystemReport(
         key="variables",
-        card=RowCard(title=("name",)),
         title=N_("Variables"),
         description=N_("Every global setting of the server, as it is now"),
         statement="""
@@ -115,10 +119,10 @@ REPORTS: tuple[SystemReport, ...] = (
         """,
         tidb_as_mariadb=True,
         stable_order=("name",),
+        card=SheetCard(),
     ),
     SystemReport(
         key="status",
-        card=RowCard(title=("name",)),
         title=N_("Status"),
         description=N_("Counters the server keeps about itself since it started"),
         refresh_seconds=10,
@@ -132,6 +136,7 @@ REPORTS: tuple[SystemReport, ...] = (
         """,
         tidb_as_mariadb=True,
         stable_order=("name",),
+        card=SheetCard(),
     ),
     SystemReport(
         key="users",

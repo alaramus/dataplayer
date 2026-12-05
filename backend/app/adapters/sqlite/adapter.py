@@ -65,7 +65,10 @@ from app.adapters.relation_changes import (
     CreateRelationResult,
     NewRelationOptions,
 )
-from app.adapters.row_cards import RowCard
+from app.adapters.row_cards import (
+    CardLayout,
+    laid_out,
+)
 from app.adapters.search import (
     LastSearch,
     NameBatch,
@@ -292,9 +295,9 @@ class SqliteAdapter:
     async def path_to(self, node_id: str) -> list[CatalogNode]:
         return await self._catalog.path_to(node_id)
 
-    def row_card(self, node_id: str) -> RowCard | None:
+    def row_card(self, node_id: str) -> CardLayout | None:
         report = report_for(node_id)
-        return report.card if report is not None else None
+        return laid_out(report.card, report.title) if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         return await self._fetch.fetch(request)

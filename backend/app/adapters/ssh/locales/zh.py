@@ -90,4 +90,6 @@ MESSAGES: dict[str, str] = {
     "The SSH server could not reach {host}:{port}": "SSH 服务器无法连接到 {host}:{port}",
     # A socket forwarded for a Docker source (D405).
     "The SSH server could not open {socket}: nothing may be listening there, {user} may not be allowed to use it (the docker group), or AllowStreamLocalForwarding is off": "SSH 服务器无法打开 {socket}：可能那里没有程序在监听，{user} 可能无权使用它（docker 组），或 AllowStreamLocalForwarding 已关闭",
+    # A report as one card (D543).
+    'SFTP': 'SFTP',
 }

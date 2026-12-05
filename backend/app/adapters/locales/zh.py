@@ -342,4 +342,7 @@ MESSAGES: dict[str, str] = {
     'This document is too large to draw as a card': '此文档太大，无法显示为卡片',
     "Row {number}": "第 {number} 行",
     "View as cards": "以卡片查看",
+    # A report as one card (D543).
+    'Values': '值',
+    'Only the first {count} rows are on this card; the table holds the rest.': '此卡片只显示前 {count} 行；其余的在表格中。',
 }

@@ -76,6 +76,10 @@ from app.adapters.redis.url import (
 )
 from app.adapters.registry import AdapterContext, CatalogFace, ContainerImage, register
 from app.adapters.relation import RelationModel
+from app.adapters.row_cards import (
+    CardLayout,
+    laid_out,
+)
 from app.adapters.search import (
     LastSearch,
     NameBatch,
@@ -241,6 +245,10 @@ class RedisAdapter:
         if field != "names" or last is None:
             return "costly"
         return "cheap" if last.extent <= settings.SEARCH_CHEAP_KEYS else "costly"
+
+    def row_card(self, node_id: str) -> CardLayout | None:
+        report = system_report_for(node_id)
+        return laid_out(report.card, report.title) if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         if is_system_report(request.node_id):

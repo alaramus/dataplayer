@@ -141,4 +141,8 @@ MESSAGES: dict[str, str] = {
     # Rows kept as keys (D314).
     "Each row needs a value for every field": "В каждой строке нужно значение для каждого поля",
     "The value for {key} is longer than {limit} bytes": "Значение для {key} длиннее {limit} байт",
+    # A report as one card (D543).
+    'Activity': 'Активность',
+    'Persistence': 'Сохранение на диск',
+    'Replication': 'Репликация',
 }

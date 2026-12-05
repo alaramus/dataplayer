@@ -21,6 +21,13 @@ from app.adapters.market.session import MarketSession
 from app.adapters.protocol import NodeNotFound
 from app.adapters.report_rows import export as export_report_rows
 from app.adapters.report_rows import page as report_page
+from app.adapters.row_cards import (
+    CardLayout,
+    SheetCard,
+    SheetState,
+    table_and_cards,
+)
+from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
 SECTION_ID = "exchange"
@@ -166,6 +173,8 @@ class ExchangeReport[S: AnySession]:
     refresh_seconds: int | None = None
     # Only a connection with a key has it.
     keyed: bool = False
+    # Every exchange report is a short passport, read whole.
+    card: CardLayout | None = SheetCard(states=(SheetState("System status", good=("normal",), heads=True),), opens=True)
 
     @property
     def node_id(self) -> str:
@@ -186,7 +195,7 @@ def report_node(report: ExchangeReport[Any]) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=[_TABLE.model_copy(update={"title": say(_TABLE.title)})],
+        representations=worded_titles(table_and_cards(_TABLE, report.card)),
     )
 
 

@@ -9,9 +9,9 @@ one, the rules choose the title, the summary and the state.
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -27,6 +27,7 @@ from app.adapters.views import (
     DocumentView,
     FieldsBlock,
     SectionBlock,
+    Tone,
     ViewField,
     text,
 )
@@ -66,11 +67,67 @@ class RowCard:
     opens: bool = False
 
 
+SheetKind = Literal["text", "number", "bytes", "kibibytes", "moment", "seconds", "milliseconds", "boolean", "list"]
+
+
+@dataclass(frozen=True)
+class SheetGroup:
+    """Pairs drawn under one title, in the order named here."""
+
+    # Translatable, through `say()` when drawn.
+    title: str
+    # A pair's name as the report writes it; English a report words with
+    # `say()` matches as well.
+    names: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class SheetState:
+    """A pair whose value says whether all is well, drawn in a tone."""
+
+    name: str
+    # Values meaning all is well, compared without case; any other is
+    # `otherwise`. Empty: every value is neutral, drawn as a state all the same.
+    good: tuple[str, ...] = ()
+    otherwise: Tone = "warning"
+    # Also the card's own state, in its head beside the title.
+    heads: bool = False
+
+
+@dataclass(frozen=True)
+class SheetCard:
+    """A report of a name and a value per row drawn as one card (D543): the
+    report's passport rather than a card a pair. A report of one column is one
+    card of its values as a list."""
+
+    # Translatable; the report's own title where it is left empty (`laid_out`).
+    title: str = field(default="")
+    # Pairs whose values title the card and stand under the title.
+    title_from: str | None = None
+    subtitle_from: str | None = None
+    groups: tuple[SheetGroup, ...] = ()
+    # How a pair's value is read where guessing would be wrong; others are
+    # guessed from the text (a whole number, true or false, a moment, a list).
+    kinds: tuple[tuple[str, SheetKind], ...] = ()
+    states: tuple[SheetState, ...] = ()
+    opens: bool = False
+
+
+CardLayout = RowCard | SheetCard
+
+
+def laid_out(card: CardLayout | None, title: str) -> CardLayout | None:
+    """A report's layout, a sheet titled by the report where it names nothing."""
+    if isinstance(card, SheetCard) and not card.title:
+        return replace(card, title=title)
+    return card
+
+
 # Translatable, through `worded_titles` where a source lists its nodes.
 ROW_CARDS_REPRESENTATION = NodeRepresentation(kind="row_cards", title=N_("View as cards"))
 
 
-def table_and_cards(table: NodeRepresentation, card: RowCard | None) -> list[NodeRepresentation]:
+def table_and_cards(table: NodeRepresentation, card: CardLayout | None) -> list[NodeRepresentation]:
     """A node's table and, where it lays its rows out, its cards, in the order
     it opens them (D543)."""
     if card is None:
@@ -93,6 +150,8 @@ class RowCardsPage(BaseModel):
     # naming the row and the one saying whether a command applies to it.
     row_commands: list[RowCommand] = Field(default_factory=list)
     row_keys: list[dict[str, str | None]] = Field(default_factory=list)
+    # The whole report as one card: nothing to page through.
+    single: bool = False
 
 
 def row_cards(

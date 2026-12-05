@@ -342,4 +342,7 @@ MESSAGES: dict[str, str] = {
     'This document is too large to draw as a card': 'Este documento es demasiado grande para mostrarlo como tarjeta',
     "Row {number}": "Fila {number}",
     "View as cards": "Ver como tarjetas",
+    # A report as one card (D543).
+    'Values': 'Valores',
+    'Only the first {count} rows are on this card; the table holds the rest.': 'En esta tarjeta solo están las primeras {count} filas; la tabla contiene el resto.',
 }

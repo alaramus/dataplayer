@@ -252,4 +252,8 @@ MESSAGES: dict[str, str] = {
     "Subnet": "子网",
     "IP range": "IP 范围",
     "MAC address": "MAC 地址",
+    # A report as one card (D543).
+    'Containers and images': '容器和镜像',
+    'Drivers': '驱动',
+    'Machine': '机器',
 }

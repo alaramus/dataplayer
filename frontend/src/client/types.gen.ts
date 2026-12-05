@@ -14920,6 +14920,10 @@ export type RowCardsPage = {
   row_keys?: Array<{
     [key: string]: string | null
   }>
+  /**
+   * Single
+   */
+  single?: boolean
 }
 
 /**

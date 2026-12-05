@@ -18,6 +18,13 @@ from app.adapters.protocol import NodeNotFound
 from app.adapters.rabbitmq.session import RabbitmqSession
 from app.adapters.report_rows import export as export_report_rows
 from app.adapters.report_rows import page as report_page
+from app.adapters.row_cards import (
+    CardLayout,
+    SheetCard,
+    SheetGroup,
+    table_and_cards,
+)
+from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
 SECTION_ID = "broker"
@@ -262,6 +269,8 @@ class BrokerReport:
     description: str
     read: Callable[[RabbitmqSession], Awaitable[Rows]]
     refresh_seconds: int | None = None
+    # How its rows are laid out as cards (D543).
+    card: CardLayout | None = SheetCard()
 
     @property
     def node_id(self) -> str:
@@ -275,6 +284,16 @@ REPORTS: tuple[BrokerReport, ...] = (
         N_("The release, the counts of everything, and messages a second"),
         _overview,
         refresh_seconds=10,
+        card=SheetCard(
+            title_from="Cluster",
+            subtitle_from="Release",
+            groups=(
+                SheetGroup(N_("Messages"), ("Messages ready", "Messages unacknowledged", "Published", "Delivered")),
+                SheetGroup(N_("Objects"), ("Connections", "Channels", "Queues", "Exchanges", "Consumers")),
+                SheetGroup(N_("Server"), ("Erlang", "Node answering")),
+            ),
+            opens=True,
+        ),
     ),
     BrokerReport(
         "nodes",
@@ -343,7 +362,7 @@ def report_node(report: BrokerReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=[_TABLE.model_copy(update={"title": say(_TABLE.title)})],
+        representations=worded_titles(table_and_cards(_TABLE, report.card)),
     )
 
 

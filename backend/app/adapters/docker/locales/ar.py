@@ -252,4 +252,8 @@ MESSAGES: dict[str, str] = {
     "Subnet": "الشبكة الفرعية",
     "IP range": "نطاق IP",
     "MAC address": "عنوان MAC",
+    # A report as one card (D543).
+    'Containers and images': 'الحاويات والصور',
+    'Drivers': 'برامج التشغيل',
+    'Machine': 'الجهاز',
 }

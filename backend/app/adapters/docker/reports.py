@@ -19,7 +19,13 @@ from app.adapters.fetch import FetchRequest, FetchResult
 from app.adapters.listed import listed_column
 from app.adapters.protocol import NodeNotFound
 from app.adapters.report_rows import page as report_page
-from app.adapters.row_cards import RowCard, table_and_cards
+from app.adapters.row_cards import (
+    CardLayout,
+    RowCard,
+    SheetCard,
+    SheetGroup,
+    table_and_cards,
+)
 from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
@@ -225,7 +231,7 @@ class SystemReport:
     read: Callable[[DockerSession, FetchRequest], Awaitable[FetchResult]]
 
     # How its rows are laid out as cards, where they read better so (D543).
-    card: RowCard | None = None
+    card: CardLayout | None = None
 
     @property
     def node_id(self) -> str:
@@ -238,6 +244,18 @@ REPORTS: tuple[SystemReport, ...] = (
         N_("Engine"),
         N_("Versions, the operating system, drivers, CPUs, memory and counts"),
         _engine,
+        card=SheetCard(
+            title_from="Name",
+            subtitle_from="Version",
+            groups=(
+                SheetGroup(N_("Containers and images"), ("Containers", "ContainersRunning", "ContainersPaused", "ContainersStopped", "Images")),
+                SheetGroup(N_("Machine"), ("OperatingSystem", "OSType", "KernelVersion", "Architecture", "NCPU", "MemTotal", "SystemTime")),
+                SheetGroup(N_("Engine"), ("ApiVersion", "MinAPIVersion", "Platform", "DefaultRuntime", "DockerRootDir", "Rootless", "LiveRestoreEnabled", "Swarm")),
+                SheetGroup(N_("Drivers"), ("Driver", "LoggingDriver", "CgroupDriver", "CgroupVersion", "SecurityOptions")),
+            ),
+            kinds=(("MemTotal", "bytes"),),
+            opens=True,
+        ),
     ),
     SystemReport(
         "disk",

@@ -13,7 +13,11 @@ from app.adapters.dynamodb.session import DynamodbSession
 from app.adapters.dynamodb.tables import DynamodbTables, TableFacts
 from app.adapters.fetch import FetchColumn, FetchRequest, FetchResult
 from app.adapters.listed import listed_column, listed_page
-from app.adapters.row_cards import RowCard
+from app.adapters.row_cards import (
+    CardLayout,
+    RowCard,
+    SheetCard,
+)
 from app.core.translation import N_, say
 
 SECTION_ID = "\\region"
@@ -34,7 +38,7 @@ class Report:
     read: Callable[[DynamodbSession, DynamodbTables], Awaitable[Rows]]
 
     # How its rows are laid out as cards, where they read better so (D543).
-    card: RowCard | None = None
+    card: CardLayout | None = None
 
     @property
     def node_id(self) -> str:
@@ -177,6 +181,7 @@ REPORTS: tuple[Report, ...] = (
         description=N_("The most capacity the account and one table may provision in this region"),
         columns=(listed_column("limit", "string"), listed_column("units", "number", nullable=True)),
         read=_limits,
+        card=SheetCard(opens=True),
     ),
 )
 

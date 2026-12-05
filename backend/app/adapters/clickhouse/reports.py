@@ -12,7 +12,10 @@ two (D229).
 
 from dataclasses import dataclass, field
 
-from app.adapters.row_cards import RowCard
+from app.adapters.row_cards import (
+    CardLayout,
+    RowCard,
+)
 from app.core.translation import N_
 
 SECTION_ID = "\\system"
@@ -30,7 +33,7 @@ class SystemReport:
     stable_order: tuple[str, ...] = field(default=())
 
     # How its rows are laid out as cards, where they read better so (D543).
-    card: RowCard | None = None
+    card: CardLayout | None = None
 
     @property
     def node_id(self) -> str:

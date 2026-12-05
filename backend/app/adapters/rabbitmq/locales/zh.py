@@ -198,4 +198,6 @@ MESSAGES: dict[str, str] = {
     "idle": "空闲",
     "flow": "流控",
     "blocked": "已阻塞",
+    # A report as one card (D543).
+    'Objects': '对象',
 }

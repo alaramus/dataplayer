@@ -103,6 +103,7 @@ from app.adapters.documents import (
 from app.adapters.export import ExportCostQuestion, ExportRequest
 from app.adapters.features import SourceFeatures, SupportsSourceFeatures
 from app.adapters.fetch import (
+    MAX_LIMIT,
     DownloadPageRequest,
     FetchRequest,
     FetchResult,
@@ -178,7 +179,7 @@ from app.adapters.relation_changes import (
     NewRelationOptions,
 )
 from app.adapters.resources import ResourcesDep
-from app.adapters.row_cards import RowCardsPage, row_cards
+from app.adapters.row_cards import RowCardsPage, SheetCard, row_cards
 from app.adapters.row_commands import (
     PickedRowsTarget,
     RowCommandResult,
@@ -194,6 +195,7 @@ from app.adapters.search import (
     NodeSearchResult,
     SearchBounds,
 )
+from app.adapters.sheet_cards import sheet_card
 from app.adapters.summary import NodeSummary
 from app.adapters.table_design import (
     TableDesignOptions,
@@ -1226,16 +1228,21 @@ async def read_row_cards(
     adapter, access = source.adapter, source.access
     if not isinstance(adapter, SupportsFetch):
         raise Problem(501, "connectors.no_reading_rows", error_kind="config")
+    card = adapter.row_card(request.node_id) if isinstance(adapter, SupportsRowCards) else None
+    if isinstance(card, SheetCard):
+        # One card holds the whole report, under the table's filters and order.
+        request = request.model_copy(update={"offset": 0, "limit": MAX_LIMIT})
+    asked = request
     try:
         result = await cached_read(
             data_cache=data_cache,
             adapter=adapter,
             key=_cache_key(
-                current_user, connector_id, "fetch", request.model_dump_json()
+                current_user, connector_id, "fetch", asked.model_dump_json()
             ),
             refresh=refresh,
             response=response,
-            load=lambda: adapter.fetch(request),
+            load=lambda: adapter.fetch(asked),
             cache_format=FETCH_CACHE_FORMAT,
             cache_ttl_seconds=source.cache_ttl_seconds,
         )
@@ -1251,7 +1258,8 @@ async def read_row_cards(
             status_code=502,
             detail={"message": exc.message, "error_kind": exc.error_kind},
         ) from exc
-    card = adapter.row_card(request.node_id) if isinstance(adapter, SupportsRowCards) else None
+    if isinstance(card, SheetCard):
+        return sheet_card(result, card)
     # What the grid offers on a row, filtered by what the caller holds as the
     # fetch route filters it, so a card offers no more than its row (D70).
     commands = [

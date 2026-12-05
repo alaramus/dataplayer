@@ -81,4 +81,6 @@ MESSAGES: dict[str, str] = {
     'The file is not a DuckDB database': 'Файл не является базой данных DuckDB',
     'This file is not a DuckDB backup': 'Этот файл не является резервной копией DuckDB',
     'The database file cannot be read': 'Не удаётся прочитать файл базы данных',
+    # A report as one card (D543).
+    'Blocks': 'Блоки',
 }

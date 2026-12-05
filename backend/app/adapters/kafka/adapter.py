@@ -55,6 +55,10 @@ from app.adapters.metrics import MetricPreset, MetricSample
 from app.adapters.protocol import ConnectionCheckResult, NodeNotFound
 from app.adapters.reading_on import Bookmark, ReadBlock, ReadStart, UnreadSpan
 from app.adapters.registry import AdapterContext, CatalogFace, register
+from app.adapters.row_cards import (
+    CardLayout,
+    laid_out,
+)
 from app.adapters.search import (
     LastSearch,
     NameBatch,
@@ -178,6 +182,10 @@ class KafkaAdapter:
             lambda clients: read_topic(clients, topic), node_id
         )
         return [folder_of(INTERNAL if is_internal(topic) else TOPICS), node]
+
+    def row_card(self, node_id: str) -> CardLayout | None:
+        report = report_for(node_id)
+        return laid_out(report.card, report.title) if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         if in_section(request.node_id):

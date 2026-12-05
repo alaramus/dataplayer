@@ -82,12 +82,36 @@ the table until a report that has them opens as cards.
 
 ## Every other source
 
-Decided by one rule rather than one review a source, at the owner's request:
-a report of names and values stays a table, since a card per pair is a line
-with a border; a list of things gets cards, opened as them when it is short
-and each row is read whole, and offered beside the table when it is long or
-read down a column. Columns holding a statement the report already read are
-drawn as code on the card (`RowCard.code`) rather than read again when opened,
-which a deferred section is for. Kafka, RabbitMQ, Redis, SSH, ZooKeeper and the
-exchanges have only names and values and no cards; Docker's engine, Kubernetes'
-overview and the managed clusters' pages are the same.
+Decided by one rule rather than one review a source, at the owner's request: a
+list of things gets cards, opened as them when it is short and each row is read
+whole, and offered beside the table when it is long or read down a column.
+Columns holding a statement the report already read are drawn as code on the
+card (`RowCard.code`) rather than read again when opened, which a deferred
+section is for.
+
+## Names and values as one card
+
+A first pass left reports of names and values as tables alone, since a card a
+pair is a line with a border. The owner found two things wrong with that. A
+button there in one report and missing in the next is a rule the reader has to
+guess. And these are the reports most worth drawing well: SQLite's file, a
+cluster's overview, an engine's versions are the passport of the thing, which a
+table of strings shows least well.
+
+So every report may be read as cards, and a report of pairs is one card. What
+was weighed:
+
+- **One card, its values guessed.** Every such report at once, with no work a
+  report; a size, a moment or a count still read as text where its name or form
+  does not say so. Kept as the floor.
+- **A layout a report.** Groups, the title from a pair, tones for what says all
+  is well. Work for each, worth it where the report is read whole. Done for the
+  passports, the reports of a single thing.
+- **Pairs rewritten as typed values by each source.** The truest reading, and
+  a change to every report's rows, the table's included. Rejected: the table
+  keeps its two columns of text, which filters and downloads rely on.
+
+The card reads the whole report rather than the grid's page, up to the ceiling
+a read has; a card cut at twenty pairs would be a page of a passport. Numbers
+that are labels — a port, an id, a version — are not guessed as counts, since
+they would be drawn with a separator of thousands.
