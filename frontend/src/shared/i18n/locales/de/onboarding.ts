@@ -225,6 +225,9 @@ export const onboarding: Messages["onboarding"] = {
   speech: {
     listen: "Anhören",
     stop: "Vorlesen beenden",
-    browser_default: "Browser-Standard",
+    automatic: "Automatisch",
+    language: "Sprache des Textes",
+    voice: "Lesestimme",
+    voice_hint: "Die Stimme für jede Sprache wird in den Einstellungen gewählt",
   },
 }

@@ -224,6 +224,9 @@ export const onboarding: Messages["onboarding"] = {
   speech: {
     listen: "朗读",
     stop: "停止朗读",
-    browser_default: "浏览器默认",
+    automatic: "自动",
+    language: "文本语言",
+    voice: "朗读声音",
+    voice_hint: "每种语言的语音可在偏好设置中选择",
   },
 }

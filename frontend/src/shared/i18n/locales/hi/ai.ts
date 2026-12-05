@@ -182,7 +182,6 @@ export const ai: Messages["ai"] = {
     load_failed: "एजेंट सेटिंग्स लोड नहीं की जा सकीं।",
     model_missing: "सहेजा गया मॉडल अब उपलब्ध नहीं है। कोई दूसरा चुनें।",
     model_failed: "मॉडल चुना नहीं जा सका",
-    voice: "पढ़ने की आवाज़",
     confirmations: "पुष्टियाँ",
     allow_all: "हर चैट में सभी बदलावों की अनुमति दें",
     allow_all_failed: "पुष्टि सेटिंग बदली नहीं जा सकी",

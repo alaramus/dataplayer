@@ -1,37 +1,59 @@
 import { defineStore } from "pinia"
 import { ref } from "vue"
 
+export const VOICES_KEY = "dataplayer-voices"
+/** The one voice kept before there was one per language; read, never written. */
 export const VOICE_KEY = "dataplayer-voice"
 
 /**
- * The speech voice reading aloud, by its voiceURI; "" is the browser default.
+ * The voice reading each language, by its voiceURI; "" is "whichever voice
+ * of the language this browser offers first".
  *
  * Pinia, because the server knows nothing about it (D6): voices live in this
  * browser, so the choice is kept here too. One store serves Preferences, AI
- * settings and every future reader, so a choice in one place is the choice
+ * settings and every reader, so a choice in one place is the choice
  * everywhere.
  */
 export const useVoiceStore = defineStore("voice", () => {
-  const voice = ref<string>(stored())
+  const choices = ref<Record<string, string>>(stored())
+  // The single voice chosen before. It stands for any language with no
+  // choice of its own; the reader takes it only where it speaks the language.
+  const earlier = storedEarlier()
 
-  function setVoice(value: string) {
-    voice.value = value
+  function voiceFor(language: string): string {
+    return choices.value[language] ?? earlier
+  }
+
+  /** "" is kept rather than dropped, so the earlier voice stops standing in. */
+  function setVoice(language: string, voice: string) {
+    choices.value = { ...choices.value, [language]: voice }
     try {
-      if (value) localStorage.setItem(VOICE_KEY, value)
-      else localStorage.removeItem(VOICE_KEY)
+      localStorage.setItem(VOICES_KEY, JSON.stringify(choices.value))
     } catch {
       // Keep this session usable when browser storage is full or blocked.
     }
   }
 
-  return { voice, setVoice }
+  return { choices, voiceFor, setVoice }
 })
 
-function stored(): string {
+function stored(): Record<string, string> {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(VOICES_KEY) ?? "{}")
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return {}
+    return Object.fromEntries(
+      Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === "string")
+    )
+  } catch {
+    // Unavailable storage or a damaged entry is the same as never having been told.
+    return {}
+  }
+}
+
+function storedEarlier(): string {
   try {
     return localStorage.getItem(VOICE_KEY) ?? ""
   } catch {
-    // Unavailable or blocked storage is the same as never having been told.
     return ""
   }
 }

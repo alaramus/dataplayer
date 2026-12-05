@@ -1,5 +1,7 @@
 import { getCurrentScope, onScopeDispose, ref } from "vue"
 
+import { voiceLanguage } from "./languages"
+
 /**
  * The voices of this browser's speech synthesis.
  *
@@ -19,6 +21,31 @@ export function speechSupported(): boolean {
 /** A voice as the choice names it: who it is, and which language it reads. */
 export function voiceLabel(voice: Pick<SpeechSynthesisVoice, "name" | "lang">): string {
   return voice.lang ? `${voice.name} · ${voice.lang}` : voice.name
+}
+
+type Voice = Pick<SpeechSynthesisVoice, "voiceURI" | "lang" | "default">
+
+/**
+ * The voice reading `language`: the one chosen for it while this browser
+ * still has it, else the browser's default when that speaks the language,
+ * else the first that does. Undefined when none does.
+ */
+export function pickVoice<V extends Voice>(
+  voices: readonly V[],
+  language: string,
+  chosen: string
+): V | undefined {
+  const speaking = voices.filter((one) => voiceLanguage(one.lang) === language)
+  return (
+    speaking.find((one) => chosen !== "" && one.voiceURI === chosen) ??
+    speaking.find((one) => one.default) ??
+    speaking[0]
+  )
+}
+
+/** The languages this browser has a voice for. */
+export function voiceLanguages(voices: readonly Pick<SpeechSynthesisVoice, "lang">[]): string[] {
+  return [...new Set(voices.map((one) => voiceLanguage(one.lang)).filter(Boolean))]
 }
 
 export function availableVoices(): SpeechSynthesisVoice[] {

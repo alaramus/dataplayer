@@ -9,8 +9,8 @@ import { speechSupported } from "./voices"
 
 /**
  * One listen button for every text a person reads: a chat message, a
- * Markdown document, a file. The voice is the browser's one, chosen once in
- * the voice store, so a choice in one place is the choice everywhere.
+ * Markdown document, a file. The voice is the one of the text's language,
+ * chosen per language in the voice store; the tooltip says where.
  */
 const props = withDefaults(
   defineProps<{
@@ -31,6 +31,12 @@ const supported = speechSupported()
 const reader = Symbol("read-aloud")
 const speaking = computed(() => voice.speaking.value === reader)
 
+// Not handed the promise: the button would wait on it as on the server, and
+// a Stop pressed while the language is found would be swallowed.
+function toggle() {
+  void voice.listen(reader, props.text, { stripMarkdown: props.stripMarkdown })
+}
+
 // Text that goes away stops being read.
 onBeforeUnmount(() => {
   if (speaking.value) voice.stop()
@@ -42,9 +48,10 @@ onBeforeUnmount(() => {
     v-if="supported"
     :live="speaking"
     :icon="speaking ? appIcons.stopCircle : appIcons.volumeUp"
-    :tooltip="speaking ? t('onboarding.speech.stop') : listen"
+    :tooltip="speaking ? t('onboarding.speech.stop') : `${listen}. ${t('onboarding.speech.voice_hint')}`"
+    :aria-label="speaking ? t('onboarding.speech.stop') : listen"
     :data-testid="testid"
-    @click="voice.listen(reader, text, { stripMarkdown })"
+    @click="toggle"
   />
 </template>
 

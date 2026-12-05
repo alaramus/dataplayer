@@ -182,7 +182,6 @@ export const ai: Messages["ai"] = {
     load_failed: "无法加载智能体设置。",
     model_missing: "已保存的模型不再可用。请选择另一个。",
     model_failed: "无法选择模型",
-    voice: "朗读声音",
     confirmations: "确认",
     allow_all: "允许每个对话中的所有更改",
     allow_all_failed: "无法更改确认设置",

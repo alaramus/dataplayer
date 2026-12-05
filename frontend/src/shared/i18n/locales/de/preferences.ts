@@ -25,7 +25,7 @@ export const preferences: Messages["preferences"] = {
     "Ein helles oder dunkles Design für die gesamte Anwendung oder Hell und Dunkel, während das Betriebssystem zwischen ihnen wechselt. Wird im Konto gespeichert und folgt ihm in jeden Browser.",
   voice: "Lesestimme",
   voice_summary:
-    "Die Stimme, die Nachrichten überall vorliest, wo sie gelesen werden. Stimmen gehören diesem Browser. Wird in diesem Browser gespeichert.",
+    "Jeder Text wird mit einer Stimme seiner eigenen Sprache gelesen, die am Text selbst erkannt wird. Hier lässt sich einer Sprache eine eigene Stimme geben. Stimmen gehören diesem Browser. Wird in diesem Browser gespeichert.",
   storage: "Persönlicher Speicher",
   storage_summary: "Ihre eigenen Dateien auf diesem Server und das vom Administrator gesetzte Limit",
   storage_used: "{used} von {limit} belegt",

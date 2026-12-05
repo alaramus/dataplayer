@@ -223,6 +223,9 @@ export const onboarding = {
   speech: {
     listen: "Listen",
     stop: "Stop reading aloud",
-    browser_default: "Browser default",
+    automatic: "Automatic",
+    language: "Language of the text",
+    voice: "Reading voice",
+    voice_hint: "The voice for each language is chosen in Preferences",
   },
 }

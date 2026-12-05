@@ -133,11 +133,7 @@ async function removeAll() {
             data-testid="ai-model"
             @update:model-value="chooseModel"
           />
-          <VoiceSelect
-            v-if="speechOk"
-            :label="t('ai.settings.voice')"
-            data-testid="ai-voice"
-          />
+          <VoiceSelect v-if="speechOk" />
         </AppForm>
       </section>
       <section class="ai-settings__group">

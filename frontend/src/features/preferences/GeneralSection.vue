@@ -63,10 +63,7 @@ const storageShown = computed(() => storage.data.value ? storageWording(storage.
       :summary="t('preferences.voice_summary')"
     >
       <AppForm>
-        <VoiceSelect
-          :aria-label="t('preferences.voice')"
-          data-testid="preference-voice"
-        />
+        <VoiceSelect />
       </AppForm>
     </AppSettingRow>
     <AppSettingRow

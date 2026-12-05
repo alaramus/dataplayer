@@ -23,7 +23,7 @@ export const preferences = {
     "A light or dark theme for the whole application, or Light and Dark as the operating system switches between them. Kept with the account, so it follows it to any browser.",
   voice: "Reading voice",
   voice_summary:
-    "The voice reading messages aloud, anywhere they are read. Voices are this browser's own. Kept in this browser.",
+    "Each text is read in a voice of its own language, found from the text. Here a language can be given a voice of its own. Voices are this browser's own. Kept in this browser.",
   storage: "Personal storage",
   storage_summary: "Your own files on this server, against the limit an administrator set",
   storage_used: "{used} of {limit} in use",

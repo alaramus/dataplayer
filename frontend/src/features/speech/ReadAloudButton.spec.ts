@@ -1,7 +1,9 @@
-import { mount } from "@vue/test-utils"
+import { flushPromises, mount } from "@vue/test-utils"
 import { createPinia, setActivePinia } from "pinia"
 import { Quasar } from "quasar"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { AppIconButton } from "@/shared/ui"
 
 import { useReadAloud } from "./readAloud"
 import ReadAloudButton from "./ReadAloudButton.vue"
@@ -49,6 +51,7 @@ describe("the read-aloud button", () => {
     })
 
     await listenButton(wrapper).trigger("click")
+    await flushPromises()
 
     expect(spoken.map((one) => one.text)).toEqual(["SELECT * FROM orders"])
   })
@@ -64,8 +67,18 @@ describe("the read-aloud button", () => {
     })
 
     await listenButton(wrapper).trigger("click")
+    await flushPromises()
 
     expect(spoken.map((one) => one.text)).toEqual(["Hello there"])
+  })
+
+  it("says where the voice of each language is chosen", () => {
+    const wrapper = mount(ReadAloudButton, {
+      props: { text: "A file", listenLabel: "Listen to the file", testid: "file-listen" },
+      global: { plugins: [Quasar] },
+    })
+    expect(listenButton(wrapper).attributes("aria-label")).toBe("Listen to the file")
+    expect(wrapper.findComponent(AppIconButton).props("tooltip")).toBe("Listen to the file. The voice for each language is chosen in Preferences")
   })
 
   it("reads the stop in red while its own text is being read", async () => {

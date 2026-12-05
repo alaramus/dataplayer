@@ -25,7 +25,7 @@ export const preferences: Messages["preferences"] = {
     "Un thème clair ou sombre pour toute l'application, ou clair et sombre selon les changements du système d'exploitation. Conservé avec le compte, il le suit dans chaque navigateur.",
   voice: "Voix de lecture",
   voice_summary:
-    "La voix qui lit les messages à voix haute, partout où ils sont lus. Les voix appartiennent à ce navigateur. Conservée dans ce navigateur.",
+    "Chaque texte est lu par une voix de sa propre langue, reconnue d’après le texte. Ici, une langue peut recevoir sa propre voix. Les voix appartiennent à ce navigateur. Conservé dans ce navigateur.",
   storage: "Stockage personnel",
   storage_summary: "Vos propres fichiers sur ce serveur et la limite fixée par un administrateur",
   storage_used: "{used} sur {limit} utilisés",

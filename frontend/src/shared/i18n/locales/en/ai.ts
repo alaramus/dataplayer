@@ -180,7 +180,6 @@ export const ai = {
     load_failed: "Agent settings could not be loaded.",
     model_missing: "The saved model is no longer available. Choose another one.",
     model_failed: "The model could not be selected",
-    voice: "Reading voice",
     confirmations: "Confirmations",
     allow_all: "Allow all changes in every chat",
     allow_all_failed: "The confirmation setting could not be changed",

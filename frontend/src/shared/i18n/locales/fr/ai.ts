@@ -182,7 +182,6 @@ export const ai: Messages["ai"] = {
     load_failed: "Les préférences de l'agent n'ont pas pu être chargées.",
     model_missing: "Le modèle enregistré n'est plus disponible. Choisissez-en un autre.",
     model_failed: "Le modèle n'a pas pu être sélectionné",
-    voice: "Voix de lecture",
     confirmations: "Confirmations",
     allow_all: "Autoriser toutes les modifications dans chaque discussion",
     allow_all_failed: "Le réglage des confirmations n'a pas pu être modifié",

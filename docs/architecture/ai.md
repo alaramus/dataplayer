@@ -116,15 +116,16 @@ frontend/src/features/ai/
 frontend/src/features/speech/
 ├── DictateButton.vue   the microphone of every text a person writes (D138)
 ├── ReadAloudButton.vue the listen button of chats, documents and files
-├── VoiceSelect.vue     the reading voice, in Preferences and AI settings
+├── VoiceSelect.vue     a voice for each language, in Preferences and AI settings
 ├── dictation.ts        the browser's recogniser, and where the words it hears stand
+├── languages.ts        the language of a text, among those the browser has voices for
 ├── readAloud.ts        the one voice of the browser, shared by every reader and keyed by it
 ├── speechText.ts       prose without the marks around it, for Markdown only
 └── voices.ts           the browser's voices, arriving after the page
 ```
 
 ```
-src/stores/voice.ts     the chosen reading voice, kept in this browser
+src/stores/voice.ts     the reading voice chosen for each language, kept in this browser
 ```
 
 ```
@@ -285,11 +286,17 @@ the transcript. In the file, mail, query and document editors, speech starts at
 the caret and revises its unsettled words in place; typing takes that place
 over, and later speech continues from the new caret with only words not already
 written. A browser with no recogniser says so on a microphone that stays off.
-Which voice reads is the person's choice, kept in this browser and chosen in
-Preferences or AI settings — one store serves both controls, so either one is
-the choice everywhere; without one the browser reads in its default voice.
-The same button reads a Markdown document and whatever text a panel shows,
-whole and in that voice; code reads as it is rather than stripped of its marks.
+A text is read in a voice of its own language. The language is found from the
+text by franc-min, loaded on the first reading and asked to choose only among
+the languages this browser has a voice for; a text too short to tell reads in
+the interface's language. Which voice reads a language is the person's choice,
+kept in this browser and chosen in Preferences or AI settings — one store
+serves both controls, so either one is the choice everywhere; without one the
+language's first voice reads, the browser's default where it speaks the
+language. The button has no menu of voices: its tooltip says that they are
+chosen in Preferences. The same button reads a Markdown document and whatever
+text a panel shows, whole; code reads as it is rather than stripped of its
+marks.
 
 Spec: [The application agent](../decisions/2026-09-14-application-agent-design.md)
 

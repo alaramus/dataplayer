@@ -183,7 +183,6 @@ export const ai: Messages["ai"] = {
     load_failed: "تعذّر تحميل إعدادات الوكيل.",
     model_missing: "النموذج المحفوظ لم يعد متاحًا. اختر نموذجًا آخر.",
     model_failed: "تعذّر اختيار النموذج",
-    voice: "صوت القراءة",
     confirmations: "التأكيدات",
     allow_all: "السماح بكل التغييرات في كل الدردشات",
     allow_all_failed: "تعذّر تغيير إعداد التأكيد",

@@ -10,12 +10,14 @@ import { useVoiceStore } from "@/stores/voice"
 import VoiceSelect from "./VoiceSelect.vue"
 
 const IRINA = { name: "Irina", lang: "ru-RU", voiceURI: "irina" }
+const ARIA = { name: "Aria", lang: "en-US", voiceURI: "aria" }
+const RYAN = { name: "Ryan", lang: "en-GB", voiceURI: "ryan" }
 
 beforeEach(() => {
   setActivePinia(createPinia())
   document.body.innerHTML = ""
   vi.stubGlobal("speechSynthesis", {
-    getVoices: () => [IRINA],
+    getVoices: () => [IRINA, ARIA, RYAN],
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   })
@@ -28,16 +30,35 @@ afterEach(() => {
 })
 enableAutoUnmount(afterEach)
 
+type Option = { label: string; value: string }
+
 describe("the reading-voice control", () => {
-  it("offers the browser voices and keeps the choice", async () => {
+  it("opens on the interface's language and offers its voices", async () => {
     const wrapper = mount(VoiceSelect, { global: { plugins: [Quasar] } })
     await nextTick()
-    const field = wrapper.findComponent(AppSelect)
-    const options = field.props("options") as Array<{ label: string; value: string }>
-    expect(options.map((option) => option.label)).toContain("Browser default")
-    expect(options.map((option) => option.label)).toContain("Irina · ru-RU")
+    const [language, voice] = wrapper.findAllComponents(AppSelect)
+    expect(language?.props("modelValue")).toBe("en")
+    expect((language?.props("options") as Option[]).map((one) => one.label)).toEqual(["English", "Russian"])
+    expect((voice?.props("options") as Option[]).map((one) => one.label)).toEqual([
+      "Automatic",
+      "Aria · en-US",
+      "Ryan · en-GB",
+    ])
+    expect(voice?.props("modelValue")).toBe("")
+  })
 
-    field.vm.$emit("update:modelValue", "irina")
-    expect(useVoiceStore().voice).toBe("irina")
+  it("keeps a voice for the language it is chosen under", async () => {
+    const wrapper = mount(VoiceSelect, { global: { plugins: [Quasar] } })
+    await nextTick()
+    const [language, voice] = wrapper.findAllComponents(AppSelect)
+    language?.vm.$emit("update:modelValue", "ru")
+    await nextTick()
+    expect((voice?.props("options") as Option[]).map((one) => one.value)).toEqual(["", "irina"])
+
+    voice?.vm.$emit("update:modelValue", "irina")
+    await nextTick()
+    expect(useVoiceStore().voiceFor("ru")).toBe("irina")
+    expect(useVoiceStore().voiceFor("en")).toBe("")
+    expect(voice?.props("modelValue")).toBe("irina")
   })
 })

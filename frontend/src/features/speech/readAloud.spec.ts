@@ -9,11 +9,18 @@ class FakeUtterance {
   onend: (() => void) | null = null
   onerror: (() => void) | null = null
   voice: unknown = null
+  lang = ""
   constructor(public text: string) {}
 }
 
 const spoken: FakeUtterance[] = []
-const IRINA = { name: "Irina", lang: "ru-RU", voiceURI: "irina" }
+const IRINA = { name: "Irina", lang: "ru-RU", voiceURI: "irina", default: false }
+const SVETLANA = { name: "Svetlana", lang: "ru-RU", voiceURI: "svetlana", default: false }
+const ARIA = { name: "Aria", lang: "en-US", voiceURI: "aria", default: true }
+const KATJA = { name: "Katja", lang: "de-DE", voiceURI: "katja", default: false }
+
+const RUSSIAN = "Голос для каждого языка выбирается в настройках."
+const GERMAN = "Die Stimme für jede Sprache wird in den Einstellungen gewählt."
 
 beforeEach(() => {
   spoken.length = 0
@@ -22,7 +29,7 @@ beforeEach(() => {
   vi.stubGlobal("speechSynthesis", {
     speak: (utterance: FakeUtterance) => spoken.push(utterance),
     cancel: vi.fn(),
-    getVoices: () => [IRINA],
+    getVoices: () => [ARIA, IRINA, SVETLANA, KATJA],
   })
 })
 
@@ -32,41 +39,63 @@ afterEach(() => {
 })
 
 describe("reading aloud", () => {
-  it("is one voice for every reader: another takes over, the same one stops", () => {
+  it("is one voice for every reader: another takes over, the same one stops", async () => {
     const quick = useReadAloud()
     const agent = useReadAloud()
 
-    quick.listen("quick", "First answer")
+    await quick.listen("quick", "First answer")
     expect(agent.speaking.value).toBe("quick")
-    agent.listen("agent", "Second answer")
+    await agent.listen("agent", "Second answer")
     expect(quick.speaking.value).toBe("agent")
-    agent.listen("agent", "Second answer")
+    await agent.listen("agent", "Second answer")
     expect(quick.speaking.value).toBeNull()
     expect(spoken.map((one) => one.text)).toEqual(["First answer", "Second answer"])
   })
 
-  it("is keyed by its reader, not by its text", () => {
+  it("is keyed by its reader, not by its text", async () => {
     const voice = useReadAloud()
-    voice.listen("file", "Same text")
-    voice.listen("document", "Same text")
+    await voice.listen("file", "Same text")
+    await voice.listen("document", "Same text")
     expect(voice.speaking.value).toBe("document")
     expect(spoken).toHaveLength(2)
   })
 
-  it("stops saying stop when the voice ends on its own", () => {
+  it("stops saying stop when the voice ends on its own", async () => {
     const voice = useReadAloud()
-    voice.listen("chat", "An answer")
+    await voice.listen("chat", "An answer")
     spoken[0]?.onend?.()
     expect(voice.speaking.value).toBeNull()
   })
 
-  it("reads in the chosen voice, or the default when it is gone", () => {
-    useVoiceStore().setVoice("irina")
-    useReadAloud().listen("first", "An answer")
-    expect(spoken[0]?.voice).toEqual(IRINA)
+  it("says nothing when stopped while the language is still being found", async () => {
+    const voice = useReadAloud()
+    const started = voice.listen("file", RUSSIAN)
+    expect(voice.speaking.value).toBe("file")
+    voice.stop()
+    await started
+    expect(spoken).toHaveLength(0)
+  })
 
-    useVoiceStore().setVoice("a voice of another machine")
-    useReadAloud().listen("second", "Another answer")
-    expect(spoken[1]?.voice).toBeNull()
+  it("reads each text in a voice of its own language", async () => {
+    await useReadAloud().listen("first", RUSSIAN)
+    await useReadAloud().listen("second", GERMAN)
+    expect(spoken[0]?.voice).toEqual(IRINA)
+    expect(spoken[0]?.lang).toBe("ru-RU")
+    expect(spoken[1]?.voice).toEqual(KATJA)
+  })
+
+  it("takes the voice chosen for the language, and not one of another machine", async () => {
+    useVoiceStore().setVoice("ru", "svetlana")
+    await useReadAloud().listen("first", RUSSIAN)
+    expect(spoken[0]?.voice).toEqual(SVETLANA)
+
+    useVoiceStore().setVoice("ru", "a voice of another machine")
+    await useReadAloud().listen("second", RUSSIAN)
+    expect(spoken[1]?.voice).toEqual(IRINA)
+  })
+
+  it("reads a text too short to tell in the interface's language", async () => {
+    await useReadAloud().listen("chat", "OK")
+    expect(spoken[0]?.voice).toEqual(ARIA)
   })
 })

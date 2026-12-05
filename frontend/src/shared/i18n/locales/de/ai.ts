@@ -182,7 +182,6 @@ export const ai: Messages["ai"] = {
     load_failed: "Agent-Einstellungen konnten nicht geladen werden.",
     model_missing: "Das gespeicherte Modell ist nicht mehr verfügbar. Wählen Sie ein anderes.",
     model_failed: "Das Modell konnte nicht ausgewählt werden",
-    voice: "Lesestimme",
     confirmations: "Bestätigungen",
     allow_all: "Alle Änderungen in jedem Chat erlauben",
     allow_all_failed: "Die Bestätigungseinstellung konnte nicht geändert werden",
