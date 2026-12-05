@@ -104,6 +104,7 @@ export const pipelines = {
       routine: "routine",
       ml_model: "model",
       backup: "backup",
+      backup_schedule: "backup schedule",
     },
   },
   card_picker: {

@@ -284,6 +284,7 @@ export type {
   backupsBackUpErrors,
   backupsBackUpResponse,
   backupsBackUpResponses,
+  BackupScheduleNode,
   backupsDeleteBackupData,
   backupsDeleteBackupError,
   backupsDeleteBackupErrors,

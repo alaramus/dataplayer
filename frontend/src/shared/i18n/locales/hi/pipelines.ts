@@ -106,6 +106,7 @@ export const pipelines: Messages["pipelines"] = {
       routine: "रूटीन",
       ml_model: "मॉडल",
       backup: "बैकअप",
+      backup_schedule: "बैकअप शेड्यूल",
     },
   },
   card_picker: {

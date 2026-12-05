@@ -183,6 +183,7 @@ export type ActionInfo = {
     | "routine"
     | "ml_model"
     | "backup"
+    | "backup_schedule"
   >
   /**
    * Bulk
@@ -1586,6 +1587,66 @@ export type BackupRequest = {
 }
 
 /**
+ * BackupScheduleNode
+ *
+ * When the source backs a database up by itself, and for how long it keeps each (D542).
+ */
+export type BackupScheduleNode = {
+  /**
+   * Id
+   */
+  id: string
+  /**
+   * Name
+   */
+  name: string
+  /**
+   * Has Children
+   */
+  has_children?: boolean
+  /**
+   * Representations
+   */
+  representations: Array<NodeRepresentation>
+  /**
+   * Describable
+   */
+  describable?: boolean
+  /**
+   * Summarizable
+   */
+  summarizable?: boolean
+  /**
+   * Kind
+   */
+  kind?: "backup_schedule"
+  /**
+   * Database
+   */
+  database?: string | null
+  /**
+   * Cron
+   */
+  cron?: string | null
+  /**
+   * Retention Seconds
+   */
+  retention_seconds?: number | null
+  /**
+   * Incremental
+   */
+  incremental?: boolean
+  /**
+   * Updated At
+   */
+  updated_at?: string | null
+  /**
+   * Summary
+   */
+  summary?: string | null
+}
+
+/**
  * BestLine
  *
  * The best name matches of the cheap cells, once, never reordered (D202).
@@ -2097,6 +2158,7 @@ export type CardRow = {
     | "routine"
     | "ml_model"
     | "backup"
+    | "backup_schedule"
     | null
   /**
    * Trail
@@ -10583,6 +10645,9 @@ export type NodeMatch = {
     | ({
         kind: "backup"
       } & BackupNode)
+    | ({
+        kind: "backup_schedule"
+      } & BackupScheduleNode)
   /**
    * Parent Id
    */
@@ -10766,6 +10831,7 @@ export type NodeSummary = {
     | "routine"
     | "ml_model"
     | "backup"
+    | "backup_schedule"
   /**
    * Representations
    */
@@ -10993,6 +11059,9 @@ export type NodeTarget = {
     | ({
         kind: "backup"
       } & BackupNode)
+    | ({
+        kind: "backup_schedule"
+      } & BackupScheduleNode)
     | null
 }
 
@@ -13829,6 +13898,9 @@ export type ReferencedRows = {
     | ({
         kind: "backup"
       } & BackupNode)
+    | ({
+        kind: "backup_schedule"
+      } & BackupScheduleNode)
   connector?: ReferenceConnection | null
   /**
    * Filters
@@ -14155,6 +14227,9 @@ export type RelationCreated = {
     | ({
         kind: "backup"
       } & BackupNode)
+    | ({
+        kind: "backup_schedule"
+      } & BackupScheduleNode)
   /**
    * Inserted
    */
@@ -14669,6 +14744,7 @@ export type ResultRow = {
     | "routine"
     | "ml_model"
     | "backup"
+    | "backup_schedule"
 }
 
 /**
@@ -20720,6 +20796,9 @@ export type connectorsReadCatalogResponses = {
     | ({
         kind: "backup"
       } & BackupNode)
+    | ({
+        kind: "backup_schedule"
+      } & BackupScheduleNode)
   >
 }
 
@@ -22117,6 +22196,9 @@ export type connectorsReadNodePathResponses = {
     | ({
         kind: "backup"
       } & BackupNode)
+    | ({
+        kind: "backup_schedule"
+      } & BackupScheduleNode)
   >
 }
 

@@ -33,6 +33,7 @@ export const summary = {
     routine: "Routine",
     ml_model: "Model",
     backup: "Backup",
+    backup_schedule: "Backup schedule",
   },
   encodings: {
     utf_8: "UTF-8",

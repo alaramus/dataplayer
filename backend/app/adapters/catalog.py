@@ -498,6 +498,21 @@ class BackupNode(BaseNode):
     summary: str | None = None
 
 
+class BackupScheduleNode(BaseNode):
+    """When the source backs a database up by itself, and for how long it keeps each (D542)."""
+
+    kind: Literal["backup_schedule"] = "backup_schedule"
+    has_children: bool = False
+    database: str | None = None
+    # Crontab text, read in UTC: "0 3 * * *".
+    cron: str | None = None
+    retention_seconds: int | None = None
+    incremental: bool = False
+    updated_at: datetime | None = None
+    # What the source says beside the name: "bk_google · 0 3 * * * UTC".
+    summary: str | None = None
+
+
 # Adding a kind means adding a class here. The friction is intended: a key can
 # be added to a dict silently, a class cannot.
 CatalogNode = Annotated[
@@ -527,7 +542,8 @@ CatalogNode = Annotated[
     | KubeObjectNode
     | RoutineNode
     | MlModelNode
-    | BackupNode,
+    | BackupNode
+    | BackupScheduleNode,
     Field(discriminator="kind"),
 ]
 
@@ -564,6 +580,7 @@ NodeKind = Literal[
     "routine",
     "ml_model",
     "backup",
+    "backup_schedule",
 ]
 
 

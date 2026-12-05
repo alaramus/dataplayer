@@ -74,3 +74,33 @@ def in_backups(node_id: str | None) -> InBackups | None:
     if len(parts) == 2:
         return InBackups(parts[0])
     return InBackups(parts[0], parts[2]) if parts[2] else None
+
+
+# Backup schedules belong to a database and are shown in the Backups folder
+# (D542); their ids carry the database: `inst/schedules/db/name`.
+SCHEDULES = "schedules"
+
+
+@dataclass(frozen=True)
+class InSchedules:
+    instance: str
+    database: str | None = None
+    schedule: str | None = None
+
+
+def schedules_id(instance: str) -> str:
+    return f"{instance}/{SCHEDULES}"
+
+
+def schedule_id(instance: str, database: str, schedule: str) -> str:
+    return f"{instance}/{SCHEDULES}/{database}/{schedule}"
+
+
+def in_schedules(node_id: str | None) -> InSchedules | None:
+    """The instance, database and schedule a node id names, or None when it is not one of the schedules'."""
+    parts = (node_id or "").split("/")
+    if len(parts) not in (2, 4) or parts[1] != SCHEDULES or not parts[0] or "." in parts[0]:
+        return None
+    if len(parts) == 2:
+        return InSchedules(parts[0])
+    return InSchedules(parts[0], parts[2], parts[3]) if parts[2] and parts[3] else None

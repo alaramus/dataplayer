@@ -35,6 +35,7 @@ export const summary: Messages["summary"] = {
     routine: "例程",
     ml_model: "模型",
     backup: "备份",
+    backup_schedule: "备份计划",
   },
   encodings: {
     utf_8: "UTF-8",

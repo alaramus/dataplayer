@@ -106,6 +106,7 @@ export const pipelines: Messages["pipelines"] = {
       routine: "例程",
       ml_model: "模型",
       backup: "备份",
+      backup_schedule: "备份计划",
     },
   },
   card_picker: {

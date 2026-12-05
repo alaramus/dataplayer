@@ -58,6 +58,7 @@ from app.adapters.spanner.ids import (
     Named,
     database_id,
     in_backups,
+    in_schedules,
     instance_id,
     named,
     schema_id,
@@ -68,6 +69,11 @@ from app.adapters.spanner.new_tables import SpannerNewTables
 from app.adapters.spanner.options import DATABASE
 from app.adapters.spanner.relation import SpannerRelation
 from app.adapters.spanner.reports import in_section
+from app.adapters.spanner.schedule_actions import (
+    ON_SCHEDULE,
+    SCHEDULE_ACTION_TYPES,
+    CreateBackupSchedule,
+)
 from app.adapters.spanner.session import Gone, SpannerSession, database_path
 from app.adapters.spanner.sql import Dialect
 from app.adapters.table_design import DesignRefused, TableDefinition
@@ -738,11 +744,16 @@ SPANNER_ACTION_TYPES: tuple[SpannerActionType, ...] = (
     DropDatabase,
     DescribeModel,
     *BACKUP_ACTION_TYPES,
+    *SCHEDULE_ACTION_TYPES,
 )
 # By level: an instance makes databases, a database makes schemas and is
 # dropped, a schema holds tables; the database's own schema is not dropped.
 _ON_INSTANCE = frozenset({CreateDatabase.name})
-_ON_DATABASE = frozenset({CreateSchema.name, DropDatabase.name, DescribeModel.name, CreateBackup.name})
+_ON_DATABASE = frozenset(
+    {CreateSchema.name, DropDatabase.name, DescribeModel.name, CreateBackup.name, CreateBackupSchedule.name}
+)
+# What an instance that keeps no backups cannot be asked for on a database (D541, D542).
+_BACKING_UP = frozenset({CreateBackup.name, CreateBackupSchedule.name})
 
 
 class SpannerActions:
@@ -768,6 +779,10 @@ class SpannerActions:
         actions = self._actions.for_kind(node.kind)
         if in_backups(node_id) is not None:
             return ActionOffers([action for action in actions if action.name in ON_BACKUP])
+        kept = in_schedules(node_id)
+        if kept is not None:
+            wanted = ON_SCHEDULE if kept.schedule is not None else frozenset({CreateBackupSchedule.name})
+            return ActionOffers([action for action in actions if action.name in wanted])
         if isinstance(node, DirectoryNode) and named(node_id).database is None:
             return ActionOffers([action for action in actions if action.name in _ON_INSTANCE])
         if isinstance(node, DirectoryNode):
@@ -776,8 +791,8 @@ class SpannerActions:
             if reason is None:
                 return ActionOffers(offered)
             return ActionOffers(
-                [action for action in offered if action.name != CreateBackup.name],
-                [ActionUnavailability(name=CreateBackup.name, reason=reason)],
+                [action for action in offered if action.name not in _BACKING_UP],
+                [ActionUnavailability(name=name, reason=reason) for name in sorted(_BACKING_UP)],
             )
         return ActionOffers(self._available(node_id, node, actions))
 

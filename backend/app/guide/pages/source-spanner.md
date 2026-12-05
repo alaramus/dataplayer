@@ -16,6 +16,7 @@ connections work in general is on the [Connections](connections.md) page.
 - Every row of a read, downloaded as a file
 - Reports: instances, databases, operations, queries, table sizes
 - Backups: their database, moment, expiry, size, state, encryption
+- Backup schedules: database, crontab in UTC, days kept
 - Instances, databases, schemas and tables found by name or column
 - A database, a schema or tables written out as a model in code
 - CPU, storage, sessions and queries on a dashboard, from Cloud Monitoring
@@ -35,6 +36,7 @@ connections work in general is on the [Connections](connections.md) page.
 - Tables renamed and dropped, a CSV file loaded as a new table
 - Tables copied into another Spanner database, of either dialect
 - Backups: made, copied, restored into a new database, expiry, deleted
+- Backup schedules: made, changed, deleted
 
 ## Connecting
 
@@ -175,6 +177,12 @@ on.
 - Making, restoring and copying take Spanner minutes even for a small
   database, so each runs as a job in **Activity**; **Stop** cancels it in
   Spanner too. **Operations** among the reports shows how far each has come.
+- **Schedules**, first in **Backups**, lists every database's backup
+  schedules; a paid instance gives each new database a daily one of its
+  own. **New backup schedule** on a database or on the folder takes a name,
+  a crontab and days to keep each backup. The crontab is read in UTC only,
+  at least twelve hours apart. **Change schedule** and **Delete schedule**
+  answer at once; backups already made stay until they expire.
 - **Delete backup** says first what it removes, and is refused while a restore or a
   copy still reads the backup. An account that makes backups
   may still lack `spanner.backups.restoreDatabase`, which restoring needs; the refusal names it.

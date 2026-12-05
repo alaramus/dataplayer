@@ -86,7 +86,7 @@ def _refused(failure: AdapterError | Gone) -> ActionRefused:
     return ActionRefused("not_applicable", failure.message)
 
 
-async def _sent(session: SpannerSession, method: str, path: str, **asked: Any) -> dict[str, Any]:
+async def sent(session: SpannerSession, method: str, path: str, **asked: Any) -> dict[str, Any]:
     """A request Spanner refuses as a whole; its refusal is the action's."""
     try:
         return await session.call(method, path, **asked)
@@ -155,7 +155,7 @@ class Settling(Exception):
     """Read back while Spanner is still making it: neither done nor undone."""
 
 
-async def _instance_body(session: SpannerSession, instance: str) -> dict[str, Any]:
+async def instance_body(session: SpannerSession, instance: str) -> dict[str, Any]:
     body = await session.instance(instance)
     reason = refusal_here(session, body)
     if reason is not None or body is None:
@@ -163,7 +163,7 @@ async def _instance_body(session: SpannerSession, instance: str) -> dict[str, An
     return body
 
 
-def _database_of(node_id: str | None) -> tuple[str, str]:
+def database_of(node_id: str | None) -> tuple[str, str]:
     if node_id is None or in_section(node_id) or in_backups(node_id) is not None:
         raise ActionRefused("not_applicable", say("Choose a database"))
     try:
@@ -184,7 +184,7 @@ def _backup_of(node_id: str | None) -> tuple[str, str]:
 
 async def _backup_body(session: SpannerSession, node_id: str | None) -> tuple[str, str, dict[str, Any]]:
     instance, backup = _backup_of(node_id)
-    await _instance_body(session, instance)
+    await instance_body(session, instance)
     body = await session.backup(instance, backup)
     if body is None:
         raise ActionRefused("not_applicable", say("Spanner no longer has it"))
@@ -261,8 +261,8 @@ class CreateBackup(Action[CreateBackupParams]):
 
     async def _checked(self, node_id: str | None, params: CreateBackupParams) -> tuple[str, str, str]:
         """The instance, the database and the request's fingerprint, every refusal said first."""
-        instance, database = _database_of(node_id)
-        await _instance_body(self._session, instance)
+        instance, database = database_of(node_id)
+        await instance_body(self._session, instance)
         body = await self._session.database(instance, database)
         if body is None:
             raise ActionRefused("not_applicable", say("Spanner no longer has it"))
@@ -335,7 +335,7 @@ class CreateBackup(Action[CreateBackupParams]):
         }
         if params.version_time is not None:
             body["versionTime"] = _stamp(_aware(params.version_time))
-        operation = await _sent(
+        operation = await sent(
             self._session,
             "POST",
             f"/projects/{project}/instances/{instance}/backups",
@@ -394,7 +394,7 @@ class RestoreBackup(Action[RestoreBackupParams]):
     async def field_hints(self, node_id: str | None) -> FieldHints:
         try:
             instance, _ = _backup_of(node_id)
-            config = short((await _instance_body(self._session, instance)).get("config"))
+            config = short((await instance_body(self._session, instance)).get("config"))
             return FieldHints(choices={"instance": await _instance_choices(self._session, config)}, values={"instance": instance})
         except (ActionRefused, AdapterError, Gone):
             return FieldHints()
@@ -404,7 +404,7 @@ class RestoreBackup(Action[RestoreBackupParams]):
         if body.get("state") != "READY":
             raise ActionRefused("not_applicable", say("Spanner restores a backup once it is ready"))
         into = params.instance or instance
-        target = await _instance_body(self._session, into)
+        target = await instance_body(self._session, into)
         own = await self._session.instance(instance)
         if short(target.get("config")) != short((own or {}).get("config")):
             raise ActionRefused(
@@ -452,7 +452,7 @@ class RestoreBackup(Action[RestoreBackupParams]):
             raise ActionRefused("conflict", say("The form changed after it was reviewed"))
         instance, _ = _backup_of(node_id)
         project = await self._session.project()
-        operation = await _sent(
+        operation = await sent(
             self._session,
             "POST",
             f"/projects/{project}/instances/{into}/databases:restore",
@@ -526,7 +526,7 @@ class CopyBackup(Action[CopyBackupParams]):
         instance, backup, body = await _backup_body(self._session, node_id)
         if body.get("state") != "READY":
             raise ActionRefused("not_applicable", say("Spanner copies a backup once it is ready"))
-        await _instance_body(self._session, params.instance)
+        await instance_body(self._session, params.instance)
         if await self._session.backup(params.instance, params.name) is not None:
             raise ActionRefused(
                 "conflict", say('{instance} already has a backup "{name}"', instance=params.instance, name=params.name)
@@ -569,7 +569,7 @@ class CopyBackup(Action[CopyBackupParams]):
         if fingerprint != unit_fingerprint:
             raise ActionRefused("conflict", say("The form changed after it was reviewed"))
         project = await self._session.project()
-        operation = await _sent(
+        operation = await sent(
             self._session,
             "POST",
             f"/projects/{project}/instances/{params.instance}/backups:copy",
@@ -631,7 +631,7 @@ class SetBackupExpiry(JsonAction[SetExpiryParams]):
         most = instant(body.get("maxExpireTime"))
         if most is not None and moment > most:
             raise ActionRefused("not_applicable", say("Spanner keeps {name} at most until {moment}", name=backup, moment=_stamp(most)))
-        await _sent(
+        await sent(
             self._session,
             "PATCH",
             f"/{body['name']}",
@@ -710,7 +710,7 @@ class DeleteBackup(JsonAction[DeleteBackupParams]):
         if preview.blocked:
             raise ActionRefused("not_applicable", preview.summary)
         for _, body in chosen:
-            await _sent(self._session, "DELETE", f"/{body['name']}")
+            await sent(self._session, "DELETE", f"/{body['name']}")
         names = [short(body.get("name")) for _, body in chosen]
         return ActionResult(
             message=say("{name} deleted", name=names[0]) if len(names) == 1 else say("{count} backups deleted", count=len(names)),

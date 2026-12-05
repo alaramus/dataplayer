@@ -34,6 +34,7 @@ export const summary: Messages["summary"] = {
     routine: "Подпрограмма",
     ml_model: "Модель",
     backup: "Резервная копия",
+    backup_schedule: "Расписание копий",
   },
   encodings: {
     utf_8: "UTF-8",

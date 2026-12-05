@@ -58,7 +58,7 @@ _GRPC = {
 
 # The 404s that say the thing asked about is not there, rather than a row a
 # statement needed (a missing parent row is NOT_FOUND too, checked).
-_GONE = ("Instance not found", "Database not found", "Session not found", "Operation not found", "Backup not found")
+_GONE = ("Instance not found", "Database not found", "Session not found", "Operation not found", "Backup not found", "Backup schedule not found")
 
 
 class Gone(Exception):
@@ -423,6 +423,18 @@ class SpannerSession:
         project = await self.project()
         try:
             return await self.call("GET", f"/projects/{project}/instances/{instance}/backups/{backup}")
+        except Gone:
+            return None
+
+    async def schedules(self, instance: str, database: str) -> list[dict[str, Any]]:
+        """A database's backup schedules (D542), cut at the listing's bound."""
+        project = await self.project()
+        return (await self._listed(f"/{database_path(project, instance, database)}/backupSchedules", "backupSchedules")).items
+
+    async def schedule(self, instance: str, database: str, schedule: str) -> dict[str, Any] | None:
+        project = await self.project()
+        try:
+            return await self.call("GET", f"/{database_path(project, instance, database)}/backupSchedules/{schedule}")
         except Gone:
             return None
 

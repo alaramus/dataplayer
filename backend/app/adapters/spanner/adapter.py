@@ -75,7 +75,7 @@ from app.adapters.spanner.design import SpannerTableDesign
 from app.adapters.spanner.edits import SpannerEdits
 from app.adapters.spanner.explain import SpannerExplain
 from app.adapters.spanner.fetch import SpannerFetch
-from app.adapters.spanner.ids import in_backups
+from app.adapters.spanner.ids import in_backups, in_schedules
 from app.adapters.spanner.metrics import PRESETS, SpannerMetrics
 from app.adapters.spanner.new_tables import SpannerNewTables
 from app.adapters.spanner.options import SpannerConnection, SpannerOptions
@@ -196,6 +196,9 @@ class SpannerAdapter:
         kept = in_backups(request.node_id)
         if kept is not None and kept.backup is not None:
             return await self._catalog.backups.read_content(kept.instance, kept.backup, request)
+        planned = in_schedules(request.node_id)
+        if planned is not None and planned.database is not None and planned.schedule is not None:
+            return await self._catalog.schedules.read_content(planned.instance, planned.database, planned.schedule, request)
         return await self._relation.read_content(request)
 
 

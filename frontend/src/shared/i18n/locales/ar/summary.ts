@@ -35,6 +35,7 @@ export const summary: Messages["summary"] = {
     routine: "روتين",
     ml_model: "نموذج",
     backup: "نسخة احتياطية",
+    backup_schedule: "جدول نسخ احتياطي",
   },
   encodings: {
     utf_8: "UTF-8",

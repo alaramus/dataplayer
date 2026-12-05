@@ -21,6 +21,7 @@ from app.adapters.spanner.backups import SpannerBackups, backups_node, refusal_h
 from app.adapters.spanner.ids import (
     database_id,
     in_backups,
+    in_schedules,
     instance_id,
     named,
     schema_id,
@@ -39,6 +40,7 @@ from app.adapters.spanner.representations import (
     DDL_REPRESENTATION,
     TABLE_REPRESENTATION,
 )
+from app.adapters.spanner.schedules import SpannerSchedules, schedules_node
 from app.adapters.spanner.session import Gone, SpannerSession
 from app.adapters.spanner.sql import Dialect
 from app.adapters.words import worded_titles
@@ -97,6 +99,7 @@ class SpannerCatalog:
     def __init__(self, session: SpannerSession) -> None:
         self._session = session
         self.backups = SpannerBackups(session)
+        self.schedules = SpannerSchedules(session)
 
     async def dialect(self, instance: str, database: str) -> Dialect:
         return Dialect.of(await self._session.dialect(instance, database))
@@ -117,7 +120,14 @@ class SpannerCatalog:
             if kept.backup is not None:
                 await self.path_to(node_id)
                 return []
-            return list(await self.backups.list_children(kept.instance))
+            # The schedules first, as the Backups folder is first in the instance (D542).
+            return [schedules_node(kept.instance), *await self.backups.list_children(kept.instance)]
+        planned = in_schedules(node_id)
+        if planned is not None:
+            if planned.schedule is not None:
+                await self.path_to(node_id)
+                return []
+            return list(await self.schedules.list_children(planned.instance))
         try:
             where = named(node_id)
         except ValueError:
@@ -168,6 +178,14 @@ class SpannerCatalog:
             path: list[CatalogNode] = [instance_node(kept.instance), backups_node(kept.instance)]
             if kept.backup is not None:
                 path.append(await self.backups.node(kept.instance, kept.backup))
+            return path
+        planned = in_schedules(node_id)
+        if planned is not None:
+            if not await self.schedules.offered(planned.instance):
+                raise NodeNotFound(node_id)
+            path = [instance_node(planned.instance), backups_node(planned.instance), schedules_node(planned.instance)]
+            if planned.database is not None and planned.schedule is not None:
+                path.append(await self.schedules.node(planned.instance, planned.database, planned.schedule))
             return path
         try:
             where = named(node_id)

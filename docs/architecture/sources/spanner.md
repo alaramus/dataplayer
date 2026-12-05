@@ -3,12 +3,12 @@
 What a Spanner source is, how it signs in with a Google Cloud account and
 reaches the REST API, how its sessions outlive a request, what its catalog
 shows in either dialect, how its values and pages cross to the grid, and
-how an instance's own backups are made, restored and copied.
+how an instance's own backups are made, restored, copied and scheduled.
 The contract every source type follows is in [contract.md](contract.md);
 signing in with a cloud account is in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `spanner` adapter.
 
-Decisions here: D527, D528, D529, D530, D531, D532, D533, D534, D540, D541.
+Decisions here: D527, D528, D529, D530, D531, D532, D533, D534, D540, D541, D542.
 
 ## D527. One type over REST, signed in with a Google Cloud account
 
@@ -371,9 +371,49 @@ that it was cancelled. Spanner says no percentage until it has one
 
 Known deviations: a unit's progress is not shown while it runs — the job
 protocol carries outcomes, not percentages — so how far a backup has come is
-read in the Operations report. Backup schedules are not here, though a
-paid instance gives every new database a daily full backup kept seven
-days (`default_daily_full_backup_schedule`, *checked*); what it makes is
-listed with the rest.
+read in the Operations report.
 
 Spec: [2026-12-05-spanner-backups-design.md](../../decisions/2026-12-05-spanner-backups-design.md)
+
+## D542. Backup schedules beside the backups, changed at once
+
+A schedule belongs to a database, but it is shown where its backups land: a
+folder **Schedules** first in the instance's Backups folder, holding every
+database's schedules, one request a database. A paid instance gives every
+new database one of its own, `default_daily_full_backup_schedule`, a full
+backup at a time Spanner picks, kept seven days (*checked*), so the folder is
+rarely empty. Its id carries the database, `inst/schedules/db/name`; the
+folder is `inst/schedules`, which no backup id can be, since a backup's would
+be `inst/backups/…`. A schedule is a node of its own kind, `backup_schedule`,
+with its database, crontab, retention and whether its backups are
+incremental, its caption the database and the crontab. It opens as a view and
+as **As JSON**.
+
+The crontab is read in UTC and only in UTC: a `timeZone` sent with it, real or
+invented, is dropped without a word, and `CRON_TZ=` is refused as an invalid
+crontab (*checked*). So the form says UTC and sends no zone.
+
+- **New backup schedule** on a database, or on the folder with the database
+  chosen: a name, a crontab, days to keep each backup, and incremental
+  backups, which Spanner refuses below the Enterprise edition (*checked*) and
+  this refuses before sending.
+- **Change schedule**: the crontab and the days, a `PATCH` with
+  `updateMask=spec.cron_spec.text,retention_duration`; the form opens with
+  what the schedule holds.
+- **Delete schedule**: previewed, saying the backups already made stay until
+  they expire.
+
+All three answer at once, so none is a job, and all require structure access.
+What is said before anything is sent: a name already taken, a database gone,
+incremental backups on STANDARD, a crontab without five fields. The rest is
+Spanner's to judge, and its words are the refusal: more often than every
+twelve hours, a retention past 8784 hours (*checked*). The emulator answers
+501 to schedules as to backups (*checked*), and a free instance has none; on
+either the folder is not shown and the menu says why.
+
+What a schedule makes is an ordinary backup in the folder beside it, and its
+operation a row of the Operations report.
+
+Known deviations: a schedule's backups are not linked to it in its view.
+
+Spec: [2026-12-05-spanner-backup-schedules-design.md](../../decisions/2026-12-05-spanner-backup-schedules-design.md)

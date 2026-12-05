@@ -90,6 +90,8 @@ const ROLES: Record<CatalogNode["kind"], NodeRole> = {
   ml_model: "leaf",
   // A copy a database keeps in its own instance, opened as its view (D540).
   backup: "leaf",
+  // When the source backs a database up by itself, opened as its view (D542).
+  backup_schedule: "leaf",
 }
 
 export interface ListNode {
@@ -209,6 +211,7 @@ export const ICONS: Record<CatalogNode["kind"], string> = {
   routine: "function",
   ml_model: "model_training",
   backup: "settings_backup_restore",
+  backup_schedule: "event_repeat",
 }
 
 /** A market's feeds drawn by what they hold (D317). */
@@ -441,7 +444,9 @@ function captionOf(node: CatalogNode): string | undefined {
     case "routine":
     case "ml_model":
     case "backup":
-      // What the source says it is: "Function · SQL" (D486), "bk_google · READY" (D540).
+    case "backup_schedule":
+      // What the source says it is: "Function · SQL" (D486), "bk_google · READY" (D540),
+      // "bk_google · 0 3 * * * UTC" (D542).
       return node.summary ?? undefined
     case "network":
       return usedCaption(
