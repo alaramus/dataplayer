@@ -298,6 +298,7 @@ async def create(
     )
     session.add(reference)
     await session.commit()
+    _drawn.forget(author.id)
     await session.refresh(reference)
     return reference
 
@@ -318,8 +319,60 @@ async def get_own(
 
 
 async def delete(session: AsyncSession, reference: DeclaredReference) -> None:
+    author_id = reference.author_id
     await session.delete(reference)
     await session.commit()
+    _drawn.forget(author_id)
+
+
+NodeKey = tuple[uuid.UUID, str]
+
+
+class _DrawnNodes:
+    """Per author, every node one of their references ends at.
+
+    Every page of every node asked for its references, and almost every node
+    has none: the query was half the cost of a page read from the cache. Kept
+    in this process and dropped by `create` and `delete`, the only writers;
+    that holds while the backend is one process (D124) and the seed writes
+    before it starts. Too much here costs only the query this replaces, so a
+    cascade from a deleted connection needs no hook; too little would hide an
+    arrow, so a set read while a writer committed is not kept.
+    """
+
+    def __init__(self) -> None:
+        self._known: dict[uuid.UUID, frozenset[NodeKey]] = {}
+        self._generation: dict[uuid.UUID, int] = {}
+
+    async def any_at(
+        self, session: AsyncSession, author_id: uuid.UUID, node: NodeKey
+    ) -> bool:
+        known = self._known.get(author_id)
+        if known is None:
+            generation = self._generation.get(author_id, 0)
+            rows = await session.exec(
+                select(
+                    DeclaredReference.a_connector_id,
+                    DeclaredReference.a_node_id,
+                    DeclaredReference.b_connector_id,
+                    DeclaredReference.b_node_id,
+                ).where(DeclaredReference.author_id == author_id)
+            )
+            known = frozenset(
+                key
+                for a_connector, a_node, b_connector, b_node in rows.all()
+                for key in ((a_connector, a_node), (b_connector, b_node))
+            )
+            if self._generation.get(author_id, 0) == generation:
+                self._known[author_id] = known
+        return node in known
+
+    def forget(self, author_id: uuid.UUID) -> None:
+        self._generation[author_id] = self._generation.get(author_id, 0) + 1
+        self._known.pop(author_id, None)
+
+
+_drawn = _DrawnNodes()
 
 
 async def _readable(
@@ -374,6 +427,8 @@ async def references_for(
     the click are the ones D36 built and nothing on the screen learns that a
     second kind of reference exists.
     """
+    if not await _drawn.any_at(session, user.id, (connector_id, node_id)):
+        return []
     seen: dict[uuid.UUID, Connector | None] = {}
     listed: list[FetchReference] = []
     for reference in await _for_node(

@@ -490,3 +490,35 @@ async def test_picked_rows_resolve_only_what_the_relation_offers(
         },
     )
     assert response.status_code == 404
+
+
+async def test_the_application_connection_is_not_held_while_the_source_reads(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A slow source once held a connection of this application's pool for the
+    # whole read, so fifteen of them stalled every other request.
+    from app.adapters.postgres.adapter import PostgresAdapter
+    from app.core.db import engine
+
+    connector_id = await _create_connector(client, normal_user_token_headers)
+    before = engine.pool.checkedout()  # type: ignore[attr-defined]  # QueuePool, not the Pool base
+    during: list[int] = []
+    original = PostgresAdapter.fetch
+
+    async def watched(self: PostgresAdapter, request: Any) -> Any:
+        during.append(engine.pool.checkedout())  # type: ignore[attr-defined]  # as above
+        return await original(self, request)
+
+    monkeypatch.setattr(PostgresAdapter, "fetch", watched)
+
+    response = await client.post(
+        f"{BASE}/{connector_id}/fetch",
+        headers=normal_user_token_headers,
+        params={"refresh": True},
+        json={"node_id": "pg_catalog.pg_class", "limit": 3},
+    )
+
+    assert response.status_code == 200
+    assert during == [before]

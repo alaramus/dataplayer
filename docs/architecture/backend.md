@@ -262,6 +262,27 @@ handler stalls the whole event loop and must go through `run_in_threadpool`, and
 anything holding connections belongs to the loop that created it. Both are in
 the traps list in [AGENTS.md](../../AGENTS.md).
 
+The application's own pool is small and shared by every request of the
+process: `DATABASE_POOL_SIZE` plus `DATABASE_POOL_MAX_OVERFLOW`, one of them
+held for good by the jobs relay's LISTEN. A request's session takes a
+connection when it identifies the caller and would keep it to the end of the
+request, so `resolve_source` hands it back (`release_connection`) before the
+route waits on the source. The load test of 2026-12-05 found the cost of not
+doing so: fifteen reads from a distant source emptied the pool, and every other
+request, `/users/me` included, waited 30 seconds for it while the CPU idled. A
+transaction that wrote is left open, because ending it belongs to its owner;
+a route that writes and then reads a slow source holds its connection
+throughout, so it should write after the read where it can.
+
+Every authenticated request knew its caller by reading the user row: a fifth
+of the CPU of `/users/me`. `app/users/known.py` keeps the row in the process
+for up to 30 seconds and hands each request its own attached copy. Any write to
+a user through a session of this process — a flush that touches one, a bulk
+UPDATE or DELETE of users, text the session cannot read — drops the entry, so
+blocking or deleting an account takes effect on its next request; a write from
+another process waits out the 30 seconds. Like the declared-reference index,
+this holds because the backend is one process (D124).
+
 Spec: [The connector registry and the adapter contract](../decisions/2026-08-15-connector-registry-design.md)
 
 ## D4. Secrets are split by schema, not by hand

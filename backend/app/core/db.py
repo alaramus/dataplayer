@@ -6,9 +6,10 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Any
 
 from fastapi import Depends
-from sqlalchemy import func
+from sqlalchemy import event, func
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.orm import ORMExecuteState, Session, SessionTransaction, UOWTransaction
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -29,7 +30,15 @@ def loop_factory() -> asyncio.AbstractEventLoop:
 
 # Pinged before use: after the database restarts, every pooled connection is
 # dead, and without the ping each would fail one statement before going.
-engine = create_async_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
+# Sized per process (D124 keeps the backend to one); each LISTEN below holds
+# one of these connections for as long as the process runs.
+engine = create_async_engine(
+    str(settings.DATABASE_URL),
+    pool_pre_ping=True,
+    pool_size=settings.DATABASE_POOL_SIZE,
+    max_overflow=settings.DATABASE_POOL_MAX_OVERFLOW,
+    pool_timeout=settings.DATABASE_POOL_TIMEOUT_SECONDS,
+)
 
 # expire_on_commit=False is required: otherwise touching an attribute after
 # commit() triggers a lazy load, which fails in async mode.
@@ -44,6 +53,47 @@ async def get_db() -> AsyncGenerator[AsyncSession]:
 
 
 SessionDep = Annotated[AsyncSession, Depends(get_db)]
+
+_WROTE = "dataplayer.wrote"
+
+
+@event.listens_for(Session, "after_flush")
+def _flushed(session: Session, _: UOWTransaction) -> None:
+    session.info[_WROTE] = True
+
+
+@event.listens_for(Session, "do_orm_execute")
+def _executed(state: ORMExecuteState) -> None:
+    # Anything but a SELECT counts, text() included: a statement this cannot
+    # read is assumed to write, which only costs keeping the connection.
+    if not state.is_select:
+        state.session.info[_WROTE] = True
+
+
+@event.listens_for(Session, "after_transaction_end")
+def _ended(session: Session, transaction: SessionTransaction) -> None:
+    if transaction.parent is None:
+        session.info.pop(_WROTE, None)
+
+
+async def release_connection(session: AsyncSession) -> None:
+    """Give the session's connection back to the pool if its transaction only read.
+
+    For a request about to wait on something outside this database — a source,
+    the network. Without it the connection taken to check who is asking stays
+    checked out for the whole wait, and fifteen slow sources were enough to
+    leave every other request, /users/me included, queuing for the pool.
+
+    Commit rather than rollback: a rollback expires every loaded object, and the
+    caller still reads the user and the connector it loaded. A transaction that
+    wrote, flushed or not, is left alone: ending it is its owner's decision.
+    """
+    if session.new or session.dirty or session.deleted:
+        return
+    if session.sync_session.info.get(_WROTE):
+        return
+    if session.in_transaction():
+        await session.commit()
 
 
 class ListenerLost(Exception):

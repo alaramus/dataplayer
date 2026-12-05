@@ -11,6 +11,7 @@ from app.core import security
 from app.core.config import settings
 from app.core.db import SessionDep
 from app.core.problems import Problem
+from app.users import known
 from app.users.models import TokenPayload, User
 
 reusable_oauth2 = OAuth2PasswordBearer(
@@ -42,7 +43,7 @@ async def user_for_token(session: AsyncSession, token: str) -> User | None:
     claim = _subject(token)
     if claim is None:
         return None
-    user = await session.get(User, claim.sub)
+    user = await known.load(session, claim.sub)
     if user is None or not user.is_active:
         return None
     return user
@@ -65,7 +66,7 @@ async def get_current_user(session: SessionDep, token: TokenDep) -> User:
             "auth.not_signed_in",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    user = await session.get(User, claim.sub)
+    user = await known.load(session, claim.sub)
     if not user:
         raise Problem(
             status.HTTP_401_UNAUTHORIZED,

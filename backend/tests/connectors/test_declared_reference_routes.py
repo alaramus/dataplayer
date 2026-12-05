@@ -210,6 +210,35 @@ async def test_both_ends_carry_the_arrow(
     assert csv.json()["references"][0]["columns"] == ["code"]
 
 
+@pytest.mark.usefixtures("home")
+async def test_a_page_read_before_the_reference_was_drawn_shows_it_after(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    schema: str,
+) -> None:
+    """Which nodes a person drew from is kept between pages, so drawing has to
+    drop what was kept."""
+    await _seed(schema)
+    postgres_id = await _postgres_connector(client, normal_user_token_headers)
+    file_id = await _file_connector(client, normal_user_token_headers)
+    page = {"node_id": f"{schema}.regions", "limit": 5}
+    before = await _fetch(client, normal_user_token_headers, postgres_id, **page)
+    assert before.json()["references"] == []
+
+    drawn = await _declare(
+        client,
+        normal_user_token_headers,
+        _end(postgres_id, f"{schema}.regions", "code"),
+        _end(file_id, "regions.csv", "code"),
+    )
+    after = await _fetch(client, normal_user_token_headers, postgres_id, **page)
+
+    assert drawn.status_code == 200, drawn.text
+    assert [item["name"] for item in after.json()["references"]] == [
+        f"declared:{drawn.json()['id']}:a"
+    ]
+
+
 async def test_following_it_lands_in_the_other_connection(
     client: AsyncClient,
     normal_user_token_headers: dict[str, str],

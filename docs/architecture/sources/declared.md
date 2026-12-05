@@ -90,10 +90,14 @@ Known deviations:
 
 - **Private to its author.** Sharing one asks who owns a line between two
   connections, and nothing needs the answer yet.
-- **A page costs one more query.** The references of a node are looked up on
-  every fetch, after the read cache rather than inside it: what a source
-  produced is the same page for everyone, and which lines this person has drawn
-  over it is not.
+- **A page of a node somebody drew from costs one more query.** The references
+  of a node are looked up on every fetch, after the read cache rather than
+  inside it: what a source produced is the same page for everyone, and which
+  lines this person has drawn over it is not. Which nodes each author drew from
+  is kept in the process and dropped when they draw or remove a line, so a
+  node with none asks nothing; that holds while the backend is one process
+  (D124). The load test of 2026-12-05 put the query at half the cost of a page
+  read from the cache.
 
 Spec: [A reference the person draws](../../decisions/2026-09-05-declared-references-design.md)
 

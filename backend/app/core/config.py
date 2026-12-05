@@ -67,6 +67,13 @@ class Settings(BaseSettings):
 
     PROJECT_NAME: str
     DATABASE_URL: PostgresDsn
+    # This application's own connections to DATABASE_URL, per process: the
+    # backend, metrics, search-keeper and pipeline-runner each hold up to
+    # size plus overflow, and PostgreSQL's max_connections must cover all of
+    # them and every connection a source opens to the same server.
+    DATABASE_POOL_SIZE: int = Field(default=10, ge=1)
+    DATABASE_POOL_MAX_OVERFLOW: int = Field(default=10, ge=0)
+    DATABASE_POOL_TIMEOUT_SECONDS: float = Field(default=30.0, gt=0)
 
     # Holds one directory per user. A file connector can only ever reach
     # inside the directory of its owner.

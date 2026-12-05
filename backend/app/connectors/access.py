@@ -24,6 +24,7 @@ from app.connectors.models import Connector
 from app.connectors.ssh_keys import OwnerKeys
 from app.connectors.tunnels import OwnerTunnels
 from app.core.access import Access, at_least
+from app.core.db import release_connection
 from app.core.problems import Problem, ProblemCode
 from app.core.translation import say
 from app.users import quota, storage
@@ -166,6 +167,8 @@ async def resolve_source(
         # missing is not a right but a switch its owner turned off.
         raise Problem(409, "connectors.disabled")
     adapter_type = adapter_type_or_422(connector.adapter_type)
+    # Whatever the route does next waits on the source, not on this database.
+    await release_connection(session)
     options = service.merge_options(connector.config, connector.secrets)
     pooling = (
         Pooling(store=resources, connector_id=connector.id)
