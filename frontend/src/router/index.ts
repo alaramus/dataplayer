@@ -42,6 +42,12 @@ export const router = createRouter({
       component: () => import("@/features/auth/LoginPage.vue"),
     },
     {
+      // An installation with no account yet: its first administrator (D546).
+      path: "/setup",
+      name: "setup",
+      component: () => import("@/features/auth/FirstAdminPage.vue"),
+    },
+    {
       // A link a superuser handed on: the person chooses their password here,
       // before they can sign in at all.
       path: "/set-password",

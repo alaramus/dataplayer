@@ -34,6 +34,16 @@ export const auth: Messages["auth"] = {
     invalid: "Ce lien ne fonctionne plus : il a été utilisé, il a expiré ou un plus récent a été émis. Demandez-en un nouveau à votre administrateur.",
     to_sign_in: "Aller à la connexion",
   },
+  first_admin: {
+    title: "Configurer DataPlayer",
+    intro: "Aucun compte n'existe encore ici. Saisissez le code de configuration que le serveur a écrit dans son journal pour devenir administrateur. Cette commande l'affiche :",
+    code: "Code de configuration",
+    code_required: "Saisissez le code de configuration du journal du serveur",
+    name: "Votre nom (facultatif)",
+    submit: "Devenir administrateur",
+    taken: "Cette installation a déjà un administrateur.",
+    failed: "Impossible de configurer l'administrateur.",
+  },
 }
 
 export const theme: Messages["theme"] = {

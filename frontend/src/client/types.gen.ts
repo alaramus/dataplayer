@@ -6879,6 +6879,28 @@ export type FileNode = {
 }
 
 /**
+ * FirstAdminCreate
+ */
+export type FirstAdminCreate = {
+  /**
+   * Code
+   */
+  code: string
+  /**
+   * Email
+   */
+  email: string
+  /**
+   * Password
+   */
+  password: string
+  /**
+   * Full Name
+   */
+  full_name?: string | null
+}
+
+/**
  * FolderListing
  */
 export type FolderListing = {
@@ -12606,6 +12628,8 @@ export type ProblemDetail = {
     | "auth.not_signed_in"
     | "auth.not_enough_privileges"
     | "auth.no_user_with_email"
+    | "setup.done"
+    | "setup.wrong_code"
     | "users.email_taken"
     | "users.not_found"
     | "users.wrong_password"
@@ -16046,6 +16070,18 @@ export type ServiceTemplateInfo = {
    * Unavailable Reason
    */
   unavailable_reason?: string | null
+}
+
+/**
+ * SetupState
+ *
+ * Whether the installation still waits for its first administrator (D546).
+ */
+export type SetupState = {
+  /**
+   * Waiting
+   */
+  waiting: boolean
 }
 
 /**
@@ -19504,6 +19540,56 @@ export type loginRecoverPasswordHtmlContentResponses = {
 
 export type loginRecoverPasswordHtmlContentResponse =
   loginRecoverPasswordHtmlContentResponses[keyof loginRecoverPasswordHtmlContentResponses]
+
+export type setupSetupStateData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/v1/setup/"
+}
+
+export type setupSetupStateErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type setupSetupStateError = setupSetupStateErrors[keyof setupSetupStateErrors]
+
+export type setupSetupStateResponses = {
+  /**
+   * Successful Response
+   */
+  200: SetupState
+}
+
+export type setupSetupStateResponse = setupSetupStateResponses[keyof setupSetupStateResponses]
+
+export type setupClaimData = {
+  body: FirstAdminCreate
+  path?: never
+  query?: never
+  url: "/api/v1/setup/"
+}
+
+export type setupClaimErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type setupClaimError = setupClaimErrors[keyof setupClaimErrors]
+
+export type setupClaimResponses = {
+  /**
+   * Successful Response
+   */
+  200: Token
+}
+
+export type setupClaimResponse = setupClaimResponses[keyof setupClaimResponses]
 
 export type usersReadUsersData = {
   body?: never

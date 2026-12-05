@@ -19,3 +19,12 @@ export function newPasswordErrors(password: string, repeat: string) {
     repeat: repeat !== password ? t("auth.set_password.mismatch") : "",
   }
 }
+
+/** What is wrong with the first administrator's form, by field (D546). */
+export function firstAdminErrors(code: string, email: string, password: string, repeat: string) {
+  return {
+    code: code.trim() === "" ? t("auth.first_admin.code_required") : "",
+    email: email.trim() === "" ? t("auth.email_required") : "",
+    ...newPasswordErrors(password, repeat),
+  }
+}

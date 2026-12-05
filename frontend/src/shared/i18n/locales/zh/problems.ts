@@ -8,6 +8,8 @@ export const problems: Record<ProblemCode, string> = {
   "auth.not_signed_in": "无法确认登录状态",
   "auth.not_enough_privileges": "权限不足",
   "auth.no_user_with_email": "没有使用此电子邮件地址的用户",
+  "setup.done": "此安装已经有管理员；请登录",
+  "setup.wrong_code": "这不是服务器日志中的设置代码",
   "users.email_taken": "使用此电子邮件地址的用户已存在",
   "users.not_found": "找不到用户",
   "copies.not_found": "没有这条复制记录",

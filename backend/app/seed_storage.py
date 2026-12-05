@@ -78,4 +78,6 @@ async def main(email: str) -> None:
 
 if __name__ == "__main__":
     address = sys.argv[1] if len(sys.argv) > 1 else settings.FIRST_SUPERUSER
+    if address is None:
+        raise SystemExit("Name the user: FIRST_SUPERUSER is not set")
     asyncio.run(main(address), loop_factory=loop_factory)

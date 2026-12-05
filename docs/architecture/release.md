@@ -1,0 +1,123 @@
+# The release on Docker Hub
+
+Read this before changing what somebody without a checkout downloads and
+starts, the image it pulls, where its keys come from, or how an installation
+with no account gets its administrator. Running from a checkout, with the
+setup writing `.env`, is [backend.md](backend.md) and
+[deployment.md](../deployment.md).
+
+Decisions here: D544, D545, D546.
+
+## D544. A release is one image and one compose file that needs nothing else
+
+- **One image, `alaramus/dataplayer`**, built from `backend/Dockerfile`: the
+  API with the built interface, and the same image runs `keys`, `prestart`,
+  `metrics`, `search-keeper` and `pipeline-runner` with their own commands.
+  Pushing a tag `v1.2.3` publishes `1.2.3` and `latest` for amd64 and arm64
+  (`.github/workflows/release.yml`).
+- **`release/compose.yml` is the template of the file people get.** It pulls
+  the image and builds nothing, requires no variable (no `:?`), and starts on
+  `docker compose up -d` alone at `http://localhost:8000`. It names `latest`:
+  `docker compose pull` is the update, and a plain restart pulls nothing. The
+  workflow attaches it as it is to the GitHub release.
+- **The website's setup asks one question at a time and gives one file.**
+  Where it runs — one's own computer or a company network, a server on the
+  internet, or a checkout to work on the code — then the address,
+  `http://localhost:8000` already written for the first; who serves HTTPS, unless
+  the address is plain http; then search by meaning and, with it, the E5
+  model's size; the cache and managed services. Each is answered already:
+  the small model, the cache off, managed services on
+  everywhere but a server open to the internet, since the socket gives away
+  the host and a trusted network is where that is acceptable. Changing the
+  place resets that one. A plain http address publishes its own port, 80
+  when it names none; behind Caddy or a proxy of one's own the port is
+  published on 127.0.0.1 alone, so nothing goes around the proxy. It fills
+  the answers into
+  its copy of the template (`npm run sync-guide` copies it) by replacing
+  fixed pieces — the address default, the published port, the three `profiles:`
+  lines, the embedder's address and model, the cache's backend, the socket line,
+  `SERVICES_ENABLED` — and the site's build fails when the template has lost
+  one. Nothing typed leaves the page.
+- **A `.env` beside the file still works** for whoever edits by hand: every
+  piece the setup fills is also a variable (`DATAPLAYER_HOST`, `APP_PORT`,
+  `COMPOSE_PROFILES`, `EMBEDDINGS_URL`, `DATA_CACHE_BACKEND`,
+  `SERVICES_ENABLED`, SMTP).
+- **The cache is `redis-cache` under the `cache` profile** with
+  `DATA_CACHE_BACKEND=redis`: D31's read cache of what sources answered —
+  catalogs and pages of rows — kept in Redis, so a distant or slow source is
+  not asked again after the backend restarts, and every process reads the
+  same answers (D102). Redis keeps nothing on disk; its password comes from
+  the keys volume (D545). Without the profile the cache is the backend's
+  memory.
+- **The log shipper travels inside the file.** `log-shipper` under the
+  `logs` profile reads D539's configuration from the file's own `configs:`,
+  written from `deploy/vector` by `scripts/release-configs.py`; a test fails
+  while the copy differs. `LOG_SHIP_SINK` picks the store's config. The
+  setup's last questions are the store and how it is reached; it keeps only
+  that store's config, and cuts the service, its volume and the configs when
+  the log stays here. A password typed there is written into the file, which
+  says so in its head and on the page; left empty, the line says where to
+  write it. A root certificate pasted for a store signed by the network's
+  own authority becomes a config `vector-ca`, mounted at
+  `/etc/vector/ca.pem` and named by `LOG_SHIP_CA_FILE`.
+- **Less than a checkout offers, on purpose.** Managed services are a socket
+  line, commented in the template, plus `SERVICES_ENABLED=true`. Whoever
+  needs more runs from a checkout.
+- **Caddy needs no file**: `caddy reverse-proxy --from $DATAPLAYER_HOST`.
+
+Checked by `backend/tests/test_deployment.py`: no service builds, the six
+services of the image share one tag, no variable is required, the shipper's
+configs equal `deploy/vector`.
+
+Spec: [DataPlayer from Docker Hub](../decisions/2026-12-05-docker-hub-release-design.md)
+
+## D545. The release makes its own keys once and keeps them in a volume
+
+- **The `keys` service runs `python -m app.keys /keys` before anything else**
+  and writes whatever is missing of `SECRET_KEY`, `CONNECTOR_SECRET_KEY`,
+  `QUERY_CONTENT_KEY`, `AI_CONTENT_KEY`, `POSTGRES_PASSWORD`,
+  `DATA_CACHE_SECRET_KEY` and `DATA_CACHE_REDIS_PASSWORD`, one file each
+  on the `keys` volume. The cache's two are made whether or not the cache
+  runs, so switching it on later needs nothing. A file already there is never replaced: a new
+  `CONNECTOR_SECRET_KEY` would make every stored connection password
+  unreadable. Written under a temporary name and renamed, so an interrupted
+  start leaves no empty key.
+- **Settings read the folder as pydantic's secrets directory** when
+  `KEYS_DIR` names one: a file named after a setting is its value, and the
+  environment still wins, so a key set in `.env` overrides the file.
+- **The database password is a setting of its own, `POSTGRES_PASSWORD`**,
+  filled into `DATABASE_URL` only when that address names no password. The
+  release's address is `postgresql://postgres@db:5432/app`; PostgreSQL reads
+  the same file through `POSTGRES_PASSWORD_FILE`. That file is 0644 because
+  the database image reads it as its own user; the others are 0600.
+  `DATA_CACHE_REDIS_PASSWORD` is filled into `DATA_CACHE_REDIS_URL` the same
+  way; `redis-cache` reads the file for `--requirepass`.
+- **No key ever appears in the compose file or on the website.** A key
+  published there would be every installation's key.
+- The volume is backed up with `app-db-data`; the compose file's head says so.
+
+Spec: [DataPlayer from Docker Hub](../decisions/2026-12-05-docker-hub-release-design.md)
+
+## D546. An installation with no account is claimed in the browser with a code from its log
+
+- **`FIRST_SUPERUSER` and `FIRST_SUPERUSER_PASSWORD` are optional**, set
+  together or not at all. With them, prestart makes the superuser as before
+  and nothing below happens; development and scripted installs keep them.
+- **Without them, a backend that starts with no user makes a setup code**
+  (`users/first_admin.py`): twelve characters of an alphabet without `0`, `O`,
+  `1`, `I`, in three groups, sixty bits. It is written to the log on lines of
+  its own, in no words D184's masking reads as a secret. Held in memory: the
+  backend is one process (D124), and a restart writes a new code.
+- **`GET /setup/` says whether the installation waits**; the sign-in page asks
+  and goes to `/setup` when it does. **`POST /setup/`** takes the code, an
+  email, a password and an optional name, makes a superuser and answers with
+  a token, so the person is signed in at once. Under one lock: a second claim
+  meets `setup.done` (409), a wrong code `setup.wrong_code` (403). Case,
+  spaces and dashes in the code do not matter.
+- **The code, not "whoever comes first".** A server reachable from the
+  internet before anybody claimed it would otherwise belong to whoever found
+  it first; reading the log proves access to the machine.
+- Everything else an administrator sets — SMTP aside, which is still the
+  environment's — is set in the interface afterwards.
+
+Spec: [DataPlayer from Docker Hub](../decisions/2026-12-05-docker-hub-release-design.md)

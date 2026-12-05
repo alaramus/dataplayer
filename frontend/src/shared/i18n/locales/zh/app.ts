@@ -34,6 +34,16 @@ export const auth: Messages["auth"] = {
     invalid: "此链接已失效：已被使用、已过期，或已签发更新的链接。请向管理员索取新链接。",
     to_sign_in: "前往登录",
   },
+  first_admin: {
+    title: "设置 DataPlayer",
+    intro: "这里还没有任何帐户。输入服务器写入其日志的设置代码，即可成为管理员。此命令会显示它：",
+    code: "设置代码",
+    code_required: "请输入服务器日志中的设置代码",
+    name: "您的姓名（可选）",
+    submit: "成为管理员",
+    taken: "此安装已经有管理员。",
+    failed: "无法设置管理员。",
+  },
 }
 
 export const theme: Messages["theme"] = {

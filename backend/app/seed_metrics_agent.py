@@ -32,8 +32,12 @@ async def seed() -> None:
         if await metrics_crud.agent_by_key(session, key) is not None:
             logger.info("The development agent is already registered")
             return
-        owner = await user_crud.get_user_by_email(
-            session=session, email=str(settings.FIRST_SUPERUSER)
+        owner = (
+            None
+            if settings.FIRST_SUPERUSER is None
+            else await user_crud.get_user_by_email(
+                session=session, email=settings.FIRST_SUPERUSER
+            )
         )
         if owner is None:
             logger.info("No first superuser; no development agent")

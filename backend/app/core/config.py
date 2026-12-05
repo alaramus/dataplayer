@@ -1,8 +1,9 @@
 import base64
+import os
 import warnings
 from pathlib import Path
 from typing import Literal, Self
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit, urlunsplit
 
 from pydantic import (
     EmailStr,
@@ -67,6 +68,24 @@ class Settings(BaseSettings):
 
     PROJECT_NAME: str
     DATABASE_URL: PostgresDsn
+    # The database's password apart from its address, as the release's keys
+    # volume holds it (D545): filled into DATABASE_URL when that names none.
+    POSTGRES_PASSWORD: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def _fill_database_password(self) -> Self:
+        if self.POSTGRES_PASSWORD is None:
+            return self
+        parts = urlsplit(str(self.DATABASE_URL))
+        if parts.password is not None or parts.hostname is None:
+            return self
+        user = quote(parts.username or "postgres", safe="")
+        secret = quote(self.POSTGRES_PASSWORD.get_secret_value(), safe="")
+        place = parts.netloc.rsplit("@", 1)[-1]
+        self.DATABASE_URL = PostgresDsn(
+            urlunsplit(parts._replace(netloc=f"{user}:{secret}@{place}"))
+        )
+        return self
     # This application's own connections to DATABASE_URL, per process: the
     # backend, metrics, search-keeper and pipeline-runner each hold up to
     # size plus overflow, and PostgreSQL's max_connections must cover all of
@@ -163,6 +182,10 @@ class Settings(BaseSettings):
     )
     DATA_CACHE_SECRET_KEY: str | None = None
     DATA_CACHE_REDIS_TIMEOUT_SECONDS: float = Field(default=1.0, gt=0, le=30)
+    # The cache's password apart from its address, as the release's keys
+    # volume holds it (D545): filled into DATA_CACHE_REDIS_URL when that
+    # names none.
+    DATA_CACHE_REDIS_PASSWORD: SecretStr | None = None
 
     @field_validator("DATA_CACHE_REDIS_URL")
     @classmethod
@@ -179,6 +202,21 @@ class Settings(BaseSettings):
         if not valid:
             raise ValueError("DATA_CACHE_REDIS_URL must be a redis:// or rediss:// URL")
         return value
+
+    @model_validator(mode="after")
+    def _fill_cache_password(self) -> Self:
+        if self.DATA_CACHE_REDIS_PASSWORD is None or self.DATA_CACHE_REDIS_URL is None:
+            return self
+        parts = urlsplit(self.DATA_CACHE_REDIS_URL.get_secret_value())
+        if parts.password is not None or parts.hostname is None:
+            return self
+        secret = quote(self.DATA_CACHE_REDIS_PASSWORD.get_secret_value(), safe="")
+        user = quote(parts.username, safe="") if parts.username else ""
+        place = parts.netloc.rsplit("@", 1)[-1]
+        self.DATA_CACHE_REDIS_URL = SecretStr(
+            urlunsplit(parts._replace(netloc=f"{user}:{secret}@{place}"))
+        )
+        return self
 
     @model_validator(mode="after")
     def _require_shared_cache_settings(self) -> Self:
@@ -353,8 +391,18 @@ class Settings(BaseSettings):
         return bool(self.SMTP_HOST and self.EMAILS_FROM_EMAIL)
 
     EMAIL_TEST_USER: EmailStr = "test@example.com"
-    FIRST_SUPERUSER: EmailStr
-    FIRST_SUPERUSER_PASSWORD: str
+    # Optional: without them the first person to open the interface with the
+    # setup code from the log becomes the administrator (D546).
+    FIRST_SUPERUSER: EmailStr | None = None
+    FIRST_SUPERUSER_PASSWORD: str | None = None
+
+    @model_validator(mode="after")
+    def _superuser_in_pairs(self) -> Self:
+        if (self.FIRST_SUPERUSER is None) != (self.FIRST_SUPERUSER_PASSWORD is None):
+            raise ValueError(
+                "FIRST_SUPERUSER and FIRST_SUPERUSER_PASSWORD are set together or not at all"
+            )
+        return self
 
     def _check_default_secret(self, var_name: str, value: str | None) -> None:
         if value == "changethis":
@@ -379,4 +427,14 @@ class Settings(BaseSettings):
         return self
 
 
-settings = Settings()  # type: ignore
+def _keys_dir() -> str | None:
+    """Where the release keeps the keys it made on its first start (D545).
+
+    Read as pydantic's secrets directory: a file named after a setting is its
+    value, and the environment still wins over it.
+    """
+    folder = os.environ.get("KEYS_DIR", "")
+    return folder if folder and Path(folder).is_dir() else None
+
+
+settings = Settings(_secrets_dir=_keys_dir())  # type: ignore

@@ -8,6 +8,8 @@ export const problems: Record<ProblemCode, string> = {
   "auth.not_signed_in": "No se pudo confirmar el inicio de sesión",
   "auth.not_enough_privileges": "Los permisos no son suficientes",
   "auth.no_user_with_email": "No hay ningún usuario con esta dirección de correo electrónico",
+  "setup.done": "Esta instalación ya tiene un administrador; inicie sesión",
+  "setup.wrong_code": "Ese no es el código de configuración del registro del servidor",
   "users.email_taken": "Ya existe un usuario con esta dirección de correo electrónico",
   "users.not_found": "No se encontró el usuario",
   "copies.not_found": "No existe esa copia",

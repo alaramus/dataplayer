@@ -1,0 +1,544 @@
+# DataPlayer, started from Docker Hub with this file alone.
+#
+#   docker compose up -d                         start it, in this file's folder
+#   docker compose logs backend                  the setup code the first page asks for
+#   docker compose pull && docker compose up -d  update it
+#
+# The keys and the database password are made on the first start and kept in
+# the `keys` volume. Back it up with `app-db-data`: without CONNECTOR_SECRET_KEY
+# no stored connection password can be read again.
+#
+# The setup on the website writes your answers into this file. They can also
+# be kept in a `.env` beside it, which an updated file leaves alone:
+#
+#   DATAPLAYER_VERSION=1.0.0                   which image
+#   DATAPLAYER_HOST=https://data.example.com   the address people open
+#   APP_PORT=8000                              the port on this machine
+#   METRICS_PORT=9999                          UDP port for metrics agents
+#   COMPOSE_PROFILES=https,meaning,cache       HTTPS by Caddy; search by meaning;
+#                                              sources' answers kept in Redis
+#   EMBEDDINGS_URL=http://embedder:80          with `meaning`
+#   DATA_CACHE_BACKEND=redis                   with `cache`
+#   SERVICES_ENABLED=true                      and the socket line below uncommented
+#   COMPOSE_PROFILES=logs                      the log sent to a store of yours,
+#   LOG_SHIP_SINK=loki                         one of the configs at the end, with
+#   LOG_SHIP_ENDPOINT=…                        the settings log-shipper lists
+#   SMTP_HOST=… SMTP_PORT=… SMTP_USER=… SMTP_PASSWORD=… EMAILS_FROM_EMAIL=…
+
+name: dataplayer
+
+x-image: &image ${DATAPLAYER_IMAGE:-alaramus/dataplayer}:${DATAPLAYER_VERSION:-latest}
+
+x-backend-environment: &backend-environment
+  PROJECT_NAME: DataPlayer
+  # Every key and the database password are files here, read as settings;
+  # a value set in `.env` still wins.
+  KEYS_DIR: /keys
+  # No password in the address: it is filled in from the keys volume.
+  DATABASE_URL: postgresql://postgres@db:5432/app
+  FRONTEND_HOST: ${DATAPLAYER_HOST:-http://localhost:8000}
+  FIRST_SUPERUSER: ${FIRST_SUPERUSER:-}
+  FIRST_SUPERUSER_PASSWORD: ${FIRST_SUPERUSER_PASSWORD:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-}
+  SMTP_TLS: ${SMTP_TLS:-}
+  SMTP_SSL: ${SMTP_SSL:-}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  EMAILS_FROM_EMAIL: ${EMAILS_FROM_EMAIL:-}
+  USER_STORAGE_ROOT: /data/users
+  LOG_DIR: /app/logs
+  EMBEDDINGS_URL: ${EMBEDDINGS_URL:-}
+  # What sources answered — catalogs, pages of rows — is kept so a distant
+  # source is not asked again: in memory unless the `cache` profile runs Redis,
+  # which keeps it across a restart of the backend and for every process.
+  # Its password is filled into the address from the keys volume.
+  DATA_CACHE_BACKEND: ${DATA_CACHE_BACKEND:-memory}
+  DATA_CACHE_REDIS_URL: redis://redis-cache:6379/0
+  # Managed services need the Docker socket as well: see the backend below.
+  SERVICES_ENABLED: ${SERVICES_ENABLED:-false}
+  SERVICE_NETWORK: dataplayer_default
+  SERVICE_STORAGE_VOLUME: dataplayer_user-storage
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # Makes whatever key is missing and exits; an existing key is never changed.
+  keys:
+    image: *image
+    command: ["python", "-m", "app.keys", "/keys"]
+    volumes:
+      - keys:/keys
+    logging: *default-logging
+
+  db:
+    image: pgvector/pgvector:0.8.1-pg18-trixie
+    restart: unless-stopped
+    depends_on:
+      keys:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_PASSWORD_FILE: /keys/POSTGRES_PASSWORD
+      POSTGRES_DB: app
+    volumes:
+      - app-db-data:/var/lib/postgresql
+      - keys:/keys:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
+    logging: *default-logging
+
+  # Keeps sources' answers, with COMPOSE_PROFILES=cache and
+  # DATA_CACHE_BACKEND=redis. Disposable: nothing is kept that the database
+  # does not hold.
+  redis-cache:
+    image: redis:8
+    profiles: ["cache"]
+    restart: unless-stopped
+    depends_on:
+      keys:
+        condition: service_completed_successfully
+    command:
+      - sh
+      - -c
+      - exec redis-server --save '' --appendonly no --requirepass "$$(cat /keys/DATA_CACHE_REDIS_PASSWORD)"
+    volumes:
+      - keys:/keys:ro
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(cat /keys/DATA_CACHE_REDIS_PASSWORD)\" redis-cli ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
+
+  # Migrates and exits; everything else waits for it.
+  prestart:
+    image: *image
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["bash", "scripts/prestart.sh"]
+    environment: *backend-environment
+    volumes:
+      - keys:/keys:ro
+      - user-storage:/data/users
+    logging: *default-logging
+
+  backend:
+    image: *image
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      prestart:
+        condition: service_completed_successfully
+      # Waited for when it runs, so the first reads after a start are not
+      # misses; not required, since without `cache` there is none.
+      redis-cache:
+        condition: service_healthy
+        required: false
+    environment: *backend-environment
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - keys:/keys:ro
+      - user-storage:/data/users
+      - app-logs:/app/logs
+      # Managed services (SERVICES_ENABLED=true): whatever reaches this socket
+      # reaches the whole host, so it is off until this line is uncommented.
+      # - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/utils/health-check/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
+
+  metrics:
+    image: *image
+    restart: unless-stopped
+    depends_on:
+      prestart:
+        condition: service_completed_successfully
+    command: ["python", "-m", "app.metrics.collector"]
+    environment: *backend-environment
+    ports:
+      - "${METRICS_PORT:-9999}:9999/udp"
+    volumes:
+      - keys:/keys:ro
+      - app-logs:/app/logs
+    logging: *default-logging
+
+  search-keeper:
+    image: *image
+    restart: unless-stopped
+    depends_on:
+      prestart:
+        condition: service_completed_successfully
+    command: ["python", "-m", "app.search.keeper"]
+    environment: *backend-environment
+    volumes:
+      - keys:/keys:ro
+      - user-storage:/data/users
+      - app-logs:/app/logs
+    logging: *default-logging
+
+  pipeline-runner:
+    image: *image
+    restart: unless-stopped
+    depends_on:
+      prestart:
+        condition: service_completed_successfully
+      redis-cache:
+        condition: service_healthy
+        required: false
+    command: ["python", "-m", "app.pipeline_runner"]
+    environment: *backend-environment
+    volumes:
+      - keys:/keys:ro
+      - user-storage:/data/users
+      - app-logs:/app/logs
+    stop_grace_period: 20s
+    logging: *default-logging
+
+  # Search by meaning: COMPOSE_PROFILES=meaning and
+  # EMBEDDINGS_URL=http://embedder:80. Downloads its model on the first start.
+  embedder:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    profiles: ["meaning"]
+    restart: unless-stopped
+    command: ["--model-id", "${EMBEDDINGS_MODEL:-intfloat/multilingual-e5-small}"]
+    volumes:
+      - embedder-models:/data
+    logging: *default-logging
+
+  # HTTPS: COMPOSE_PROFILES=https and DATAPLAYER_HOST=https://your.domain,
+  # with the domain pointing at this machine and ports 80 and 443 free.
+  # Caddy obtains and renews the certificate itself.
+  caddy:
+    image: caddy:2.10
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - backend
+    command: ["caddy", "reverse-proxy", "--from", "${DATAPLAYER_HOST:-http://localhost:8000}", "--to", "backend:8000"]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    logging: *default-logging
+
+  # Sends the application's log to a store of yours (D539), with
+  # COMPOSE_PROFILES=logs and LOG_SHIP_SINK naming one of the configs at the
+  # end of this file. It depends on no service: a store that is down slows
+  # nothing, and the files on app-logs are kept until they are sent.
+  log-shipper:
+    image: timberio/vector:0.63.0-alpine
+    profiles: ["logs"]
+    restart: unless-stopped
+    command: ["--config", "/etc/vector/common.yaml", "--config", "/etc/vector/sink.yaml"]
+    configs:
+      - source: vector-common
+        target: /etc/vector/common.yaml
+      # `unset` names no config, so a missing choice stops the start.
+      - source: vector-${LOG_SHIP_SINK:-unset}
+        target: /etc/vector/sink.yaml
+    environment:
+      # A substituted value is a string and nothing else since Vector 0.62.
+      VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION: "true"
+      LOG_SHIP_INSTANCE: ${LOG_SHIP_INSTANCE:-dataplayer}
+      LOG_SHIP_HOST: ${LOG_SHIP_HOST:-}
+      LOG_SHIP_ENDPOINT: ${LOG_SHIP_ENDPOINT:-}
+      LOG_SHIP_TARGET: ${LOG_SHIP_TARGET:-}
+      LOG_SHIP_DATABASE: ${LOG_SHIP_DATABASE:-}
+      LOG_SHIP_REGION: ${LOG_SHIP_REGION:-us-east-1}
+      LOG_SHIP_USER: ${LOG_SHIP_USER:-}
+      LOG_SHIP_PASSWORD: ${LOG_SHIP_PASSWORD:-}
+      LOG_SHIP_TOKEN: ${LOG_SHIP_TOKEN:-}
+      # The system's certificates. A CA of one's own is a config `vector-ca`
+      # mounted at /etc/vector/ca.pem and named here, as the website's setup
+      # writes it; it is trusted besides the system's.
+      LOG_SHIP_CA_FILE: /etc/ssl/certs/ca-certificates.crt
+    volumes:
+      - app-logs:/logs:ro
+      # Read positions, so a restart neither repeats nor skips a line.
+      - log-shipper-data:/var/lib/vector
+    logging: *default-logging
+
+volumes:
+  keys:
+  app-db-data:
+  user-storage:
+  app-logs:
+  embedder-models:
+  caddy-data:
+  caddy-config:
+  log-shipper-data:
+
+# The log shipper's configuration, written from deploy/vector by
+# scripts/release-configs.py: one part every store shares and one per
+# store, chosen by LOG_SHIP_SINK.
+configs:
+  vector-common:
+    content: |
+      # What every destination shares (D539): the application's log files read as
+      # they grow, each line parsed back into the entry it was written as. The
+      # destination is one file of sinks/, chosen by LOG_SHIP_SINK.
+
+      # Read positions live here, on a volume of their own, so a restart neither
+      # sends a line twice nor skips one.
+      data_dir: /var/lib/vector
+
+      sources:
+        dataplayer_files:
+          type: file
+          # The rotated files as well: a rotation while the destination is away
+          # renames the file being read, and the rest of it is still to be sent.
+          # A renamed file is known by its first line (the checksum fingerprint),
+          # so it is not read again.
+          include:
+            - /logs/*.log
+            - /logs/*.log.*
+          read_from: beginning
+          oldest_first: true
+          # A line is a whole entry, traceback included; the default 100 KiB would
+          # drop the longest of them.
+          max_line_bytes: 4194304
+
+      transforms:
+        dataplayer_entries:
+          type: remap
+          inputs:
+            - dataplayer_files
+          source: |
+            line = string!(.message)
+            entry, failed = parse_json(line)
+            if failed == null && is_object(entry) {
+              . = object!(entry)
+            } else {
+              # Not one of the application's lines; kept rather than lost.
+              . = {"level": "UNPARSED", "message": line}
+            }
+            # The entry's own time, which dated indexes, S3 keys and Loki follow;
+            # every sink leaves this field itself out of what it writes.
+            .timestamp = parse_timestamp(.time, "%+") ?? now()
+            .instance = get_env_var("LOG_SHIP_INSTANCE") ?? "dataplayer"
+            .host = get_env_var("LOG_SHIP_HOST") ?? ""
+            if .host == "" {
+              .host = get_hostname() ?? ""
+            }
+
+  vector-elasticsearch:
+    content: |
+      # Elasticsearch: a daily index `<LOG_SHIP_TARGET>-YYYY.MM.DD`, so an ILM
+      # policy on the index template decides how long entries stay (D539).
+
+      transforms:
+        dataplayer_ids:
+          type: remap
+          inputs:
+            - dataplayer_entries
+          # The entry's own hash as the document id: a batch sent again after a
+          # crash overwrites itself instead of doubling.
+          source: |
+            .log_id = md5(encode_json(.))
+
+      sinks:
+        destination:
+          type: elasticsearch
+          inputs:
+            - dataplayer_ids
+          endpoints:
+            - "$${LOG_SHIP_ENDPOINT}"
+          mode: bulk
+          bulk:
+            index: "$${LOG_SHIP_TARGET}-%Y.%m.%d"
+          id_key: log_id
+          api_version: auto
+          auth:
+            strategy: basic
+            user: "$${LOG_SHIP_USER}"
+            password: "$${LOG_SHIP_PASSWORD}"
+          tls:
+            ca_file: "$${LOG_SHIP_CA_FILE}"
+          encoding:
+            except_fields:
+              - timestamp
+              - log_id
+          # A read position moves only once the store has taken the entry.
+          acknowledgements:
+            enabled: true
+
+  vector-opensearch:
+    content: |
+      # OpenSearch: a daily index `<LOG_SHIP_TARGET>-YYYY.MM.DD`, so an ISM
+      # policy matching the index pattern decides how long entries stay (D539).
+
+      transforms:
+        dataplayer_ids:
+          type: remap
+          inputs:
+            - dataplayer_entries
+          # The entry's own hash as the document id: a batch sent again after a
+          # crash overwrites itself instead of doubling.
+          source: |
+            .log_id = md5(encode_json(.))
+
+      sinks:
+        destination:
+          type: opensearch
+          inputs:
+            - dataplayer_ids
+          endpoints:
+            - "$${LOG_SHIP_ENDPOINT}"
+          mode: bulk
+          bulk:
+            index: "$${LOG_SHIP_TARGET}-%Y.%m.%d"
+          id_key: log_id
+          auth:
+            strategy: basic
+            user: "$${LOG_SHIP_USER}"
+            password: "$${LOG_SHIP_PASSWORD}"
+          tls:
+            ca_file: "$${LOG_SHIP_CA_FILE}"
+          encoding:
+            except_fields:
+              - timestamp
+              - log_id
+          # A read position moves only once the store has taken the entry.
+          acknowledgements:
+            enabled: true
+
+  vector-loki:
+    content: |
+      # Grafana Loki: one stream per installation, process and level; the entry
+      # itself is the line, as JSON (D539). Retention is Loki's own setting.
+
+      sinks:
+        destination:
+          type: loki
+          inputs:
+            - dataplayer_entries
+          endpoint: "$${LOG_SHIP_ENDPOINT}"
+          # Few values each, as Loki wants of a label; ref and request stay in the
+          # line, where `| json` finds them.
+          labels:
+            service_name: dataplayer
+            instance: "{{ instance }}"
+            process: "{{ process }}"
+            level: "{{ level }}"
+          remove_label_fields: false
+          # Lines of one stream may reach Loki out of order after a rotation.
+          out_of_order_action: accept
+          auth:
+            strategy: basic
+            user: "$${LOG_SHIP_USER}"
+            password: "$${LOG_SHIP_PASSWORD}"
+          tls:
+            ca_file: "$${LOG_SHIP_CA_FILE}"
+          encoding:
+            codec: json
+            except_fields:
+              - timestamp
+          acknowledgements:
+            enabled: true
+
+  vector-clickhouse:
+    content: |
+      # ClickHouse: rows of the table clickhouse.sql makes, which Vector does not
+      # make itself (D539). Retention is the table's TTL.
+
+      sinks:
+        destination:
+          type: clickhouse
+          inputs:
+            - dataplayer_entries
+          endpoint: "$${LOG_SHIP_ENDPOINT}"
+          database: "$${LOG_SHIP_DATABASE}"
+          table: "$${LOG_SHIP_TARGET}"
+          format: json_each_row
+          # The ISO time with its offset, as the application writes it.
+          date_time_best_effort: true
+          # A field a later version of the application adds does not stop the rows.
+          skip_unknown_fields: true
+          auth:
+            strategy: basic
+            user: "$${LOG_SHIP_USER}"
+            password: "$${LOG_SHIP_PASSWORD}"
+          tls:
+            ca_file: "$${LOG_SHIP_CA_FILE}"
+          encoding:
+            except_fields:
+              - timestamp
+          acknowledgements:
+            enabled: true
+
+  vector-http:
+    content: |
+      # Any HTTP endpoint: a POST of a JSON array of entries, with a bearer token
+      # (D539).
+
+      sinks:
+        destination:
+          type: http
+          inputs:
+            - dataplayer_entries
+          uri: "$${LOG_SHIP_ENDPOINT}"
+          method: post
+          auth:
+            strategy: bearer
+            token: "$${LOG_SHIP_TOKEN}"
+          tls:
+            ca_file: "$${LOG_SHIP_CA_FILE}"
+          encoding:
+            codec: json
+            except_fields:
+              - timestamp
+          acknowledgements:
+            enabled: true
+
+  vector-s3:
+    content: |
+      # An archive in S3 or a store speaking its API: gzipped JSON lines under
+      # dataplayer/<instance>/YYYY/MM/DD/ (D539). Retention is the bucket's
+      # lifecycle rule. LOG_SHIP_USER and LOG_SHIP_PASSWORD are the access key.
+
+      sinks:
+        destination:
+          type: aws_s3
+          inputs:
+            - dataplayer_entries
+          endpoint: "$${LOG_SHIP_ENDPOINT}"
+          region: "$${LOG_SHIP_REGION}"
+          bucket: "$${LOG_SHIP_TARGET}"
+          key_prefix: "dataplayer/{{ instance }}/%Y/%m/%d/"
+          # MinIO and most stores of their own name the bucket in the path.
+          force_path_style: true
+          auth:
+            access_key_id: "$${LOG_SHIP_USER}"
+            secret_access_key: "$${LOG_SHIP_PASSWORD}"
+          tls:
+            ca_file: "$${LOG_SHIP_CA_FILE}"
+          compression: gzip
+          encoding:
+            codec: json
+            except_fields:
+              - timestamp
+          framing:
+            method: newline_delimited
+          # An object every five minutes or every 10 MB, whichever comes first.
+          batch:
+            timeout_secs: 300
+            max_bytes: 10000000
+          acknowledgements:
+            enabled: true

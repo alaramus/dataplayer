@@ -8,6 +8,8 @@ export const problems: Record<ProblemDetail["code"], string> = {
   "auth.not_signed_in": "تعذّر التحقق من بيانات الدخول",
   "auth.not_enough_privileges": "صلاحيات المستخدم غير كافية",
   "auth.no_user_with_email": "لا يوجد في النظام مستخدم بهذا البريد الإلكتروني",
+  "setup.done": "لهذا التثبيت مسؤول بالفعل؛ سجّل الدخول",
+  "setup.wrong_code": "هذا ليس رمز الإعداد الموجود في سجل الخادم",
   "users.email_taken": "يوجد مستخدم بهذا البريد الإلكتروني بالفعل",
   "users.not_found": "لم يتم العثور على المستخدم",
   "copies.not_found": "لا توجد نسخة كهذه",

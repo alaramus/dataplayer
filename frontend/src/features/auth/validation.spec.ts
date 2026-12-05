@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { newPasswordErrors, requiredCredentialErrors } from "./validation"
+import { firstAdminErrors, newPasswordErrors, requiredCredentialErrors } from "./validation"
 
 describe("required sign-in credentials", () => {
   it("identifies both missing fields", () => {
@@ -27,5 +27,22 @@ describe("a password being chosen", () => {
     expect(newPasswordErrors("short", "short").password).toBeTruthy()
     expect(newPasswordErrors("long-enough", "long-enougH").repeat).toBeTruthy()
     expect(newPasswordErrors("long-enough", "long-enough")).toEqual({ password: "", repeat: "" })
+  })
+})
+
+describe("the first administrator's form", () => {
+  it("wants the code, an email and a password typed twice", () => {
+    expect(firstAdminErrors(" ", "", "short", "other")).toEqual({
+      code: "Enter the setup code from the server's log",
+      email: "Email is required",
+      password: "At least 8 characters",
+      repeat: "The two passwords differ",
+    })
+  })
+
+  it("has nothing to say once all of them are there", () => {
+    expect(firstAdminErrors("ABCD-EFGH-JKLM", "a@example.com", "long-enough", "long-enough")).toEqual({
+      code: "", email: "", password: "", repeat: "",
+    })
   })
 })

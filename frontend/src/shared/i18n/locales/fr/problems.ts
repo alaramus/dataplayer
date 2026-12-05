@@ -8,6 +8,8 @@ export const problems: Record<ProblemCode, string> = {
   "auth.not_signed_in": "La connexion n'a pas pu être confirmée",
   "auth.not_enough_privileges": "Droits insuffisants",
   "auth.no_user_with_email": "Aucun utilisateur n'a cette adresse e-mail",
+  "setup.done": "Cette installation a déjà un administrateur ; connectez-vous",
+  "setup.wrong_code": "Ce n'est pas le code de configuration du journal du serveur",
   "users.email_taken": "Un utilisateur avec cette adresse e-mail existe déjà",
   "users.not_found": "Utilisateur introuvable",
   "copies.not_found": "Copie introuvable",

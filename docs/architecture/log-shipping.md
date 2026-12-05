@@ -63,6 +63,9 @@ Decisions here: D539.
   `--log-user` and `--log-ca-file`, and the secret comes from the variable
   `LOG_SHIP_PASSWORD` or `LOG_SHIP_TOKEN` of the setup's own environment,
   never a flag. A shipper switched on with nowhere to send is not written.
+- **The release carries the same files** inside its compose file, as
+  `configs:` written by `scripts/release-configs.py`, and the website's setup
+  asks for the store (D544).
 
 Known deviations:
 

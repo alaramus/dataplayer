@@ -62,7 +62,7 @@ from app.source_operations.handler import handlers as source_operation_handlers
 from app.source_operations.recovery import settle_interrupted_operations
 from app.transfers.handler import RunTransfer
 from app.transfers.handler import handlers as transfer_handlers
-from app.users import quota
+from app.users import first_admin, quota
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 
@@ -160,6 +160,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     await settle_stranded()
     async with async_session_maker() as session:
         await quota.load(session)
+        application.state.first_admin = await first_admin.prepare(session)
     await to_thread.run_sync(remove_stranded_snapshots)
     # Copies of remote files a previous process held are nobody's now (D152).
     await to_thread.run_sync(copies().clear)

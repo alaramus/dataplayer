@@ -8,6 +8,8 @@ export const problems: Record<ProblemCode, string> = {
   "auth.not_signed_in": "साइन इन की पुष्टि नहीं हो सकी",
   "auth.not_enough_privileges": "अनुमतियाँ पर्याप्त नहीं हैं",
   "auth.no_user_with_email": "इस ईमेल पते वाला कोई उपयोगकर्ता नहीं है",
+  "setup.done": "इस इंस्टॉलेशन का पहले से एक व्यवस्थापक है; साइन इन करें",
+  "setup.wrong_code": "यह सर्वर के लॉग वाला सेटअप कोड नहीं है",
   "users.email_taken": "इस ईमेल पते वाला उपयोगकर्ता पहले से मौजूद है",
   "users.not_found": "उपयोगकर्ता नहीं मिला",
   "copies.not_found": "ऐसी कोई कॉपी नहीं है",

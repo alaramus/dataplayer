@@ -2,7 +2,7 @@
 import { computed, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 
-import { useLogin } from "@/features/auth/api"
+import { useLogin, useSetupState } from "@/features/auth/api"
 import AuthLayout from "./AuthLayout.vue"
 import { requiredCredentialErrors } from "./validation"
 import { useActiveServerCheck } from "@/features/servers/api"
@@ -40,6 +40,13 @@ const errors = computed(() => submitted.value
 )
 
 watch([username, password], () => { failed.value = false })
+
+// A server nobody has an account on yet has nobody to sign in as: it is set
+// up first (D546). A server too old to answer is left at this form.
+const setup = useSetupState()
+watch(() => setup.data.value?.waiting, (waiting) => {
+  if (waiting === true) void router.replace({ name: "setup" })
+}, { immediate: true })
 
 async function submit() {
   if (!serverStatus.isSuccess.value) return

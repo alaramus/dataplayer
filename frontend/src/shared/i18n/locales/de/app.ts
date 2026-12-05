@@ -34,6 +34,16 @@ export const auth: Messages["auth"] = {
     invalid: "Dieser Link funktioniert nicht mehr: Er wurde verwendet, ist abgelaufen oder ein neuerer wurde ausgestellt. Bitten Sie Ihre Administration um einen neuen.",
     to_sign_in: "Zur Anmeldung",
   },
+  first_admin: {
+    title: "DataPlayer einrichten",
+    intro: "Hier gibt es noch kein Konto. Geben Sie den Einrichtungscode ein, den der Server in sein Protokoll geschrieben hat, um Administrator zu werden. Dieser Befehl zeigt ihn:",
+    code: "Einrichtungscode",
+    code_required: "Geben Sie den Einrichtungscode aus dem Serverprotokoll ein",
+    name: "Ihr Name (optional)",
+    submit: "Administrator werden",
+    taken: "Diese Installation hat bereits einen Administrator.",
+    failed: "Der Administrator konnte nicht eingerichtet werden.",
+  },
 }
 
 export const theme: Messages["theme"] = {

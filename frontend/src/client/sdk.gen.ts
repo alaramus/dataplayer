@@ -801,6 +801,12 @@ import type {
   servicesStopServiceData,
   servicesStopServiceErrors,
   servicesStopServiceResponses,
+  setupClaimData,
+  setupClaimErrors,
+  setupClaimResponses,
+  setupSetupStateData,
+  setupSetupStateErrors,
+  setupSetupStateResponses,
   sharesApproveRequestData,
   sharesApproveRequestErrors,
   sharesApproveRequestResponses,
@@ -1076,6 +1082,46 @@ export class LoginService {
       security: [{ scheme: "bearer", type: "http" }],
       url: "/api/v1/password-recovery-html-content/{email}",
       ...options,
+    })
+  }
+}
+
+export class SetupService {
+  /**
+   * Setup State
+   *
+   * Whether this installation still waits for its first administrator.
+   */
+  public static setupState<ThrowOnError extends boolean = true>(
+    options?: Options<setupSetupStateData, ThrowOnError>
+  ) {
+    return (options?.client ?? client).get<
+      setupSetupStateResponses,
+      setupSetupStateErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      url: "/api/v1/setup/",
+      ...options,
+    })
+  }
+
+  /**
+   * Claim
+   *
+   * Become the administrator with the code from the log; signed in at once.
+   */
+  public static claim<ThrowOnError extends boolean = true>(
+    options: Options<setupClaimData, ThrowOnError>
+  ) {
+    return (options.client ?? client).post<setupClaimResponses, setupClaimErrors, ThrowOnError>({
+      responseType: "json",
+      url: "/api/v1/setup/",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
     })
   }
 }

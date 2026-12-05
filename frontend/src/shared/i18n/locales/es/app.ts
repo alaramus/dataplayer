@@ -34,6 +34,16 @@ export const auth: Messages["auth"] = {
     invalid: "Este enlace ya no funciona: se usó, caducó o se emitió uno más reciente. Pida uno nuevo a su administrador.",
     to_sign_in: "Ir a iniciar sesión",
   },
+  first_admin: {
+    title: "Configurar DataPlayer",
+    intro: "Aquí todavía no hay ninguna cuenta. Introduzca el código de configuración que el servidor escribió en su registro para convertirse en administrador. Este comando lo muestra:",
+    code: "Código de configuración",
+    code_required: "Introduzca el código de configuración del registro del servidor",
+    name: "Su nombre (opcional)",
+    submit: "Ser administrador",
+    taken: "Esta instalación ya tiene un administrador.",
+    failed: "No se pudo configurar el administrador.",
+  },
 }
 
 export const theme: Messages["theme"] = {

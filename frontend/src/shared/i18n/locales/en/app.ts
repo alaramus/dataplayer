@@ -32,6 +32,16 @@ export const auth = {
     invalid: "This link no longer works: it was used, it expired, or a newer one was issued. Ask your administrator for a new one.",
     to_sign_in: "Go to sign in",
   },
+  first_admin: {
+    title: "Set up DataPlayer",
+    intro: "Nobody has an account here yet. Enter the setup code the server wrote to its log to become the administrator. This shows it:",
+    code: "Setup code",
+    code_required: "Enter the setup code from the server's log",
+    name: "Your name (optional)",
+    submit: "Become administrator",
+    taken: "This installation already has an administrator.",
+    failed: "Could not set up the administrator.",
+  },
 }
 
 export const theme = {

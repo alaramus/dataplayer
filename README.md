@@ -181,6 +181,27 @@ it is saved.
 
 ## Getting started
 
+### From Docker Hub
+
+All it needs is Docker, and no checkout. The setup on the website asks where
+it runs — your computer, your company's network or a server on the internet —
+and a few questions after that, and gives one `compose.yml` with the answers
+in it. Put it in an empty folder and start it:
+
+```bash
+docker compose up -d
+```
+
+Open the address you gave (http://localhost:8000 on your own computer). The
+first page asks for the setup code the backend wrote to its log
+(`docker compose logs backend`), then for the administrator's email and
+password. The keys and the database password are made on the first start and
+kept in the `dataplayer_keys` volume; back it up with `dataplayer_app-db-data`.
+`docker compose pull && docker compose up -d` updates it.
+[docs/architecture/release.md](docs/architecture/release.md) has the rest.
+
+### From a checkout
+
 All it needs is Docker. From the repository root:
 
 ```bash
@@ -199,7 +220,7 @@ so does every later `docker compose` command.
 | Preset | Starts | Adds |
 | --- | --- | --- |
 | `minimal` | db, the API, metrics and search-keeper | — |
-| `standard` | and a Redis | a read cache shared by the processes |
+| `standard` | and a Redis | sources' answers kept across restarts, for every process |
 | `full` | and a local model | search by meaning; the model is downloaded on the first start |
 
 With `full` the setup also asks which multilingual E5 model reads by meaning:

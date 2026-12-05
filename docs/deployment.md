@@ -2,7 +2,8 @@
 
 What a running installation is, what it expects from the machine in front of
 it, and three ways to give it HTTPS. Setting up the installation itself —
-mode, preset, secrets — is the setup's job; see the README.
+mode, preset, secrets — is the setup's job; see the README. Running the
+published image without a checkout is [release.md](architecture/release.md).
 
 ## What runs
 

@@ -12,7 +12,11 @@ async def init_db(session: AsyncSession) -> None:
 
     Tables themselves are created by Alembic migrations. This lives in the
     users module rather than core/db.py so that core depends on nothing.
+    Without FIRST_SUPERUSER nobody is made here: the first administrator
+    claims the installation in the browser instead (D546).
     """
+    if settings.FIRST_SUPERUSER is None or settings.FIRST_SUPERUSER_PASSWORD is None:
+        return
     result = await session.exec(
         select(User).where(User.email == settings.FIRST_SUPERUSER)
     )

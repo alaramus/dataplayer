@@ -124,6 +124,20 @@ class InvitationAccept(InvitationToken):
     new_password: str = Field(min_length=8, max_length=128)
 
 
+class SetupState(SQLModel):
+    """Whether the installation still waits for its first administrator (D546)."""
+
+    waiting: bool
+
+
+class FirstAdminCreate(SQLModel):
+    # The code from the backend's log; dashes and case do not matter.
+    code: str = Field(max_length=64)
+    email: EmailStr = Field(max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    full_name: str | None = Field(default=None, max_length=255)
+
+
 class UsersPublic(SQLModel):
     data: list[UserPublic]
     count: int
