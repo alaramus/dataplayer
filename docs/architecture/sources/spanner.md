@@ -342,7 +342,9 @@ undone and stays unknown.
 - **Restore to a new database**: Spanner restores into no database that
   exists, so there is nothing to overwrite. The instance is the backup's own
   or another of the same configuration, offered as choices; Spanner then
-  optimizes the database, which is usable meanwhile.
+  optimizes the database, which is usable meanwhile. A restore of either
+  dialect, into its own instance and into another, took 21 minutes and
+  reported progress on the way, which a backup does not (*checked*).
 - **Copy to an instance** (`backups:copy`): this one or another that keeps
   backups, a name and days.
 - **Change expiry** is a `PATCH` with `updateMask=expireTime`, refused past
@@ -369,6 +371,9 @@ that it was cancelled. Spanner says no percentage until it has one
 
 Known deviations: a unit's progress is not shown while it runs — the job
 protocol carries outcomes, not percentages — so how far a backup has come is
-read in the Operations report. Backup schedules are not here.
+read in the Operations report. Backup schedules are not here, though a
+paid instance gives every new database a daily full backup kept seven
+days (`default_daily_full_backup_schedule`, *checked*); what it makes is
+listed with the rest.
 
 Spec: [2026-12-05-spanner-backups-design.md](../../decisions/2026-12-05-spanner-backups-design.md)
