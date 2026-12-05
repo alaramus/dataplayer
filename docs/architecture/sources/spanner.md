@@ -35,7 +35,8 @@ emulator's `{code, message}` with gRPC's number (*checked*). A 404 means the
 node is gone only when it says an instance, a database or a session was not
 found: a missing parent row is `NOT_FOUND` too (*checked*). A 400's message is
 shown, its escaped newlines restored, cut to 500 characters; 401 and 403 name
-the roles; `ABORTED` is a conflict that may be tried again.
+the roles, and a 403 whose `ErrorInfo` names a permission says that one
+(*checked*); `ABORTED` is a conflict that may be tried again.
 
 The emulator is `gcr.io/cloud-spanner-emulator/emulator:1.5.59`, REST on port
 9020, under the `tools` profile and in CI. It keeps nothing between starts and
@@ -345,14 +346,19 @@ undone and stays unknown.
 - **Copy to an instance** (`backups:copy`): this one or another that keeps
   backups, a name and days.
 - **Change expiry** is a `PATCH` with `updateMask=expireTime`, refused past
-  the backup's `maxExpireTime`. **Delete** is previewed, and blocked while
+  the backup's `maxExpireTime`. **Delete backup** is previewed, and blocked while
   `referencingDatabases` or `referencingBackups` says a restore or a copy
   still reads it, which Spanner would refuse. Both answer at once.
 
-All five require structure access and the Backup Admin role; Google's
-refusals are the action's words, never a 500. On a free instance or the
-emulator Back up is not offered and the menu says why; asked anyway, it is
-refused the same way before anything is sent.
+All five require structure access. An account that made and copied
+backups on the paid instance was refused a restore for lacking
+`spanner.backups.restoreDatabase` (*checked*), so the permission is named
+rather than a role guessed. Restore asks `testIamPermissions` of the backup
+and the instance it goes into first, so that refusal comes before the job
+rather than after it (*checked*). Google's refusals are the action's words, never
+a 500. On a free instance or the emulator Back up is not offered and the
+menu says why; asked anyway, it is refused the same way before anything is
+sent.
 
 The Operations report (D533) carries the backup and copy operations of each
 instance that keeps backups (`backupOperations`) beside the DDL rows, and a

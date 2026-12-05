@@ -236,4 +236,6 @@ MESSAGES: dict[str, str] = {
     "{name} keeps versions only from {moment} on": "{name} solo guarda versiones desde {moment}",
     "{name} now expires at {moment}": "{name} caduca ahora el {moment}",
     "{database} is already being backed up as {name}; Spanner makes one at a time": "{database} ya se está copiando como {name}; Spanner hace una a la vez",
+    "Delete backup": "Eliminar copia de seguridad",
+    "Spanner denied this; the account lacks the permission {permission}": "Spanner lo denegó; a la cuenta le falta el permiso {permission}",
 }

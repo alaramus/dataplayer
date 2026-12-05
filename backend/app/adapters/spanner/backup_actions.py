@@ -137,6 +137,20 @@ async def _cancel(session: SpannerSession, name: str) -> None:
         return
 
 
+async def _lacking(session: SpannerSession, resource: str, permissions: Sequence[str]) -> None:
+    """Refuse before a job what Google would refuse after many minutes (checked)."""
+    try:
+        granted = await session.call("POST", f"/{resource}:testIamPermissions", body={"permissions": list(permissions)})
+    except (AdapterError, Gone):
+        return  # the request itself then says what is wrong
+    have = granted.get("permissions") or []
+    for permission in permissions:
+        if permission not in have:
+            raise ActionRefused(
+                "not_applicable", say("Spanner denied this; the account lacks the permission {permission}", permission=permission)
+            )
+
+
 class Settling(Exception):
     """Read back while Spanner is still making it: neither done nor undone."""
 
@@ -401,6 +415,9 @@ class RestoreBackup(Action[RestoreBackupParams]):
             raise ActionRefused(
                 "conflict", say('{instance} already has a database "{name}"', instance=into, name=params.database)
             )
+        project = await self._session.project()
+        await _lacking(self._session, f"projects/{project}/instances/{instance}/backups/{backup}", ["spanner.backups.restoreDatabase"])
+        await _lacking(self._session, f"projects/{project}/instances/{into}", ["spanner.databases.create"])
         return into, backup, _fingerprint("restore", instance, backup, into, params.database)
 
     async def preview(self, node_id: str | None, raw: Mapping[str, Any]) -> ActionPreview:
@@ -639,7 +656,7 @@ class DeleteBackup(JsonAction[DeleteBackupParams]):
     """
 
     name: ClassVar[str] = "delete_backup"
-    title: ClassVar[str] = N_("Delete")
+    title: ClassVar[str] = N_("Delete backup")
     applies_to: ClassVar[frozenset[NodeKind]] = frozenset({"backup"})
     acts_on: ClassVar[ActsOn] = "node"
     destructive: ClassVar[bool] = True

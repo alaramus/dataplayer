@@ -236,4 +236,6 @@ MESSAGES: dict[str, str] = {
     "{name} keeps versions only from {moment} on": "{name} 只保留 {moment} 之后的版本",
     "{name} now expires at {moment}": "{name} 现在于 {moment} 过期",
     "{database} is already being backed up as {name}; Spanner makes one at a time": "{database} 正在备份为 {name}；Spanner 一次只做一个",
+    "Delete backup": "删除备份",
+    "Spanner denied this; the account lacks the permission {permission}": "Spanner 拒绝了此操作；账号缺少权限 {permission}",
 }

@@ -190,9 +190,9 @@ tout essayer.
   petite base : chacun s'exécute comme une tâche dans **Activité**, et
   **Arrêter** l'annule aussi dans Spanner. Le rapport **Opérations** montre où
   chacun en est.
-- **Supprimer** dit d'abord ce qui sera supprimé, et est refusé tant qu'une
-  restauration ou une copie lit encore la sauvegarde. Le compte a besoin du
-  rôle Cloud Spanner Backup Admin.
+- **Supprimer la sauvegarde** dit d'abord ce qui sera supprimé, et est refusé tant qu'une
+  restauration ou une copie lit encore la sauvegarde. Un compte qui fait des
+  sauvegardes peut manquer de `spanner.backups.restoreDatabase` pour restaurer ; le refus le nomme.
 
 ## Copier des tables
 

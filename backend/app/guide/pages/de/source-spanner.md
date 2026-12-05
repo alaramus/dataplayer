@@ -189,9 +189,9 @@ PostgreSQL-Datenbank, an denen sich alles ausprobieren lässt.
   kleine Datenbank Minuten; jedes läuft daher als Auftrag in **Aktivität**, und
   **Stoppen** bricht es auch in Spanner ab. Der Bericht **Operationen** zeigt,
   wie weit jedes ist.
-- **Löschen** sagt zuerst, was es entfernt, und wird abgelehnt, solange eine
-  Wiederherstellung oder Kopie die Sicherung noch liest. Das Konto braucht die
-  Rolle Cloud Spanner Backup Admin.
+- **Sicherung löschen** sagt zuerst, was es entfernt, und wird abgelehnt, solange eine
+  Wiederherstellung oder Kopie die Sicherung noch liest. Einem Konto, das Sicherungen
+  anlegt, kann `spanner.backups.restoreDatabase` zum Wiederherstellen fehlen; die Ablehnung nennt es.
 
 ## Tabellen kopieren
 

@@ -80,6 +80,7 @@ class Aborted(AdapterError):
 class Problem:
     status: str
     message: str
+    permission: str = ""
 
 
 def problem_of(body: Any) -> Problem:
@@ -87,11 +88,21 @@ def problem_of(body: Any) -> Problem:
     if isinstance(body, Mapping):
         inner = body.get("error")
         if isinstance(inner, Mapping):
-            return Problem(str(inner.get("status") or ""), str(inner.get("message") or ""))
+            return Problem(str(inner.get("status") or ""), str(inner.get("message") or ""), _permission(inner))
         number = body.get("code")
         if isinstance(number, int) and "message" in body:
             return Problem(_GRPC.get(number, ""), str(body.get("message") or ""))
     return Problem("", "")
+
+
+def _permission(error: Mapping[str, Any]) -> str:
+    """The IAM permission Google names in an `ErrorInfo` of a 403 (checked)."""
+    details = error.get("details")
+    for detail in details if isinstance(details, list) else []:
+        metadata = detail.get("metadata") if isinstance(detail, Mapping) else None
+        if isinstance(metadata, Mapping) and isinstance(metadata.get("permission"), str):
+            return str(metadata["permission"])
+    return ""
 
 
 def refusal(code: int, body: Any) -> Exception:
@@ -109,6 +120,11 @@ def refusal(code: int, body: Any) -> Exception:
         return AdapterError("config", say("This Spanner does not offer that; the emulator keeps no backups"))
     if code == 401 or status == "UNAUTHENTICATED":
         return AdapterError("auth", say("Google refused the account's token; test the account in Preferences"))
+    if (code == 403 or status == "PERMISSION_DENIED") and found.permission:
+        # An account that may make and copy backups may still lack restoring one (checked).
+        return AdapterError(
+            "auth", say("Spanner denied this; the account lacks the permission {permission}", permission=found.permission)
+        )
     if code == 403 or status == "PERMISSION_DENIED":
         return AdapterError(
             "auth",

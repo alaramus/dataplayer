@@ -175,9 +175,9 @@ on.
 - Making, restoring and copying take Spanner minutes even for a small
   database, so each runs as a job in **Activity**; **Stop** cancels it in
   Spanner too. **Operations** among the reports shows how far each has come.
-- **Delete** says first what it removes, and is refused while a restore or a
-  copy still reads the backup. The account needs the Cloud Spanner Backup
-  Admin role.
+- **Delete backup** says first what it removes, and is refused while a restore or a
+  copy still reads the backup. An account that makes backups
+  may still lack `spanner.backups.restoreDatabase`, which restoring needs; the refusal names it.
 
 ## Copying tables
 

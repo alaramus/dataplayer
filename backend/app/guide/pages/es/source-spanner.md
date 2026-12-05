@@ -182,9 +182,9 @@ PostgreSQL para probarlo todo.
   pequeña, así que cada una se ejecuta como tarea en **Actividad**; **Detener**
   la cancela también en Spanner. El informe **Operaciones** muestra cuánto
   lleva cada una.
-- **Eliminar** dice primero qué quitará, y se rechaza mientras una
-  restauración o una copia aún lee la copia de seguridad. La cuenta necesita el
-  rol Cloud Spanner Backup Admin.
+- **Eliminar copia de seguridad** dice primero qué quitará, y se rechaza mientras una
+  restauración o una copia aún lee la copia de seguridad. A una cuenta que hace copias
+  puede faltarle `spanner.backups.restoreDatabase` para restaurar; el rechazo lo nombra.
 
 ## Copiar tablas
 

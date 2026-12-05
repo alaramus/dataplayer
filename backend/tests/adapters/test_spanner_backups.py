@@ -69,6 +69,7 @@ class FakeGoogle:
         self.backups: dict[tuple[str, str], dict[str, Any]] = {}
         self.operations: dict[str, dict[str, Any]] = {}
         self.sent: list[tuple[str, str, Any]] = []
+        self.denied: set[str] = set()
         for instance, database, dialect in ((PAID, "bk_google", "GOOGLE_STANDARD_SQL"), (PAID, "bk_pg", "POSTGRESQL"), (FREE, "dp_google", "GOOGLE_STANDARD_SQL")):
             self.databases[(instance, database)] = {
                 "name": f"{base}/{instance}/databases/{database}",
@@ -103,6 +104,8 @@ class FakeGoogle:
             return self._refuse(404, "NOT_FOUND", "Project not found")
         if path in self.operations:
             return httpx.Response(200, json=self.operations[path])
+        if path.endswith(":testIamPermissions"):
+            return httpx.Response(200, json={"permissions": [one for one in payload["permissions"] if one not in self.denied]})
         if len(parts) == 3 and parts[2] == "instances":
             return httpx.Response(200, json={"instances": list(self.instances.values())})
         instance = parts[3].split(":")[0]
@@ -436,6 +439,36 @@ def test_what_the_emulator_lacks_is_said_rather_than_a_bare_status() -> None:
     found = refusal(501, {"code": 12})
     assert isinstance(found, AdapterError) and found.error_kind == "config"
     assert "emulator keeps no backups" in found.message
+
+
+def test_a_refused_permission_is_named_as_google_names_it() -> None:
+    """A restore refused on the paid instance named its permission in an ErrorInfo (checked)."""
+    denied = {
+        "error": {
+            "code": 403,
+            "message": "Operation denied by [IAM permission 'spanner.backups.restoreDatabase' on resource '//spanner...'].",
+            "status": "PERMISSION_DENIED",
+            "details": [{"@type": "type.googleapis.com/google.rpc.ErrorInfo", "metadata": {"permission": "spanner.backups.restoreDatabase"}}],
+        }
+    }
+    found = refusal(403, denied)
+    assert isinstance(found, AdapterError) and found.error_kind == "auth"
+    assert found.message.endswith("lacks the permission spanner.backups.restoreDatabase") and "//spanner" not in found.message
+    plain = refusal(403, {"error": {"code": 403, "status": "PERMISSION_DENIED", "message": "denied"}})
+    assert isinstance(plain, AdapterError) and "Database Admin" in plain.message
+
+
+async def test_a_restore_the_account_may_not_make_is_refused_before_its_job() -> None:
+    fake = FakeGoogle()
+    adapter = _paid_adapter(fake)
+    await made(adapter, "create_backup", database_id(PAID, "bk_google"), {"name": "bk-held", "keep_days": 1})
+    fake.denied.add("spanner.backups.restoreDatabase")
+    with pytest.raises(ActionRefused, match="lacks the permission spanner.backups.restoreDatabase"):
+        await adapter.action("restore_backup").preview(backup_id(PAID, "bk-held"), {"database": "rs"})  # type: ignore[attr-defined]
+    fake.denied = {"spanner.databases.create"}
+    with pytest.raises(ActionRefused, match="lacks the permission spanner.databases.create"):
+        await adapter.action("restore_backup").preview(backup_id(PAID, "bk-held"), {"database": "rs", "instance": OTHER})  # type: ignore[attr-defined]
+    assert not any(path.endswith("databases:restore") for _, path, _ in fake.sent)
 
 
 # --- against the emulator ---------------------------------------------------------------
