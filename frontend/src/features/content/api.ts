@@ -100,7 +100,12 @@ export const rowCardsKey = (connectorId: string, request: FetchRequest) =>
  * The grid's page of rows drawn as cards by the server (D543), read again as
  * often as the source asked the grid to be.
  */
-export function useRowCards(connectorId: Ref<string>, request: Readonly<Ref<FetchRequest>>) {
+export function useRowCards(
+  connectorId: Ref<string>,
+  request: Readonly<Ref<FetchRequest>>,
+  /** Asked once per read, as the grid's page asks: whether to pass the cache by. */
+  takeRefresh?: () => boolean
+) {
   return useQuery({
     queryKey: computed(() => rowCardsKey(connectorId.value, request.value)),
     queryFn: async ({ signal }) =>
@@ -108,6 +113,7 @@ export function useRowCards(connectorId: Ref<string>, request: Readonly<Ref<Fetc
         await ConnectorsService.readRowCards({
           path: { connector_id: connectorId.value },
           body: request.value,
+          query: takeRefresh?.() === true ? { refresh: true } : undefined,
           signal,
         })
       ).data,

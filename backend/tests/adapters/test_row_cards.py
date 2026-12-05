@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from app.adapters.fetch import FetchColumn, FetchResult
 from app.adapters.relation import ColumnType, TypeCategory
 from app.adapters.row_cards import RowCard, RowDeferred, row_cards
+from app.adapters.row_commands import RowCommand, RowCommandCondition
 from app.adapters.views import (
     BooleanValue,
     DeferredRead,
@@ -147,3 +148,34 @@ def test_json_that_does_not_parse_stays_text() -> None:
 def test_a_deferred_read_names_only_sql() -> None:
     with pytest.raises(ValidationError):
         DeferredRead.model_validate({"node_id": "a", "representation": "table"})
+
+
+def test_each_card_carries_only_the_values_its_commands_read() -> None:
+    install = RowCommand(
+        name="install",
+        title="Install",
+        icon="download",
+        description="Install it",
+        identified_by="name",
+        applies_when=RowCommandCondition(column="installed", equals="false"),
+    )
+    result = FetchResult(
+        columns=[_column("name"), _column("installed", "boolean"), _column("comment")],
+        rows=[["citext", "false", "case-insensitive"], ["pgcrypto", "true", None]],
+        has_more=False,
+    )
+
+    page = row_cards(result, None, 0, [install])
+
+    assert page.row_commands == [install]
+    assert page.row_keys == [
+        {"name": "citext", "installed": "false"},
+        {"name": "pgcrypto", "installed": "true"},
+    ]
+
+
+def test_a_page_without_commands_carries_no_keys() -> None:
+    page = row_cards(ROLES, None, 0)
+
+    assert page.row_commands == []
+    assert page.row_keys == []

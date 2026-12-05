@@ -58,7 +58,16 @@ extensions open as tables and may be switched. The routines report gains its
 and is left off the card. An aggregate has no definition PostgreSQL writes
 out, and says so.
 
+## What may be done from a card
+
+A first version left every action in the table, and Processes and Roles lost
+what they had there when read as cards. Now a card carries its row's commands
+(D70) in its head, and the panel's head the actions over the rows (D79), run
+by the same code the grid runs. The page carries the commands and, per card,
+only the values of the columns they read (`row_keys`), so a hidden column still
+names its row. Actions over picked rows (D209) need ticks on cards and stay in
+the table until a report that has them opens as cards.
+
 ## Not done
 
-Actions over a row (D70, D79) stay in the table; a card does not carry them.
 Other sources' reports are decided one source at a time.

@@ -132,7 +132,11 @@ function useRowsMutation<TBody, TResult>(
   return useMutation({
     mutationFn: (body: TBody) => run(connectorId.value, body),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["rows", connectorId.value] })
+      // The same rows drawn as cards (D543) are the same page changed.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["rows", connectorId.value] }),
+        queryClient.invalidateQueries({ queryKey: ["row-cards", connectorId.value] }),
+      ])
     },
   })
 }

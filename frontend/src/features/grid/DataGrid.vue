@@ -26,10 +26,9 @@ import type {
 import { costQuestionOf, errorKindOf, messageOf, statusOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
 import ActionDialog from "@/features/catalog/ActionDialog.vue"
-import { reloadedBy, toCommands, withPickedRows } from "@/features/catalog/actions"
-import type { ActionCommand, ActionOutcome } from "@/features/catalog/actions"
+import { toCommands, withPickedRows } from "@/features/catalog/actions"
+import type { ActionCommand } from "@/features/catalog/actions"
 import { startedInThisTab } from "@/features/activity/transfers"
-import { useNodeActions } from "@/features/catalog/api"
 import { useConnectionFreshness } from "@/features/connectors/api"
 import { useServerLeaveGuard } from "@/shared/servers/leaving"
 import { ClipboardUnavailable, readText } from "@/shared/clipboard"
@@ -46,7 +45,6 @@ import {
 import {
   useCreateRelationFromSource,
   useDeleteRows,
-  useRunRowCommand,
   actionsOfNode,
   pickedRowsTarget,
   useDownloadPage,
@@ -72,7 +70,8 @@ import {
 import type { RefreshSeconds } from "./autoRefresh"
 import { useSourceChangesStore } from "@/stores/sourceChanges"
 
-import { commandOutcome, commandQuestion, commandsForRow, keyOf, pickedKeys } from "./rowCommands"
+import { commandsForRow, keyOf, pickedKeys } from "./rowCommands"
+import { useActionsOverRows, useRowCommandRunner } from "./useRowCommands"
 import CellEditorDialog from "./CellEditorDialog.vue"
 import CreateTableDialog from "./CreateTableDialog.vue"
 import { fromTsv } from "./clipboard"
@@ -1238,7 +1237,11 @@ function deleteReason(selected: readonly number[]): Unavailable {
  * column of the rows somebody ticked.
  */
 const selectedRows = ref<number[]>([])
-const runRowCommand = useRunRowCommand(toRef(props, "connectorId"))
+const rowCommands = useRowCommandRunner(
+  toRef(props, "connectorId"),
+  toRef(props, "nodeId"),
+  () => refreshRows()
+)
 const changes = useSourceChangesStore()
 
 /**
@@ -1267,24 +1270,10 @@ function commandsFor(row: GridRow): RowCommand[] {
   )
 }
 
-/**
- * What the source offers to do to this node from above its own rows (D79).
- *
- * The same actions the catalog menu holds, asked the same way; which of them
- * belong here is the source's answer and not a name this side knows. A new
- * role is asked for over the list of roles, where the rows it joins are.
- */
-const nodeActions = useNodeActions(
-  toRef(props, "connectorId"),
-  computed(() => [props.nodeId])
+const overRows = useActionsOverRows(toRef(props, "connectorId"), toRef(props, "nodeId"), () =>
+  refreshRows()
 )
-const rowActions = computed<ActionCommand[]>(() =>
-  toCommands(
-    (nodeActions.data.value ?? []).filter(
-      (action) => action.offered_in === "rows" && action.applicable
-    )
-  )
-)
+const rowActions = overRows.actions
 const openAction = ref<ActionCommand | null>(null)
 /** The node an open action is about, when it is not this one: rows picked in a report belong elsewhere (D209). */
 const actionNode = ref<{ id: string; label: string } | null>(null)
@@ -1326,53 +1315,9 @@ async function openPicked(action: PickedRowsAction, indexes: readonly number[]) 
   }
 }
 
-/**
- * What is left to do once an action run from here has finished.
- *
- * Not to say what happened: the window said it, in the source's own words,
- * and a second line saying it again is a second line. What is left is the
- * page — a role added to this list names no branch of the catalog to re-read
- * (D79), so nothing else on screen would ever show it.
- */
-async function actionDone(outcome: ActionOutcome) {
-  if (outcome.done.length === 0) return
-  if (reloadedBy(outcome).length > 0) changes.announce(props.connectorId)
-  await refreshRows()
-}
-
 async function runCommand(command: RowCommand, row: GridRow) {
   const key = keyOf(command, result.value?.columns ?? [], row)
-  if (key === null) return
-  if (command.destructive) {
-    const accepted = await confirm({
-      title: commandQuestion(command, key),
-      message: command.description,
-      confirmLabel: command.title,
-      danger: true,
-    })
-    if (!accepted) return
-  }
-  try {
-    const outcome = commandOutcome(
-      await runRowCommand.mutateAsync({
-        node_id: props.nodeId,
-        name: command.name,
-        keys: [key],
-      })
-    )
-    // An extension installed here brings schemas and types with it, and the
-    // catalog column holds its rows itself. Which commands leave the source
-    // different is the source's own answer, carried on the command (D66).
-    if (command.changes_structure) changes.announce(props.connectorId)
-    if (outcome.failed) toast.error(outcome.text)
-    else toast.success(outcome.text)
-    // The row it was run on is what changed, and the button that ran it is
-    // drawn from that row: an extension that has just been installed must
-    // stop offering to be installed again.
-    await refreshRows()
-  } catch (cause) {
-    toast.error(messageOf(cause, t("grid.row_command.failed", { command: command.title })))
-  }
+  if (key !== null) await rowCommands.runCommand(command, key)
 }
 
 // Coming back to a tab that has been refreshing shows what is there now,
@@ -1707,7 +1652,7 @@ defineExpose({
         compact
         :variant="command.destructive ? 'danger-quiet' : 'quiet'"
         :tooltip="tipOf(command.title, command.description)"
-        :disable="runRowCommand.isPending.value"
+        :disable="rowCommands.pending.value"
         :data-testid="`grid-row-command-${command.name}-${row.id}`"
         @click="runCommand(command, row)"
       />
@@ -1817,7 +1762,7 @@ defineExpose({
         :node-ids="[actionNode?.id ?? nodeId]"
         :node-label="actionNode?.label ?? title ?? nodeId"
         @update:command="openAction = $event; if ($event === null) actionNode = null"
-        @done="actionDone"
+        @done="overRows.done"
       />
       <ShareDialog
         v-if="shareOpen"

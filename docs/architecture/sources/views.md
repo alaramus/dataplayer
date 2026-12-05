@@ -302,7 +302,14 @@ is what it opens as. `POST /connectors/{id}/row-cards` takes the grid's own
 - **A section may be read when opened.** `SectionBlock.deferred` names a node
   of the same connection and the `sql` representation; such a section has no
   blocks, and the client reads the content only when it is opened.
-- **Read only.** A row's actions (D70) stay in the table.
+- **A card offers what its row offers.** `RowCardsPage` carries the node's
+  row commands (D70), filtered by the caller's access as `/fetch` filters
+  them, and for each card `row_keys`: its values in the columns those commands
+  read. They are drawn in the card's head and run as from the grid's corner.
+  The actions a source offers over the rows (D79), a new role, are drawn in the
+  panel's head. Both are run by the same composables the grid uses
+  (`features/grid/useRowCommands.ts`). Actions over picked rows (D209) need a
+  selection and stay in the table.
 
 PostgreSQL's routines, roles and tablespaces open as cards, its processes,
 settings and extensions as tables. A routine's card reads its definition,

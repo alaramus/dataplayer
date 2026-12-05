@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, provide, ref } from "vue"
 
-import type { FetchRequest, NodeRepresentation, RowCardsPage } from "@/client"
+import type { FetchRequest, NodeRepresentation, RowCardsPage, RowCommand } from "@/client"
+import ActionDialog from "@/features/catalog/ActionDialog.vue"
+import type { ActionCommand } from "@/features/catalog/actions"
 import { REPRESENTATION_ICONS } from "@/features/catalog/nodes"
 import { useRowCards } from "@/features/content/api"
 import DocumentCard from "@/features/content/documents/DocumentCard.vue"
@@ -16,13 +18,16 @@ import { saveRowLayout } from "@/features/content/rowCardsLayout"
 import { useOpenLinkedNode } from "@/features/content/view/openNode"
 import { VIEW_CONNECTOR } from "@/features/content/view/view"
 import { loadGridState } from "@/features/grid/persist"
+import { commandsFor, keyIn } from "@/features/grid/rowCommands"
+import { useActionsOverRows, useRowCommandRunner } from "@/features/grid/useRowCommands"
+import { tipOf } from "@/features/grid/toolbar"
 import SourceErrorBanner from "@/features/sshKeys/SourceErrorBanner.vue"
 import PanelCommands from "@/features/workspace/PanelCommands.vue"
 import { useReloadable } from "@/features/workspace/reloadable"
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { errorKindOf, messageOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
-import { AppIconButton, AppSpinner, AppToolbarRule } from "@/shared/ui"
+import { AppButton, AppIconButton, AppSpinner, AppToolbarRule } from "@/shared/ui"
 
 /**
  * A page of rows drawn as cards by the server, in the tab its table was in
@@ -31,7 +36,9 @@ import { AppIconButton, AppSpinner, AppToolbarRule } from "@/shared/ui"
  * The page is the grid's own question: the filters and order the table over
  * the same node was left with, read when this opens and on every reload, so
  * switching shows the same rows. *View as table* puts the table back in this
- * tab; any other representation opens beside it, as from the table.
+ * tab; any other representation opens beside it, as from the table. A card's
+ * head offers what its row offers in the grid (D70), and the panel's head what
+ * the source offers over the rows (D79).
  */
 const props = defineProps<{
   panelId: string
@@ -64,7 +71,40 @@ const request = computed<FetchRequest>(() => ({
   filters: query.value.filters,
   sort: query.value.sort,
 }))
-const cards = useRowCards(connectorId, request)
+// Set before a read that must pass the cache by: after a command, the page
+// the cache holds is the one from before it.
+const refreshNext = ref(false)
+function takeRefresh(): boolean {
+  const wanted = refreshNext.value
+  refreshNext.value = false
+  return wanted
+}
+const cards = useRowCards(connectorId, request, takeRefresh)
+
+async function refresh() {
+  refreshNext.value = true
+  try {
+    await cards.refetch()
+  } finally {
+    refreshNext.value = false
+  }
+}
+
+const nodeId = computed(() => props.nodeId)
+const rowCommands = useRowCommandRunner(connectorId, nodeId, refresh)
+const overRows = useActionsOverRows(connectorId, nodeId, refresh)
+const openAction = ref<ActionCommand | null>(null)
+
+/** What this card's row offers, read from the values the server sent with it. */
+function commandsOf(index: number): RowCommand[] {
+  const values = page.value?.row_keys?.[index]
+  return values === undefined ? [] : commandsFor(page.value?.row_commands ?? [], values)
+}
+
+async function runCommand(command: RowCommand, index: number) {
+  const key = keyIn(command, page.value?.row_keys?.[index] ?? {})
+  if (key !== null) await rowCommands.runCommand(command, key)
+}
 const errorKind = computed(() => errorKindOf(cards.error.value))
 const error = computed(() =>
   cards.isError.value ? messageOf(cards.error.value, t("content.row_cards.could_not_open")) : ""
@@ -121,7 +161,7 @@ function choosePageSize(value: unknown) {
 
 useReloadable(() => props.panelId, async () => {
   query.value = gridQuery()
-  await cards.refetch()
+  await refresh()
 })
 </script>
 
@@ -132,6 +172,29 @@ useReloadable(() => props.panelId, async () => {
         <template v-if="fromTable">{{ t("content.documents.from_table") }}</template>
       </span>
       <div class="row-cards__commands">
+        <!-- What the source offers over these rows, as over the table's (D79). -->
+        <template
+          v-for="action in overRows.actions.value"
+          :key="action.name"
+        >
+          <AppIconButton
+            v-if="action.icon"
+            :icon="action.icon"
+            :variant="action.destructive ? 'danger-quiet' : 'quiet'"
+            :tooltip="action.label"
+            :data-testid="`row-cards-action-${action.name}`"
+            @click="openAction = action"
+          />
+          <AppButton
+            v-else
+            :variant="action.destructive ? 'danger-quiet' : 'quiet'"
+            size="sm"
+            :label="action.label"
+            :data-testid="`row-cards-action-${action.name}`"
+            @click="openAction = action"
+          />
+        </template>
+        <AppToolbarRule v-if="overRows.actions.value.length > 0" />
         <AppIconButton
           v-if="table"
           :icon="REPRESENTATION_ICONS.table"
@@ -182,6 +245,19 @@ useReloadable(() => props.panelId, async () => {
         card
         data-testid="row-card"
       >
+        <template #actions>
+          <!-- What the row offers in the grid's corner (D70), on its card. -->
+          <AppIconButton
+            v-for="command in commandsOf(index)"
+            :key="command.name"
+            :icon="command.icon"
+            :variant="command.destructive ? 'danger-quiet' : 'quiet'"
+            :tooltip="tipOf(command.title, command.description)"
+            :disable="rowCommands.pending.value"
+            :data-testid="`row-card-command-${command.name}-${index}`"
+            @click="runCommand(command, index)"
+          />
+        </template>
         <DocumentCard
           :view="view"
           @open="openLinked"
@@ -189,6 +265,15 @@ useReloadable(() => props.panelId, async () => {
       </DocumentEntry>
     </div>
 
+    <ActionDialog
+      v-if="openAction !== null"
+      :command="openAction"
+      :connector-id="connectorId"
+      :node-ids="[nodeId]"
+      :node-label="title"
+      @update:command="openAction = $event"
+      @done="overRows.done"
+    />
     <DocumentsPager
       holds="rows"
       :page-size="pageSize"

@@ -14910,6 +14910,16 @@ export type RowCardsPage = {
    * Refresh Seconds
    */
   refresh_seconds?: number | null
+  /**
+   * Row Commands
+   */
+  row_commands?: Array<RowCommand>
+  /**
+   * Row Keys
+   */
+  row_keys?: Array<{
+    [key: string]: string | null
+  }>
 }
 
 /**

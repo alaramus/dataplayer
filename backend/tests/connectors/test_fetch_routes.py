@@ -585,3 +585,25 @@ async def test_cards_of_a_column_the_node_does_not_have_are_refused(
     )
 
     assert response.status_code == 422
+
+
+async def test_cards_carry_the_commands_over_their_rows(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """D543: a card offers what its row offers in the grid (D70)."""
+    connector_id = await _create_connector(client, normal_user_token_headers)
+
+    response = await client.post(
+        f"{BASE}/{connector_id}/row-cards",
+        headers=normal_user_token_headers,
+        json={"node_id": "pg_dataplayer.processes", "limit": 5},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert [command["name"] for command in body["row_commands"]] == [
+        "cancel_query",
+        "terminate_backend",
+    ]
+    assert len(body["row_keys"]) == len(body["items"])
+    assert all(set(keys) == {"pid"} and keys["pid"] for keys in body["row_keys"])

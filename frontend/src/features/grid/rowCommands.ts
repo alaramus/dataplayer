@@ -26,10 +26,36 @@ export function keyOf(
   columns: readonly FetchColumn[],
   row: GridRow
 ): string | null {
-  const at = columns.findIndex((column) => column.name === command.identified_by)
-  if (at < 0) return null
-  const value = row.values[at]
+  return keyIn(command, valuesOf(columns, row))
+}
+
+/** A row's cells by column name, as a card is sent them (D543). */
+export type RowValues = Readonly<Record<string, string | null | undefined>>
+
+function valuesOf(columns: readonly FetchColumn[], row: GridRow): RowValues {
+  return Object.fromEntries(
+    columns.map((column, at) => {
+      const value = row.values[at]
+      return [column.name, typeof value === "string" ? value : null]
+    })
+  )
+}
+
+/** What a row is called for this command, read from its values by name. */
+export function keyIn(command: RowCommand, values: RowValues): string | null {
+  const value = values[command.identified_by]
   return typeof value === "string" && value !== "" ? value : null
+}
+
+/** The commands offered on a row read from its values by name (D543). */
+export function commandsFor(commands: readonly RowCommand[], values: RowValues): RowCommand[] {
+  return commands.filter((command) => {
+    if (keyIn(command, values) === null) return false
+    const condition = command.applies_when
+    if (condition === undefined || condition === null) return true
+    // A column the page lacks offers nothing, as a missing key column does.
+    return values[condition.column] === condition.equals
+  })
 }
 
 /**
@@ -45,14 +71,7 @@ export function commandsForRow(
   columns: readonly FetchColumn[],
   row: GridRow
 ): RowCommand[] {
-  return commands.filter((command) => {
-    if (keyOf(command, columns, row) === null) return false
-    const condition = command.applies_when
-    if (condition === undefined || condition === null) return true
-    const at = columns.findIndex((column) => column.name === condition.column)
-    // The same disagreement as a missing key column, answered the same way.
-    return at >= 0 && row.values[at] === condition.equals
-  })
+  return commandsFor(commands, valuesOf(columns, row))
 }
 
 /** What a confirmation asks before a command that says it is destructive. */

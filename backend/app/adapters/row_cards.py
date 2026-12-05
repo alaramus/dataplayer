@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.adapters import jsontext
 from app.adapters.document_cards import plain_cards, readable
 from app.adapters.fetch import FetchColumn, FetchResult
+from app.adapters.row_commands import RowCommand
 from app.adapters.views import MAX_TEXT, DeferredRead, DocumentView, SectionBlock, text
 from app.core.translation import say
 
@@ -57,9 +58,19 @@ class RowCardsPage(BaseModel):
     offset: int = Field(ge=0)
     # As the grid reads it again, when the source asked for that (D67).
     refresh_seconds: int | None = None
+    # What may be done to one of these rows, as the grid is told (D70), and
+    # for each card the values of the columns those commands read: the one
+    # naming the row and the one saying whether a command applies to it.
+    row_commands: list[RowCommand] = Field(default_factory=list)
+    row_keys: list[dict[str, str | None]] = Field(default_factory=list)
 
 
-def row_cards(result: FetchResult, card: RowCard | None, offset: int) -> RowCardsPage:
+def row_cards(
+    result: FetchResult,
+    card: RowCard | None,
+    offset: int,
+    commands: list[RowCommand] | None = None,
+) -> RowCardsPage:
     laid = card or RowCard()
     columns = result.columns
     left_off = {*laid.title, *laid.flags, *laid.hidden}
@@ -89,7 +100,20 @@ def row_cards(result: FetchResult, card: RowCard | None, offset: int) -> RowCard
         has_more=result.has_more,
         offset=offset,
         refresh_seconds=result.refresh_seconds,
+        row_commands=commands or [],
+        row_keys=_keys(result, commands or []),
     )
+
+
+def _keys(result: FetchResult, commands: list[RowCommand]) -> list[dict[str, str | None]]:
+    """Each row's values in the columns its commands read, and no others."""
+    if not commands:
+        return []
+    read = {command.identified_by for command in commands} | {
+        command.applies_when.column for command in commands if command.applies_when is not None
+    }
+    at = [(index, column.name) for index, column in enumerate(result.columns) if column.name in read]
+    return [{name: row[index] for index, name in at} for row in result.rows]
 
 
 def _finished(

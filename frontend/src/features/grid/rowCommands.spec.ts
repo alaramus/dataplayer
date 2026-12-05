@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { FetchColumn, PickedRowsAction, RowCommand } from "@/client"
 
-import { commandOutcome, commandQuestion, commandsForRow, keyOf, pickedKeys } from "./rowCommands"
+import { commandOutcome, commandQuestion, commandsFor, commandsForRow, keyIn, keyOf, pickedKeys } from "./rowCommands"
 import type { GridRow } from "./types"
 
 const PID: FetchColumn = {
@@ -149,5 +149,28 @@ describe("what picked rows are called for an action over them", () => {
     expect(pickedKeys(DROP, [PID, STATE], [at(0), at(2)])).toBeNull()
     expect(pickedKeys(DROP, [PID], [at(0)])).toBeNull()
     expect(pickedKeys(DROP, [PID, STATE], [])).toBeNull()
+  })
+})
+
+describe("a row read as a card, by its values (D543)", () => {
+  const INSTALL: RowCommand = {
+    ...TERMINATE,
+    name: "install",
+    identified_by: "name",
+    applies_when: { column: "installed", equals: "false" },
+  }
+
+  it("reads the key by the column's name", () => {
+    expect(keyIn(TERMINATE, { pid: "101" })).toBe("101")
+    expect(keyIn(TERMINATE, { pid: "" })).toBeNull()
+    expect(keyIn(TERMINATE, { pid: null })).toBeNull()
+    expect(keyIn(TERMINATE, {})).toBeNull()
+  })
+
+  it("offers a command only where the row admits it", () => {
+    expect(commandsFor([INSTALL], { name: "citext", installed: "false" })).toEqual([INSTALL])
+    expect(commandsFor([INSTALL], { name: "citext", installed: "true" })).toEqual([])
+    expect(commandsFor([INSTALL], { name: "citext" })).toEqual([])
+    expect(commandsFor([TERMINATE, INSTALL], { pid: "7" })).toEqual([TERMINATE])
   })
 })

@@ -1223,7 +1223,7 @@ async def read_row_cards(
     source = await resolve_source(
         session, connector_id, current_user, resources, requires="read"
     )
-    adapter = source.adapter
+    adapter, access = source.adapter, source.access
     if not isinstance(adapter, SupportsFetch):
         raise Problem(501, "connectors.no_reading_rows", error_kind="config")
     try:
@@ -1252,7 +1252,18 @@ async def read_row_cards(
             detail={"message": exc.message, "error_kind": exc.error_kind},
         ) from exc
     card = adapter.row_card(request.node_id) if isinstance(adapter, SupportsRowCards) else None
-    return row_cards(result, card, request.offset)
+    # What the grid offers on a row, filtered by what the caller holds as the
+    # fetch route filters it, so a card offers no more than its row (D70).
+    commands = [
+        command
+        for command in (
+            adapter.row_commands(request.node_id)
+            if isinstance(adapter, SupportsRowCommands)
+            else []
+        )
+        if at_least(access, command.requires)
+    ]
+    return row_cards(result, card, request.offset, commands)
 
 
 @router.post("/{connector_id}/content", response_model=ContentResult)
