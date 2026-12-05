@@ -25,6 +25,10 @@ import { AppBanner, AppSpinner } from "@/shared/ui"
  * Which records, and whether there are any, is the server's answer: this
  * panel draws the cards it is sent or says why there are none. The file is
  * changed in its editor, which is the tab this one was opened from.
+ *
+ * A card carries no number beside its title, unlike a collection's document:
+ * an untitled record is already titled by its place (*Record 3*, *Line 12*),
+ * and the two side by side said the same thing twice.
  */
 const props = defineProps<{
   panelId: string
@@ -121,7 +125,6 @@ useReloadable(() => props.panelId, async () => {
       <DocumentEntry
         v-for="(view, index) in page.items"
         :key="page.offset + index"
-        :number="page.offset + index + 1"
         :title="view.header.title"
         card
         data-testid="document"

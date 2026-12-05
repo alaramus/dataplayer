@@ -275,6 +275,7 @@ it too (D53). `CardsContent` carries a page of `DocumentView`s drawn by
 - **Read only, in a tab of its own.** The editor offers it beside the table and
   opens it as the table opens; the tab draws the documents panel's entry, card
   and pager (`features/content/documents/`) and no commands. A card with no
-  title of its own is called *Record n* or *Line n*.
+  title of its own is called *Record n* or *Line n*, so the entry draws no
+  number beside the title: it would repeat the place.
 
 Spec: [A JSON file's records as cards](../../decisions/2026-12-04-json-file-cards-design.md)

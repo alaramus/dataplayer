@@ -68,4 +68,6 @@ opens a tab of its own, the way the table does. The tab draws each record with
 the entry, the card and the pager the documents panel draws, extracted rather
 than copied. It has no commands of its own: the file is changed in its editor.
 A card without a title of its own is called by its place, *Record 3* or
-*Line 12*.
+*Line 12*. The entry's number beside the title, which the documents panel
+draws, is left out here: beside *Record 3* it said 3 a second time, and beside
+*Line 12* it said a different number for the same card.
