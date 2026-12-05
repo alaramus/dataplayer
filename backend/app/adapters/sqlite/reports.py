@@ -10,6 +10,7 @@ one schema is `main` (D248).
 
 from dataclasses import dataclass, field
 
+from app.adapters.row_cards import RowCard
 from app.core.translation import N_
 
 SECTION_ID = "\\system"
@@ -24,6 +25,9 @@ class SystemReport:
     description: str
     statement: str
     stable_order: tuple[str, ...] = field(default=())
+
+    # How its rows are laid out as cards, where they read better so (D543).
+    card: RowCard | None = None
 
     @property
     def node_id(self) -> str:
@@ -72,6 +76,7 @@ REPORTS: tuple[SystemReport, ...] = (
             "FROM pragma_foreign_key_check"
         ),
         stable_order=("table", "row_id", "key_number"),
+        card=RowCard(title=("table", "row_id"), joiner=" #", subtitle="refers_to"),
     ),
     SystemReport(
         key="triggers",
@@ -82,6 +87,7 @@ REPORTS: tuple[SystemReport, ...] = (
             "FROM sqlite_schema WHERE type = 'trigger'"
         ),
         stable_order=("name",),
+        card=RowCard(title=("name",), subtitle="table", code=("definition",), opens=True),
     ),
     SystemReport(
         key="functions",
@@ -92,6 +98,7 @@ REPORTS: tuple[SystemReport, ...] = (
             "FROM pragma_function_list"
         ),
         stable_order=("name", "arguments", "type", "encoding"),
+        card=RowCard(title=("name",), subtitle="type"),
     ),
     SystemReport(
         key="modules",

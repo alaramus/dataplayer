@@ -62,6 +62,7 @@ from app.adapters.relation_changes import (
     NewRelationOptions,
 )
 from app.adapters.resources import Pooling
+from app.adapters.row_cards import RowCard
 from app.adapters.search import (
     NameBatch,
     NodeSearchRequest,
@@ -86,6 +87,7 @@ from app.adapters.spanner.query import (
 )
 from app.adapters.spanner.references import SpannerReferences
 from app.adapters.spanner.relation import SpannerRelation
+from app.adapters.spanner.reports import report_for
 from app.adapters.spanner.samples import SpannerSamples
 from app.adapters.spanner.search import SpannerSearch
 from app.adapters.spanner.session import SpannerSession
@@ -175,6 +177,10 @@ class SpannerAdapter:
 
     async def path_to(self, node_id: str) -> list[CatalogNode]:
         return await self._catalog.path_to(node_id)
+
+    def row_card(self, node_id: str) -> RowCard | None:
+        report = report_for(node_id)
+        return report.card if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         return await self._fetch.fetch(request)

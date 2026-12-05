@@ -10,6 +10,7 @@ id never does: `database_id` writes every backslash in a name as two (D229).
 
 from dataclasses import dataclass, field
 
+from app.adapters.row_cards import RowCard
 from app.core.translation import N_
 
 SECTION_ID = "\\system"
@@ -26,6 +27,9 @@ class SystemReport:
     description: str
     statement: str
     stable_order: tuple[str, ...] = field(default=())
+
+    # How its rows are laid out as cards, where they read better so (D543).
+    card: RowCard | None = None
 
     @property
     def node_id(self) -> str:
@@ -60,6 +64,7 @@ REPORTS: tuple[SystemReport, ...] = (
             FROM duckdb_sequences() WHERE {_OWN} AND NOT temporary
         """,  # noqa: S608 — conditions written in this module
         stable_order=("schema", "name"),
+        card=RowCard(title=("schema", "name"), code=("definition",), opens=True),
     ),
     SystemReport(
         key="types",
@@ -71,6 +76,7 @@ REPORTS: tuple[SystemReport, ...] = (
             FROM duckdb_types() WHERE {_OWN} AND NOT internal
         """,  # noqa: S608 — conditions written in this module
         stable_order=("schema", "name"),
+        card=RowCard(title=("schema", "name"), subtitle="kind", opens=True),
     ),
     SystemReport(
         key="macros",
@@ -84,6 +90,7 @@ REPORTS: tuple[SystemReport, ...] = (
             WHERE {_OWN} AND NOT internal AND function_type IN ('macro', 'table_macro')
         """,  # noqa: S608 — conditions written in this module
         stable_order=("schema", "name", "parameters"),
+        card=RowCard(title=("schema", "name"), subtitle="parameters", code=("definition",), opens=True),
     ),
     SystemReport(
         key="functions",
@@ -95,6 +102,7 @@ REPORTS: tuple[SystemReport, ...] = (
             GROUP BY function_name, function_type
         """,
         stable_order=("name", "kind"),
+        card=RowCard(title=("name",), subtitle="kind"),
     ),
 )
 _BY_ID = {report.node_id: report for report in REPORTS}

@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.adapters.mongodb.values import Tag
+from app.adapters.row_cards import RowCard
 from app.core.translation import N_
 
 SECTION_ID = "\\server"
@@ -34,6 +35,9 @@ class ServerReport:
     columns: tuple[tuple[str, Tag], ...]
     refresh_seconds: int | None = None
     stable_order: tuple[str, ...] = field(default=())
+
+    # How its rows are laid out as cards, where they read better so (D543).
+    card: RowCard | None = None
 
     @property
     def node_id(self) -> str:
@@ -80,6 +84,7 @@ REPORTS: tuple[ServerReport, ...] = (
         ),
         refresh_seconds=5,
         stable_order=("id",),
+        card=RowCard(title=("id",), subtitle="namespace"),
     ),
     ServerReport(
         key="connections",
@@ -112,6 +117,7 @@ REPORTS: tuple[ServerReport, ...] = (
         ),
         refresh_seconds=10,
         stable_order=("connection",),
+        card=RowCard(title=("connection",), subtitle="client"),
     ),
     ServerReport(
         key="users",
@@ -142,6 +148,7 @@ REPORTS: tuple[ServerReport, ...] = (
             ("mechanisms", "array"),
         ),
         stable_order=("database", "user"),
+        card=RowCard(title=("user", "database"), joiner="@", opens=True),
     ),
     ServerReport(
         key="roles",
@@ -172,6 +179,7 @@ REPORTS: tuple[ServerReport, ...] = (
             ("inherits", "array"),
         ),
         stable_order=("database", "role"),
+        card=RowCard(title=("role", "database"), joiner="@", opens=True),
     ),
 )
 

@@ -12,6 +12,7 @@ two (D229).
 
 from dataclasses import dataclass, field
 
+from app.adapters.row_cards import RowCard
 from app.core.translation import N_
 
 SECTION_ID = "\\system"
@@ -27,6 +28,9 @@ class SystemReport:
     statement: str
     refresh_seconds: int | None = None
     stable_order: tuple[str, ...] = field(default=())
+
+    # How its rows are laid out as cards, where they read better so (D543).
+    card: RowCard | None = None
 
     @property
     def node_id(self) -> str:
@@ -46,6 +50,7 @@ REPORTS: tuple[SystemReport, ...] = (
             FROM system.processes
         """,
         stable_order=("id",),
+        card=RowCard(title=("user",), subtitle="address", code=("query",)),
     ),
     SystemReport(
         key="mutations",
@@ -62,6 +67,7 @@ REPORTS: tuple[SystemReport, ...] = (
             FROM system.mutations
         """,
         stable_order=("created", "id"),
+        card=RowCard(title=("database", "table"), subtitle="mutation", code=("command",), hidden=("id",), opens=True),
     ),
     SystemReport(
         key="merges",
@@ -75,6 +81,7 @@ REPORTS: tuple[SystemReport, ...] = (
             FROM system.merges
         """,
         stable_order=("database", "table", "result"),
+        card=RowCard(title=("database", "table"), subtitle="result"),
     ),
     SystemReport(
         key="tables",
@@ -90,6 +97,7 @@ REPORTS: tuple[SystemReport, ...] = (
             GROUP BY database, table
         """,
         stable_order=("database", "table"),
+        card=RowCard(title=("database", "table")),
     ),
     SystemReport(
         key="disks",
@@ -101,6 +109,7 @@ REPORTS: tuple[SystemReport, ...] = (
             FROM system.disks
         """,
         stable_order=("name",),
+        card=RowCard(title=("name",), subtitle="path", opens=True),
     ),
     SystemReport(
         key="settings",
@@ -114,6 +123,7 @@ REPORTS: tuple[SystemReport, ...] = (
             WHERE changed
         """,
         stable_order=("name",),
+        card=RowCard(title=("name",), subtitle="description", opens=True),
     ),
     SystemReport(
         key="metrics",
@@ -125,6 +135,7 @@ REPORTS: tuple[SystemReport, ...] = (
             FROM system.metrics
         """,
         stable_order=("metric",),
+        card=RowCard(title=("metric",), subtitle="description"),
     ),
     SystemReport(
         key="users",
@@ -135,6 +146,7 @@ REPORTS: tuple[SystemReport, ...] = (
             FROM system.users
         """,
         stable_order=("name",),
+        card=RowCard(title=("name",), subtitle="auth_type", opens=True),
     ),
 )
 

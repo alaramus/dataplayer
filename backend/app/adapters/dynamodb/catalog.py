@@ -18,6 +18,7 @@ from app.adapters.dynamodb.reports import (
 )
 from app.adapters.dynamodb.tables import DynamodbTables, TableFacts
 from app.adapters.protocol import NodeNotFound
+from app.adapters.row_cards import table_and_cards
 from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
@@ -45,7 +46,7 @@ def report_node(report: Report) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=worded_titles([TABLE_REPRESENTATION]),
+        representations=worded_titles(table_and_cards(TABLE_REPRESENTATION, report.card)),
     )
 
 

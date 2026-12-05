@@ -16,6 +16,7 @@ from typing import Any
 from app.adapters.cassandra.session import CassandraSession, ServerProfile
 from app.adapters.cassandra.types import build_column_type, scalar_text
 from app.adapters.relation import ColumnType
+from app.adapters.row_cards import RowCard
 from app.core.translation import N_
 
 SECTION_ID = "\\cluster"
@@ -49,6 +50,9 @@ class ClusterReport:
     statements: Callable[[ServerProfile], list[str]]
     read: Reader
     refresh_seconds: int | None = None
+
+    # How its rows are laid out as cards, where they read better so (D543).
+    card: RowCard | None = None
 
     @property
     def node_id(self) -> str:
@@ -267,6 +271,7 @@ REPORTS: tuple[ClusterReport, ...] = (
         ),
         statements=lambda profile: [_LOCAL, _PEERS],
         read=_nodes,
+        card=RowCard(title=("address",), subtitle="data_center", opens=True),
     ),
     ClusterReport(
         key="clients",
@@ -277,6 +282,7 @@ REPORTS: tuple[ClusterReport, ...] = (
         ],
         read=_clients,
         refresh_seconds=10,
+        card=RowCard(title=("address", "port"), joiner=":", subtitle="username", flags=("tls",), flags_name="state"),
     ),
     ClusterReport(
         key="sizes",
@@ -286,6 +292,7 @@ REPORTS: tuple[ClusterReport, ...] = (
         ),
         statements=lambda profile: [_SIZES],
         read=_sizes,
+        card=RowCard(title=("keyspace", "table")),
     ),
     ClusterReport(
         key="settings",
@@ -302,6 +309,7 @@ REPORTS: tuple[ClusterReport, ...] = (
         description=N_("Who may sign in, and who is a superuser"),
         statements=lambda profile: [_SCYLLA_ROLES if profile.scylla else _ROLES],
         read=_roles,
+        card=RowCard(title=("role",), subtitle="member_of", flags=("can_login", "superuser"), flags_name="privileges", opens=True),
     ),
 )
 

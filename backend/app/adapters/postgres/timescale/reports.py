@@ -6,6 +6,7 @@ from psycopg import sql
 
 from app.adapters.postgres.system_reports import SECTION_ID, SystemReport
 from app.adapters.postgres.timescale.policy_projection import policy_columns
+from app.adapters.row_cards import RowCard
 from app.core.translation import N_
 
 TIMESCALE_SECTION_ID = f"{SECTION_ID}.timescale.v1"
@@ -21,6 +22,7 @@ def _view_report(
     key: str, title: str, description: str, view: str,
     columns: tuple[str, ...], stable_order: tuple[str, ...],
     *, text_columns: frozenset[str] = frozenset(), policies: bool = False,
+    card: RowCard | None = None,
 ) -> TimescaleReport:
     projections = sql.SQL(", ").join(
         sql.SQL("{}::text AS {}").format(sql.Identifier(name), sql.Identifier(name))
@@ -36,6 +38,7 @@ def _view_report(
         key=f"timescale.v1.{key}", title=title, description=description,
         statement=sql.SQL(statement.as_string()), stable_order=stable_order,
         public_view=view, required_columns=(*columns, "config") if policies else columns,
+        card=card,
     )
 
 
@@ -49,6 +52,7 @@ _VIEW_REPORTS = (
             "num_chunks", "compression_enabled", "tablespaces",
         ),
         ("hypertable_schema", "hypertable_name"),
+        card=RowCard(title=("hypertable_schema", "hypertable_name"), subtitle="owner", flags=("compression_enabled",), flags_name="state", opens=True),
     ),
     _view_report(
         "continuous_aggregates", N_("Continuous aggregates"),
@@ -61,6 +65,7 @@ _VIEW_REPORTS = (
             "compression_enabled",
         ),
         ("view_schema", "view_name"),
+        card=RowCard(title=("view_schema", "view_name"), subtitle="hypertable_name", flags=("materialized_only", "compression_enabled"), flags_name="state", opens=True),
     ),
     _view_report(
         "chunks", N_("Chunks"),
@@ -74,6 +79,7 @@ _VIEW_REPORTS = (
         ),
         ("chunk_schema", "chunk_name"),
         text_columns=frozenset({"primary_dimension_type"}),
+        card=RowCard(title=("chunk_schema", "chunk_name"), subtitle="hypertable_name", flags=("is_compressed",), flags_name="state"),
     ),
     _view_report(
         "dimensions", N_("Dimensions"),
@@ -86,6 +92,7 @@ _VIEW_REPORTS = (
         ),
         ("hypertable_schema", "hypertable_name", "dimension_number"),
         text_columns=frozenset({"column_type", "time_interval", "integer_now_func"}),
+        card=RowCard(title=("hypertable_schema", "hypertable_name", "column_name"), subtitle="dimension_type", opens=True),
     ),
     _view_report(
         "jobs", N_("Policies and jobs"),
@@ -99,6 +106,7 @@ _VIEW_REPORTS = (
         ("job_id",),
         text_columns=frozenset({"schedule_interval", "max_runtime", "retry_period"}),
         policies=True,
+        card=RowCard(title=("application_name",), subtitle="hypertable_name", flags=("scheduled",), flags_name="state", opens=True),
     ),
     _view_report(
         "job_stats", N_("Job statistics"),
@@ -115,6 +123,7 @@ _VIEW_REPORTS = (
             "last_run_started_at", "last_successful_finish", "last_run_duration",
             "next_start",
         }),
+        card=RowCard(title=("hypertable_schema", "hypertable_name"), subtitle="last_run_status", opens=True),
     ),
 )
 
@@ -147,6 +156,7 @@ DETACHED_CHUNKS = TimescaleReport(
     """),
     stable_order=("table_schema", "table_name"),
     public_view="chunks", required_columns=("chunk_schema", "chunk_name"),
+    card=RowCard(title=("table_schema", "table_name"), subtitle="size", opens=True),
 )
 REPORTS: tuple[TimescaleReport, ...] = (*_VIEW_REPORTS, DETACHED_CHUNKS)
 

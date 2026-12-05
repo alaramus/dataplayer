@@ -27,6 +27,7 @@ from app.adapters.duckdb.reports import (
 from app.adapters.duckdb.session import DuckdbSession, Reading
 from app.adapters.frameworks import detect_frameworks
 from app.adapters.protocol import NodeNotFound
+from app.adapters.row_cards import table_and_cards
 from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
@@ -54,7 +55,7 @@ def report_node(report: SystemReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=worded_titles([TABLE_REPRESENTATION, REPORT_SQL_REPRESENTATION]),
+        representations=worded_titles([*table_and_cards(TABLE_REPRESENTATION, report.card), REPORT_SQL_REPRESENTATION]),
     )
 
 

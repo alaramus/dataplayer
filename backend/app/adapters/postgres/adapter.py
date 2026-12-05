@@ -82,6 +82,7 @@ from app.adapters.postgres.table_copy import DIALECT, PostgresTableCopy
 from app.adapters.postgres.table_design import PostgresTableDesign
 from app.adapters.postgres.timescale import picked_chunks
 from app.adapters.postgres.timescale.actions import TIMESCALE_ACTION_TYPES
+from app.adapters.postgres.timescale.reports import BY_ID as TIMESCALE_BY_ID
 from app.adapters.postgres.update import PostgresUpdate
 from app.adapters.protocol import (
     BackupAvailability,
@@ -448,7 +449,7 @@ class PostgresAdapter:
         return await self._fetch.fetch(request)
 
     def row_card(self, node_id: str) -> RowCard | None:
-        report = report_for(node_id)
+        report = report_for(node_id) or TIMESCALE_BY_ID.get(node_id)
         return report.card if report is not None else None
 
     def row_commands(self, node_id: str) -> list[RowCommand]:

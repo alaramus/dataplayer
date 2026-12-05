@@ -13,6 +13,7 @@ from app.adapters.catalog import (
 from app.adapters.content import NodeRepresentation
 from app.adapters.frameworks import detect_frameworks
 from app.adapters.protocol import NodeNotFound
+from app.adapters.row_cards import table_and_cards
 from app.adapters.sqlite import ids
 from app.adapters.sqlite.inspection import (
     SCHEMA,
@@ -59,7 +60,7 @@ def report_node(report: SystemReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=worded_titles([TABLE_REPRESENTATION, REPORT_SQL_REPRESENTATION]),
+        representations=worded_titles([*table_and_cards(TABLE_REPRESENTATION, report.card), REPORT_SQL_REPRESENTATION]),
     )
 
 

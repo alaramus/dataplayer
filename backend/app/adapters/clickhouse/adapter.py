@@ -28,6 +28,7 @@ from app.adapters.clickhouse.options import ClickhouseOptions, container_options
 from app.adapters.clickhouse.query import ClickhouseExecution, ClickhouseQuery
 from app.adapters.clickhouse.relation import ClickhouseRelation
 from app.adapters.clickhouse.relation_changes import ClickhouseRelationChanges
+from app.adapters.clickhouse.reports import report_for
 from app.adapters.clickhouse.row_commands import ClickhouseRowCommands
 from app.adapters.clickhouse.samples import ClickhouseSamples
 from app.adapters.clickhouse.search import ClickhouseSearch
@@ -88,6 +89,7 @@ from app.adapters.relation_changes import (
     NewRelationOptions,
 )
 from app.adapters.resources import Pooling
+from app.adapters.row_cards import RowCard
 from app.adapters.row_commands import RowCommand, RowCommandResult
 from app.adapters.search import (
     LastSearch,
@@ -288,6 +290,10 @@ class ClickhouseAdapter:
 
     async def path_to(self, node_id: str) -> list[CatalogNode]:
         return await self._catalog.path_to(node_id)
+
+    def row_card(self, node_id: str) -> RowCard | None:
+        report = report_for(node_id)
+        return report.card if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         return await self._fetch.fetch(request)

@@ -327,4 +327,17 @@ list; the object is looked for in `information_schema` first, so one dropped
 since is a missing node, and a body the server keeps from this account says
 so rather than showing nothing.
 
+Every other source follows one rule. A report of a name and a value per row —
+settings, counters, an overview — stays a table: a card per pair says less
+than a line. A list of things with several columns gets cards; it opens as
+them when it is short and read one thing at a time (users, roles, nodes,
+triggers, datasets), and as a table, switchable, when it is long or scanned
+down a column (processes, events, sizes, metrics). A statement a report has
+already read — SQLite's trigger SQL, DuckDB's macros and sequences, a
+ClickHouse mutation's command, a job's or a query's text — is a `RowCard.code`
+column, drawn monospaced with a copy button. TimescaleDB's reports are
+PostgreSQL's and are found by `row_card` beside them. Kafka, RabbitMQ, Redis,
+SSH, ZooKeeper and the exchanges publish only names and values, and have no
+cards.
+
 Spec: [A report's rows as cards](../../decisions/2026-12-05-report-row-cards-design.md)

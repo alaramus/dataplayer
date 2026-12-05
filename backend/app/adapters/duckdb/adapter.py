@@ -42,6 +42,7 @@ from app.adapters.duckdb.query import DuckdbExecution, DuckdbQuery, DuckdbTransa
 from app.adapters.duckdb.references import DuckdbReferences
 from app.adapters.duckdb.relation import DuckdbRelation
 from app.adapters.duckdb.relation_changes import DuckdbRelationChanges
+from app.adapters.duckdb.reports import report_for
 from app.adapters.duckdb.search import DuckdbSearch
 from app.adapters.duckdb.session import DuckdbSession
 from app.adapters.duckdb.statements import format_text
@@ -90,6 +91,7 @@ from app.adapters.relation_changes import (
     CreateRelationResult,
     NewRelationOptions,
 )
+from app.adapters.row_cards import RowCard
 from app.adapters.search import (
     LastSearch,
     NameBatch,
@@ -319,6 +321,10 @@ class DuckdbAdapter:
 
     async def path_to(self, node_id: str) -> list[CatalogNode]:
         return await self._catalog.path_to(node_id)
+
+    def row_card(self, node_id: str) -> RowCard | None:
+        report = report_for(node_id)
+        return report.card if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         return await self._fetch.fetch(request)

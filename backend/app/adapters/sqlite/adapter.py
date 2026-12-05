@@ -65,6 +65,7 @@ from app.adapters.relation_changes import (
     CreateRelationResult,
     NewRelationOptions,
 )
+from app.adapters.row_cards import RowCard
 from app.adapters.search import (
     LastSearch,
     NameBatch,
@@ -93,6 +94,7 @@ from app.adapters.sqlite.query import SqliteExecution, SqliteQuery, SqliteTransa
 from app.adapters.sqlite.references import SqliteReferences
 from app.adapters.sqlite.relation import SqliteRelation
 from app.adapters.sqlite.relation_changes import SqliteRelationChanges
+from app.adapters.sqlite.reports import report_for
 from app.adapters.sqlite.search import SqliteSearch
 from app.adapters.sqlite.session import SqliteSession
 from app.adapters.sqlite.statements import format_text
@@ -289,6 +291,10 @@ class SqliteAdapter:
 
     async def path_to(self, node_id: str) -> list[CatalogNode]:
         return await self._catalog.path_to(node_id)
+
+    def row_card(self, node_id: str) -> RowCard | None:
+        report = report_for(node_id)
+        return report.card if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         return await self._fetch.fetch(request)

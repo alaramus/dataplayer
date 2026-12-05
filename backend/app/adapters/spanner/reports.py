@@ -19,6 +19,7 @@ from app.adapters.export import ExportRequest
 from app.adapters.fetch import FetchColumn, FetchRequest, FetchResult, PageCommand
 from app.adapters.listed import listed_column, listed_page
 from app.adapters.protocol import AdapterError, NodeNotFound
+from app.adapters.row_cards import RowCard, table_and_cards
 from app.adapters.spanner.representations import TABLE_REPRESENTATION
 from app.adapters.spanner.session import Gone, SpannerSession, database_path
 from app.adapters.spanner.sql import Dialect
@@ -369,6 +370,9 @@ class SystemReport:
     description: str
     read: Callable[[SpannerSession], Awaitable[Listed]]
 
+    # How its rows are laid out as cards, where they read better so (D543).
+    card: RowCard | None = None
+
     @property
     def node_id(self) -> str:
         return f"{SECTION_ID}/{self.key}"
@@ -380,36 +384,42 @@ REPORTS: tuple[SystemReport, ...] = (
         N_("Instances"),
         N_("The project's instances: their configuration, edition, capacity and state"),
         _instances,
+        card=RowCard(title=("instance",), subtitle="config", opens=True),
     ),
     SystemReport(
         "databases",
         N_("Databases"),
         N_("Every database: its dialect, state, version retention and drop protection"),
         _databases,
+        card=RowCard(title=("instance", "database"), joiner="/", subtitle="dialect", flags=("drop_protection",), flags_name="state", opens=True),
     ),
     SystemReport(
         "operations",
         N_("Operations"),
         N_("Structure changes statement by statement, and backups made, copied and restored: how far, when done, what was refused"),
         _operations,
+        card=RowCard(title=("instance", "database"), joiner="/", subtitle="kind", code=("statement",)),
     ),
     SystemReport(
         "queries",
         N_("Queries by the hour"),
         N_("Spanner's statistics of the queries of each recent hour: how often, how long, how much"),
         _statistic(QUERIES),
+        card=RowCard(title=("database",), subtitle="interval_end", code=("text",)),
     ),
     SystemReport(
         "active",
         N_("Running queries"),
         N_("The queries running now, the oldest first"),
         _statistic(ACTIVE),
+        card=RowCard(title=("query_id",), subtitle="transaction_type", code=("text",)),
     ),
     SystemReport(
         "table_sizes",
         N_("Table sizes"),
         N_("How much storage each table and index used in the last hour Spanner counted"),
         _statistic(SIZES),
+        card=RowCard(title=("database", "table_name")),
     ),
 )
 _BY_ID = {report.node_id: report for report in REPORTS}
@@ -443,7 +453,7 @@ def report_node(report: SystemReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=worded_titles([TABLE_REPRESENTATION]),
+        representations=worded_titles(table_and_cards(TABLE_REPRESENTATION, report.card)),
     )
 
 

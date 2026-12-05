@@ -34,6 +34,7 @@ from app.adapters.kubernetes.tables import (
 from app.adapters.listed import listed_column
 from app.adapters.protocol import AdapterError, NodeNotFound
 from app.adapters.report_rows import page as report_page
+from app.adapters.row_cards import RowCard, table_and_cards
 from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
@@ -304,6 +305,9 @@ class ClusterReport:
     # Listed only for a cluster reached this way in, `gke` or `eks` (D478, D504).
     way_in: str | None = None
 
+    # How its rows are laid out as cards, where they read better so (D543).
+    card: RowCard | None = None
+
     @property
     def node_id(self) -> str:
         return f"{CLUSTER}/{self.key}"
@@ -321,6 +325,7 @@ REPORTS: tuple[ClusterReport, ...] = (
         N_("Nodes"),
         N_("Each machine's status, roles, versions, capacity and taints"),
         _nodes,
+        card=RowCard(title=("Name",), subtitle="Status", opens=True),
     ),
     ClusterReport(
         "gke",
@@ -341,18 +346,21 @@ REPORTS: tuple[ClusterReport, ...] = (
         N_("Top"),
         N_("CPU and memory of each node and pod now, busiest first, from metrics.k8s.io"),
         _top,
+        card=RowCard(title=("Namespace", "Name"), joiner="/", subtitle="Kind"),
     ),
     ClusterReport(
         "events",
         N_("Events"),
         N_("What the cluster recorded lately, newest first"),
         _events,
+        card=RowCard(title=("Object",), subtitle="Reason"),
     ),
     ClusterReport(
         "api-resources",
         N_("API resources"),
         N_("Every kind the cluster serves, its group, version and verbs"),
         _resources,
+        card=RowCard(title=("Resource",), subtitle="Kind"),
     ),
 )
 _BY_ID = {report.node_id: report for report in REPORTS}
@@ -368,7 +376,7 @@ def report_node(report: ClusterReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=worded_titles([_TABLE]),
+        representations=worded_titles(table_and_cards(_TABLE, report.card)),
     )
 
 

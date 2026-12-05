@@ -26,6 +26,7 @@ from app.adapters.mongodb.reports import (
 )
 from app.adapters.mongodb.session import MongodbSession
 from app.adapters.protocol import AdapterError, NodeNotFound
+from app.adapters.row_cards import table_and_cards
 from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
@@ -67,7 +68,7 @@ def report_node(report: ServerReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=worded_titles([TABLE_REPRESENTATION, REPORT_DEFINITION]),
+        representations=worded_titles([*table_and_cards(TABLE_REPRESENTATION, report.card), REPORT_DEFINITION]),
     )
 
 

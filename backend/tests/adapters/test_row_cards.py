@@ -9,6 +9,7 @@ from app.adapters.row_cards import RowCard, RowDeferred, row_cards
 from app.adapters.row_commands import RowCommand, RowCommandCondition
 from app.adapters.views import (
     BooleanValue,
+    CodeValue,
     DeferredRead,
     DocumentView,
     FieldsBlock,
@@ -193,3 +194,17 @@ def test_a_flag_kept_as_y_and_n_is_read_as_one() -> None:
 
     assert fields["State"] == ListValue(items=["password expired"])
     assert "Password expired" not in fields
+
+
+def test_a_statement_column_is_drawn_as_code_after_the_fields() -> None:
+    result = FetchResult(
+        columns=[_column("name"), _column("table"), _column("definition")],
+        rows=[["stamp", "items", "CREATE TRIGGER stamp AFTER INSERT ON items BEGIN SELECT 1; END"], ["empty", "items", None]],
+        has_more=False,
+    )
+    card = RowCard(title=("name",), subtitle="table", code=("definition",))
+
+    first, second = row_cards(result, card, 0).items
+
+    assert _fields(first)["Definition"] == CodeValue(text="CREATE TRIGGER stamp AFTER INSERT ON items BEGIN SELECT 1; END")
+    assert "Definition" not in _fields(second)

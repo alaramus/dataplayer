@@ -27,6 +27,7 @@ from app.adapters.content import NodeRepresentation
 from app.adapters.database_ids import database_id, parse, relation_id
 from app.adapters.frameworks import detect_frameworks
 from app.adapters.protocol import AdapterError, NodeNotFound
+from app.adapters.row_cards import table_and_cards
 from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
@@ -57,7 +58,7 @@ def report_node(report: ClusterReport) -> ReportNode:
         description=say(report.description),
         has_children=False,
         representations=worded_titles(
-            [TABLE_REPRESENTATION, REPORT_SQL_REPRESENTATION]
+            [*table_and_cards(TABLE_REPRESENTATION, report.card), REPORT_SQL_REPRESENTATION]
         ),
     )
 

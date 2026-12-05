@@ -24,6 +24,7 @@ from app.adapters.export import ExportRequest
 from app.adapters.fetch import FetchColumn, FetchRequest, FetchResult, PageCommand
 from app.adapters.listed import listed_column, listed_page
 from app.adapters.protocol import AdapterError, NodeNotFound
+from app.adapters.row_cards import RowCard, table_and_cards
 from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
@@ -232,6 +233,9 @@ class SystemReport:
     description: str
     read: Callable[[BigquerySession], Awaitable[Listed]]
 
+    # How its rows are laid out as cards, where they read better so (D543).
+    card: RowCard | None = None
+
     @property
     def node_id(self) -> str:
         return f"{SECTION_ID}/{self.key}"
@@ -243,14 +247,22 @@ REPORTS: tuple[SystemReport, ...] = (
         N_("Jobs"),
         N_("The last day's jobs of the billing project: who ran what, how long, what it billed"),
         _jobs,
+        card=RowCard(title=("kind", "state"), joiner=" · ", subtitle="user", code=("statement",)),
     ),
     SystemReport(
         "datasets",
         N_("Datasets"),
         N_("Every dataset of the shown projects, where it is kept and how many tables it holds"),
         _datasets,
+        card=RowCard(title=("project", "dataset"), subtitle="description", opens=True),
     ),
-    SystemReport("locations", N_("Locations"), N_("BigQuery's regions and multi-regions"), _locations),
+    SystemReport(
+        "locations",
+        N_("Locations"),
+        N_("BigQuery's regions and multi-regions"),
+        _locations,
+        card=RowCard(title=("location",), subtitle="kind", opens=True),
+    ),
 )
 _BY_ID = {report.node_id: report for report in REPORTS}
 
@@ -283,7 +295,7 @@ def report_node(report: SystemReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=worded_titles([TABLE_REPRESENTATION]),
+        representations=worded_titles(table_and_cards(TABLE_REPRESENTATION, report.card)),
     )
 
 

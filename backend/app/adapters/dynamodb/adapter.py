@@ -54,6 +54,7 @@ from app.adapters.query import (
 )
 from app.adapters.registry import AdapterContext, CatalogFace, register
 from app.adapters.relation import RelationModel, RelationModelsRequest
+from app.adapters.row_cards import RowCard
 from app.adapters.search import (
     LastSearch,
     NameBatch,
@@ -166,6 +167,10 @@ class DynamodbAdapter:
 
     async def path_to(self, node_id: str) -> list[CatalogNode]:
         return await self._catalog.path_to(node_id)
+
+    def row_card(self, node_id: str) -> RowCard | None:
+        report = report_for(node_id)
+        return report.card if report is not None else None
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         report = report_for(request.node_id)

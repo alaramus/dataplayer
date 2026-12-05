@@ -80,6 +80,14 @@ only the values of the columns they read (`row_keys`), so a hidden column still
 names its row. Actions over picked rows (D209) need ticks on cards and stay in
 the table until a report that has them opens as cards.
 
-## Not done
+## Every other source
 
-Other sources' reports are decided one source at a time.
+Decided by one rule rather than one review a source, at the owner's request:
+a report of names and values stays a table, since a card per pair is a line
+with a border; a list of things gets cards, opened as them when it is short
+and each row is read whole, and offered beside the table when it is long or
+read down a column. Columns holding a statement the report already read are
+drawn as code on the card (`RowCard.code`) rather than read again when opened,
+which a deferred section is for. Kafka, RabbitMQ, Redis, SSH, ZooKeeper and the
+exchanges have only names and values and no cards; Docker's engine, Kubernetes'
+overview and the managed clusters' pages are the same.

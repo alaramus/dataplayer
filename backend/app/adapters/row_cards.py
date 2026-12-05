@@ -16,11 +16,20 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters import jsontext
-from app.adapters.document_cards import plain_cards, readable
+from app.adapters.document_cards import label, plain_cards, readable
 from app.adapters.fetch import FetchColumn, FetchResult
 from app.adapters.representations import NodeRepresentation
 from app.adapters.row_commands import RowCommand
-from app.adapters.views import MAX_TEXT, DeferredRead, DocumentView, SectionBlock, text
+from app.adapters.views import (
+    MAX_TEXT,
+    CodeValue,
+    DeferredRead,
+    DocumentView,
+    FieldsBlock,
+    SectionBlock,
+    ViewField,
+    text,
+)
 from app.core.translation import N_, say
 
 
@@ -49,6 +58,9 @@ class RowCard:
     flags: tuple[str, ...] = ()
     flags_name: str = "flags"
     hidden: tuple[str, ...] = ()
+    # Columns holding a statement, drawn monospaced with a copy button after
+    # the other fields: a trigger's SQL that the report already read.
+    code: tuple[str, ...] = ()
     deferred: RowDeferred | None = None
     # Whether the node opens as these cards rather than as its table.
     opens: bool = False
@@ -91,13 +103,14 @@ def row_cards(
 ) -> RowCardsPage:
     laid = card or RowCard()
     columns = result.columns
-    left_off = {*laid.title, *laid.flags, *laid.hidden}
+    left_off = {*laid.title, *laid.flags, *laid.hidden, *laid.code}
     if laid.subtitle:
         left_off.add(laid.subtitle)
     objects: list[dict[str, Any]] = []
     titles: list[str | None] = []
     subtitles: list[str | None] = []
     deferred: list[DeferredRead | None] = []
+    codes: list[list[ViewField]] = []
     for row in result.rows:
         raw = {column.name: value for column, value in zip(columns, row, strict=True)}
         values = {column.name: _typed(column, raw[column.name]) for column in columns}
@@ -109,10 +122,17 @@ def row_cards(
         titles.append(laid.joiner.join(part for name in laid.title if (part := raw.get(name))) or None)
         subtitles.append(raw.get(laid.subtitle) if laid.subtitle else None)
         deferred.append(_deferred(laid.deferred, raw))
+        codes.append(
+            [
+                ViewField(label=label((name,)), value=CodeValue(text=written[:MAX_TEXT], truncated=len(written) > MAX_TEXT))
+                for name in laid.code
+                if (written := raw.get(name))
+            ]
+        )
     views = plain_cards(objects, lambda index: titles[index] or say("Row {number}", number=offset + index + 1))
     return RowCardsPage(
         items=[
-            _finished(view, titles[index], subtitles[index], deferred[index], laid)
+            _finished(view, titles[index], subtitles[index], deferred[index], codes[index], laid)
             for index, view in enumerate(views)
         ],
         has_more=result.has_more,
@@ -139,6 +159,7 @@ def _finished(
     title: str | None,
     subtitle: str | None,
     deferred: DeferredRead | None,
+    code: list[ViewField],
     laid: RowCard,
 ) -> DocumentView:
     header = view.header
@@ -148,6 +169,8 @@ def _finished(
     if laid.subtitle:
         header = header.model_copy(update={"subtitle": text(subtitle) if subtitle else None})
     blocks = list(view.blocks)
+    if code:
+        blocks.append(FieldsBlock(fields=code))
     if deferred is not None and laid.deferred is not None:
         blocks.append(
             SectionBlock(title=say(laid.deferred.title), collapsed=True, blocks=[], deferred=deferred)

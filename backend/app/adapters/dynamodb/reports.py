@@ -13,6 +13,7 @@ from app.adapters.dynamodb.session import DynamodbSession
 from app.adapters.dynamodb.tables import DynamodbTables, TableFacts
 from app.adapters.fetch import FetchColumn, FetchRequest, FetchResult
 from app.adapters.listed import listed_column, listed_page
+from app.adapters.row_cards import RowCard
 from app.core.translation import N_, say
 
 SECTION_ID = "\\region"
@@ -31,6 +32,9 @@ class Report:
     description: str
     columns: tuple[FetchColumn, ...]
     read: Callable[[DynamodbSession, DynamodbTables], Awaitable[Rows]]
+
+    # How its rows are laid out as cards, where they read better so (D543).
+    card: RowCard | None = None
 
     @property
     def node_id(self) -> str:
@@ -133,6 +137,7 @@ REPORTS: tuple[Report, ...] = (
             listed_column("created", "datetime", nullable=True),
         ),
         read=_tables,
+        card=RowCard(title=("table",), subtitle="key", flags=("deletion_protection",), flags_name="state", opens=True),
     ),
     Report(
         key="capacity",
@@ -146,6 +151,7 @@ REPORTS: tuple[Report, ...] = (
             listed_column("write_units", "number", nullable=True),
         ),
         read=_capacity,
+        card=RowCard(title=("table", "index")),
     ),
     Report(
         key="indexes",
@@ -163,6 +169,7 @@ REPORTS: tuple[Report, ...] = (
             listed_column("size_bytes", "number", nullable=True),
         ),
         read=_indexes,
+        card=RowCard(title=("table", "index"), opens=True),
     ),
     Report(
         key="limits",

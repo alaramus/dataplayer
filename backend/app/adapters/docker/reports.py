@@ -19,6 +19,7 @@ from app.adapters.fetch import FetchRequest, FetchResult
 from app.adapters.listed import listed_column
 from app.adapters.protocol import NodeNotFound
 from app.adapters.report_rows import page as report_page
+from app.adapters.row_cards import RowCard, table_and_cards
 from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
@@ -223,6 +224,9 @@ class SystemReport:
     description: str
     read: Callable[[DockerSession, FetchRequest], Awaitable[FetchResult]]
 
+    # How its rows are laid out as cards, where they read better so (D543).
+    card: RowCard | None = None
+
     @property
     def node_id(self) -> str:
         return REPORT_PREFIX + self.key
@@ -240,12 +244,14 @@ REPORTS: tuple[SystemReport, ...] = (
         N_("Disk usage"),
         N_("What images, containers, volumes and the build cache take, and what could go"),
         _disk,
+        card=RowCard(title=("name",), subtitle="kind", flags=("reclaimable",), flags_name="state"),
     ),
     SystemReport(
         "events",
         N_("Events"),
         N_("What happened in the last hour, newest first"),
         _events,
+        card=RowCard(title=("type", "action"), joiner=" ", subtitle="name"),
     ),
 )
 _BY_ID = {report.node_id: report for report in REPORTS}
@@ -279,7 +285,7 @@ def report_node(report: SystemReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=worded_titles([_TABLE]),
+        representations=worded_titles(table_and_cards(_TABLE, report.card)),
     )
 
 
