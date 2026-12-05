@@ -439,4 +439,7 @@ MESSAGES: dict[str, str] = {
     # Statements the console cannot classify (D383).
     "The server itself is not administered from the query editor": "Der Server selbst wird nicht im Abfrageeditor verwaltet",
     "The console owns the transaction and the session; this statement would change them": "Transaktion und Sitzung verwaltet die Konsole; diese Anweisung würde sie ändern",
+    # A report's rows as cards (D543).
+    "Definition": "Definition",
+    "The server does not show this definition to the account this connection uses.": "Der Server zeigt diese Definition dem Konto dieser Verbindung nicht.",
 }

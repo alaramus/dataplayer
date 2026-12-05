@@ -316,4 +316,15 @@ settings and extensions as tables. A routine's card reads its definition,
 `pg_get_functiondef`, from `pg_dataplayer.routines.<oid>` when *Definition* is
 opened; an aggregate says it has none.
 
+MySQL's and MariaDB's users, routines, triggers, events and engines open as
+cards, its processes, variables and status as tables. A user is titled
+`user@host`, and its lock, role and expired password, kept as `Y` and `N`,
+are one list of what is set; `password_expired` would otherwise be hidden as
+a secret by its name. A routine's, a trigger's and an event's card reads its statement
+by `SHOW CREATE` from `\system/definition/` and the values naming it as a
+JSON list, the routine's kind first and a trigger's or an event's before the
+list; the object is looked for in `information_schema` first, so one dropped
+since is a missing node, and a body the server keeps from this account says
+so rather than showing nothing.
+
 Spec: [A report's rows as cards](../../decisions/2026-12-05-report-row-cards-design.md)

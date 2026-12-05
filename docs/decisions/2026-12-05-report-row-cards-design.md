@@ -58,6 +58,18 @@ extensions open as tables and may be switched. The routines report gains its
 and is left off the card. An aggregate has no definition PostgreSQL writes
 out, and says so.
 
+## MySQL and MariaDB
+
+Users, routines, triggers, events and engines open as cards; processes,
+variables and status, long lists of a name and a value, open as tables and
+may be switched. `SHOW CREATE` writes a routine's, a trigger's and an event's
+statement whole, and is read per card when *Definition* opens, as PostgreSQL's
+is. These reports have no number naming a row, so the definition's id carries
+the database and the name as a JSON list, which holds a backtick or a quote
+in a name without escaping of its own; a `RowDeferred` names several columns
+for that. MySQL hides a routine's body from an account that neither defined it
+nor may read every routine, and the card says so.
+
 ## What may be done from a card
 
 A first version left every action in the table, and Processes and Roles lost

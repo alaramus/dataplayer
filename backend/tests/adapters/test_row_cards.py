@@ -98,7 +98,7 @@ def test_a_title_joins_its_columns_and_a_subtitle_is_the_sources() -> None:
         title=("schema", "name"),
         subtitle="arguments",
         hidden=("oid",),
-        deferred=RowDeferred(title="Definition", column="oid", node_prefix="pg_dataplayer.routines."),
+        deferred=RowDeferred(title="Definition", columns=("oid",), node_prefix="pg_dataplayer.routines."),
     )
 
     view = row_cards(result, card, 0).items[0]
@@ -116,7 +116,7 @@ def test_a_title_joins_its_columns_and_a_subtitle_is_the_sources() -> None:
 
 def test_a_row_without_the_deferred_column_has_no_section_to_open() -> None:
     result = FetchResult(columns=[_column("name"), _column("oid")], rows=[["x", None]], has_more=False)
-    card = RowCard(deferred=RowDeferred(title="Definition", column="oid", node_prefix="p."))
+    card = RowCard(deferred=RowDeferred(title="Definition", columns=("oid",), node_prefix="p."))
 
     view = row_cards(result, card, 0).items[0]
 
@@ -179,3 +179,17 @@ def test_a_page_without_commands_carries_no_keys() -> None:
 
     assert page.row_commands == []
     assert page.row_keys == []
+
+
+def test_a_flag_kept_as_y_and_n_is_read_as_one() -> None:
+    result = FetchResult(
+        columns=[_column("user"), _column("locked"), _column("password_expired")],
+        rows=[["app", "N", "Y"]],
+        has_more=False,
+    )
+    card = RowCard(title=("user",), flags=("locked", "password_expired"), flags_name="state")
+
+    fields = _fields(row_cards(result, card, 0).items[0])
+
+    assert fields["State"] == ListValue(items=["password expired"])
+    assert "Password expired" not in fields

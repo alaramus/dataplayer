@@ -7,6 +7,7 @@ read into plain values by its column's type category and handed to
 one, the rules choose the title, the summary and the state.
 """
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
@@ -17,20 +18,21 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.adapters import jsontext
 from app.adapters.document_cards import plain_cards, readable
 from app.adapters.fetch import FetchColumn, FetchResult
+from app.adapters.representations import NodeRepresentation
 from app.adapters.row_commands import RowCommand
 from app.adapters.views import MAX_TEXT, DeferredRead, DocumentView, SectionBlock, text
-from app.core.translation import say
+from app.core.translation import N_, say
 
 
 @dataclass(frozen=True)
 class RowDeferred:
-    """A section read when opened, named by one column of the row."""
+    """A section read when opened, named by columns of the row."""
 
     # Translatable, through `say()` when drawn.
     title: str
-    column: str
-    # The node id is this prefix and the column's value; the column is the
-    # source's own, so the id is too.
+    # The node id is the prefix and the one column's value, or the values of
+    # several as a JSON list, so a name holding any character stays one part.
+    columns: tuple[str, ...]
     node_prefix: str
 
 
@@ -38,14 +40,30 @@ class RowDeferred:
 class RowCard:
     """How a source wants one node's rows laid out as cards."""
 
-    # Joined by a dot: ("schema", "name") is `demo_lab.citext_eq`.
+    # Joined by `joiner`: ("schema", "name") is `demo_lab.citext_eq`.
     title: tuple[str, ...] = ()
+    joiner: str = "."
     subtitle: str | None = None
-    # Boolean columns drawn as one list of the true ones, under `flags_name`.
+    # Boolean columns, or `Y`/`N` ones, drawn as one list of the set ones,
+    # under `flags_name`.
     flags: tuple[str, ...] = ()
     flags_name: str = "flags"
     hidden: tuple[str, ...] = ()
     deferred: RowDeferred | None = None
+    # Whether the node opens as these cards rather than as its table.
+    opens: bool = False
+
+
+# Translatable, through `worded_titles` where a source lists its nodes.
+ROW_CARDS_REPRESENTATION = NodeRepresentation(kind="row_cards", title=N_("View as cards"))
+
+
+def table_and_cards(table: NodeRepresentation, card: RowCard | None) -> list[NodeRepresentation]:
+    """A node's table and, where it lays its rows out, its cards, in the order
+    it opens them (D543)."""
+    if card is None:
+        return [table]
+    return [ROW_CARDS_REPRESENTATION, table] if card.opens else [table, ROW_CARDS_REPRESENTATION]
 
 
 class RowCardsPage(BaseModel):
@@ -85,10 +103,10 @@ def row_cards(
         values = {column.name: _typed(column, raw[column.name]) for column in columns}
         found: dict[str, Any] = {}
         if laid.flags:
-            found[laid.flags_name] = [readable(name) for name in laid.flags if values.get(name) is True]
+            found[laid.flags_name] = [readable(name) for name in laid.flags if _set(values.get(name))]
         found.update({name: value for name, value in values.items() if name not in left_off})
         objects.append(found)
-        titles.append(".".join(part for name in laid.title if (part := raw.get(name))) or None)
+        titles.append(laid.joiner.join(part for name in laid.title if (part := raw.get(name))) or None)
         subtitles.append(raw.get(laid.subtitle) if laid.subtitle else None)
         deferred.append(_deferred(laid.deferred, raw))
     views = plain_cards(objects, lambda index: titles[index] or say("Row {number}", number=offset + index + 1))
@@ -140,8 +158,17 @@ def _finished(
 def _deferred(plan: RowDeferred | None, raw: Mapping[str, str | None]) -> DeferredRead | None:
     if plan is None:
         return None
-    value = raw.get(plan.column)
-    return DeferredRead(node_id=f"{plan.node_prefix}{value}", representation="sql") if value else None
+    values = [raw.get(column) for column in plan.columns]
+    if not all(values):
+        return None
+    named = values[0] if len(values) == 1 else json.dumps(values, ensure_ascii=False)
+    return DeferredRead(node_id=f"{plan.node_prefix}{named}", representation="sql")
+
+
+def _set(value: Any) -> bool:
+    """Whether a flag is on: a boolean, or the `Y` MySQL keeps in an enum of
+    `N` and `Y` where another server would keep a boolean."""
+    return value is True or value == "Y"
 
 
 def _typed(column: FetchColumn, value: str | None) -> Any:

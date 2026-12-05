@@ -60,6 +60,7 @@ from app.adapters.mysql.query import MysqlExecution, MysqlQuery, MysqlTransactio
 from app.adapters.mysql.references import MysqlReferences
 from app.adapters.mysql.relation import MysqlRelation
 from app.adapters.mysql.relation_changes import MysqlRelationChanges
+from app.adapters.mysql.reports import report_for
 from app.adapters.mysql.row_commands import MysqlRowCommands
 from app.adapters.mysql.samples import MysqlSamples
 from app.adapters.mysql.search import MysqlSearch
@@ -103,6 +104,7 @@ from app.adapters.relation_changes import (
     NewRelationOptions,
 )
 from app.adapters.resources import Pooling
+from app.adapters.row_cards import RowCard
 from app.adapters.row_commands import RowCommand, RowCommandResult
 from app.adapters.search import (
     LastSearch,
@@ -324,6 +326,10 @@ class MysqlAdapter:
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         return await self._fetch.fetch(request)
+
+    def row_card(self, node_id: str) -> RowCard | None:
+        report = report_for(node_id)
+        return report.card if report is not None else None
 
     def row_commands(self, node_id: str) -> list[RowCommand]:
         return self._row_commands.for_node(node_id)

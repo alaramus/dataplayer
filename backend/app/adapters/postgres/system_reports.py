@@ -41,10 +41,8 @@ class SystemReport:
     # opinion. Most do not: a list of tablespaces is the same list tomorrow.
     refresh_seconds: int | None = None
     stable_order: tuple[str, ...] = ()
-    # How its rows are laid out as cards, and whether it opens as them rather
-    # than as a table (D543).
+    # How its rows are laid out as cards, and whether it opens as them (D543).
     card: RowCard | None = None
-    opens_as_cards: bool = False
 
     @property
     def node_id(self) -> str:
@@ -117,8 +115,7 @@ REPORTS: tuple[SystemReport, ...] = (
         key="tablespaces",
         title=N_("Tablespaces"),
         description=N_("Where the server keeps its files, with size and object count"),
-        card=RowCard(title=("name",), subtitle="location", hidden=("size_bytes",)),
-        opens_as_cards=True,
+        card=RowCard(title=("name",), subtitle="location", hidden=("size_bytes",), opens=True),
         statement=sql.SQL("""
             SELECT t.spcname AS name,
                    pg_tablespace_location(t.oid) AS location,
@@ -149,8 +146,8 @@ REPORTS: tuple[SystemReport, ...] = (
                 "inherits",
             ),
             flags_name="privileges",
+            opens=True,
         ),
-        opens_as_cards=True,
         statement=sql.SQL("""
             SELECT rolname AS name,
                    rolsuper AS superuser,
@@ -173,9 +170,9 @@ REPORTS: tuple[SystemReport, ...] = (
             title=("schema", "name"),
             subtitle="arguments",
             hidden=("oid",),
-            deferred=RowDeferred(title=N_("Definition"), column="oid", node_prefix=ROUTINE_PREFIX),
+            deferred=RowDeferred(title=N_("Definition"), columns=("oid",), node_prefix=ROUTINE_PREFIX),
+            opens=True,
         ),
-        opens_as_cards=True,
         statement=sql.SQL("""
             SELECT n.nspname AS schema,
                    p.proname AS name,

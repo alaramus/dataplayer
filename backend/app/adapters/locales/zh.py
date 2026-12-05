@@ -341,4 +341,5 @@ MESSAGES: dict[str, str] = {
     '{count} more sections are only in the tree': '另有 {count} 个分区仅在树中',
     'This document is too large to draw as a card': '此文档太大，无法显示为卡片',
     "Row {number}": "第 {number} 行",
+    "View as cards": "以卡片查看",
 }

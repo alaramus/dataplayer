@@ -596,7 +596,6 @@ MESSAGES: dict[str, str] = {
     "Renaming a schema and moving a relation between schemas are done from the catalog": "إعادة تسمية مخطط ونقل علاقة بين المخططات يتمّان من الكتالوج",
     "AlloyDB": "AlloyDB",
     "Connect to the primary instance's public IP with this server among its authorised external networks, through an SSH tunnel into its network, or to an AlloyDB Auth Proxy. A direct connection is encrypted but cannot verify the server, so TLS is Required, not verified. Sign in with a password, or with IAM through one of your Google Cloud accounts. AlloyDB Omni starts on this machine.": "اتصل بعنوان IP العام للمثيل الأساسي مع إضافة هذا الخادم إلى شبكاته الخارجية المصرّح بها، أو عبر نفق SSH إلى شبكته، أو بخادم AlloyDB Auth Proxy. الاتصال المباشر مشفّر لكنه لا يستطيع التحقق من الخادم، لذا يبقى TLS «مطلوب، دون تحقق». سجّل الدخول بكلمة مرور، أو عبر IAM بأحد حساباتك في Google Cloud. يعمل AlloyDB Omni على هذا الجهاز.",
-    "View as cards": "عرض كبطاقات",
     "Definition": "التعريف",
     "PostgreSQL does not write out an aggregate's definition.": "لا يكتب PostgreSQL تعريف الدالة التجميعية.",
     "This definition is larger than 256 KB; only its beginning is shown.": "هذا التعريف أكبر من 256 كيلوبايت؛ يُعرض بدايته فقط.",

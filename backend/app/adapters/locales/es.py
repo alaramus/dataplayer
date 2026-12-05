@@ -341,4 +341,5 @@ MESSAGES: dict[str, str] = {
     '{count} more sections are only in the tree': '{count} secciones más solo están en el árbol',
     'This document is too large to draw as a card': 'Este documento es demasiado grande para mostrarlo como tarjeta',
     "Row {number}": "Fila {number}",
+    "View as cards": "Ver como tarjetas",
 }

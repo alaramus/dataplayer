@@ -29,6 +29,7 @@ from app.adapters.postgres.timescale.profile import discover
 from app.adapters.postgres.timescale.reports import REPORTS as TIMESCALE_REPORTS
 from app.adapters.postgres.timescale.reports import TIMESCALE_SECTION_ID
 from app.adapters.protocol import AdapterError, NodeNotFound
+from app.adapters.row_cards import table_and_cards
 from app.adapters.words import worded_titles
 from app.core.translation import N_, say
 
@@ -39,8 +40,6 @@ DDL_REPRESENTATION = NodeRepresentation(kind="sql", title=N_("View DDL"))
 # does have the statement it is made of, and that is the same question a
 # person asks of a table when they open its DDL: what is this, really.
 REPORT_SQL_REPRESENTATION = NodeRepresentation(kind="sql", title=N_("View the statement"))
-# A report's rows as cards, switched with the table in one tab (D543).
-ROW_CARDS_REPRESENTATION = NodeRepresentation(kind="row_cards", title=N_("View as cards"))
 
 
 def is_system_schema(name: str) -> bool:
@@ -255,15 +254,10 @@ def report_node(report: SystemReport) -> ReportNode:
         name=say(report.title),
         description=say(report.description),
         has_children=False,
-        representations=worded_titles(_report_representations(report)),
+        representations=worded_titles(
+            [*table_and_cards(TABLE_REPRESENTATION, report.card), REPORT_SQL_REPRESENTATION]
+        ),
     )
-
-
-def _report_representations(report: SystemReport) -> list[NodeRepresentation]:
-    if report.card is None:
-        return [TABLE_REPRESENTATION, REPORT_SQL_REPRESENTATION]
-    pair = [TABLE_REPRESENTATION, ROW_CARDS_REPRESENTATION]
-    return [*(reversed(pair) if report.opens_as_cards else pair), REPORT_SQL_REPRESENTATION]
 
 
 def schema_of(row: Mapping[str, Any]) -> SchemaNode:
