@@ -14,7 +14,8 @@ connections work in general is on the [Connections](connections.md) page.
 - Which table an interleaved table is kept inside
 - A table's DDL as Spanner keeps it, with its indexes
 - Every row of a read, downloaded as a file
-- Reports: instances, databases, structure changes, queries, table sizes
+- Reports: instances, databases, operations, queries, table sizes
+- Backups: their database, moment, expiry, size, state, encryption
 - Instances, databases, schemas and tables found by name or column
 - A database, a schema or tables written out as a model in code
 - CPU, storage, sessions and queries on a dashboard, from Cloud Monitoring
@@ -33,10 +34,7 @@ connections work in general is on the [Connections](connections.md) page.
 - Databases in either dialect and schemas made and dropped
 - Tables renamed and dropped, a CSV file loaded as a new table
 - Tables copied into another Spanner database, of either dialect
-
-## What Spanner does not have here yet
-
-- Backups: Spanner's own are not offered on a free instance or the emulator
+- Backups: made, copied, restored into a new database, expiry, deleted
 
 ## Connecting
 
@@ -64,7 +62,8 @@ on.
 ## The catalog
 
 - The first level is the project's instances.
-- Inside an instance are its databases, each a folder.
+- Inside an instance are its databases, each a folder, and above them
+  **Backups**, on an instance that keeps them.
 - Inside a database are its schemas, chosen above the list as a filter: its
   own first — the default schema in GoogleSQL, `public` in PostgreSQL — and
   each named one. The tables of the chosen schemas are listed together, and a
@@ -137,8 +136,9 @@ on.
 
 - **Instances** and **Databases** say what the project holds: an instance's
   edition and capacity, a database's dialect, retention and drop protection.
-- **Structure changes** lists each DDL statement a database was sent, when
-  Spanner kept it, and the error of the first one it refused.
+- **Operations** lists each DDL statement a database was sent, when Spanner
+  kept it, and the error of the first one it refused; and each backup made
+  or copied and each database restored, how far it has come and when it ended.
 - **Queries by the hour**, **Running queries** and **Table sizes** are
   Spanner's own statistics, read from every database. The emulator keeps
   none, so they are empty there.
@@ -155,6 +155,29 @@ on.
   a child before its parent; a table another one still needs is refused.
 - **Load from CSV** makes a table keyed by the file's first column: every
   line needs a value there, each value once. Every column is text.
+
+## Backups
+
+- An instance of a paid edition shows **Backups** above its databases. A free
+  instance and the emulator keep none, so they have no such folder, and
+  **Back up** on their databases says why.
+- A backup opens as its overview: its database, the moment its data is of,
+  when it expires, its size, state and encryption. **As JSON** shows what
+  Spanner says of it.
+- **Back up** on a database makes one: a name, how many days to keep it, and
+  if you like a moment inside the database's version retention for its data.
+- **Restore to a new database** restores it into a database that does not
+  exist yet, in its own instance or another of the same configuration.
+  Spanner then optimizes the new database for a while; it can be used
+  meanwhile.
+- **Copy to an instance** keeps a copy in this instance or another, for as
+  many days as you say. **Change expiry** moves when Spanner deletes it.
+- Making, restoring and copying take Spanner minutes even for a small
+  database, so each runs as a job in **Activity**; **Stop** cancels it in
+  Spanner too. **Operations** among the reports shows how far each has come.
+- **Delete** says first what it removes, and is refused while a restore or a
+  copy still reads the backup. The account needs the Cloud Spanner Backup
+  Admin role.
 
 ## Copying tables
 

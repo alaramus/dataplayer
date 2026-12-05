@@ -15,7 +15,8 @@ dialecte. Le fonctionnement des connexions en général est décrit sur la page
 - La table dans laquelle une table entrelacée est rangée
 - Le DDL d'une table tel que Spanner le conserve, avec ses index
 - Toutes les lignes d'une lecture, téléchargées en fichier
-- Rapports : instances, bases, changements de structure, requêtes, tailles
+- Rapports : instances, bases, opérations, requêtes, tailles
+- Sauvegardes : base, moment, expiration, taille, état, chiffrement
 - Instances, bases de données, schémas et tables trouvés par nom ou colonne
 - Une base de données, un schéma ou des tables écrits en modèle de code
 - CPU, stockage, sessions et requêtes sur un tableau de bord, de Cloud Monitoring
@@ -34,10 +35,7 @@ dialecte. Le fonctionnement des connexions en général est décrit sur la page
 - Bases de données des deux dialectes et schémas : création et suppression
 - Tables renommées et supprimées, un fichier CSV chargé en nouvelle table
 - Tables copiées dans une autre base Spanner, de l'un ou l'autre dialecte
-
-## Ce que Spanner n'a pas encore ici
-
-- Les sauvegardes : celles de Spanner ne sont offertes ni sur une instance gratuite ni dans l'émulateur
+- Sauvegardes : créer, copier, restaurer, changer l'expiration, supprimer
 
 ## Se connecter
 
@@ -64,7 +62,8 @@ tout essayer.
 ## Le catalogue
 
 - Le premier niveau, ce sont les instances du projet.
-- Dans une instance se trouvent ses bases de données, chacune comme un dossier.
+- Dans une instance se trouvent ses bases de données, chacune comme un dossier,
+  et au-dessus **Sauvegardes**, si l'instance en garde.
 - Dans une base se trouvent ses schémas, choisis par un filtre au-dessus de la
   liste : d'abord le sien — le schéma par défaut en GoogleSQL, `public` en
   PostgreSQL —, puis chaque schéma nommé. Les tables des schémas choisis sont
@@ -146,8 +145,10 @@ tout essayer.
 - **Instances** et **Bases de données** disent ce que contient le projet :
   l'édition et la capacité d'une instance, le dialecte, la conservation et la
   protection contre la suppression d'une base.
-- **Changements de structure** liste chaque instruction DDL envoyée à une base,
-  quand Spanner l'a gardée, et l'erreur de la première refusée.
+- **Opérations** liste chaque instruction DDL envoyée à une base, quand
+  Spanner l'a gardée, et l'erreur de la première refusée ; ainsi que chaque
+  sauvegarde créée ou copiée et chaque base restaurée, où elle en est et quand
+  elle s'est terminée.
 - **Requêtes par heure**, **Requêtes en cours** et **Tailles des tables** sont
   les statistiques propres de Spanner, lues dans chaque base. L'émulateur n'en
   tient pas, elles y sont donc vides.
@@ -167,6 +168,31 @@ tout essayer.
 - **Charger depuis un CSV** crée une table dont la clé est la première colonne
   du fichier : chaque ligne y a besoin d'une valeur, chaque valeur une seule
   fois. Toutes les colonnes sont du texte.
+
+## Les sauvegardes
+
+- Une instance d'une édition payante montre **Sauvegardes** au-dessus de ses
+  bases. Une instance gratuite et l'émulateur n'en gardent pas : ils n'ont pas
+  ce dossier, et **Sauvegarder** sur leurs bases dit pourquoi.
+- Une sauvegarde s'ouvre sur sa vue d'ensemble : sa base, le moment de ses
+  données, son expiration, sa taille, son état et son chiffrement. **En JSON**
+  montre ce qu'en dit Spanner.
+- **Sauvegarder** sur une base en crée une : un nom, combien de jours la
+  garder et, si vous voulez, un moment dans la conservation des versions.
+- **Restaurer dans une nouvelle base** la restaure dans une base qui n'existe
+  pas encore, dans son instance ou une autre de même configuration. Spanner
+  optimise ensuite la nouvelle base un moment ; elle est utilisable pendant ce
+  temps.
+- **Copier vers une instance** en garde une copie dans cette instance ou une
+  autre, autant de jours que demandé. **Modifier l'expiration** déplace le
+  moment où Spanner la supprime.
+- Créer, restaurer et copier prennent des minutes à Spanner même pour une
+  petite base : chacun s'exécute comme une tâche dans **Activité**, et
+  **Arrêter** l'annule aussi dans Spanner. Le rapport **Opérations** montre où
+  chacun en est.
+- **Supprimer** dit d'abord ce qui sera supprimé, et est refusé tant qu'une
+  restauration ou une copie lit encore la sauvegarde. Le compte a besoin du
+  rôle Cloud Spanner Backup Admin.
 
 ## Copier des tables
 

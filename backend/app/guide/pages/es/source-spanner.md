@@ -15,7 +15,8 @@ funcionan las conexiones en general está en la página
 - En qué tabla está entrelazada una tabla entrelazada
 - El DDL de una tabla tal como lo guarda Spanner, con sus índices
 - Todas las filas de una lectura, descargadas como archivo
-- Informes: instancias, bases, cambios de estructura, consultas, tamaños
+- Informes: instancias, bases, operaciones, consultas, tamaños
+- Copias de seguridad: base, momento, caducidad, tamaño, estado, cifrado
 - Instancias, bases de datos, esquemas y tablas por nombre o por columna
 - Una base de datos, un esquema o tablas escritos como modelo en código
 - CPU, almacenamiento, sesiones y consultas en un panel, de Cloud Monitoring
@@ -34,10 +35,7 @@ funcionan las conexiones en general está en la página
 - Bases de datos de cualquier dialecto y esquemas: crear y eliminar
 - Tablas renombradas y eliminadas, un archivo CSV cargado como tabla nueva
 - Tablas copiadas a otra base de datos de Spanner, de cualquier dialecto
-
-## Lo que Spanner aún no tiene aquí
-
-- Copias de seguridad: las de Spanner no se ofrecen en una instancia gratuita ni en el emulador
+- Copias de seguridad: crear, copiar, restaurar, caducidad, eliminar
 
 ## Conectar
 
@@ -64,7 +62,8 @@ PostgreSQL para probarlo todo.
 ## El catálogo
 
 - El primer nivel son las instancias del proyecto.
-- Dentro de una instancia están sus bases de datos, cada una como carpeta.
+- Dentro de una instancia están sus bases de datos, cada una como carpeta,
+  y encima **Copias de seguridad**, si la instancia las guarda.
 - Dentro de una base de datos están sus esquemas, elegidos con un filtro sobre
   la lista: primero el propio —el esquema predeterminado en GoogleSQL,
   `public` en PostgreSQL— y luego cada uno con nombre. Las tablas de los
@@ -141,8 +140,10 @@ PostgreSQL para probarlo todo.
 - **Instancias** y **Bases de datos** dicen qué tiene el proyecto: la edición y
   capacidad de una instancia, el dialecto, la retención y la protección contra
   borrado de una base.
-- **Cambios de estructura** lista cada sentencia DDL enviada a una base, cuándo
-  la conservó Spanner y el error de la primera que rechazó.
+- **Operaciones** lista cada sentencia DDL enviada a una base, cuándo la
+  conservó Spanner y el error de la primera que rechazó; y cada copia de
+  seguridad creada o copiada y cada base restaurada, cuánto lleva y cuándo
+  terminó.
 - **Consultas por hora**, **Consultas en curso** y **Tamaños de las tablas**
   son estadísticas propias de Spanner, leídas de cada base. El emulador no las
   guarda, así que allí están vacías.
@@ -160,6 +161,30 @@ PostgreSQL para probarlo todo.
 - **Cargar desde CSV** crea una tabla cuya clave es la primera columna del
   archivo: cada línea necesita un valor ahí, cada valor una vez. Todas las
   columnas son texto.
+
+## Copias de seguridad
+
+- Una instancia de una edición de pago muestra **Copias de seguridad** encima
+  de sus bases. Una instancia gratuita y el emulador no guardan ninguna, así
+  que no tienen esa carpeta, y **Hacer copia de seguridad** en sus bases dice
+  por qué.
+- Una copia se abre en su resumen: su base, el momento de sus datos, cuándo
+  caduca, su tamaño, estado y cifrado. **Como JSON** muestra lo que dice
+  Spanner de ella.
+- **Hacer copia de seguridad** en una base crea una: un nombre, cuántos días
+  guardarla y, si quieres, un momento dentro de la retención de versiones.
+- **Restaurar en una base nueva** la restaura en una base que aún no existe,
+  en su instancia u otra de la misma configuración. Después Spanner optimiza la
+  base nueva un rato; mientras tanto se puede usar.
+- **Copiar a una instancia** guarda una copia en esta instancia u otra, tantos
+  días como indiques. **Cambiar la caducidad** mueve cuándo la elimina Spanner.
+- Crear, restaurar y copiar le llevan a Spanner minutos incluso con una base
+  pequeña, así que cada una se ejecuta como tarea en **Actividad**; **Detener**
+  la cancela también en Spanner. El informe **Operaciones** muestra cuánto
+  lleva cada una.
+- **Eliminar** dice primero qué quitará, y se rechaza mientras una
+  restauración o una copia aún lee la copia de seguridad. La cuenta necesita el
+  rol Cloud Spanner Backup Admin.
 
 ## Copiar tablas
 

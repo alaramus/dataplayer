@@ -2,12 +2,13 @@
 
 What a Spanner source is, how it signs in with a Google Cloud account and
 reaches the REST API, how its sessions outlive a request, what its catalog
-shows in either dialect, and how its values and pages cross to the grid.
+shows in either dialect, how its values and pages cross to the grid, and
+how an instance's own backups are made, restored and copied.
 The contract every source type follows is in [contract.md](contract.md);
 signing in with a cloud account is in [cloud-auth.md](cloud-auth.md). Read
 this before changing the `spanner` adapter.
 
-Decisions here: D527, D528, D529, D530, D531, D532, D533, D534.
+Decisions here: D527, D528, D529, D530, D531, D532, D533, D534, D540, D541.
 
 ## D527. One type over REST, signed in with a Google Cloud account
 
@@ -219,9 +220,10 @@ Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-s
 here: Instances (edition, kind, processing units — a free instance says them
 only per replica, *checked* — state, expiry), Databases (dialect, state,
 version retention, drop protection, which the API leaves out when off,
-*checked*), Structure changes (each database's own `…/operations`, one row per
+*checked*), Operations (each database's own `…/operations`, one row per
 DDL statement with its commit time, the refusal on the first one not kept; the
-instance's `databaseOperations` is not in the emulator, *checked*), and three
+instance's `databaseOperations` is not in the emulator, *checked*; backups'
+operations are D541's), and three
 of `SPANNER_SYS` read in every database in its dialect: Queries by the hour,
 Running queries, Table sizes of the last hour counted. The emulator keeps no
 `SPANNER_SYS` (*checked*), so those three are empty there and say so.
@@ -288,7 +290,77 @@ instance, so `install_sample_data` makes `lab` and in it `lab_google` and
 named schema and rows. The connection's console database is `lab_google`.
 Only an emulator is filled.
 
-Backups are not here: Spanner's own are not offered on a free instance nor by
-the emulator, so nothing could check them.
-
 Spec: [2026-12-01-spanner-source-design.md](../../decisions/2026-12-01-spanner-source-design.md)
+
+## D540. An instance's backups are its own objects, not copies taken out
+
+Spanner's backups live inside the instance: Spanner makes, restores and
+copies them and never hands their bytes out. So they are not D87's backups,
+which run a dump program in a container and keep a file in the owner's
+storage: `SupportsBackup` is not implemented. Taking that path would have
+made a Spanner "backup" a full read of every row through here, restorable
+only by replaying it, with none of Spanner's version time, retention,
+encryption or copy between instances, and a second kind of backup beside the
+one the console of Google Cloud shows.
+
+An instance that keeps them shows a folder **Backups** first among its
+databases (D533's System section is first at the root for the same reason).
+Its id holds a slash, which no instance, database, schema or table id does:
+`inst/backups`, a backup `inst/backups/name`. A backup is a node of its own
+kind, `backup`, carrying its database, state, size, version time, expiry,
+creation and encryption, its caption the database and the state. It opens as
+a view (D419): an overview with the database as a link while it exists, and
+what still uses it — a database being restored from it, a copy being made —
+and **As JSON**, Spanner's own answer.
+
+A free instance keeps none: it lists an empty answer and refuses a backup
+with `FAILED_PRECONDITION` (*checked*). The emulator answers 501 with
+`{"code": 12}` and no message to every backup request (*checked*), said as
+"the emulator keeps no backups". Neither shows the folder. A ready backup
+whose size is zero arrives without `sizeBytes`, which JSON leaves out
+(*checked*).
+
+Spec: [2026-12-05-spanner-backups-design.md](../../decisions/2026-12-05-spanner-backups-design.md)
+
+## D541. Backups made, restored and copied as jobs; kept and deleted at once
+
+Making a backup of a database of three rows took Spanner 25 minutes
+(*checked*), so the three actions that wait for Spanner's long-running
+operation are owned jobs of one target (D123), as Docker's pull is (D412):
+reviewed, planned against the preview's fingerprint, the operation polled
+until done, and on **Stop** cancelled in Spanner too, then waited for up to a
+minute so reading back finds it settled. An operation that ends in an error
+made nothing; a backup still being made when read back is neither done nor
+undone and stays unknown.
+
+- **Back up** a database: a name, days to keep it (Spanner keeps one from six
+  hours to a year), and an optional moment for its data, checked against the
+  database's `earliestVersionTime` and now before anything is sent.
+- **Restore to a new database**: Spanner restores into no database that
+  exists, so there is nothing to overwrite. The instance is the backup's own
+  or another of the same configuration, offered as choices; Spanner then
+  optimizes the database, which is usable meanwhile.
+- **Copy to an instance** (`backups:copy`): this one or another that keeps
+  backups, a name and days.
+- **Change expiry** is a `PATCH` with `updateMask=expireTime`, refused past
+  the backup's `maxExpireTime`. **Delete** is previewed, and blocked while
+  `referencingDatabases` or `referencingBackups` says a restore or a copy
+  still reads it, which Spanner would refuse. Both answer at once.
+
+All five require structure access and the Backup Admin role; Google's
+refusals are the action's words, never a 500. On a free instance or the
+emulator Back up is not offered and the menu says why; asked anyway, it is
+refused the same way before anything is sent.
+
+The Operations report (D533) carries the backup and copy operations of each
+instance that keeps backups (`backupOperations`) beside the DDL rows, and a
+restore and its optimization from the database's own operations: one row
+each, with its kind, what it is, its progress, when it ended, its error or
+that it was cancelled. Spanner says no percentage until it has one
+(*checked*). What is still running comes first.
+
+Known deviations: a unit's progress is not shown while it runs — the job
+protocol carries outcomes, not percentages — so how far a backup has come is
+read in the Operations report. Backup schedules are not here.
+
+Spec: [2026-12-05-spanner-backups-design.md](../../decisions/2026-12-05-spanner-backups-design.md)

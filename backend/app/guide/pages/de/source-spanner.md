@@ -15,7 +15,8 @@ Verbindungen allgemein funktionieren, steht auf der Seite
 - In welcher Tabelle eine verschachtelte Tabelle liegt
 - Die DDL einer Tabelle, wie Spanner sie führt, mit ihren Indizes
 - Alle Zeilen einer Abfrage als Datei heruntergeladen
-- Berichte: Instanzen, Datenbanken, Strukturänderungen, Abfragen, Größen
+- Berichte: Instanzen, Datenbanken, Operationen, Abfragen, Größen
+- Sicherungen: Datenbank, Zeitpunkt, Ablauf, Größe, Zustand, Verschlüsselung
 - Instanzen, Datenbanken, Schemas und Tabellen nach Name oder Spalte gesucht
 - Eine Datenbank, ein Schema oder Tabellen als Modell in Code
 - CPU, Speicher, Sitzungen und Abfragen im Dashboard, aus Cloud Monitoring
@@ -34,10 +35,7 @@ Verbindungen allgemein funktionieren, steht auf der Seite
 - Datenbanken beider Dialekte und Schemas anlegen und löschen
 - Tabellen umbenennen und löschen, eine CSV-Datei als neue Tabelle laden
 - Tabellen in eine andere Spanner-Datenbank kopieren, in beiden Dialekten
-
-## Was Spanner hier noch nicht hat
-
-- Sicherungen: Spanners eigene gibt es weder auf einer kostenlosen Instanz noch im Emulator
+- Sicherungen anlegen, kopieren, wiederherstellen, Ablauf ändern, löschen
 
 ## Verbinden
 
@@ -63,7 +61,8 @@ PostgreSQL-Datenbank, an denen sich alles ausprobieren lässt.
 ## Der Katalog
 
 - Die erste Ebene sind die Instanzen des Projekts.
-- In einer Instanz liegen ihre Datenbanken, jede als Ordner.
+- In einer Instanz liegen ihre Datenbanken, jede als Ordner, und darüber
+  **Sicherungen**, wenn die Instanz welche hält.
 - In einer Datenbank liegen ihre Schemas, gewählt als Filter über der Liste:
   zuerst ihr eigenes — das Standardschema in GoogleSQL, `public` in
   PostgreSQL —, dann jedes benannte. Die Tabellen der gewählten Schemas stehen
@@ -145,8 +144,10 @@ PostgreSQL-Datenbank, an denen sich alles ausprobieren lässt.
 - **Instanzen** und **Datenbanken** zeigen, was das Projekt enthält: Edition
   und Kapazität einer Instanz, Dialekt, Aufbewahrung und Löschschutz einer
   Datenbank.
-- **Strukturänderungen** listet jede DDL-Anweisung, die eine Datenbank erhielt,
-  wann Spanner sie übernahm, und den Fehler der ersten abgelehnten.
+- **Operationen** listet jede DDL-Anweisung, die eine Datenbank erhielt,
+  wann Spanner sie übernahm, und den Fehler der ersten abgelehnten; dazu jede
+  angelegte oder kopierte Sicherung und jede wiederhergestellte Datenbank, wie
+  weit sie ist und wann sie endete.
 - **Abfragen nach Stunden**, **Laufende Abfragen** und **Tabellengrößen** sind
   Spanners eigene Statistiken, aus jeder Datenbank gelesen. Der Emulator führt
   keine, dort sind sie leer.
@@ -165,6 +166,32 @@ PostgreSQL-Datenbank, an denen sich alles ausprobieren lässt.
 - **Aus CSV laden** legt eine Tabelle an, deren Schlüssel die erste Spalte der
   Datei ist: jede Zeile braucht dort einen Wert, jeden nur einmal. Jede Spalte
   ist Text.
+
+## Sicherungen
+
+- Eine Instanz einer kostenpflichtigen Edition zeigt **Sicherungen** über
+  ihren Datenbanken. Eine kostenlose Instanz und der Emulator halten keine,
+  haben also keinen solchen Ordner, und **Sichern** an ihren Datenbanken sagt,
+  warum.
+- Eine Sicherung öffnet sich als Überblick: ihre Datenbank, der Zeitpunkt
+  ihrer Daten, ihr Ablauf, Größe, Zustand und Verschlüsselung. **Als JSON**
+  zeigt, was Spanner über sie sagt.
+- **Sichern** an einer Datenbank legt eine an: ein Name, wie viele Tage sie
+  bleibt, und auf Wunsch ein Zeitpunkt innerhalb der Versionsaufbewahrung.
+- **In neue Datenbank wiederherstellen** stellt sie in eine Datenbank wieder
+  her, die es noch nicht gibt, in ihrer Instanz oder einer anderen gleicher
+  Konfiguration. Danach optimiert Spanner die neue Datenbank eine Weile; sie
+  ist währenddessen nutzbar.
+- **In eine Instanz kopieren** legt eine Kopie in dieser oder einer anderen
+  Instanz ab, für so viele Tage wie angegeben. **Ablauf ändern** verschiebt,
+  wann Spanner sie löscht.
+- Anlegen, Wiederherstellen und Kopieren dauern bei Spanner selbst für eine
+  kleine Datenbank Minuten; jedes läuft daher als Auftrag in **Aktivität**, und
+  **Stoppen** bricht es auch in Spanner ab. Der Bericht **Operationen** zeigt,
+  wie weit jedes ist.
+- **Löschen** sagt zuerst, was es entfernt, und wird abgelehnt, solange eine
+  Wiederherstellung oder Kopie die Sicherung noch liest. Das Konto braucht die
+  Rolle Cloud Spanner Backup Admin.
 
 ## Tabellen kopieren
 

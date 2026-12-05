@@ -82,6 +82,12 @@ def refusal_here(session: SpannerSession, instance: dict[str, Any] | None) -> st
     return None
 
 
+def size_of(body: dict[str, Any]) -> int | None:
+    """Bytes; JSON leaves a zero out, so a ready backup without a size has none (checked)."""
+    size = whole(body.get("sizeBytes"))
+    return 0 if size is None and body.get("state") == "READY" else size
+
+
 def encryption(body: dict[str, Any]) -> str | None:
     """`GOOGLE_DEFAULT_ENCRYPTION`, or the key's last version name for a customer's key."""
     info = body.get("encryptionInfo") or {}
@@ -105,7 +111,7 @@ def backup_node(instance: str, body: dict[str, Any]) -> BackupNode:
         representations=worded_titles([OVERVIEW, AS_JSON]),
         database=database,
         state=state,
-        size_bytes=whole(body.get("sizeBytes")),
+        size_bytes=size_of(body),
         version_time=instant(body.get("versionTime")),
         expire_time=instant(body.get("expireTime")),
         created_at=instant(body.get("createTime")),
@@ -133,7 +139,7 @@ def backup_view(instance: str, body: dict[str, Any], database_here: bool) -> Doc
         if database and database_here
         else text(database) if database else EmptyValue()
     )
-    size = whole(body.get("sizeBytes"))
+    size = size_of(body)
     dialect = "PostgreSQL" if body.get("databaseDialect") == "POSTGRESQL" else "GoogleSQL"
     restored = [short(one) for one in body.get("referencingDatabases") or []]
     copies = [f"{instance_of(one)}/{short(one)}" for one in body.get("referencingBackups") or []]
