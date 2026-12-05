@@ -7,10 +7,39 @@
  * content: in a rail forty pixels wide that was a third of it, and the icons
  * stood off the centre of the plus above them.
  */
+import { onBeforeUnmount, ref } from "vue"
+
+// Quasar shows the bar for its delay whenever a size changes too, so it
+// flashed each time the area was mounted or its list grew. It is kept quiet
+// here unless the position really moved; the hover is left to CSS.
+const MOVING_MS = 1000
+
+const moving = ref(false)
+let lastTop = 0
+let timer: ReturnType<typeof setTimeout> | null = null
+
+function onScroll(info: { verticalPosition: number }): void {
+  if (info.verticalPosition === lastTop) return
+  lastTop = info.verticalPosition
+  moving.value = true
+  if (timer !== null) clearTimeout(timer)
+  timer = setTimeout(() => {
+    timer = null
+    moving.value = false
+  }, MOVING_MS)
+}
+
+onBeforeUnmount(() => {
+  if (timer !== null) clearTimeout(timer)
+})
 </script>
 
 <template>
-  <q-scroll-area class="app-scroll-area">
+  <q-scroll-area
+    class="app-scroll-area"
+    :class="{ 'app-scroll-area--quiet': !moving }"
+    @scroll="onScroll"
+  >
     <slot />
   </q-scroll-area>
 </template>
@@ -32,6 +61,12 @@
 .app-scroll-area :deep(.q-scrollarea__bar--h),
 .app-scroll-area :deep(.q-scrollarea__thumb--h) {
   display: none;
+}
+/* Visibility rather than opacity: Quasar's own showing is an opacity, and this
+   has to win over it without an !important. */
+.app-scroll-area--quiet:not(:hover) :deep(.q-scrollarea__bar--v),
+.app-scroll-area--quiet:not(:hover) :deep(.q-scrollarea__thumb--v) {
+  visibility: hidden;
 }
 /* Quasar hides the bar with an !important opacity of none, so these apply only
    while it is shown. Native overflow areas use the same theme thumb. */
