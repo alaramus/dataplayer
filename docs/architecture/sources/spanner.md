@@ -335,7 +335,9 @@ undone and stays unknown.
 
 - **Back up** a database: a name, days to keep it (Spanner keeps one from six
   hours to a year), and an optional moment for its data, checked against the
-  database's `earliestVersionTime` and now before anything is sent.
+  database's `earliestVersionTime` and now before anything is sent. Spanner
+  makes one backup of a database at a time and refuses a second while one is
+  `CREATING` (*checked*), so that is said before anything is sent too.
 - **Restore to a new database**: Spanner restores into no database that
   exists, so there is nothing to overwrite. The instance is the backup's own
   or another of the same configuration, offered as choices; Spanner then

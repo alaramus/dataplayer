@@ -309,6 +309,8 @@ async def test_a_backup_in_use_or_taken_name_is_refused_with_words() -> None:
     with pytest.raises(ActionRefused):
         await adapter.action("delete_backup").perform(backup_id(PAID, "bk-used"), {})  # type: ignore[attr-defined]
     fake.backups[(PAID, "bk-used")]["state"] = "CREATING"
+    with pytest.raises(ActionRefused, match="one at a time"):
+        await adapter.action("create_backup").preview(database_id(PAID, "bk_google"), {"name": "bk-next"})  # type: ignore[attr-defined]
     with pytest.raises(ActionRefused, match="once it is ready"):
         await adapter.action("restore_backup").preview(backup_id(PAID, "bk-used"), {"database": "rs2"})  # type: ignore[attr-defined]
     # A backup still being made is neither done nor undone when read back.

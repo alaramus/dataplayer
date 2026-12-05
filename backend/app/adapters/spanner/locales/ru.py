@@ -235,4 +235,5 @@ MESSAGES: dict[str, str] = {
     "{name} is still in use: {what}": "{name} ещё используется: {what}",
     "{name} keeps versions only from {moment} on": "{name} хранит версии только начиная с {moment}",
     "{name} now expires at {moment}": "Срок хранения {name} теперь истекает {moment}",
+    "{database} is already being backed up as {name}; Spanner makes one at a time": "Копия {database} уже делается — {name}; Spanner делает по одной",
 }

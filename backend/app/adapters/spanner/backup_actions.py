@@ -254,6 +254,20 @@ class CreateBackup(Action[CreateBackupParams]):
             raise ActionRefused("not_applicable", say("Spanner no longer has it"))
         if await self._session.backup(instance, params.name) is not None:
             raise ActionRefused("conflict", say('Something called "{name}" is already there', name=params.name))
+        # Spanner keeps one pending backup per database and refuses a second (checked).
+        pending = next(
+            (
+                short(item.get("name"))
+                for item in await self._session.backups(instance)
+                if short(item.get("database")) == database and item.get("state") == "CREATING"
+            ),
+            None,
+        )
+        if pending is not None:
+            raise ActionRefused(
+                "conflict",
+                say("{database} is already being backed up as {name}; Spanner makes one at a time", database=database, name=pending),
+            )
         if params.version_time is not None:
             asked = _aware(params.version_time)
             earliest = instant(body.get("earliestVersionTime"))

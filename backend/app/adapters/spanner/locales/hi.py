@@ -235,4 +235,5 @@ MESSAGES: dict[str, str] = {
     "{name} is still in use: {what}": "{name} अभी उपयोग में है: {what}",
     "{name} keeps versions only from {moment} on": "{name} केवल {moment} से संस्करण रखता है",
     "{name} now expires at {moment}": "{name} अब {moment} को समाप्त होगा",
+    "{database} is already being backed up as {name}; Spanner makes one at a time": "{database} का बैकअप पहले से {name} के रूप में बन रहा है; Spanner एक समय में एक ही बनाता है",
 }

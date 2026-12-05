@@ -235,4 +235,5 @@ MESSAGES: dict[str, str] = {
     "{name} is still in use: {what}": "{name} ما تزال قيد الاستخدام: {what}",
     "{name} keeps versions only from {moment} on": "تحفظ {name} الإصدارات بدءًا من {moment} فقط",
     "{name} now expires at {moment}": "تنتهي {name} الآن في {moment}",
+    "{database} is already being backed up as {name}; Spanner makes one at a time": "يجري بالفعل نسخ {database} احتياطيًا باسم {name}؛ يصنع Spanner نسخة واحدة في كل مرة",
 }
