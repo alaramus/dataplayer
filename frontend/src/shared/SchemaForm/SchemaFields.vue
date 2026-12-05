@@ -13,7 +13,7 @@ import AppTooltip from "@/shared/ui/AppTooltip.vue"
 import { appIcons } from "@/shared/ui/icons"
 
 import { droppedFile, readFieldFile } from "./fieldFile"
-import { autofillOf, fieldRows } from "./jsonSchema"
+import { autofillOf, fieldRows, isShown } from "./jsonSchema"
 import type { FieldSpec } from "./jsonSchema"
 
 const formLayout = inject(formLayoutKey, false)
@@ -65,8 +65,10 @@ function update(name: string, value: unknown) {
 // model that declares them and arrives in the schema.
 // A line holding only hidden fields draws nothing, and is left out so its gap
 // does not open between the lines around it.
+// A field shown only under another's value is left out with its line.
 const rows = computed(() =>
-  fieldRows(props.fields).filter((row) => row.some((field) => field.kind !== "hidden"))
+  fieldRows(props.fields.filter((field) => isShown(field, props.modelValue, props.fields)))
+    .filter((row) => row.some((field) => field.kind !== "hidden"))
 )
 
 function textValue(name: string): string {
@@ -388,8 +390,9 @@ function dropped(field: FieldSpec, event: DragEvent) {
         </AppNumberInput>
 
         <AppDateTimeInput
-          v-else-if="field.kind === 'datetime'"
+          v-else-if="field.kind === 'datetime' || field.kind === 'time'"
           :data-testid="`field-${field.name}`"
+          :clock="field.kind === 'time'"
           :model-value="textValue(field.name)"
           :label="field.label"
           :hint="field.description"

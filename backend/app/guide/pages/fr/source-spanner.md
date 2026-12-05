@@ -17,7 +17,7 @@ dialecte. Le fonctionnement des connexions en général est décrit sur la page
 - Toutes les lignes d'une lecture, téléchargées en fichier
 - Rapports : instances, bases, opérations, requêtes, tailles
 - Sauvegardes : base, moment, expiration, taille, état, chiffrement
-- Planifications : base, crontab en UTC, durée de garde
+- Planifications : base, moment en UTC, durée de garde
 - Instances, bases de données, schémas et tables trouvés par nom ou colonne
 - Une base de données, un schéma ou des tables écrits en modèle de code
 - CPU, stockage, sessions et requêtes sur un tableau de bord, de Cloud Monitoring
@@ -195,10 +195,13 @@ tout essayer.
 - **Planifications**, en tête de **Sauvegardes**, liste celles de toutes
   les bases ; une instance payante en donne d'office une quotidienne à chaque
   nouvelle base. **Nouvelle planification de sauvegarde** sur une base ou
-  sur le dossier demande un nom, un crontab et les jours de garde. Le crontab
-  est lu en UTC seulement, à douze heures d'écart au moins. **Modifier la
-  planification** et **Supprimer la planification** agissent aussitôt ; les
-  sauvegardes déjà faites restent jusqu'à leur expiration.
+  sur le dossier demande un nom, la fréquence (chaque jour, deux fois par
+  jour, chaque semaine, chaque mois), une heure sur l'horloge et les jours de
+  garde. L'heure est en UTC, et le champ la dit aussi à votre heure. Douze
+  heures d'écart au moins ; un crontab reste possible avec **Selon un
+  crontab**. **Modifier la planification** et **Supprimer la planification**
+  agissent aussitôt ; les sauvegardes déjà faites restent jusqu'à leur
+  expiration.
 - **Supprimer la sauvegarde** dit d'abord ce qui sera supprimé, et est refusé tant qu'une
   restauration ou une copie lit encore la sauvegarde. Un compte qui fait des
   sauvegardes peut manquer de `spanner.backups.restoreDatabase` pour restaurer ; le refus le nomme.

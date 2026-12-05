@@ -8,9 +8,10 @@ incremental backups below the Enterprise edition, a name already taken
 """
 
 from collections.abc import Mapping, Sequence
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic.config import JsonDict
 
 from app.adapters.actions import (
     ActionPreview,
@@ -26,6 +27,18 @@ from app.adapters.layout import layout
 from app.adapters.protocol import AdapterError
 from app.adapters.spanner.backup_actions import BACKUP, database_of, instance_body, sent
 from app.adapters.spanner.backups import short
+from app.adapters.spanner.cadence import (
+    CLOCK,
+    LAST_DAY,
+    REPEATS,
+    WEEKDAYS,
+    Cadence,
+    Repeat,
+    Weekday,
+    cadence_of,
+    crontab_of,
+    described,
+)
 from app.adapters.spanner.ids import in_schedules, schedules_id
 from app.adapters.spanner.schedules import cron_of, seconds
 from app.adapters.spanner.session import Gone, SpannerSession, database_path
@@ -67,6 +80,62 @@ async def _schedule_body(session: SpannerSession, node_id: str | None) -> tuple[
     return kept.instance, kept.database, kept.schedule, body
 
 
+# --- when it runs -----------------------------------------------------------------
+#
+# Asked as "every day at 03:00" rather than as a crontab, which few people read;
+# a crontab stays one of the choices for what the words do not cover (D542).
+# The fields that do not apply to the choice are out of sight and ignored.
+
+_REPEAT_EXTRA: JsonDict = {**layout(), "x-ui-choices": [{"value": value, "label": label} for value, label in REPEATS.items()]}
+_AT_EXTRA: JsonDict = {**layout(shown_when=("repeat", ["daily", "twice_daily", "weekly", "monthly"])), "format": "time"}
+_WEEKDAY_EXTRA: JsonDict = {
+    **layout(shown_when=("repeat", ["weekly"])),
+    "x-ui-choices": [{"value": value, "label": label} for value, label in WEEKDAYS.items()],
+}
+_DAY_TEXT = N_("1 to 28, so that every month has it")
+_DAY_EXTRA = layout(shown_when=("repeat", ["monthly"]))
+_CRON_TEXT = N_("Minute, hour, day of month, month, day of week; at least twelve hours apart")
+_CRON_EXTRA = layout(shown_when=("repeat", ["crontab"]))
+
+
+class _Cadenced(Protocol):
+    cron: str
+
+    @property
+    def repeat(self) -> Repeat: ...
+    @property
+    def at(self) -> str: ...
+    @property
+    def weekday(self) -> Weekday | None: ...
+    @property
+    def day(self) -> int | None: ...
+
+
+def _written[T: _Cadenced](params: T) -> T:
+    if params.repeat == "crontab":
+        params.cron = _crontab(params.cron)
+    elif CLOCK.fullmatch(params.at) is None:
+        raise ValueError(say("A time is written as hours and minutes, 03:00"))
+    return params
+
+
+def _crontab_of(params: _Cadenced) -> str:
+    cadence = Cadence(params.repeat, at=params.at, weekday=params.weekday or "sun", day=params.day or 1, cron=params.cron)
+    return crontab_of(cadence)
+
+
+def _cadence_values(cron: str) -> dict[str, str]:
+    """What the form shows for a crontab: its words, or the crontab itself."""
+    cadence = cadence_of(cron)
+    return {
+        "repeat": cadence.repeat,
+        "at": cadence.at,
+        "weekday": cadence.weekday,
+        "day": str(cadence.day),
+        "cron": cadence.cron,
+    }
+
+
 # --- making one -------------------------------------------------------------------
 
 
@@ -84,12 +153,18 @@ class CreateScheduleParams(BaseModel):
         description=N_("2 to 60 lowercase letters, digits, underscores and hyphens, starting with a letter"),
         json_schema_extra=layout(),
     )
-    cron: str = Field(
-        default="0 3 * * *",
-        title=N_("When (crontab, UTC)"),
-        description=N_("Minute, hour, day of month, month, day of week; at least twelve hours apart"),
-        json_schema_extra=layout(),
+    repeat: Repeat = Field(default="daily", title=N_("Repeat"), json_schema_extra=_REPEAT_EXTRA)
+    at: str = Field(
+        default="03:00",
+        title=N_("Time (UTC)"),
+        description=N_("Spanner reads the time in UTC only"),
+        json_schema_extra=_AT_EXTRA,
     )
+    weekday: Weekday = Field(default="sun", title=N_("Day of the week"), json_schema_extra=_WEEKDAY_EXTRA)
+    day: int = Field(
+        default=1, ge=1, le=LAST_DAY, title=N_("Day of the month"), description=_DAY_TEXT, json_schema_extra=_DAY_EXTRA
+    )
+    cron: str = Field(default="", title=N_("Crontab (UTC)"), description=_CRON_TEXT, json_schema_extra=_CRON_EXTRA)
     keep_days: int = Field(
         default=7,
         ge=1,
@@ -105,7 +180,10 @@ class CreateScheduleParams(BaseModel):
     )
 
     _name = field_validator("name")(_schedule_name)
-    _cron = field_validator("cron")(_crontab)
+    _when = model_validator(mode="after")(_written)
+
+    def crontab(self) -> str:
+        return _crontab_of(self)
 
 
 class CreateBackupSchedule(JsonAction[CreateScheduleParams]):
@@ -165,7 +243,7 @@ class CreateBackupSchedule(JsonAction[CreateScheduleParams]):
         return ActionPreview(
             summary=say("Spanner will back up {database} by the schedule {name}", database=database, name=params.name),
             items=[
-                say("At {cron}, in UTC", cron=params.cron),
+                described(params.crontab()),
                 say("Each backup kept for {count} days", count=params.keep_days),
                 say("Incremental backups") if params.incremental else say("Full backups"),
             ],
@@ -180,7 +258,7 @@ class CreateBackupSchedule(JsonAction[CreateScheduleParams]):
             "POST",
             f"/{database_path(project, instance, database)}/backupSchedules",
             params={"backupScheduleId": params.name},
-            body={"spec": {"cronSpec": {"text": params.cron}}, "retentionDuration": _retention(params.keep_days), kind: {}},
+            body={"spec": {"cronSpec": {"text": params.crontab()}}, "retentionDuration": _retention(params.keep_days), kind: {}},
         )
         return ActionResult(
             message=say("Schedule {name} made for {database}", name=params.name, database=database),
@@ -192,13 +270,17 @@ class CreateBackupSchedule(JsonAction[CreateScheduleParams]):
 
 
 class ChangeScheduleParams(BaseModel):
+    """No defaults: the form opens on what the schedule holds, and fills only empty fields (D300)."""
+
     model_config = ConfigDict(extra="forbid")
 
-    cron: str = Field(
-        title=N_("When (crontab, UTC)"),
-        description=N_("Minute, hour, day of month, month, day of week; at least twelve hours apart"),
-        json_schema_extra=layout(),
+    repeat: Repeat = Field(title=N_("Repeat"), json_schema_extra=_REPEAT_EXTRA)
+    at: str = Field(title=N_("Time (UTC)"), description=N_("Spanner reads the time in UTC only"), json_schema_extra=_AT_EXTRA)
+    weekday: Weekday | None = Field(default=None, title=N_("Day of the week"), json_schema_extra=_WEEKDAY_EXTRA)
+    day: int | None = Field(
+        default=None, ge=1, le=LAST_DAY, title=N_("Day of the month"), description=_DAY_TEXT, json_schema_extra=_DAY_EXTRA
     )
+    cron: str = Field(default="", title=N_("Crontab (UTC)"), description=_CRON_TEXT, json_schema_extra=_CRON_EXTRA)
     keep_days: int = Field(
         ge=1,
         le=MOST_DAYS,
@@ -206,7 +288,10 @@ class ChangeScheduleParams(BaseModel):
         json_schema_extra=layout(),
     )
 
-    _cron = field_validator("cron")(_crontab)
+    _when = model_validator(mode="after")(_written)
+
+    def crontab(self) -> str:
+        return _crontab_of(self)
 
 
 class ChangeBackupSchedule(JsonAction[ChangeScheduleParams]):
@@ -229,7 +314,7 @@ class ChangeBackupSchedule(JsonAction[ChangeScheduleParams]):
             _, _, _, body = await _schedule_body(self._session, node_id)
         except (ActionRefused, AdapterError, Gone):
             return FieldHints()
-        values = {"cron": cron_of(body) or ""}
+        values = _cadence_values(cron_of(body) or "")
         kept = seconds(body.get("retentionDuration"))
         if kept is not None:
             values["keep_days"] = str(max(1, kept // 86400))
@@ -241,7 +326,8 @@ class ChangeBackupSchedule(JsonAction[ChangeScheduleParams]):
         return ActionPreview(
             summary=say("Schedule {name} of {database} will change", name=schedule, database=database),
             items=[
-                say("From {old} to {new}, in UTC", old=cron_of(body) or "", new=params.cron),
+                say("From: {old}", old=described(cron_of(body) or "")),
+                say("To: {new}", new=described(params.crontab())),
                 say("Each backup kept for {count} days", count=params.keep_days),
                 say("Backups already made keep their own expiry"),
             ],
@@ -254,7 +340,7 @@ class ChangeBackupSchedule(JsonAction[ChangeScheduleParams]):
             "PATCH",
             f"/{body['name']}",
             params={"updateMask": UPDATE_MASK},
-            body={"spec": {"cronSpec": {"text": params.cron}}, "retentionDuration": _retention(params.keep_days)},
+            body={"spec": {"cronSpec": {"text": params.crontab()}}, "retentionDuration": _retention(params.keep_days)},
         )
         return ActionResult(message=say("Schedule {name} changed", name=schedule), reload_node_ids=[schedules_id(instance)])
 
@@ -286,7 +372,7 @@ class DeleteBackupSchedule(JsonAction[DeleteScheduleParams]):
             raise ActionRefused("not_applicable", say("A schedule may be deleted only once"))
         chosen = [await _schedule_body(self._session, node_id) for node_id in node_ids]
         items = [
-            say("Delete {name}, which backs up {database} at {cron}", name=schedule, database=database, cron=cron_of(body) or "")
+            say("Delete {name}, which backs up {database}: {when}", name=schedule, database=database, when=described(cron_of(body) or ""))
             for _, database, schedule, body in chosen
         ]
         preview = ActionPreview(

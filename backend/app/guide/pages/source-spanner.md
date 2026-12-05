@@ -16,7 +16,7 @@ connections work in general is on the [Connections](connections.md) page.
 - Every row of a read, downloaded as a file
 - Reports: instances, databases, operations, queries, table sizes
 - Backups: their database, moment, expiry, size, state, encryption
-- Backup schedules: database, crontab in UTC, days kept
+- Backup schedules: database, when it runs in UTC, days kept
 - Instances, databases, schemas and tables found by name or column
 - A database, a schema or tables written out as a model in code
 - CPU, storage, sessions and queries on a dashboard, from Cloud Monitoring
@@ -180,9 +180,12 @@ on.
 - **Schedules**, first in **Backups**, lists every database's backup
   schedules; a paid instance gives each new database a daily one of its
   own. **New backup schedule** on a database or on the folder takes a name,
-  a crontab and days to keep each backup. The crontab is read in UTC only,
-  at least twelve hours apart. **Change schedule** and **Delete schedule**
-  answer at once; backups already made stay until they expire.
+  how often (every day, twice a day, weekly, monthly), a time from the clock
+  and days to keep each backup. The time is UTC, which is all Spanner reads;
+  the field says it by your clock too. Runs are at least twelve hours apart,
+  and a crontab can still be written under **By a crontab**. **Change
+  schedule** and **Delete schedule** answer at once; backups already made
+  stay until they expire.
 - **Delete backup** says first what it removes, and is refused while a restore or a
   copy still reads the backup. An account that makes backups
   may still lack `spanner.backups.restoreDatabase`, which restoring needs; the refusal names it.

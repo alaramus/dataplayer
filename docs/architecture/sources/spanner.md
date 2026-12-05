@@ -386,18 +386,30 @@ rarely empty. Its id carries the database, `inst/schedules/db/name`; the
 folder is `inst/schedules`, which no backup id can be, since a backup's would
 be `inst/backups/…`. A schedule is a node of its own kind, `backup_schedule`,
 with its database, crontab, retention and whether its backups are
-incremental, its caption the database and the crontab. It opens as a view and
-as **As JSON**.
+incremental, its caption the database and when it runs in words, "Every day
+at 03:00 UTC". It opens as a view, saying the same and the crontab, and as
+**As JSON**.
 
 The crontab is read in UTC and only in UTC: a `timeZone` sent with it, real or
 invented, is dropped without a word, and `CRON_TZ=` is refused as an invalid
-crontab (*checked*). So the form says UTC and sends no zone.
+crontab (*checked*). So the form says UTC and sends no zone; the time field
+also says the same time by the browser's clock.
+
+The form asks how often rather than for a crontab, which few people read:
+**Repeat** is every day, twice a day twelve hours apart, once a week, once a
+month or by a crontab, and a time of day picked from a clock. The day of the
+week, the day of the month (1 to 28, which every month has) and the crontab
+are in sight only for the choice that uses them (`layout(shown_when=…)`). The
+server turns the words into the crontab and a crontab back into the words
+(`cadence.py`); one the words do not cover, `*/5 * * * *` or a 31st, opens as
+**By a crontab**. The form to change a schedule has no defaults, so it opens
+on what the schedule holds rather than on every day at 03:00.
 
 - **New backup schedule** on a database, or on the folder with the database
-  chosen: a name, a crontab, days to keep each backup, and incremental
+  chosen: a name, when, days to keep each backup, and incremental
   backups, which Spanner refuses below the Enterprise edition (*checked*) and
   this refuses before sending.
-- **Change schedule**: the crontab and the days, a `PATCH` with
+- **Change schedule**: when and the days, a `PATCH` with
   `updateMask=spec.cron_spec.text,retention_duration`; the form opens with
   what the schedule holds.
 - **Delete schedule**: previewed, saying the backups already made stay until
@@ -405,11 +417,17 @@ crontab (*checked*). So the form says UTC and sends no zone.
 
 All three answer at once, so none is a job, and all require structure access.
 What is said before anything is sent: a name already taken, a database gone,
-incremental backups on STANDARD, a crontab without five fields. The rest is
+incremental backups on STANDARD, a crontab without five fields, a time not on
+the clock. The rest is
 Spanner's to judge, and its words are the refusal: more often than every
 twelve hours, a retention past 8784 hours (*checked*). The emulator answers
 501 to schedules as to backups (*checked*), and a free instance has none; on
 either the folder is not shown and the menu says why.
+
+Both folders are directories, and the menu judges a ticked node by its kind
+without asking the server, so each carries the actions it admits: none for
+Backups, New backup schedule for Schedules. Without that a ticked folder
+offered a database's actions.
 
 What a schedule makes is an ordinary backup in the folder beside it, and its
 operation a row of the Operations report.

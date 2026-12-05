@@ -61,6 +61,7 @@ import type { TableColumns } from "@/shared/ui/AppTable.vue"
 const BUTTON_VARIANTS: ButtonVariant[] = ["primary", "secondary", "chosen", "current", "danger", "danger-quiet", "quiet"]
 const iconFilter = ref("")
 const instant = ref("2026-01-15T00:00:00Z")
+const timeOfDay = ref("03:00")
 const visibleIcons = computed(() => {
   const query = iconFilter.value.trim().toLowerCase()
   return namedIcons.filter(({ name, icon }) =>
@@ -594,6 +595,12 @@ function removeSavedEntry(name: string) {
             v-model="instant"
             label="Chunks ending by"
             hint="Typed, or picked from the calendar beside it, in UTC"
+          />
+          <AppDateTimeInput
+            v-model="timeOfDay"
+            clock
+            label="Time (UTC)"
+            hint="A time of day from the clock, said by yours too"
           />
           <AppFormControl>
             Prefer tries TLS first and falls back to a plain connection.

@@ -17,7 +17,7 @@ funcionan las conexiones en general está en la página
 - Todas las filas de una lectura, descargadas como archivo
 - Informes: instancias, bases, operaciones, consultas, tamaños
 - Copias de seguridad: base, momento, caducidad, tamaño, estado, cifrado
-- Programaciones: base, crontab en UTC, días guardadas
+- Programaciones: base, momento en UTC, días guardadas
 - Instancias, bases de datos, esquemas y tablas por nombre o por columna
 - Una base de datos, un esquema o tablas escritos como modelo en código
 - CPU, almacenamiento, sesiones y consultas en un panel, de Cloud Monitoring
@@ -187,8 +187,10 @@ PostgreSQL para probarlo todo.
 - **Programaciones**, primero en **Copias de seguridad**, lista las de
   todas las bases; una instancia de pago da a cada base nueva una diaria
   propia. **Nueva programación de copias** en una base o en la carpeta pide
-  un nombre, un crontab y los días que se guarda cada copia. El crontab se
-  lee solo en UTC, con al menos doce horas de separación. **Cambiar
+  un nombre, la frecuencia (cada día, dos veces al día, semanal, mensual),
+  una hora en el reloj y los días que se guarda cada copia. La hora es UTC,
+  y el campo la dice también en tu hora. Al menos doce horas de separación;
+  un crontab sigue disponible en **Según un crontab**. **Cambiar
   programación** y **Eliminar programación** actúan al momento; las copias
   ya hechas se quedan hasta que caducan.
 - **Eliminar copia de seguridad** dice primero qué quitará, y se rechaza mientras una

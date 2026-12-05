@@ -99,7 +99,9 @@ def encryption(body: dict[str, Any]) -> str | None:
 
 
 def backups_node(instance: str) -> DirectoryNode:
-    return DirectoryNode(id=backups_id(instance), name=say(BACKUPS_TITLE), has_children=True, representations=[])
+    return DirectoryNode(
+        id=backups_id(instance), name=say(BACKUPS_TITLE), has_children=True, representations=[], actions=[]
+    )
 
 
 def backup_node(instance: str, body: dict[str, Any]) -> BackupNode:

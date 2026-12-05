@@ -42,6 +42,13 @@ written:
   actions, unlike making a backup (D541).
 - **UTC only.** The form says UTC and sends no zone, since Spanner would drop
   it silently and the schedule would run at another hour than the one asked.
+- **Words, not a crontab.** The first form asked for a crontab, `0 3 * * *`,
+  and its first reader could not tell what to write. It asks instead how
+  often (every day, twice a day, weekly, monthly) and a time from a clock,
+  with the browser's own time beside the UTC one; a crontab stays the last
+  choice. A form of variants, one model per choice, was rejected: action
+  forms draw plain fields, and a field shown under another's value is a
+  smaller addition to the form than variants would be.
 - **Refused before sending** where the rule is plain: a taken name, a missing
   database, incremental backups on STANDARD, a crontab without five fields.
   Judging the twelve-hour rule here would mean a crontab interpreter of our

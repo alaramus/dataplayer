@@ -18,6 +18,7 @@ from app.adapters.spanner.backups import (
     short,
     whole,
 )
+from app.adapters.spanner.cadence import described
 from app.adapters.spanner.ids import database_id, schedule_id, schedules_id
 from app.adapters.spanner.session import Gone, SpannerSession
 from app.adapters.views import (
@@ -38,7 +39,13 @@ SCHEDULES_TITLE = N_("Schedules")
 
 
 def schedules_node(instance: str) -> DirectoryNode:
-    return DirectoryNode(id=schedules_id(instance), name=say(SCHEDULES_TITLE), has_children=True, representations=[])
+    return DirectoryNode(
+        id=schedules_id(instance),
+        name=say(SCHEDULES_TITLE),
+        has_children=True,
+        representations=[],
+        actions=["create_backup_schedule"],
+    )
 
 
 def _cron_spec(body: dict[str, Any]) -> dict[str, Any]:
@@ -62,7 +69,7 @@ def schedule_node(instance: str, database: str, body: dict[str, Any]) -> BackupS
         retention_seconds=seconds(body.get("retentionDuration")),
         incremental="incrementalBackupSpec" in body,
         updated_at=instant(body.get("updateTime")),
-        summary=" · ".join(part for part in (database, f"{cron} UTC" if cron else None) if part) or None,
+        summary=" · ".join(part for part in (database, described(cron) if cron else None) if part) or None,
     )
 
 
@@ -90,7 +97,8 @@ def schedule_view(instance: str, database: str, body: dict[str, Any], database_h
             label=say("Database"),
             value=LinkValue(text=database, node_id=database_id(instance, database)) if database_here else text(database),
         ),
-        ViewField(label=say("Runs"), value=text(say("{cron}, in UTC", cron=cron)) if cron else EmptyValue()),
+        ViewField(label=say("Runs"), value=text(described(cron)) if cron else EmptyValue()),
+        ViewField(label=say("Crontab"), value=text(cron) if cron else EmptyValue()),
         ViewField(label=say("Starts within"), value=text(window) if window else EmptyValue()),
         ViewField(label=say("Keeps each backup"), value=text(kept) if kept else EmptyValue()),
         ViewField(

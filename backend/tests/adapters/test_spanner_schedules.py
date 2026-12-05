@@ -129,16 +129,16 @@ async def scenario_schedules_round_trip(adapter: SpannerAdapter, instance: str, 
     assert isinstance(backups[0], DirectoryNode) and backups[0].id == folder
 
     create = adapter.action("create_backup_schedule")
-    form = {"database": database, "name": name, "cron": "0  3 * * *", "keep_days": 2}
+    form = {"database": database, "name": name, "repeat": "daily", "at": "03:00", "keep_days": 2}
     preview = await create.preview(folder, form)  # type: ignore[attr-defined]
-    assert "0 3 * * *" in " ".join(preview.items)
+    assert "Every day at 03:00 UTC" in preview.items
     result = await create.perform(folder, form)  # type: ignore[attr-defined]
     assert result.reload_node_ids == [folder]
 
     listed = await adapter.list_children(folder)
     node = next(one for one in listed if one.id == schedule_id(instance, database, name))
     assert isinstance(node, BackupScheduleNode) and node.cron == "0 3 * * *" and node.retention_seconds == 2 * 86400
-    assert node.summary == f"{database} · 0 3 * * * UTC" and not node.incremental
+    assert node.summary == f"{database} · Every day at 03:00 UTC" and not node.incremental
     assert [one.id for one in await adapter.path_to(node.id)] == [instance, backups_id(instance), folder, node.id]
     view = await adapter.read_content(ContentRequest(node_id=node.id, representation="view"))
     assert isinstance(view, DocumentView) and view.header.title == name
@@ -153,14 +153,15 @@ async def scenario_schedules_round_trip(adapter: SpannerAdapter, instance: str, 
 
     change = adapter.action("change_backup_schedule")
     hints = await change.field_hints(node.id)  # type: ignore[attr-defined]
-    assert hints.values == {"cron": "0 3 * * *", "keep_days": "2"}
-    await change.perform(node.id, {"cron": "30 4 * * 1", "keep_days": 3})  # type: ignore[attr-defined]
+    assert hints.values == {"repeat": "daily", "at": "03:00", "weekday": "sun", "day": "1", "cron": "", "keep_days": "2"}
+    week = {"repeat": "weekly", "at": "04:30", "weekday": "mon", "keep_days": 3}
+    await change.perform(node.id, week)  # type: ignore[attr-defined]
     changed = await adapter.path_to(node.id)
     assert isinstance(changed[-1], BackupScheduleNode) and changed[-1].cron == "30 4 * * 1"
     assert changed[-1].retention_seconds == 3 * 86400
     # Spanner's own rule, said in its own words.
     with pytest.raises(ActionRefused, match="12h"):
-        await change.perform(node.id, {"cron": "*/5 * * * *", "keep_days": 3})  # type: ignore[attr-defined]
+        await change.perform(node.id, {"repeat": "crontab", "at": "03:00", "cron": "*/5 * * * *", "keep_days": 3})  # type: ignore[attr-defined]
 
     delete = adapter.action("delete_backup_schedule")
     gone = await delete.preview(node.id, {})  # type: ignore[attr-defined]
@@ -190,6 +191,19 @@ async def test_spanners_own_daily_schedule_is_listed_with_its_database() -> None
     assert isinstance(listed[0], BackupScheduleNode) and listed[0].retention_seconds == 604800
 
 
+async def test_a_ticked_folder_of_backups_admits_only_what_its_offers_say() -> None:
+    # The menu judges a tick by the node rather than asking per tick, so the
+    # folders must say what they admit or they admit a database's actions.
+    adapter = _adapter(FakeSchedules())
+    backups = next(node for node in await adapter.list_children(PAID) if node.id == backups_id(PAID))
+    schedules = (await adapter.list_children(backups_id(PAID)))[0]
+    for folder in (backups, schedules):
+        assert isinstance(folder, DirectoryNode) and folder.actions is not None
+        offered = {action.name for action in (await adapter.action_offers(folder.id)).actions}
+        assert set(folder.actions) == offered
+    assert schedules.actions == ["create_backup_schedule"]
+
+
 async def test_a_schedule_asked_on_a_database_takes_that_database() -> None:
     fake = FakeSchedules()
     adapter = _adapter(fake)
@@ -203,7 +217,9 @@ async def test_a_schedule_asked_on_a_database_takes_that_database() -> None:
     folder_hints = await create.field_hints(schedules_id(PAID))  # type: ignore[attr-defined]
     assert [choice.value for choice in folder_hints.choices["database"]] == ["bk_google", "bk_pg"]
     with pytest.raises(ValueError):
-        await create.preview(database_id(PAID, "bk_pg"), {"name": "sc", "cron": "every day"})  # type: ignore[attr-defined]
+        await create.preview(database_id(PAID, "bk_pg"), {"name": "sc", "repeat": "crontab", "cron": "every day"})  # type: ignore[attr-defined]
+    with pytest.raises(ValueError):
+        await create.preview(database_id(PAID, "bk_pg"), {"name": "sc", "at": "25:00"})  # type: ignore[attr-defined]
     await create.perform(database_id(PAID, "bk_pg"), {"name": "sc"})  # type: ignore[attr-defined]
     assert (PAID, "bk_pg", "sc") in fake.schedules
 
@@ -232,7 +248,7 @@ def test_a_schedule_id_names_its_database_and_is_no_other_kind_of_id() -> None:
 def test_a_schedule_is_read_as_spanner_answers_it() -> None:
     body = FakeSchedules().schedules[(PAID, "bk_google", DEFAULT)]
     node = schedule_node(PAID, "bk_google", body)
-    assert node.cron == "52 14 * * *" and node.summary == "bk_google · 52 14 * * * UTC"
+    assert node.cron == "52 14 * * *" and node.summary == "bk_google · Every day at 14:52 UTC"
     view = schedule_view(PAID, "bk_google", body, database_here=True)
     assert isinstance(view.blocks[0].blocks[0].fields[0].value, LinkValue)  # type: ignore[union-attr]
     assert seconds("604800s") == 604800 and seconds("1.5s") == 1 and seconds(None) is None

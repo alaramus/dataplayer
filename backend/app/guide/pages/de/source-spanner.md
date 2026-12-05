@@ -17,7 +17,7 @@ Verbindungen allgemein funktionieren, steht auf der Seite
 - Alle Zeilen einer Abfrage als Datei heruntergeladen
 - Berichte: Instanzen, Datenbanken, Operationen, Abfragen, Größen
 - Sicherungen: Datenbank, Zeitpunkt, Ablauf, Größe, Zustand, Verschlüsselung
-- Sicherungspläne: Datenbank, Crontab in UTC, Aufbewahrung
+- Sicherungspläne: Datenbank, Zeitpunkt in UTC, Aufbewahrung
 - Instanzen, Datenbanken, Schemas und Tabellen nach Name oder Spalte gesucht
 - Eine Datenbank, ein Schema oder Tabellen als Modell in Code
 - CPU, Speicher, Sitzungen und Abfragen im Dashboard, aus Cloud Monitoring
@@ -194,9 +194,12 @@ PostgreSQL-Datenbank, an denen sich alles ausprobieren lässt.
 - **Pläne**, zuerst in **Sicherungen**, zeigt die Sicherungspläne aller
   Datenbanken; eine bezahlte Instanz gibt jeder neuen Datenbank selbst einen
   täglichen. **Neuer Sicherungsplan** an einer Datenbank oder am Ordner fragt
-  nach Name, Crontab und Tagen je Sicherung. Der Crontab gilt nur in UTC,
-  mindestens zwölf Stunden Abstand. **Plan ändern** und **Plan löschen**
-  wirken sofort; bereits erstellte Sicherungen bleiben bis zu ihrem Ablauf.
+  nach Name, Häufigkeit (täglich, zweimal täglich, wöchentlich, monatlich),
+  einer Uhrzeit von der Uhr und Tagen je Sicherung. Die Uhrzeit gilt in UTC,
+  das Feld nennt sie auch nach Ihrer Uhr. Mindestens zwölf Stunden Abstand;
+  ein Crontab lässt sich unter **Nach einem Crontab** schreiben. **Plan
+  ändern** und **Plan löschen** wirken sofort; bereits erstellte Sicherungen
+  bleiben bis zu ihrem Ablauf.
 - **Sicherung löschen** sagt zuerst, was es entfernt, und wird abgelehnt, solange eine
   Wiederherstellung oder Kopie die Sicherung noch liest. Einem Konto, das Sicherungen
   anlegt, kann `spanner.backups.restoreDatabase` zum Wiederherstellen fehlen; die Ablehnung nennt es.

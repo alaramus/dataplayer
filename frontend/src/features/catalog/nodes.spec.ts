@@ -1001,3 +1001,21 @@ describe("the icons a catalog row draws", () => {
     expect(used.filter((name) => !known.has(keyOf(name)))).toEqual([])
   })
 })
+
+describe("a folder that says what it admits (D542)", () => {
+  it("carries its own actions, so a tick is not judged by its kind alone", () => {
+    const [folder, plain] = toListNodes([
+      {
+        kind: "directory",
+        id: "inst/schedules",
+        name: "Schedules",
+        has_children: true,
+        representations: [],
+        actions: ["create_backup_schedule"],
+      },
+      { kind: "directory", id: "inst.db", name: "db", has_children: true, representations: [] },
+    ])
+    expect(folder?.actions).toEqual(["create_backup_schedule"])
+    expect(plain && "actions" in plain).toBe(false)
+  })
+})

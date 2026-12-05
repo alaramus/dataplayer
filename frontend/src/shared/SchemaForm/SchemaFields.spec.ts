@@ -377,3 +377,44 @@ describe("SchemaFields with a field read from a file", () => {
     expect(wrapper.find("[role='alert']").exists()).toBe(false)
   })
 })
+
+describe("a field shown under another's value", () => {
+  const schedule: JsonSchema = {
+    type: "object",
+    properties: {
+      repeat: {
+        type: "string",
+        title: "Repeat",
+        enum: ["daily", "weekly"],
+        default: "daily",
+      },
+      at: { type: "string", title: "Time (UTC)", format: "time", default: "03:00" },
+      weekday: {
+        type: "string",
+        title: "Day of the week",
+        enum: ["sun", "mon"],
+        "x-ui-shown-when": { field: "repeat", values: ["weekly"] },
+      },
+    },
+  }
+
+  function mountSchedule(values: Record<string, unknown>) {
+    return mount(SchemaFields, {
+      global: { plugins: [Quasar] },
+      props: { fields: schemaToFields(schedule), modelValue: values, errors: {} },
+    })
+  }
+
+  it("stays out of sight until the other field holds one of its values", async () => {
+    const wrapper = mountSchedule({ repeat: "daily", at: "03:00" })
+    expect(wrapper.find("[data-testid='field-weekday']").exists()).toBe(false)
+    await wrapper.setProps({ modelValue: { repeat: "weekly", at: "03:00", weekday: "mon" } })
+    expect(wrapper.find("[data-testid='field-weekday']").exists()).toBe(true)
+  })
+
+  it("draws a time of day with a clock beside it", () => {
+    const wrapper = mountSchedule({ repeat: "daily", at: "03:00" })
+    expect(wrapper.get<HTMLInputElement>("[data-testid='field-at']").element.value).toBe("03:00")
+    expect(wrapper.find("[data-testid='date-time-picker']").exists()).toBe(true)
+  })
+})

@@ -12,6 +12,8 @@ export const kit = {
   },
   date_time: {
     pick: "Pick a day and time, in UTC",
+    pick_time: "Pick a time, in UTC",
+    local: "{time} by your clock",
   },
   fullscreen: {
     enter: "Fill the screen",

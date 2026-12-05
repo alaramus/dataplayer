@@ -31,6 +31,7 @@ def layout(
     multiline: bool = False,
     purpose: str | None = None,
     file: str | None = None,
+    shown_when: tuple[str, list[str]] | None = None,
 ) -> JsonDict:
     """Fields sharing a `row` are laid out on one line, in declaration order.
 
@@ -51,6 +52,10 @@ def layout(
     certificate, a key in JSON — and names the extensions to offer. The form
     reads the chosen or dropped file in the browser and puts its text in the
     field, so what reaches the server is the same text a paste would give.
+
+    `shown_when` names another field and the values of it under which this one
+    is shown: the day of the week only when a schedule runs once a week. A
+    field out of sight still travels, and the model ignores it there.
     """
     extra: JsonDict = {"group": group}
     if row is not None:
@@ -61,4 +66,6 @@ def layout(
         extra["x-ui-purpose"] = purpose
     if file is not None:
         extra["x-ui-file"] = file
+    if shown_when is not None:
+        extra["x-ui-shown-when"] = {"field": shown_when[0], "values": list(shown_when[1])}
     return extra

@@ -82,6 +82,8 @@ export interface JsonSchemaProperty {
    * filled: an S3 region once an endpoint names another provider's store (D461).
    */
   "x-ui-typed-when"?: string
+  /** Shown only while another field holds one of these values (`layout(shown_when=…)`). */
+  "x-ui-shown-when"?: ShownWhen
   // Where the field goes, put here by `layout()` on the server. A statement
   // about the fields, so it is made where the fields are declared — the form
   // would otherwise have to infer that a port is narrow from its being a
@@ -95,6 +97,11 @@ export interface JsonSchemaProperty {
    * field with no type at all.
    */
   anyOf?: JsonSchemaProperty[]
+}
+
+export interface ShownWhen {
+  field: string
+  values: string[]
 }
 
 export interface TunnelShape {
@@ -131,6 +138,7 @@ export type FieldKind =
   | "number"
   | "boolean"
   | "datetime"
+  | "time"
   | "select"
   | "hidden"
 
@@ -172,6 +180,8 @@ export interface FieldSpec {
   tunnel?: TunnelShape
   /** The field that, filled, makes this one typed rather than chosen. */
   typedWhen?: string
+  /** The field and its values under which this one is in sight. */
+  shownWhen?: ShownWhen
   /**
    * A secret written on several lines, a kubeconfig's YAML (D464): drawn as a
    * box, masked until shown, since a one-line field drops the line breaks.
@@ -212,6 +222,8 @@ function kindOf(property: JsonSchemaProperty, name: string): FieldKind {
       if (property.format === "password") return "password"
       // An instant with its zone, which a calendar can write as well as a keyboard.
       if (property.format === "date-time") return "datetime"
+      // A time of day, `03:00`, picked from a clock or typed.
+      if (property.format === "time") return "time"
       return property["x-ui-multiline"] === true ? "multiline" : "text"
     case "integer":
     case "number":
@@ -270,6 +282,19 @@ function exampleOf(property: JsonSchemaProperty): string | undefined {
   return typeof first === "number" ? String(first) : undefined
 }
 
+/**
+ * Whether a field is in sight for the values the form holds.
+ *
+ * A field out of sight keeps its value and still travels: the model that
+ * declared the condition is the one that ignores it.
+ */
+export function isShown(field: FieldSpec, values: Record<string, unknown>, fields: FieldSpec[]): boolean {
+  const when = field.shownWhen
+  if (when === undefined) return true
+  const value = values[when.field] ?? fields.find((other) => other.name === when.field)?.defaultValue
+  return value !== undefined && value !== null && when.values.includes(String(value))
+}
+
 export function schemaToFields(schema: JsonSchema): FieldSpec[] {
   const required = new Set(schema.required ?? [])
 
@@ -297,6 +322,7 @@ export function schemaToFields(schema: JsonSchema): FieldSpec[] {
     accountKinds: property["x-ui-account-kind"],
     tunnel: property["x-ui-tunnel"],
     typedWhen: property["x-ui-typed-when"],
+    shownWhen: property["x-ui-shown-when"],
     group: property.group ?? DEFAULT_GROUP,
     row: property.row,
     }

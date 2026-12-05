@@ -9,6 +9,7 @@ import {
   fieldGroups,
   fieldRows,
   fieldsToZod,
+  isShown,
   jsonSchemaToZod,
   readSchema,
   schemaToFields,
@@ -658,5 +659,30 @@ describe("a field that may be left out", () => {
         },
       })
     ).toThrow(/Unsupported property type/)
+  })
+})
+
+describe("a time of day and a field under a condition", () => {
+  const fields = schemaToFields({
+    type: "object",
+    properties: {
+      repeat: { type: "string", enum: ["daily", "monthly"], default: "daily" },
+      at: { type: "string", format: "time" },
+      day: {
+        type: "integer",
+        "x-ui-shown-when": { field: "repeat", values: ["monthly"] },
+      },
+    },
+  })
+
+  it("reads format time as a time of day", () => {
+    expect(fields.find((field) => field.name === "at")?.kind).toBe("time")
+  })
+
+  it("is shown by the value held, or by the other field's default when none is", () => {
+    const day = fields.find((field) => field.name === "day")!
+    expect(isShown(day, {}, fields)).toBe(false)
+    expect(isShown(day, { repeat: "monthly" }, fields)).toBe(true)
+    expect(isShown(fields[0]!, {}, fields)).toBe(true)
   })
 })

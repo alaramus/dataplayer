@@ -14,6 +14,8 @@ export const kit: Messages["kit"] = {
   },
   date_time: {
     pick: "选择日期和时间，使用 UTC",
+    pick_time: "选择时间，使用 UTC",
+    local: "您所在时区的 {time}",
   },
   fullscreen: {
     enter: "全屏显示",

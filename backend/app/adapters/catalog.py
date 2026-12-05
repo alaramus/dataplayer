@@ -78,6 +78,10 @@ class ViewNode(BaseNode):
 class DirectoryNode(BaseNode):
     kind: Literal["directory"] = "directory"
     modified_at: datetime | None = None
+    # The actions this folder admits, where its kind alone does not say: a
+    # Spanner instance's Backups folder sits beside its databases and admits
+    # none of theirs (D540, D542). None leaves the menu to `applies_to`.
+    actions: list[str] | None = None
 
 
 class BucketNode(BaseNode):

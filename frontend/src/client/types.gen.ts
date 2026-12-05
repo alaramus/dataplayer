@@ -5459,6 +5459,10 @@ export type DirectoryNode = {
    * Modified At
    */
   modified_at?: string | null
+  /**
+   * Actions
+   */
+  actions?: Array<string> | null
 }
 
 /**

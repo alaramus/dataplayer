@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue"
 import { t } from "@/shared/i18n"
 
 import AppIconButton from "./AppIconButton.vue"
@@ -14,6 +15,10 @@ import { appIcons } from "./icons"
  * another offset, seconds — can still be typed. The picker works in UTC,
  * which is what the trailing `Z` says, so a picked day is the same day on
  * every screen.
+ *
+ * `clock` asks for a time of day alone, `03:00`, from the clock only. A time
+ * in UTC is hard to read as one's own, so the hint says it by the browser's
+ * clock as well.
  */
 const props = withDefaults(
   defineProps<{
@@ -23,14 +28,30 @@ const props = withDefaults(
     placeholder?: string
     error?: string
     disable?: boolean
+    clock?: boolean
   }>(),
-  { label: undefined, hint: undefined, placeholder: undefined, error: "", disable: false }
+  { label: undefined, hint: undefined, placeholder: undefined, error: "", disable: false, clock: false }
 )
 
 const emit = defineEmits<{ "update:modelValue": [value: string] }>()
 
 /** Quasar's mask: literal text in brackets, so the `Z` is written, not parsed. */
 const MASK = "YYYY-MM-DDTHH:mm:ss[Z]"
+const CLOCK_MASK = "HH:mm"
+const mask = computed(() => (props.clock ? CLOCK_MASK : MASK))
+
+/** The time typed, as the browser's clock shows it today; none for anything else. */
+const local = computed(() => {
+  const found = props.clock ? /^([01]\d|2[0-3]):([0-5]\d)$/.exec(props.modelValue) : null
+  if (found === null) return null
+  const now = new Date()
+  const instant = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), Number(found[1]), Number(found[2]))
+  )
+  const time = `${String(instant.getHours()).padStart(2, "0")}:${String(instant.getMinutes()).padStart(2, "0")}`
+  return t("kit.date_time.local", { time })
+})
+const shownHint = computed(() => [props.hint, local.value].filter((part) => part).join(" · ") || undefined)
 
 function pick(value: unknown) {
   if (typeof value === "string" && value !== props.modelValue) emit("update:modelValue", value)
@@ -41,7 +62,7 @@ function pick(value: unknown) {
   <AppInput
     :model-value="modelValue"
     :label="label"
-    :hint="hint"
+    :hint="shownHint"
     :placeholder="placeholder"
     :error="error"
     :disable="disable"
@@ -49,8 +70,8 @@ function pick(value: unknown) {
   >
     <template #after>
       <AppIconButton
-        :icon="appIcons.calendar"
-        :tooltip="t('kit.date_time.pick')"
+        :icon="clock ? appIcons.schedule : appIcons.calendar"
+        :tooltip="clock ? t('kit.date_time.pick_time') : t('kit.date_time.pick')"
         :disable="disable"
         data-testid="date-time-picker"
       >
@@ -62,8 +83,9 @@ function pick(value: unknown) {
           <div class="app-date-time__picker">
             <!-- The application's primary action colour, not Quasar's blue (D131). -->
             <q-date
+              v-if="!clock"
               :model-value="modelValue"
-              :mask="MASK"
+              :mask="mask"
               color="dp-action-primary"
               text-color="dp-on-action-primary"
               flat
@@ -72,7 +94,7 @@ function pick(value: unknown) {
             />
             <q-time
               :model-value="modelValue"
-              :mask="MASK"
+              :mask="mask"
               color="dp-action-primary"
               text-color="dp-on-action-primary"
               flat

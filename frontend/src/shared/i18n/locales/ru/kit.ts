@@ -13,6 +13,8 @@ export const kit: Messages["kit"] = {
   },
   date_time: {
     pick: "Выбрать день и время, в UTC",
+    pick_time: "Выбрать время, в UTC",
+    local: "{time} по вашим часам",
   },
   fullscreen: {
     enter: "Во весь экран",
