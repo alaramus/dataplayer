@@ -49,8 +49,10 @@ exists, so it needs no adapter and no form of its own.
   and the application already reaches the service by.
 
 - **Connections a service made before** get the card of the template that
-  made them, through migration `b8e3f2a6c9d4` for `postgres`, `timescaledb`,
-  `redis` and `kafka`. This is what c3d8e1f5a2b7 did for MariaDB and ScyllaDB.
+  made them, through a data migration for `postgres`, `timescaledb`,
+  `redis` and `kafka`, as D264's did for MariaDB and ScyllaDB. Both were
+  folded into the first release's baseline, where an empty database leaves
+  them nothing to do.
 
 ## Tests
 

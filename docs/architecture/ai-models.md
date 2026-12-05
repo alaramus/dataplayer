@@ -139,7 +139,7 @@ Google names none in words, and while there is no list the location is typed. On
 removes the key, a key removes the account, and Clear removes both. The model
 list, Jev's choices and every refusal for a missing key count either way.
 
-Table `provideraccount` (revision `d7f1a4c9e2b5`): person and provider, the
+Table `provideraccount`: person and provider, the
 account (cascade), location and project. The account is checked to be the
 person's and of kind `gcp` when stored and again at every token.
 

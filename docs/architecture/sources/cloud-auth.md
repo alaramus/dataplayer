@@ -54,12 +54,8 @@ and RabbitMQ.
   same mode, and the PEMs through `tls.with_program_files`: the variables are
   written to `/tmp/dp-tls` under `umask 077` by the program's shell and unset
   before it starts, so no PEM is an argument.
-- **Existing rows behave exactly as before.** PostgreSQL's and MySQL's default
-  is `preferred`, what libpq and MySQL's context did without a choice. The six
-  sources that had a switch were migrated by `d7e2f9a4c1b8`, its statement
-  named and run against old rows by a test: `true` became `verify_full`, or
-  `verify_ca` for ZooKeeper, whose client never checked the name; a Kafka or
-  RabbitMQ CA certificate became `tls_trust = certificate`.
+- **PostgreSQL's and MySQL's default is `preferred`**, what libpq and
+  MySQL's context do without a choice.
 - Redis does TLS, and a `rediss://` address is read as `verify_full` (D15's
   refusal is gone). A Redis password variant names an ACL user, `default` when
   empty, as `redis://user@host` shows.
@@ -209,7 +205,7 @@ Spec: [More ways to sign in to a connection](../../decisions/2026-11-22-connecti
 
 ## D451. Cloud accounts are the owner's, like SSH keys
 
-Table `cloudaccount` (revision `e4b7c2a9f1d3`): owner (cascade), name unique
+Table `cloudaccount`: owner (cascade), name unique
 per owner, kind, method, the settings that may be shown as JSON, the secrets
 as JSON encrypted under the connector key, and a version bumped on every change
 of settings. Routes under `/cloud-accounts`: list (with the connections using
@@ -309,9 +305,7 @@ Known deviations:
 
 - **S3 has one variant instead of four.** `session_token`, `assume_role` and
   `default_chain` are ways an AWS account signs in (D451), so S3 names an
-  account rather than repeating them. Old S3 connections were given
-  `auth_method = access_key` by `f2a9d4c7e1b3`, its statement tested
-  against an old row.
+  account rather than repeating them.
 - **Kafka's tools in a terminal refuse MSK IAM.** They need Amazon's plugin
   jar, which the image does not carry.
 - **A 15-minute token can expire during a long dump.** The connection it

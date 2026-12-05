@@ -125,12 +125,14 @@ it; the setup moves it to the Vite origin and back when the mode changes.
 
 ## Changing the schema
 
-Every change to a table, a column or an index is a new Alembic revision whose
-`down_revision` is the latest one, with an upgrade and a downgrade. The
-squashed baseline `4ed1ecd15a39` is history and is not edited: installations
-other than the developer's exist, and they reach a new release by
-`alembic upgrade head`, which prestart runs, never by being made again from
-nothing. A model a revision touches is imported by `app/alembic/env.py`.
+The schema starts from one revision, the first release's baseline
+(`3b0bfb0a733c_first_release.py`), and that file is not edited again. Every
+change to a table, a column, an index or the rows the schema needs is a new
+Alembic revision on top of the latest one, with an upgrade and a downgrade:
+an installation reaches a new release by `alembic upgrade head`, which
+prestart runs, never by being made again from nothing. A revision that
+rewrites stored rows names its statement and has a test that runs it against
+an old row. A model a revision touches is imported by `app/alembic/env.py`.
 
 ## API
 

@@ -129,8 +129,7 @@ connection window was opened from, or the card whose template a service was
 started from; one its type does not have is refused. A type without faces is
 its own card, so its name is accepted and nothing is kept. Lists, tabs and windows
 draw the connection as that card, MariaDB rather than MySQL, ScyllaDB rather
-than Cassandra. A connection made before the column, by hand, has none and is
-drawn as its type; one a service made was given its card by the migration.
+than Cassandra. A connection with none is drawn as its type.
 
 Spec: [A source type shown as a card per product](../../decisions/2026-10-25-catalog-faces-design.md)
 

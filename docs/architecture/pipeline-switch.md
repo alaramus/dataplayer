@@ -25,10 +25,6 @@ Decisions here: D362, D363, D364.
 - **The head holds Switch on / Switch off, a chevron menu of Schedule… and
   Run once now, Fit, a "⋯" menu of History, Rename and Delete, and New.** Run,
   Follow, the clock and the hint went.
-- **The migration** keeps behaviour: a link marked to follow runs
-  continuously only where following was on; a pipeline is on where following
-  or the schedule was; a schedule switched off on a pipeline now on for its
-  following is dropped rather than starting to run.
 
 Known deviations:
 
