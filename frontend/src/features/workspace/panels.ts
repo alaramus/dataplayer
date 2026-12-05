@@ -82,6 +82,7 @@ export const CONTENT_REPRESENTATIONS = [
   "market",
   "view",
   "cards",
+  "row_cards",
 ] as const
 export type ContentRepresentation = (typeof CONTENT_REPRESENTATIONS)[number]
 
@@ -201,7 +202,8 @@ export const panelSchema = z.discriminatedUnion("kind", [
     // button says the source's words rather than this screen's.
     sourceTitle: z.string().min(1).optional(),
     // Every way the node opens, as the source declared them, where one is a
-    // view: the view offers the others, each in a tab of its own (D424).
+    // view: the view offers the others, each in a tab of its own (D424); or
+    // where one is a page's cards, which switch with the table (D543).
     // Optional, as every field added to a stored panel is.
     representations: z
       .array(
@@ -211,6 +213,9 @@ export const panelSchema = z.discriminatedUnion("kind", [
         })
       )
       .optional(),
+    // What a page's cards hand back to the table they switch with (D543).
+    describable: z.boolean().optional(),
+    containerId: z.string().optional(),
   }),
   z.object({
     id: z.string(),
@@ -417,6 +422,10 @@ const DocumentsPanelView = defineAsyncComponent(
 const FileCardsPanelView = defineAsyncComponent(
   () => import("@/features/content/FileCardsPanel.vue")
 )
+// A page of rows as cards, switched with its table in one tab (D543).
+const RowCardsPanelView = defineAsyncComponent(
+  () => import("@/features/content/RowCardsPanel.vue")
+)
 
 const SearchTabView = defineAsyncComponent(
   () => import("@/features/search/SearchTab.vue")
@@ -494,6 +503,15 @@ export function panelsOnNodes(
  */
 export const PANEL_ROLES = ["sources", "navigate", "work"] as const
 export type PanelRole = (typeof PANEL_ROLES)[number]
+
+/**
+ * Which component draws a panel: its kind, and a content panel's
+ * representation besides, since each representation has a viewer of its own.
+ * A table switched to its cards in place is drawn anew by this (D543).
+ */
+export function drawingOf(panel: Panel): string {
+  return panel.kind === "content" ? `content:${panel.representation}` : panel.kind
+}
 
 export function roleOf(panel: Panel): PanelRole {
   switch (panel.kind) {
@@ -905,6 +923,21 @@ function componentFor(panel: Panel, key: string, bind: Bind): Component {
             connectorId: panel.connectorId,
             nodeId: panel.nodeId,
             title: panel.title,
+          })
+        )
+      }
+      if (representation === "row_cards") {
+        return bind(key, () =>
+          h(RowCardsPanelView, {
+            panelId: panel.id,
+            connectorId: panel.connectorId,
+            nodeId: panel.nodeId,
+            title: panel.title,
+            connectorName: panel.connectorName,
+            adapterType: panel.adapterType,
+            representations: panel.representations ?? [],
+            describable: panel.describable === true,
+            containerId: panel.containerId,
           })
         )
       }

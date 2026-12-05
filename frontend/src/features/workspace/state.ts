@@ -84,6 +84,11 @@ export interface WorkspaceActions {
   /** Open the source's chosen representation with the matching viewer. */
   openRepresentation: (request: OpenRepresentationRequest) => void
   /**
+   * Show the node of a tab as another of its representations, in the same
+   * tab: a page of rows and its cards switch this way (D543).
+   */
+  switchInPlace: (panelId: string, request: OpenRepresentationRequest) => void
+  /**
    * A console just put into the library, in the tab it is already in. A panel
    * is named by what it holds, so this is a different panel keeping the same
    * place in the strip — the move switching a sheet makes (D51).

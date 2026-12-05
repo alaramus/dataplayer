@@ -77,6 +77,7 @@ from app.adapters.postgres.session import (
 )
 from app.adapters.postgres.statements import format_text
 from app.adapters.postgres.summary import PostgresSummaries
+from app.adapters.postgres.system_reports import report_for
 from app.adapters.postgres.table_copy import DIALECT, PostgresTableCopy
 from app.adapters.postgres.table_design import PostgresTableDesign
 from app.adapters.postgres.timescale import picked_chunks
@@ -113,6 +114,7 @@ from app.adapters.relation_changes import (
     NewRelationOptions,
 )
 from app.adapters.resources import Pooling
+from app.adapters.row_cards import RowCard
 from app.adapters.row_commands import (
     PickedRowsAction,
     PickedRowsTarget,
@@ -444,6 +446,10 @@ class PostgresAdapter:
 
     async def fetch(self, request: FetchRequest) -> FetchResult:
         return await self._fetch.fetch(request)
+
+    def row_card(self, node_id: str) -> RowCard | None:
+        report = report_for(node_id)
+        return report.card if report is not None else None
 
     def row_commands(self, node_id: str) -> list[RowCommand]:
         return self._row_commands.for_node(node_id)

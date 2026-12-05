@@ -39,6 +39,8 @@ export const content: Messages["content"] = {
     ago: "{age} पहले",
     ahead: "{age} में",
     nothing: "कोई नहीं",
+    deferred_failed: "पढ़ा नहीं जा सका",
+    deferred_unavailable: "इसे यहाँ नहीं पढ़ा जा सकता",
     omitted: "{n} और JSON में हैं",
     no_match: "कुछ नहीं मिला",
     filter: "फ़िल्टर",
@@ -80,6 +82,11 @@ export const content: Messages["content"] = {
     none: "कोई रिकॉर्ड नहीं",
     found_in: "“{key}” से रिकॉर्ड",
     total: "रिकॉर्ड: {count}",
+  },
+  row_cards: {
+    range: "पंक्तियाँ {from}-{to}",
+    could_not_open: "पंक्तियों को कार्ड के रूप में नहीं पढ़ा जा सका",
+    none: "कोई मेल खाती पंक्ति नहीं",
   },
   documents: {
     definition: "परिभाषा: विकल्प, वैलिडेटर और इंडेक्स",

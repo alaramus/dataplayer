@@ -10,6 +10,8 @@ import PanelCommands from "@/features/workspace/PanelCommands.vue"
 import { useReloadable } from "@/features/workspace/reloadable"
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { useSiblingTables } from "@/features/catalog/api"
+import { REPRESENTATION_ICONS } from "@/features/catalog/nodes"
+import { saveRowLayout } from "@/features/content/rowCardsLayout"
 import type { Freshness } from "@/shared/freshness/freshness"
 import { t } from "@/shared/i18n"
 
@@ -36,12 +38,22 @@ const workspace = useWorkspaceActions()
 
 const contentRepresentation = computed(() => {
   const preferred = props.representations?.find(
-    (representation) => representation.kind !== "table"
+    (representation) => representation.kind !== "table" && representation.kind !== "row_cards"
   )
   return preferred?.kind === "documents" ? undefined : preferred
 })
+/**
+ * What the documents button opens: a collection's documents in a tab of their
+ * own (D295), or this page as cards in this same tab (D543). One button, so
+ * the row of commands keeps its shape.
+ */
 const documentsRepresentation = computed(() =>
-  props.representations?.find((representation) => representation.kind === "documents")
+  props.representations?.find(
+    (representation) => representation.kind === "documents" || representation.kind === "row_cards"
+  )
+)
+const documentsIcon = computed(() =>
+  documentsRepresentation.value?.kind === "row_cards" ? REPRESENTATION_ICONS.row_cards : undefined
 )
 
 /**
@@ -235,7 +247,22 @@ function showContent() {
 }
 
 function showDocuments() {
-  openRepresentation(documentsRepresentation.value)
+  const representation = documentsRepresentation.value
+  if (representation?.kind !== "row_cards") {
+    openRepresentation(representation)
+    return
+  }
+  saveRowLayout(props.connectorId, props.nodeId, "row_cards")
+  workspace.switchInPlace(props.panelId, {
+    connectorId: props.connectorId,
+    nodeId: props.nodeId,
+    title: props.title,
+    connectorName: props.connectorName,
+    adapterType: props.adapterType,
+    representations: props.representations ?? [],
+    describable: props.describable,
+    containerId: props.containerId,
+  })
 }
 
 function showChart(request: FetchRequest, columns: string[]) {
@@ -285,6 +312,7 @@ function showReferenced(target: Promise<ReferencedRows | null>, title: string) {
       :can-query="canQuery"
       :content-title="contentRepresentation?.title"
       :documents-title="documentsRepresentation?.title"
+      :documents-icon="documentsIcon"
       :reference-filters="referenceFilters"
       :shared-view="sharedView"
       @query="openAsQuery"

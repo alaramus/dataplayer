@@ -385,6 +385,27 @@ describe("a workspace", () => {
     expect(workspace.panels.value).toContainEqual({ id: "renamed", kind: "rows" })
   })
 
+  it("keeps the drawn instance across a rename and draws anew what is drawn otherwise", () => {
+    const workspace = useWorkspace<DemoPanel>({
+      storageKey: "test-workspace",
+      panelSchema,
+      defaults,
+      // One role for both, as a table and its cards share the work column.
+      kindOf: (panel) => (panel.kind === "catalog" ? "catalog" : "rows"),
+      drawnAs: (panel) => panel.kind,
+      look: (panel) => ({ title: panel.id, icon: "square" }),
+      component: () => Stub,
+    })
+    const before = workspace.context.keyOf("p2")
+
+    workspace.replace("p2", { id: "renamed", kind: "rows" })
+    expect(workspace.context.keyOf("renamed")).toBe(before)
+
+    // A table switched to its cards (D543): another component, so another key.
+    workspace.replace("renamed", { id: "cards", kind: "cards" })
+    expect(workspace.context.keyOf("cards")).not.toBe(before)
+  })
+
   it("activates a panel that is already open instead of opening it twice", () => {
     const workspace = build()
     workspace.open({ id: "p1", kind: "catalog" })

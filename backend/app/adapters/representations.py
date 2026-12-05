@@ -28,6 +28,9 @@ RepresentationKind = Literal[
     "view",
     # A file's JSON records drawn as cards, a page at a time, read only (D535).
     "cards",
+    # A page of rows drawn as cards from the grid's own request; switched with
+    # `table` in one tab rather than opened beside it (D543).
+    "row_cards",
 ]
 ContentRepresentationKind = Literal[
     "text", "json", "jsonl", "image", "markdown", "audio", "video", "pdf", "sql", "database", "tree", "view",

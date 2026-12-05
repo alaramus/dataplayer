@@ -38,6 +38,8 @@ export const content: Messages["content"] = {
     ago: "il y a {age}",
     ahead: "dans {age}",
     nothing: "Aucun",
+    deferred_failed: "Lecture impossible",
+    deferred_unavailable: "Ceci ne peut pas être lu ici",
     omitted: "{n} de plus figurent dans le JSON",
     no_match: "Aucun résultat",
     filter: "Filtrer",
@@ -79,6 +81,11 @@ export const content: Messages["content"] = {
     none: "Aucun enregistrement",
     found_in: "Enregistrements de « {key} »",
     total: "Enregistrements : {count}",
+  },
+  row_cards: {
+    range: "Lignes {from}–{to}",
+    could_not_open: "Impossible de lire les lignes en cartes",
+    none: "Aucune ligne ne correspond",
   },
   documents: {
     definition: "Définition : options, validateur et index",

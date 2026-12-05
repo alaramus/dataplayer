@@ -3,13 +3,16 @@
 import pytest
 
 from app.adapters.catalog import ReportNode
+from app.adapters.content import ContentRequest, SqlContent
 from app.adapters.fetch import FetchRequest, ScalarFilter, Sort
 from app.adapters.postgres.adapter import PostgresAdapter
 from app.adapters.postgres.options import PostgresUserPassword
 from app.adapters.postgres.system_reports import (
     REPORTS,
+    ROUTINE_PREFIX,
     SECTION_ID,
     SystemReport,
+    routine_oid,
 )
 from app.adapters.protocol import NodeNotFound
 from tests.utils.database import working_postgres_options
@@ -38,10 +41,11 @@ async def test_the_section_lists_every_registered_report() -> None:
     for node in nodes:
         assert isinstance(node, ReportNode)
         assert node.has_children is False
-        # A table of what the server says, and the statement that asked it:
-        # a report answers for its own SQL, which is how somebody checks what
-        # they are reading.
-        assert [item.kind for item in node.representations] == ["table", "sql"]
+        # A table of what the server says, its rows as cards where the report
+        # lays them out (D543), and the statement that asked it: a report
+        # answers for its own SQL, which is how somebody checks what they are
+        # reading.
+        assert [item.kind for item in node.representations][-1] == "sql"
         # A report is not a relation and answers no relation model.
         assert node.describable is False
 
@@ -156,3 +160,72 @@ async def test_a_column_a_report_does_not_have_is_refused() -> None:
 async def test_a_report_id_naming_no_report_is_not_read_as_a_relation() -> None:
     with pytest.raises(ValueError, match="report"):
         await _adapter().fetch(FetchRequest(node_id=f"{SECTION_ID}.nope", limit=5))
+
+
+async def test_some_reports_open_as_cards_and_the_rest_as_tables() -> None:
+    nodes = await _adapter().list_children(SECTION_ID)
+
+    opens = {node.id.removeprefix(f"{SECTION_ID}."): node.representations[0].kind for node in nodes}
+    assert opens == {
+        "processes": "table",
+        "settings": "table",
+        "tablespaces": "row_cards",
+        "roles": "row_cards",
+        "routines": "row_cards",
+        "extensions": "table",
+    }
+    # Each offers the other way of reading it, second.
+    assert all(
+        {item.kind for item in node.representations[:2]} == {"table", "row_cards"} for node in nodes
+    )
+
+
+# Built-in routines, whose oids PostgreSQL fixes in its own catalog: lower(text)
+# and the aggregate count(*). A definition is read by oid whatever the schema.
+LOWER_TEXT = 870
+COUNT_STAR = 2803
+
+
+async def test_a_routines_definition_is_read_by_its_oid() -> None:
+    content = await _adapter().read_content(
+        ContentRequest(node_id=f"{ROUTINE_PREFIX}{LOWER_TEXT}", representation="sql")
+    )
+
+    assert isinstance(content, SqlContent)
+    assert content.text.startswith("CREATE OR REPLACE FUNCTION pg_catalog.lower(text)")
+    assert content.truncated is False
+
+
+async def test_an_aggregate_says_it_has_no_definition() -> None:
+    content = await _adapter().read_content(
+        ContentRequest(node_id=f"{ROUTINE_PREFIX}{COUNT_STAR}", representation="sql")
+    )
+
+    assert isinstance(content, SqlContent)
+    assert content.text == ""
+    assert content.notice is not None
+
+
+async def test_a_routine_that_is_not_there_is_gone() -> None:
+    with pytest.raises(NodeNotFound):
+        await _adapter().read_content(
+            ContentRequest(node_id=f"{ROUTINE_PREFIX}4294967295", representation="sql")
+        )
+
+
+@pytest.mark.parametrize(
+    "node_id",
+    [
+        ROUTINE_PREFIX,
+        f"{ROUTINE_PREFIX}1;drop",
+        f"{ROUTINE_PREFIX}²",
+        f"{ROUTINE_PREFIX}99999999999",
+        f"{SECTION_ID}.routines",
+    ],
+)
+def test_only_a_number_names_a_routine(node_id: str) -> None:
+    assert routine_oid(node_id) is None
+
+
+def test_a_number_names_a_routine() -> None:
+    assert routine_oid(f"{ROUTINE_PREFIX}16410") == 16410

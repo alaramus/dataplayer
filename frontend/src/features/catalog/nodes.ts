@@ -325,6 +325,7 @@ export const REPRESENTATION_ICONS: Record<NodeRepresentation["kind"], string> = 
   market: "show_chart",
   view: "info",
   cards: "view_agenda",
+  row_cards: "view_agenda",
 }
 
 /**

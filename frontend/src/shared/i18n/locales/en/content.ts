@@ -36,6 +36,8 @@ export const content = {
     ago: "{age} ago",
     ahead: "in {age}",
     nothing: "None",
+    deferred_failed: "Could not read it",
+    deferred_unavailable: "This cannot be read here",
     omitted: "{n} more are in the JSON",
     no_match: "Nothing matches",
     filter: "Filter",
@@ -77,6 +79,11 @@ export const content = {
     none: "No records",
     found_in: "Records from “{key}”",
     total: "Records: {count}",
+  },
+  row_cards: {
+    range: "Rows {from}–{to}",
+    could_not_open: "Could not read the rows as cards",
+    none: "No rows match",
   },
   documents: {
     definition: "Definition: options, validator and indexes",

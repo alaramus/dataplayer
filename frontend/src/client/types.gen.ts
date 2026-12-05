@@ -4803,6 +4803,23 @@ export type DeclaredReferencePublic = {
 }
 
 /**
+ * DeferredRead
+ *
+ * Content of the same connection a section reads only once it is opened
+ * (D543): what is costly per item is not read for a whole page.
+ */
+export type DeferredRead = {
+  /**
+   * Node Id
+   */
+  node_id: string
+  /**
+   * Representation
+   */
+  representation: "sql"
+}
+
+/**
  * DeleteEverything
  */
 export type DeleteEverything = {
@@ -10741,6 +10758,7 @@ export type NodeRepresentation = {
     | "market"
     | "view"
     | "cards"
+    | "row_cards"
   /**
    * Title
    */
@@ -14871,6 +14889,30 @@ export type RoutineNode = {
 }
 
 /**
+ * RowCardsPage
+ *
+ * A page of the grid's rows, each drawn as a card.
+ */
+export type RowCardsPage = {
+  /**
+   * Items
+   */
+  items: Array<DocumentView>
+  /**
+   * Has More
+   */
+  has_more: boolean
+  /**
+   * Offset
+   */
+  offset: number
+  /**
+   * Refresh Seconds
+   */
+  refresh_seconds?: number | null
+}
+
+/**
  * RowCommand
  *
  * One thing a source offers to do to a row of one relation.
@@ -15608,6 +15650,7 @@ export type SectionBlock = {
         kind: "notice"
       } & NoticeBlock)
   >
+  deferred?: DeferredRead | null
 }
 
 /**
@@ -20546,6 +20589,43 @@ export type connectorsFetchRowsResponses = {
 
 export type connectorsFetchRowsResponse =
   connectorsFetchRowsResponses[keyof connectorsFetchRowsResponses]
+
+export type connectorsReadRowCardsData = {
+  body: FetchRequest
+  path: {
+    /**
+     * Connector Id
+     */
+    connector_id: string
+  }
+  query?: {
+    /**
+     * Refresh
+     */
+    refresh?: boolean
+  }
+  url: "/api/v1/connectors/{connector_id}/row-cards"
+}
+
+export type connectorsReadRowCardsErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type connectorsReadRowCardsError =
+  connectorsReadRowCardsErrors[keyof connectorsReadRowCardsErrors]
+
+export type connectorsReadRowCardsResponses = {
+  /**
+   * Successful Response
+   */
+  200: RowCardsPage
+}
+
+export type connectorsReadRowCardsResponse =
+  connectorsReadRowCardsResponses[keyof connectorsReadRowCardsResponses]
 
 export type connectorsReadContentData = {
   body: ContentRequest

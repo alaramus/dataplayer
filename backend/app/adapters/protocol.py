@@ -65,6 +65,7 @@ from app.adapters.relation_changes import (
     CreateRelationResult,
     NewRelationOptions,
 )
+from app.adapters.row_cards import RowCard
 from app.adapters.search import (
     ExtractedText,
     LastSearch,
@@ -283,6 +284,14 @@ class SupportsFetch(Protocol):
         that names a column the relation does not have — that check happens
         before any SQL is built.
         """
+        ...
+
+
+@runtime_checkable
+class SupportsRowCards(Protocol):
+    def row_card(self, node_id: str) -> RowCard | None:
+        """How this node's rows are laid out as cards, or None for the rules
+        alone (D543). Cards of any fetched page are drawn either way."""
         ...
 
 

@@ -351,6 +351,9 @@ import type {
   connectorsReadRelationModelsData,
   connectorsReadRelationModelsErrors,
   connectorsReadRelationModelsResponses,
+  connectorsReadRowCardsData,
+  connectorsReadRowCardsErrors,
+  connectorsReadRowCardsResponses,
   connectorsReadSourceFeaturesData,
   connectorsReadSourceFeaturesErrors,
   connectorsReadSourceFeaturesResponses,
@@ -1953,6 +1956,33 @@ export class ConnectorsService {
       responseType: "json",
       security: [{ scheme: "bearer", type: "http" }],
       url: "/api/v1/connectors/{connector_id}/fetch",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+
+  /**
+   * Read Row Cards
+   *
+   * The grid's page of rows, each drawn as a card (D543).
+   *
+   * Read through the cache under the key `/fetch` uses, so the cards and the
+   * table over the same request are one page read once.
+   */
+  public static readRowCards<ThrowOnError extends boolean = true>(
+    options: Options<connectorsReadRowCardsData, ThrowOnError>
+  ) {
+    return (options.client ?? client).post<
+      connectorsReadRowCardsResponses,
+      connectorsReadRowCardsErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/connectors/{connector_id}/row-cards",
       ...options,
       headers: {
         "Content-Type": "application/json",

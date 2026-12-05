@@ -38,6 +38,8 @@ export const content: Messages["content"] = {
     ago: "vor {age}",
     ahead: "in {age}",
     nothing: "Keine",
+    deferred_failed: "Konnte nicht gelesen werden",
+    deferred_unavailable: "Das kann hier nicht gelesen werden",
     omitted: "{n} weitere stehen im JSON",
     no_match: "Keine Treffer",
     filter: "Filtern",
@@ -79,6 +81,11 @@ export const content: Messages["content"] = {
     none: "Keine Datensätze",
     found_in: "Datensätze aus „{key}“",
     total: "Datensätze: {count}",
+  },
+  row_cards: {
+    range: "Zeilen {from}–{to}",
+    could_not_open: "Die Zeilen konnten nicht als Karten gelesen werden",
+    none: "Keine passenden Zeilen",
   },
   documents: {
     definition: "Definition: Optionen, Validator und Indizes",

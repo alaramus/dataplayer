@@ -37,6 +37,8 @@ export const content: Messages["content"] = {
     ago: "{age} назад",
     ahead: "через {age}",
     nothing: "Нет",
+    deferred_failed: "Не удалось прочитать",
+    deferred_unavailable: "Здесь это прочитать нельзя",
     omitted: "Ещё {n} — в JSON",
     no_match: "Ничего не найдено",
     filter: "Фильтр",
@@ -78,6 +80,11 @@ export const content: Messages["content"] = {
     none: "Записей нет",
     found_in: "Записи из «{key}»",
     total: "Записей: {count}",
+  },
+  row_cards: {
+    range: "Строки {from}–{to}",
+    could_not_open: "Не удалось прочитать строки карточками",
+    none: "Нет подходящих строк",
   },
   documents: {
     definition: "Определение: параметры, валидатор и индексы",

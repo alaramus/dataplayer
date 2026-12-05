@@ -38,6 +38,8 @@ export const content: Messages["content"] = {
     ago: "{age}前",
     ahead: "{age}后",
     nothing: "无",
+    deferred_failed: "无法读取",
+    deferred_unavailable: "此处无法读取",
     omitted: "另有 {n} 项见 JSON",
     no_match: "没有匹配项",
     filter: "筛选",
@@ -79,6 +81,11 @@ export const content: Messages["content"] = {
     none: "没有记录",
     found_in: "来自“{key}”的记录",
     total: "记录：{count}",
+  },
+  row_cards: {
+    range: "第 {from}–{to} 行",
+    could_not_open: "无法以卡片读取这些行",
+    none: "没有匹配的行",
   },
   documents: {
     definition: "定义：选项、验证器和索引",

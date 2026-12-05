@@ -10,6 +10,7 @@ import type {
   DocumentInsertRequest,
   DocumentsRequest,
   EditorContentRequest,
+  FetchRequest,
   UpdateContentRequest,
 } from "@/client"
 
@@ -88,6 +89,31 @@ export function useUpdateContent(connectorId: Ref<string>) {
         queryClient.invalidateQueries({ queryKey: ["content", connectorId.value] }),
         queryClient.invalidateQueries({ queryKey: ["rows", connectorId.value] }),
       ])
+    },
+  })
+}
+
+export const rowCardsKey = (connectorId: string, request: FetchRequest) =>
+  ["row-cards", connectorId, request] as const
+
+/**
+ * The grid's page of rows drawn as cards by the server (D543), read again as
+ * often as the source asked the grid to be.
+ */
+export function useRowCards(connectorId: Ref<string>, request: Readonly<Ref<FetchRequest>>) {
+  return useQuery({
+    queryKey: computed(() => rowCardsKey(connectorId.value, request.value)),
+    queryFn: async ({ signal }) =>
+      (
+        await ConnectorsService.readRowCards({
+          path: { connector_id: connectorId.value },
+          body: request.value,
+          signal,
+        })
+      ).data,
+    refetchInterval: (query) => {
+      const seconds = query.state.data?.refresh_seconds
+      return seconds == null ? false : seconds * 1000
     },
   })
 }

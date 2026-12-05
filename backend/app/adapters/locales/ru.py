@@ -340,4 +340,5 @@ MESSAGES: dict[str, str] = {
     'vector, {dimensions} × {element}': 'вектор, {dimensions} × {element}',
     '{count} more sections are only in the tree': 'Ещё разделов только в дереве: {count}',
     'This document is too large to draw as a card': 'Документ слишком велик, чтобы показать его карточкой',
+    "Row {number}": "Строка {number}",
 }

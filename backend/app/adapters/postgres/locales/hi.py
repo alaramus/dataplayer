@@ -596,4 +596,8 @@ MESSAGES: dict[str, str] = {
     "Renaming a schema and moving a relation between schemas are done from the catalog": "स्कीमा का नाम बदलना और किसी रिलेशन को स्कीमाओं के बीच ले जाना कैटलॉग से किया जाता है",
     "AlloyDB": "AlloyDB",
     "Connect to the primary instance's public IP with this server among its authorised external networks, through an SSH tunnel into its network, or to an AlloyDB Auth Proxy. A direct connection is encrypted but cannot verify the server, so TLS is Required, not verified. Sign in with a password, or with IAM through one of your Google Cloud accounts. AlloyDB Omni starts on this machine.": "प्राथमिक इंस्टेंस के सार्वजनिक IP से जुड़ें, इस सर्वर को उसके अधिकृत बाहरी नेटवर्क में जोड़कर, उसके नेटवर्क में SSH टनल से, या AlloyDB Auth Proxy से। सीधा कनेक्शन एन्क्रिप्टेड है पर सर्वर को जाँच नहीं सकता, इसलिए TLS «आवश्यक, बिना जाँच» रहता है। पासवर्ड से साइन इन करें, या अपने किसी Google Cloud खाते के माध्यम से IAM से। AlloyDB Omni इसी मशीन पर शुरू होता है।",
+    "View as cards": "कार्ड के रूप में देखें",
+    "Definition": "परिभाषा",
+    "PostgreSQL does not write out an aggregate's definition.": "PostgreSQL किसी aggregate की परिभाषा नहीं लिखता।",
+    "This definition is larger than 256 KB; only its beginning is shown.": "यह परिभाषा 256 KB से बड़ी है; केवल इसकी शुरुआत दिखाई गई है।",
 }

@@ -143,6 +143,8 @@ const props = defineProps<{
   contentTitle?: string
   /** The source's wording for a whole-document view of these rows (D295). */
   documentsTitle?: string
+  /** What the documents button draws when it opens cards instead (D543). */
+  documentsIcon?: string
   /**
    * A predicate the source built for a reference somebody followed here.
    *
@@ -1478,7 +1480,7 @@ defineExpose({
         @click="emit('content')"
       />
       <AppIconButton
-        :icon="GRID_COMMANDS.documents.icon"
+        :icon="documentsIcon ?? GRID_COMMANDS.documents.icon"
         :tooltip="tipOf(
           documentsTitle ?? GRID_COMMANDS.documents.label,
           documentsCommandReason

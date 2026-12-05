@@ -8,9 +8,10 @@ Docker's views and pages are D422–D423 in [docker.md](docker.md).
 
 A page of documents drawn as cards built by rules rather than by its source is
 D525; an address outside the application and a picture as values are D526; a
-JSON file's records drawn by the same rules are D535.
+JSON file's records drawn by the same rules are D535; a page of a relation's
+or a report's rows drawn by them is D543.
 
-Decisions here: D419, D420, D421, D424, D444, D445, D525, D526, D535.
+Decisions here: D419, D420, D421, D424, D444, D445, D525, D526, D535, D543.
 
 ## D419. A node may open as a view of its document
 
@@ -279,3 +280,33 @@ it too (D53). `CardsContent` carries a page of `DocumentView`s drawn by
   number beside the title: it would repeat the place.
 
 Spec: [A JSON file's records as cards](../../decisions/2026-12-04-json-file-cards-design.md)
+
+## D543. A page of rows may be drawn as cards
+
+A node may declare `row_cards` beside `table`; whichever of the two comes first
+is what it opens as. `POST /connectors/{id}/row-cards` takes the grid's own
+`FetchRequest` and reads the page through the same read cache and key as
+`/fetch`, so cards and table show one page under one set of filters and order.
+`RowCardsPage` carries a `DocumentView` per row, drawn by `row_cards` in
+`app/adapters/row_cards.py` with the rules of D525.
+
+- **The source may lay a card out.** `SupportsRowCards.row_card(node_id)`
+  names a `RowCard`: the columns the title is joined from, the subtitle, the
+  boolean columns gathered into one list of those that are true, and the
+  columns left off. Without one, the rules choose, and an untitled card is
+  *Row n*. Values are read by their column's type category.
+- **One tab, switched in place.** The grid's head has *View as cards* and the
+  cards' head *View as table*; each replaces the tab with the other, as a
+  workbook's sheets do, rather than opening a tab beside it (unlike D424).
+  The choice is kept per node in the browser, the newest 200.
+- **A section may be read when opened.** `SectionBlock.deferred` names a node
+  of the same connection and the `sql` representation; such a section has no
+  blocks, and the client reads the content only when it is opened.
+- **Read only.** A row's actions (D70) stay in the table.
+
+PostgreSQL's routines, roles and tablespaces open as cards, its processes,
+settings and extensions as tables. A routine's card reads its definition,
+`pg_get_functiondef`, from `pg_dataplayer.routines.<oid>` when *Definition* is
+opened; an aggregate says it has none.
+
+Spec: [A report's rows as cards](../../decisions/2026-12-05-report-row-cards-design.md)

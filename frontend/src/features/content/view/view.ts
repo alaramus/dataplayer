@@ -6,6 +6,8 @@
  * that draws it rather than a block that silently draws nothing. Plain
  * functions, so what is drawn can be tested without mounting anything.
  */
+import type { InjectionKey, Ref } from "vue"
+
 import type { DocumentView, NodeRepresentation, SectionBlock, ViewHeader, ViewPair } from "@/client"
 import { formatDuration, formatSize } from "@/features/catalog/nodes"
 import { ageLabel } from "@/shared/freshness/freshness"
@@ -95,3 +97,10 @@ export function otherRepresentations(
 ): NodeRepresentation[] {
   return (representations ?? []).filter((one) => one.kind !== shown)
 }
+
+/**
+ * The connection a view's deferred sections read from (D543). Provided by the
+ * panel that knows it; a view drawn without one, the `/ui-kit` showcase,
+ * leaves such a section saying it cannot be read.
+ */
+export const VIEW_CONNECTOR: InjectionKey<Ref<string>> = Symbol("view-connector")

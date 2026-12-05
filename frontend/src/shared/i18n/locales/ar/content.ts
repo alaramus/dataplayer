@@ -38,6 +38,8 @@ export const content: Messages["content"] = {
     ago: "منذ {age}",
     ahead: "بعد {age}",
     nothing: "لا شيء",
+    deferred_failed: "تعذّرت القراءة",
+    deferred_unavailable: "لا يمكن قراءة هذا هنا",
     omitted: "{n} أخرى في JSON",
     no_match: "لا توجد نتائج مطابقة",
     filter: "تصفية",
@@ -79,6 +81,11 @@ export const content: Messages["content"] = {
     none: "لا توجد سجلات",
     found_in: "سجلات من «{key}»",
     total: "السجلات: {count}",
+  },
+  row_cards: {
+    range: "الصفوف {from}–{to}",
+    could_not_open: "تعذّرت قراءة الصفوف كبطاقات",
+    none: "لا توجد صفوف مطابقة",
   },
   documents: {
     definition: "التعريف: الخيارات والمدقق والفهارس",

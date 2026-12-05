@@ -154,6 +154,7 @@ from app.adapters.protocol import (
     SupportsRelationModel,
     SupportsRelationModelBatch,
     SupportsRenameColumn,
+    SupportsRowCards,
     SupportsTableDesign,
     SupportsUpdate,
 )
@@ -177,6 +178,7 @@ from app.adapters.relation_changes import (
     NewRelationOptions,
 )
 from app.adapters.resources import ResourcesDep
+from app.adapters.row_cards import RowCardsPage, row_cards
 from app.adapters.row_commands import (
     PickedRowsTarget,
     RowCommandResult,
@@ -1199,6 +1201,58 @@ async def fetch_rows(
             status_code=502,
             detail={"message": exc.message, "error_kind": exc.error_kind},
         )
+
+
+@router.post("/{connector_id}/row-cards", response_model=RowCardsPage)
+async def read_row_cards(
+    session: SessionDep,
+    current_user: CurrentUser,
+    resources: ResourcesDep,
+    data_cache: DataCacheDep,
+    response: Response,
+    connector_id: uuid.UUID,
+    request: FetchRequest,
+    refresh: bool = False,
+) -> Any:
+    """
+    The grid's page of rows, each drawn as a card (D543).
+
+    Read through the cache under the key `/fetch` uses, so the cards and the
+    table over the same request are one page read once.
+    """
+    source = await resolve_source(
+        session, connector_id, current_user, resources, requires="read"
+    )
+    adapter = source.adapter
+    if not isinstance(adapter, SupportsFetch):
+        raise Problem(501, "connectors.no_reading_rows", error_kind="config")
+    try:
+        result = await cached_read(
+            data_cache=data_cache,
+            adapter=adapter,
+            key=_cache_key(
+                current_user, connector_id, "fetch", request.model_dump_json()
+            ),
+            refresh=refresh,
+            response=response,
+            load=lambda: adapter.fetch(request),
+            cache_format=FETCH_CACHE_FORMAT,
+            cache_ttl_seconds=source.cache_ttl_seconds,
+        )
+    except NodeNotFound as exc:
+        raise HTTPException(status_code=404, detail={"message": str(exc)}) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=[{"loc": ["body"], "msg": str(exc), "type": "value_error"}],
+        ) from exc
+    except AdapterError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail={"message": exc.message, "error_kind": exc.error_kind},
+        ) from exc
+    card = adapter.row_card(request.node_id) if isinstance(adapter, SupportsRowCards) else None
+    return row_cards(result, card, request.offset)
 
 
 @router.post("/{connector_id}/content", response_model=ContentResult)

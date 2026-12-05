@@ -38,6 +38,8 @@ export const content: Messages["content"] = {
     ago: "hace {age}",
     ahead: "dentro de {age}",
     nothing: "Ninguno",
+    deferred_failed: "No se pudo leer",
+    deferred_unavailable: "Esto no se puede leer aquí",
     omitted: "{n} más están en el JSON",
     no_match: "No hay coincidencias",
     filter: "Filtrar",
@@ -79,6 +81,11 @@ export const content: Messages["content"] = {
     none: "No hay registros",
     found_in: "Registros de «{key}»",
     total: "Registros: {count}",
+  },
+  row_cards: {
+    range: "Filas {from}–{to}",
+    could_not_open: "No se pudieron leer las filas como tarjetas",
+    none: "Ninguna fila coincide",
   },
   documents: {
     definition: "Definición: opciones, validador e índices",

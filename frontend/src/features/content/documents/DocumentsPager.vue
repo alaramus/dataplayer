@@ -18,14 +18,21 @@ const props = withDefaults(
     hasMore: boolean
     /** A line about the page as a whole, said on hover (D519). */
     notice?: string | null
+    /** What the page holds: rows read as cards say rows (D543). */
+    holds?: "documents" | "rows"
   }>(),
-  { notice: null }
+  { notice: null, holds: "documents" }
 )
 const emit = defineEmits<{ pageSize: [value: unknown]; turn: [step: number] }>()
 
 const options = DOCUMENT_PAGE_SIZES.map((size) => ({ label: String(size), value: size }))
 const range = computed(() =>
-  props.count === 0 ? "" : t("content.documents.range", { from: props.offset + 1, to: props.offset + props.count })
+  props.count === 0
+    ? ""
+    : t(props.holds === "rows" ? "content.row_cards.range" : "content.documents.range", {
+      from: props.offset + 1,
+      to: props.offset + props.count,
+    })
 )
 </script>
 

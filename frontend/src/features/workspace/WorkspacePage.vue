@@ -14,6 +14,7 @@ import type {
   ReferencedRows,
   ServiceTemplateInfo,
 } from "@/client"
+import { withRowLayout } from "@/features/content/rowCardsLayout"
 import { samePlace } from "@/features/catalog/place"
 import type { CatalogPlace } from "@/features/catalog/place"
 import AdapterCatalogDialog from "@/features/connectors/AdapterCatalogDialog.vue"
@@ -80,6 +81,7 @@ import {
   panelsOn,
   panelsOnNodes,
   panelComponents,
+  drawingOf,
   isRetiredPanel,
   panelSchema,
   queryDraftPanelId,
@@ -182,6 +184,7 @@ const workspace = useWorkspace<Panel>({
     panels: [{ id: "connectors", kind: "connectors" }],
   }),
   kindOf: roleOf,
+  drawnAs: drawingOf,
   look: (panel) => lookOf(panel, connectorColors.value),
   // Its own, because the keys it is handed start again on every mount.
   component: panelComponents(),
@@ -270,6 +273,61 @@ let lifting = false
 // that rewrite must not call Data forward either — a reload in Pipelines
 // would land in Data with the pipeline gone from the screen.
 let followingPerson = false
+
+/**
+ * The tab a node opens as, by the first of its representations. A node that
+ * may be read as its table or its cards opens as the reader last left it
+ * (D543).
+ */
+function representationPanel(asked: OpenRepresentationRequest): Panel | null {
+  const request = {
+    ...asked,
+    representations: withRowLayout(asked.connectorId, asked.nodeId, asked.representations),
+  }
+  const preferred = request.representations[0]
+  if (preferred === undefined) return null
+  if (preferred.kind === "table") {
+    return {
+      id: rowsPanelId(request.connectorId, request.nodeId),
+      kind: "rows",
+      connectorId: request.connectorId,
+      nodeId: request.nodeId,
+      title: request.title,
+      connectorName: request.connectorName,
+      adapterType: request.adapterType,
+      describable: request.describable,
+      representations: request.representations,
+      containerId: request.containerId,
+    }
+  }
+  const table = request.representations.find((representation) => representation.kind === "table")
+  const cards = request.representations.find(
+    (representation) => representation.kind === "cards" && preferred.kind !== "cards"
+  )
+  const source = request.representations.find(
+    (representation) => representation.kind === "text" && preferred.kind !== "text"
+  )
+  return {
+    id: contentPanelId(request.connectorId, request.nodeId, preferred.kind),
+    kind: "content",
+    connectorId: request.connectorId,
+    nodeId: request.nodeId,
+    title: request.title,
+    connectorName: request.connectorName,
+    adapterType: request.adapterType,
+    representation: preferred.kind,
+    ...(table === undefined ? {} : { tableTitle: table.title }),
+    ...(cards === undefined ? {} : { cardsTitle: cards.title }),
+    ...(source === undefined ? {} : { sourceTitle: source.title }),
+    // Carried only where there is a view, which offers the others as tabs
+    // of their own (D424), or a page's cards, which switch with the table in
+    // place (D543); a stored panel of any other kind is what it was.
+    ...(request.representations.some((one) => one.kind === "view" || one.kind === "row_cards")
+      ? { representations: request.representations, describable: request.describable }
+      : {}),
+    ...(request.containerId === undefined ? {} : { containerId: request.containerId }),
+  }
+}
 
 function openPanel(panel: Panel) {
   if (routing?.float === true) {
@@ -1091,46 +1149,12 @@ const actions: WorkspaceActions = {
         fragment: request.fragment,
       }
     }
-    if (preferred.kind === "table") {
-      openPanel({
-        id: rowsPanelId(request.connectorId, request.nodeId),
-        kind: "rows",
-        connectorId: request.connectorId,
-        nodeId: request.nodeId,
-        title: request.title,
-        connectorName: request.connectorName,
-        adapterType: request.adapterType,
-        describable: request.describable,
-        representations: request.representations,
-        containerId: request.containerId,
-      })
-      return
-    }
-    const table = request.representations.find((representation) => representation.kind === "table")
-    const cards = request.representations.find(
-      (representation) => representation.kind === "cards" && preferred.kind !== "cards"
-    )
-    const source = request.representations.find(
-      (representation) => representation.kind === "text" && preferred.kind !== "text"
-    )
-    openPanel({
-      id: contentPanelId(request.connectorId, request.nodeId, preferred.kind),
-      kind: "content",
-      connectorId: request.connectorId,
-      nodeId: request.nodeId,
-      title: request.title,
-      connectorName: request.connectorName,
-      adapterType: request.adapterType,
-      representation: preferred.kind,
-      ...(table === undefined ? {} : { tableTitle: table.title }),
-      ...(cards === undefined ? {} : { cardsTitle: cards.title }),
-      ...(source === undefined ? {} : { sourceTitle: source.title }),
-      // Carried only where there is a view, which offers the others as tabs
-      // of their own (D424), so a stored panel of any other kind is what it was.
-      ...(request.representations.some((one) => one.kind === "view")
-        ? { representations: request.representations }
-        : {}),
-    })
+    const panel = representationPanel(request)
+    if (panel !== null) openPanel(panel)
+  },
+  switchInPlace: (panelId: string, request: OpenRepresentationRequest) => {
+    const panel = representationPanel(request)
+    if (panel !== null) workspace.replace(panelId, panel)
   },
   documentTarget,
   takeDocumentTarget: (connectorId: string, nodeId: string) => {

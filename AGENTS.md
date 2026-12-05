@@ -185,7 +185,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/docker](docs/architecture/sources/docker.md) | D405–D418, D422, D423 |
 | [sources/kubernetes](docs/architecture/sources/kubernetes.md) | D463–D478, D503, D504 |
 | [sources/bigquery](docs/architecture/sources/bigquery.md) | D480–D491 |
-| [sources/views](docs/architecture/sources/views.md) | D419–D421, D424, D444, D445, D525, D526, D535 |
+| [sources/views](docs/architecture/sources/views.md) | D419–D421, D424, D444, D445, D525, D526, D535, D543 |
 | [sources/market](docs/architecture/sources/market.md) | D425 |
 | [sources/bybit](docs/architecture/sources/bybit.md) | D426–D431 |
 | [sources/okx](docs/architecture/sources/okx.md) | D432–D437 |

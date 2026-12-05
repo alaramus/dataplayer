@@ -340,4 +340,5 @@ MESSAGES: dict[str, str] = {
     'vector, {dimensions} × {element}': 'vecteur, {dimensions} × {element}',
     '{count} more sections are only in the tree': '{count} autres sections ne figurent que dans l’arbre',
     'This document is too large to draw as a card': 'Ce document est trop volumineux pour être affiché en carte',
+    "Row {number}": "Ligne {number}",
 }

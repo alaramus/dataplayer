@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 from psycopg import sql
 
+from app.adapters.row_cards import RowCard, RowDeferred
 from app.core.translation import N_
 
 # PostgreSQL refuses to create a schema whose name begins with "pg_", so this
@@ -23,6 +24,9 @@ from app.core.translation import N_
 SECTION_ID = "pg_dataplayer"
 SECTION_TITLE = N_("System")
 SECTION_DESCRIPTION = N_("What this server says about itself")
+# A routine's definition, read when its card's section is opened (D543). The
+# number is the routine's oid; `pg_dataplayer` cannot be a schema's name.
+ROUTINE_PREFIX = f"{SECTION_ID}.routines."
 
 
 @dataclass(frozen=True)
@@ -37,6 +41,10 @@ class SystemReport:
     # opinion. Most do not: a list of tablespaces is the same list tomorrow.
     refresh_seconds: int | None = None
     stable_order: tuple[str, ...] = ()
+    # How its rows are laid out as cards, and whether it opens as them rather
+    # than as a table (D543).
+    card: RowCard | None = None
+    opens_as_cards: bool = False
 
     @property
     def node_id(self) -> str:
@@ -48,6 +56,7 @@ REPORTS: tuple[SystemReport, ...] = (
         key="processes",
         title=N_("Processes"),
         description=N_("Backends connected now, and what each is waiting for"),
+        card=RowCard(title=("pid",), subtitle="application_name"),
         # The one report whose whole subject is what is happening this second.
         # Five, because a page of it read every second is a page nobody can
         # read, and a minute is long enough for the statement to have finished.
@@ -76,6 +85,7 @@ REPORTS: tuple[SystemReport, ...] = (
         key="settings",
         title=N_("Settings"),
         description=N_("Every server setting, its source, and what changing it takes"),
+        card=RowCard(title=("name",), subtitle="description"),
         # `context` is the useful column and is unreadable on its own, so the
         # server is asked to say what it means: once, on the server, rather
         # than in every screen that shows a setting.
@@ -107,6 +117,8 @@ REPORTS: tuple[SystemReport, ...] = (
         key="tablespaces",
         title=N_("Tablespaces"),
         description=N_("Where the server keeps its files, with size and object count"),
+        card=RowCard(title=("name",), subtitle="location", hidden=("size_bytes",)),
+        opens_as_cards=True,
         statement=sql.SQL("""
             SELECT t.spcname AS name,
                    pg_tablespace_location(t.oid) AS location,
@@ -126,6 +138,19 @@ REPORTS: tuple[SystemReport, ...] = (
         key="roles",
         title=N_("Roles"),
         description=N_("Who may connect, and what each role is allowed to do"),
+        card=RowCard(
+            title=("name",),
+            flags=(
+                "superuser",
+                "can_login",
+                "can_create_databases",
+                "can_create_roles",
+                "replication",
+                "inherits",
+            ),
+            flags_name="privileges",
+        ),
+        opens_as_cards=True,
         statement=sql.SQL("""
             SELECT rolname AS name,
                    rolsuper AS superuser,
@@ -144,6 +169,13 @@ REPORTS: tuple[SystemReport, ...] = (
         key="routines",
         title=N_("Routines"),
         description=N_("Functions and procedures defined outside the system schemas"),
+        card=RowCard(
+            title=("schema", "name"),
+            subtitle="arguments",
+            hidden=("oid",),
+            deferred=RowDeferred(title=N_("Definition"), column="oid", node_prefix=ROUTINE_PREFIX),
+        ),
+        opens_as_cards=True,
         statement=sql.SQL("""
             SELECT n.nspname AS schema,
                    p.proname AS name,
@@ -156,13 +188,14 @@ REPORTS: tuple[SystemReport, ...] = (
                    pg_get_function_result(p.oid) AS returns,
                    pg_get_function_arguments(p.oid) AS arguments,
                    l.lanname AS language,
-                   r.rolname AS owner
+                   r.rolname AS owner,
+                   p.oid
             FROM pg_proc p
             JOIN pg_namespace n ON n.oid = p.pronamespace
             JOIN pg_language l ON l.oid = p.prolang
             LEFT JOIN pg_roles r ON r.oid = p.proowner
             WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
-            ORDER BY n.nspname, p.proname
+            ORDER BY n.nspname, p.proname, p.oid
         """),
     ),
     SystemReport(
@@ -172,6 +205,7 @@ REPORTS: tuple[SystemReport, ...] = (
         # states the installed version, so "available" and "installed" are the
         # same question asked once.
         description=N_("Extensions this server offers, and which are installed"),
+        card=RowCard(title=("name",), subtitle="description"),
         statement=sql.SQL("""
             SELECT name,
                    installed_version,
@@ -211,3 +245,12 @@ def report_for(node_id: str) -> SystemReport | None:
 
 def is_section(node_id: str) -> bool:
     return node_id == SECTION_ID
+
+
+def routine_oid(node_id: str) -> int | None:
+    """The routine whose definition a node id names, or None for any other id."""
+    if not node_id.startswith(ROUTINE_PREFIX):
+        return None
+    number = node_id.removeprefix(ROUTINE_PREFIX)
+    # isdecimal, not isdigit: "²" is a digit and not a number int() reads.
+    return int(number) if number.isdecimal() and len(number) <= 10 else None

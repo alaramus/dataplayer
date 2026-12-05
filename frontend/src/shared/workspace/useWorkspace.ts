@@ -41,6 +41,12 @@ export interface WorkspaceOptions<P extends { id: string }> {
   retired?: RetiredPanel
   defaults: () => { tree: LayoutNode; panels: P[] }
   kindOf: (panel: P) => string
+  /**
+   * What draws a panel, where two panels of one role are drawn by different
+   * components. A panel replaced by one drawn otherwise is drawn anew rather
+   * than keeping the instance the old one had (D543). The role, by default.
+   */
+  drawnAs?: (panel: P) => string
   look: (panel: P) => PanelLook
   /**
    * What renders a panel, and the key to remember it under.
@@ -261,19 +267,24 @@ export function useWorkspace<P extends { id: string }>(
     }
     const index = panels.value.findIndex((candidate) => candidate.id === oldPanelId)
     if (index < 0) return
+    const existing = panels.value[index]! as P & Record<string, unknown>
     // The key travels with the panel, so this reads as a rename rather than as
-    // one panel closing and another opening in its place.
+    // one panel closing and another opening in its place. Only to a panel of
+    // the same drawing: the key names the component bound to it, and a table
+    // turned into its cards (D543) kept drawing the table.
     if (panel.id !== oldPanelId) {
       const key = renderKeys.get(oldPanelId)
       renderKeys.delete(oldPanelId)
-      if (key !== undefined) renderKeys.set(panel.id, key)
+      const drawnAs = options.drawnAs ?? options.kindOf
+      if (key !== undefined && drawnAs(existing) === drawnAs(panel)) {
+        renderKeys.set(panel.id, key)
+      }
     }
     // Written into the panel that is already there rather than put in its
     // place. What renders a panel was handed that object and reads its fields
     // as it draws, so swapping in another one leaves the panel describing
     // itself as it used to be — the console that was kept would go on calling
     // itself a draft.
-    const existing = panels.value[index]! as P & Record<string, unknown>
     for (const field of Object.keys(existing)) {
       if (!(field in panel)) delete existing[field]
     }

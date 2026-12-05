@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { ref } from "vue"
+
 import { t } from "@/shared/i18n"
 import { AppBanner, stateTone } from "@/shared/ui"
 
+import ViewDeferred from "./ViewDeferred.vue"
 import ViewPairs from "./ViewPairs.vue"
 import ViewValue from "./ViewValue.vue"
 import type { SectionChild, ViewBlock } from "./view"
@@ -12,8 +15,15 @@ import type { SectionChild, ViewBlock } from "./view"
  * its children with this same component — sections do not nest, so that is
  * one level and no more.
  */
-defineProps<{ block: ViewBlock | SectionChild }>()
+const props = defineProps<{ block: ViewBlock | SectionChild }>()
 const emit = defineEmits<{ open: [nodeId: string, label: string] }>()
+
+/** Whether a section is open now, so a deferred one reads only once it is (D543). */
+const opened = ref(props.block.kind === "section" && props.block.collapsed !== true)
+
+function toggled(event: Event) {
+  opened.value = (event.target as HTMLDetailsElement).open
+}
 
 function open(nodeId: string, label: string) {
   emit("open", nodeId, label)
@@ -26,6 +36,7 @@ function open(nodeId: string, label: string) {
     class="view-block view-block--section dp-disclosure"
     :open="block.collapsed !== true"
     data-testid="view-section"
+    @toggle="toggled"
   >
     <summary class="dp-section-title">
       {{ block.title }}
@@ -36,6 +47,10 @@ function open(nodeId: string, label: string) {
         :key="index"
         :block="child"
         @open="open"
+      />
+      <ViewDeferred
+        v-if="block.deferred && opened"
+        :read="block.deferred"
       />
     </div>
   </details>

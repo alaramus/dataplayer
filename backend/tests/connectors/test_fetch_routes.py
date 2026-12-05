@@ -522,3 +522,66 @@ async def test_the_application_connection_is_not_held_while_the_source_reads(
 
     assert response.status_code == 200
     assert during == [before]
+
+
+async def test_a_reports_rows_arrive_as_cards_laid_out_by_the_source(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """D543: the roles report names its title and gathers its flags."""
+    connector_id = await _create_connector(client, normal_user_token_headers)
+
+    response = await client.post(
+        f"{BASE}/{connector_id}/row-cards",
+        headers=normal_user_token_headers,
+        json={
+            "node_id": "pg_dataplayer.roles",
+            "limit": 3,
+            "filters": [{"column": "superuser", "op": "eq", "value": "true"}],
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["offset"] == 0
+    assert body["items"]
+    card = body["items"][0]
+    assert card["kind"] == "view"
+    labels = [field["label"] for field in card["blocks"][0]["fields"]]
+    assert labels[0] == "Privileges"
+    assert "Superuser" not in labels
+    privileges = card["blocks"][0]["fields"][0]["value"]
+    assert "superuser" in privileges["items"]
+
+
+async def test_cards_and_the_table_are_one_page(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    connector_id = await _create_connector(client, normal_user_token_headers)
+    body = {"node_id": "pg_dataplayer.settings", "limit": 4, "offset": 8, "sort": [{"column": "name"}]}
+
+    table = await _fetch(client, normal_user_token_headers, connector_id, **body)
+    cards = await client.post(
+        f"{BASE}/{connector_id}/row-cards", headers=normal_user_token_headers, json=body
+    )
+
+    assert cards.status_code == 200
+    name_at = [column["name"] for column in table.json()["columns"]].index("name")
+    assert [card["header"]["title"] for card in cards.json()["items"]] == [
+        row[name_at] for row in table.json()["rows"]
+    ]
+    assert cards.json()["offset"] == 8
+    assert cards.json()["has_more"] is True
+
+
+async def test_cards_of_a_column_the_node_does_not_have_are_refused(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    connector_id = await _create_connector(client, normal_user_token_headers)
+
+    response = await client.post(
+        f"{BASE}/{connector_id}/row-cards",
+        headers=normal_user_token_headers,
+        json={"node_id": "pg_dataplayer.roles", "sort": [{"column": "nope"}]},
+    )
+
+    assert response.status_code == 422

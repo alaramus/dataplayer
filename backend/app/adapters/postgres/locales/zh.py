@@ -596,4 +596,8 @@ MESSAGES: dict[str, str] = {
     "Renaming a schema and moving a relation between schemas are done from the catalog": "重命名模式和在模式之间移动关系需在目录中完成",
     "AlloyDB": "AlloyDB",
     "Connect to the primary instance's public IP with this server among its authorised external networks, through an SSH tunnel into its network, or to an AlloyDB Auth Proxy. A direct connection is encrypted but cannot verify the server, so TLS is Required, not verified. Sign in with a password, or with IAM through one of your Google Cloud accounts. AlloyDB Omni starts on this machine.": "连接主实例的公网 IP（将本服务器加入其授权外部网络），通过 SSH 隧道进入其网络，或连接 AlloyDB Auth Proxy。直连会加密，但无法验证服务器，因此 TLS 为“必须，不验证”。使用密码登录，或通过您的某个 Google Cloud 账号使用 IAM 登录。AlloyDB Omni 在本机启动。",
+    "View as cards": "以卡片查看",
+    "Definition": "定义",
+    "PostgreSQL does not write out an aggregate's definition.": "PostgreSQL 不会写出聚合函数的定义。",
+    "This definition is larger than 256 KB; only its beginning is shown.": "此定义大于 256 KB，仅显示其开头。",
 }

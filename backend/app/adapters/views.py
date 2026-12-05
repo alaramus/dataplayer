@@ -226,6 +226,14 @@ SectionChild = Annotated[
 ]
 
 
+class DeferredRead(_Closed):
+    """Content of the same connection a section reads only once it is opened
+    (D543): what is costly per item is not read for a whole page."""
+
+    node_id: str = Field(min_length=1, max_length=2048)
+    representation: Literal["sql"]
+
+
 class SectionBlock(_Closed):
     """A title and the blocks under it. Sections do not nest."""
 
@@ -233,6 +241,7 @@ class SectionBlock(_Closed):
     title: str = Field(min_length=1, max_length=200)
     collapsed: bool = False
     blocks: list[SectionChild] = Field(max_length=MAX_BLOCKS)
+    deferred: DeferredRead | None = None
 
 
 ViewBlock = Annotated[

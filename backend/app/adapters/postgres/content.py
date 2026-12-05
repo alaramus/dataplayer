@@ -1,5 +1,5 @@
-"""Bounded, read-only SQL about one node: a relation's DDL, or a report's own
-statement.
+"""Bounded, read-only SQL about one node: a relation's DDL, a report's own
+statement, or one routine's definition (D543).
 
 Two things and not one, because a report has no DDL — there is nothing on the
 server to recreate — and the question a person asks by opening it is the same
@@ -17,7 +17,7 @@ from app.adapters.content import ContentRequest, ContentResult, SqlContent
 from app.adapters.postgres.relation_context import PostgresRelationContext
 from app.adapters.postgres.report_registry import resolve_report
 from app.adapters.postgres.session import PostgresSession
-from app.adapters.postgres.system_reports import SystemReport
+from app.adapters.postgres.system_reports import SystemReport, routine_oid
 from app.adapters.protocol import NodeNotFound
 from app.core.translation import say
 
@@ -102,6 +102,16 @@ ORDER BY ix.indexrelid
 """
 
 
+# An aggregate is refused by pg_get_functiondef, so it is asked about first
+# rather than caught as an error.
+_ROUTINE = """
+SELECT p.prokind AS kind,
+       CASE WHEN p.prokind <> 'a' THEN left(pg_get_functiondef(p.oid), %s) END AS definition
+FROM pg_proc p
+WHERE p.oid = %s::oid
+"""
+
+
 class PostgresContent:
     """Issue a relation's recreate-oriented DDL from server catalog facts."""
 
@@ -121,6 +131,9 @@ class PostgresContent:
         report = await resolve_report(self._session, request.node_id)
         if report is not None:
             return _report_statement(report)
+        oid = routine_oid(request.node_id)
+        if oid is not None:
+            return await self._routine(request.node_id, oid)
 
         schema, separator, relation = request.node_id.partition(".")
         if not separator or not schema or not relation:
@@ -176,6 +189,27 @@ class PostgresContent:
             truncated=truncated,
             notice=(
                 say("This DDL is larger than 256 KB; only its beginning is shown.")
+                if truncated
+                else None
+            ),
+        )
+
+
+    async def _routine(self, node_id: str, oid: int) -> ContentResult:
+        rows = await self._session.query(_ROUTINE, (MAX_DDL_FRAGMENT_CHARACTERS, oid))
+        if not rows:
+            raise NodeNotFound(node_id)
+        if rows[0]["definition"] is None:
+            return SqlContent(
+                text="",
+                notice=say("PostgreSQL does not write out an aggregate's definition."),
+            )
+        text, truncated = _bounded_utf8(str(rows[0]["definition"]), MAX_DDL_BYTES)
+        return SqlContent(
+            text=text,
+            truncated=truncated,
+            notice=(
+                say("This definition is larger than 256 KB; only its beginning is shown.")
                 if truncated
                 else None
             ),
