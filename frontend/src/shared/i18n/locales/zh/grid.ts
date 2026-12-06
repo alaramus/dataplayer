@@ -255,9 +255,12 @@ export const grid: Messages["grid"] = {
     opening: "正在打开表",
   },
   download: {
-    title: "下载 CSV",
+    title: "下载",
     subtitle: "可见列保持当前顺序",
     rows: "行",
+    format: "格式",
+    csv_description: "任何电子表格都能打开的文本",
+    parquet_description: "带类型且已压缩，适用于分析工具",
     page: "当前页",
     page_description: "{range} · {columns}",
     visible_columns: "{n} 个可见列",

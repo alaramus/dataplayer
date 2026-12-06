@@ -257,9 +257,12 @@ export const grid: Messages["grid"] = {
     opening: "Таблица открывается",
   },
   download: {
-    title: "Скачать CSV",
+    title: "Скачать",
     subtitle: "Видимые столбцы сохраняют текущий порядок",
     rows: "Строки",
+    format: "Формат",
+    csv_description: "Текст, который откроет любая таблица",
+    parquet_description: "С типами и сжатием, для аналитических инструментов",
     page: "Текущая страница",
     page_description: "{range} · {columns}",
     visible_columns: "видимых столбцов: {n}",

@@ -1,4 +1,4 @@
-"""Tables pasted into a folder become CSV files, one each (D165, D168, D171).
+"""Tables pasted into a folder become CSV or Parquet files, one each (D165, D168, D171, D547).
 
 A table is anything its source describes and exports whole: a PostgreSQL
 relation, a Redis key, folder or database. One is saved under the name
@@ -23,6 +23,7 @@ from app.adapters.protocol import (
     SupportsRelationModel,
 )
 from app.adapters.relation import RelationModel
+from app.adapters.table_files import TableFileFormat
 from app.connectors import downloads, imports
 from app.connectors.paste.files import (
     MAX_TRANSFER_BYTES,
@@ -60,15 +61,18 @@ NOT_A_RELATION = N_("Copy a table or a view")
 GONE = N_("The copied table no longer exists")
 # Each one is described at every change of a tick; a hundred bounds that.
 MAX_TABLES = 100
-TOO_LARGE = N_("The tables exceed 10 GB as CSV")
+TOO_LARGE: dict[TableFileFormat, str] = {
+    "csv": N_("The tables exceed 10 GB as CSV"),
+    "parquet": N_("The tables exceed 10 GB as Parquet"),
+}
 
 
-def suggested_name(relation: str) -> str:
-    return f"{downloads.safe_stem(relation)}.csv"
+def suggested_name(relation: str, file_format: TableFileFormat = "csv") -> str:
+    return f"{downloads.safe_stem(relation)}{downloads.EXTENSIONS[file_format]}"
 
 
-def csv_name(typed: str) -> str:
-    """The name typed, ending in `.csv`.
+def csv_name(typed: str, file_format: TableFileFormat = "csv") -> str:
+    """The name typed, ending in the format's extension.
 
     Not D45's rule, which keeps any delimited extension: a `.tsv` holding
     commas would be read back as one column.
@@ -78,7 +82,8 @@ def csv_name(typed: str) -> str:
         raise ActionRefused(
             "not_applicable", say("A name must be a single plain name, without separators")
         )
-    return name if name.lower().endswith(".csv") else f"{name}.csv"
+    extension = downloads.EXTENSIONS[file_format]
+    return name if name.lower().endswith(extension) else f"{name}{extension}"
 
 
 class RelationCsv:
@@ -99,6 +104,13 @@ class RelationCsv:
     makes = True
     pipelines = True
     outranks: tuple[PasteKindName, ...] = ()
+    file_format: TableFileFormat = "csv"
+
+    def suggested(self, relation: str) -> str:
+        return suggested_name(relation, self.file_format)
+
+    def named(self, typed: str) -> str:
+        return csv_name(typed, self.file_format)
 
     def takes_from(self, source: DataAdapter) -> bool:
         return isinstance(source, SupportsExport) and isinstance(
@@ -122,7 +134,7 @@ class RelationCsv:
         found = await _relations(source, pair.source_node_ids, gone=GONE)
         if isinstance(found, str):
             return refused(self, found)
-        names = [suggested_name(model.name) for model in found]
+        names = [self.suggested(model.name) for model in found]
         taken = await _taken_in(destination, pair.destination_node_id, names)
         if isinstance(taken, str):
             return refused(self, taken)
@@ -147,9 +159,9 @@ class RelationCsv:
         if source.kind != "table":
             return None
         try:
-            file = csv_name(name) if name else suggested_name(source.name)
+            file = self.named(name) if name else self.suggested(source.name)
         except ActionRefused:
-            file = suggested_name(source.name)
+            file = self.suggested(source.name)
         # Read back, a CSV names what it holds and types none of it.
         return Foreseen(
             kind="file", name=file, columns=[text_column(column.name) for column in source.columns]
@@ -173,7 +185,7 @@ class RelationCsv:
             if isinstance(found, str):
                 return refused(self, found)
             relation = found.name
-        suggested = suggested_name(relation)
+        suggested = self.suggested(relation)
         if isinstance(target_end, Foreseen):
             if target_end.kind != "folder":
                 return refused(self, say("Choose a destination folder"))
@@ -195,9 +207,9 @@ class RelationCsv:
             raise ActionRefused("not_applicable", say("{name} has no columns", name=empty.name))
         one = len(found) == 1
         names = (
-            [csv_name(request.name or suggested_name(found[0].name))]
+            [self.named(request.name or self.suggested(found[0].name))]
             if one
-            else [suggested_name(model.name) for model in found]
+            else [self.suggested(model.name) for model in found]
         )
         storage = storage_of(destination)
         try:
@@ -233,30 +245,30 @@ class RelationCsv:
             transfer.current = item.name
             await report.progressed()
             try:
-                await _saved(source, storage, transfer, item, report, written)
+                await _saved(self, source, storage, transfer, item, report, written)
             except asyncio.CancelledError:
                 item.outcome = "stopped"
                 item.message = say(
                     "{name} was stopped while it was being written; no file was left",
-                    name=_file_of(transfer, item),
+                    name=_file_of(self, transfer, item),
                 )
                 raise
             except TransferStopped as stop:
                 item.outcome, item.failed = "failed", 1
-                item.message = _about(transfer, item, stop.message)
+                item.message = _about(self, transfer, item, stop.message)
                 raise
             except ActionRefused as refusal:
                 item.outcome = "failed"
-                item.message = _about(transfer, item, refusal.message)
+                item.message = _about(self, transfer, item, refusal.message)
             except AdapterError as failure:
                 item.outcome = "failed"
-                item.message = _about(transfer, item, failure.message)
+                item.message = _about(self, transfer, item, failure.message)
             except FileExistsError:
                 item.outcome = "failed"
-                item.message = say("{name} is already there", name=_file_of(transfer, item))
+                item.message = say("{name} is already there", name=_file_of(self, transfer, item))
             except (OSError, ValueError):
                 item.outcome = "failed"
-                item.message = _about(transfer, item, say("The file could not be written"))
+                item.message = _about(self, transfer, item, say("The file could not be written"))
             if item.outcome == "failed":
                 item.failed = 1
             await report.progressed()
@@ -385,23 +397,24 @@ def _target(
     return place_for(storage, folder, name, conflict)
 
 
-def _file_of(transfer: Transfer, item: TransferItem) -> str:
+def _file_of(kind: RelationCsv, transfer: Transfer, item: TransferItem) -> str:
     """The file an item is saved as, before it is known what it was published as."""
     if len(transfer.items) == 1 and transfer.name:
         return transfer.name
-    return suggested_name(item.name)
+    return kind.suggested(item.name)
 
 
-def _about(transfer: Transfer, item: TransferItem, reason: str) -> str:
+def _about(kind: RelationCsv, transfer: Transfer, item: TransferItem, reason: str) -> str:
     """Why one file was not saved, in a sentence that names it."""
     return say(
         "{name} was not saved: {reason}",
-        name=_file_of(transfer, item),
+        name=_file_of(kind, transfer, item),
         reason=f"{reason[:1].lower()}{reason[1:]}",
     )
 
 
 async def _saved(
+    kind: RelationCsv,
     source: DataAdapter,
     storage: Storage,
     transfer: Transfer,
@@ -420,7 +433,7 @@ async def _saved(
     columns = [column.name for column in found.columns]
     if not columns:
         raise ActionRefused("not_applicable", say("The table has no columns"))
-    name = _file_of(transfer, item)
+    name = _file_of(kind, transfer, item)
     target = await report.in_thread(
         partial(
             _target,
@@ -432,7 +445,11 @@ async def _saved(
         )
     )
     batches = source.export_rows(ExportRequest(node_id=item.node_id, columns=columns))
-    pieces = downloads.csv_pieces(columns, batches)
+    pieces = downloads.export_pieces(
+        kind.file_format,
+        downloads.typed_columns(columns, {column.name: column.type for column in found.columns}),
+        batches,
+    )
     stack = ExitStack()
     try:
         arriving = await report.in_thread(partial(stack.enter_context, storage.incoming(target)))
@@ -440,7 +457,7 @@ async def _saved(
         try:
             async for piece, count in pieces:
                 if transfer.bytes_done + len(piece) > MAX_TRANSFER_BYTES:
-                    raise TransferStopped(say(TOO_LARGE))
+                    raise TransferStopped(say(TOO_LARGE[kind.file_format]))
                 await report.in_thread(partial(arriving.write, piece))
                 transfer.bytes_done += len(piece)
                 rows += count
@@ -462,6 +479,20 @@ async def _saved(
     item.published_id = node_id_of(target)
     item.arrived = 1
     item.outcome = "done"
+
+
+class RelationParquet(RelationCsv):
+    """A table pasted into a folder as a Parquet file, typed from its columns (D547).
+
+    D165 in every respect but the bytes. Not a link's kind: a link plans on
+    what a file reads back as, and a CSV's is text (D174).
+    """
+
+    name: PasteKindName = "relation_parquet"
+    title = N_("Save as Parquet")
+    doing = N_("Saving as Parquet")
+    pipelines = False
+    file_format: TableFileFormat = "parquet"
 
 
 class RowsNewFile(RelationCsv):
@@ -540,7 +571,7 @@ class RowsNewFile(RelationCsv):
                 if isinstance(failure, (ActionRefused, AdapterError))
                 else say("The file could not be written")
             )
-            item.message = _about(transfer, item, reason)
+            item.message = _about(self, transfer, item, reason)
         transfer.current = None
 
 

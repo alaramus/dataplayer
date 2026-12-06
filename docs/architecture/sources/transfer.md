@@ -315,6 +315,9 @@ nothing offers a Cut of it.
   the source's stream is closed at once rather than when collected.
 - The destination's read cache is invalidated. The source is untouched and the
   clipboard keeps the table.
+- `relation_parquet`, "Save as Parquet", is the same kind writing Parquet
+  typed from the relation model, with `.parquet` in place of `.csv` and no
+  pipeline link ([D547](downloads.md)).
 
 Known deviations:
 

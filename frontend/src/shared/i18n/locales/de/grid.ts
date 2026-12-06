@@ -254,9 +254,12 @@ export const grid: Messages["grid"] = {
     opening: "Die Tabelle wird geöffnet",
   },
   download: {
-    title: "CSV herunterladen",
+    title: "Herunterladen",
     subtitle: "Die sichtbaren Spalten behalten ihre aktuelle Reihenfolge",
     rows: "Zeilen",
+    format: "Format",
+    csv_description: "Text, den jede Tabellenkalkulation öffnet",
+    parquet_description: "Typisiert und komprimiert, für Analysewerkzeuge",
     page: "Aktuelle Seite",
     page_description: "{range} · {columns}",
     visible_columns: "{n} sichtbare Spalten",

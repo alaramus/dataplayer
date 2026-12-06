@@ -342,6 +342,7 @@ describe("the basic data grid", () => {
         columns: ["name"],
         filters: [],
         sort: [],
+        format: "csv",
       },
     })
     expect(nativeHref).toContain("/api/v1/connectors/export-downloads/ticket")

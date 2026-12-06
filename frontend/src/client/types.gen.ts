@@ -5784,6 +5784,10 @@ export type DownloadPageRequest = {
    * Columns
    */
   columns: Array<string>
+  /**
+   * Format
+   */
+  format?: "csv" | "parquet"
 }
 
 /**
@@ -6375,6 +6379,10 @@ export type ExportDownloadRequest = {
    * Title
    */
   title: string
+  /**
+   * Format
+   */
+  format?: "csv" | "parquet"
 }
 
 /**
@@ -9133,6 +9141,7 @@ export type Link = {
     | "file_copy"
     | "file_move"
     | "relation_csv"
+    | "relation_parquet"
     | "rows_new_relation"
     | "rows_into_relation"
     | "rows_since_last"
@@ -9245,6 +9254,7 @@ export type LinkOffer = {
     | "file_copy"
     | "file_move"
     | "relation_csv"
+    | "relation_parquet"
     | "rows_new_relation"
     | "rows_into_relation"
     | "rows_since_last"
@@ -11745,6 +11755,7 @@ export type PasteOffer = {
     | "file_copy"
     | "file_move"
     | "relation_csv"
+    | "relation_parquet"
     | "rows_new_relation"
     | "rows_into_relation"
     | "rows_since_last"
@@ -11866,6 +11877,7 @@ export type PasteResult = {
     | "file_copy"
     | "file_move"
     | "relation_csv"
+    | "relation_parquet"
     | "rows_new_relation"
     | "rows_into_relation"
     | "rows_since_last"
@@ -11932,6 +11944,7 @@ export type PasteRun = {
     | "file_copy"
     | "file_move"
     | "relation_csv"
+    | "relation_parquet"
     | "rows_new_relation"
     | "rows_into_relation"
     | "rows_since_last"
@@ -16304,6 +16317,10 @@ export type SnapshotDownloadRequest = {
    * Columns
    */
   columns?: Array<string> | null
+  /**
+   * Format
+   */
+  format?: "csv" | "parquet"
 }
 
 /**
@@ -21079,7 +21096,7 @@ export type connectorsDownloadPageError =
 
 export type connectorsDownloadPageResponses = {
   /**
-   * The visible table page as CSV
+   * The visible table page as CSV or Parquet
    */
   200: Blob | File
 }
@@ -26121,7 +26138,7 @@ export type queriesDownloadResultError =
 
 export type queriesDownloadResultResponses = {
   /**
-   * The captured rows as CSV
+   * The captured rows as CSV or Parquet
    */
   200: Blob | File
 }

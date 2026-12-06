@@ -32,6 +32,7 @@ describe("download scopes", () => {
     expect(wrapper.findComponent(DownloadDialog).emitted("run")?.[0]).toEqual([
       "all",
       "browser",
+      "csv",
     ])
     wrapper.unmount()
   })
@@ -47,6 +48,7 @@ describe("download scopes", () => {
     expect(wrapper.findComponent(DownloadDialog).emitted("run")?.[0]).toEqual([
       "page",
       "files",
+      "csv",
     ])
     wrapper.unmount()
   })
@@ -60,7 +62,22 @@ describe("download scopes", () => {
     expect(document.body.textContent).toContain("Only this page can be downloaded")
     all?.click()
     document.body.querySelector<HTMLElement>('[data-testid="grid-download-run"]')?.click()
-    expect(wrapper.findComponent(DownloadDialog).emitted("run")?.[0]).toEqual(["page", "browser"])
+    expect(wrapper.findComponent(DownloadDialog).emitted("run")?.[0]).toEqual(["page", "browser", "csv"])
+    wrapper.unmount()
+  })
+
+  it("writes Parquet when it is chosen, CSV being the default (D547)", async () => {
+    const wrapper = mountDialog(true)
+    await flushPromises()
+
+    document.body.querySelector<HTMLElement>('[data-testid="download-format-parquet"]')?.click()
+    document.body.querySelector<HTMLElement>('[data-testid="grid-download-keep"]')?.click()
+
+    expect(wrapper.findComponent(DownloadDialog).emitted("run")?.[0]).toEqual([
+      "page",
+      "files",
+      "parquet",
+    ])
     wrapper.unmount()
   })
 })

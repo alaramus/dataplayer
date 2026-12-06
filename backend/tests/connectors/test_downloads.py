@@ -3,21 +3,26 @@ import io
 import uuid
 from collections.abc import AsyncGenerator, AsyncIterator
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 
+import pyarrow.parquet as pq
 import pytest
 from httpx import AsyncClient
 
+from app.adapters.explorer import parquet_out
 from app.adapters.export import ExportBatch
 from app.adapters.fetch import FetchColumn, FetchResult
 from app.adapters.protocol import AdapterError
 from app.adapters.relation import ColumnType
+from app.adapters.table_files import FileColumn
 from app.connectors.downloads import (
     NULL_QUOTING,
     issue_export_ticket,
     read_export_ticket,
-    save_csv_export,
-    save_csv_page,
+    save_export,
+    save_page,
+    typed_columns,
 )
 from app.core.config import settings
 from app.users import crud, storage
@@ -52,7 +57,7 @@ def test_csv_page_keeps_visible_order_nulls_and_unicode(tmp_path: Path) -> None:
         has_more=True,
     )
 
-    path = save_csv_page(
+    path = save_page(
         home=tmp_path,
         connector_id=uuid.UUID(int=7),
         title="../Projects report",
@@ -100,7 +105,7 @@ def test_csv_page_does_not_follow_a_downloads_symlink(tmp_path: Path) -> None:
     )
 
     with pytest.raises(ValueError, match="not safe"):
-        save_csv_page(
+        save_page(
             home=home,
             connector_id=uuid.UUID(int=8),
             title="page",
@@ -118,16 +123,16 @@ async def test_streamed_csv_keeps_batches_out_of_the_finished_shape(
         yield ExportBatch(rows=[["1", "Київ"], ["2", None]])
         yield ExportBatch(rows=[["3", ""]])
 
-    path, count = await save_csv_export(
+    path, count = await save_export(
         home=tmp_path,
         connector_id=uuid.UUID(int=9),
         title="whole table",
-        columns=["id", "name"],
+        columns=typed_columns(["id", "name"], {}),
         batches=batches(),
     )
 
     assert count == 3
-    assert not path.with_suffix(".csv.part").exists()
+    assert not path.with_name(f"{path.name}.part").exists()
     with path.open(encoding="utf-8-sig", newline="") as source:
         assert list(csv.reader(source, quoting=NULL_QUOTING)) == [
             ["id", "name"],
@@ -143,11 +148,11 @@ async def test_failed_stream_leaves_no_finished_or_partial_file(tmp_path: Path) 
         raise AdapterError("network", "Export failed")
 
     with pytest.raises(AdapterError):
-        await save_csv_export(
+        await save_export(
             home=tmp_path,
             connector_id=uuid.UUID(int=10),
             title="broken",
-            columns=["id"],
+            columns=typed_columns(["id"], {}),
             batches=batches(),
         )
 
@@ -414,3 +419,177 @@ async def test_file_source_refuses_a_whole_row_export(
     )
 
     assert response.status_code == 501
+
+
+def test_a_parquet_page_keeps_the_types_of_its_columns(tmp_path: Path) -> None:
+    result = FetchResult(
+        columns=[
+            FetchColumn(name="id", type=ColumnType(sql="integer", category="number")),
+            FetchColumn(
+                name="price",
+                type=ColumnType(sql="numeric(8,2)", category="number", precision=8, scale=2),
+            ),
+            FetchColumn(name="name", type=ColumnType(sql="text", category="string")),
+        ],
+        rows=[["1", "9.50", "Київ"], ["2", None, ""]],
+        has_more=False,
+    )
+
+    path = save_page(
+        home=tmp_path,
+        connector_id=uuid.UUID(int=11),
+        title="prices",
+        columns=["name", "id", "price"],
+        result=result,
+        file_format="parquet",
+    )
+
+    assert path.suffix == ".parquet"
+    table = pq.read_table(path)
+    assert [str(field.type) for field in table.schema] == ["string", "int64", "decimal128(8, 2)"]
+    assert table.to_pylist() == [
+        {"name": "Київ", "id": 1, "price": Decimal("9.50")},
+        {"name": "", "id": 2, "price": None},
+    ]
+
+
+async def test_a_parquet_export_writes_row_groups_as_rows_arrive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(parquet_out, "ROW_GROUP_ROWS", 3)
+
+    async def batches() -> AsyncIterator[ExportBatch]:
+        for start in range(0, 10, 2):
+            yield ExportBatch(rows=[[str(n), f"2026-01-0{n % 9 + 1}"] for n in (start, start + 1)])
+
+    path, count = await save_export(
+        home=tmp_path,
+        connector_id=uuid.UUID(int=12),
+        title="days",
+        columns=[
+            FileColumn(name="n", type=ColumnType(sql="bigint", category="number")),
+            FileColumn(name="day", type=ColumnType(sql="date", category="datetime")),
+        ],
+        batches=batches(),
+        file_format="parquet",
+    )
+
+    assert count == 10
+    file = pq.ParquetFile(path)
+    assert file.metadata.num_rows == 10
+    assert file.metadata.num_row_groups > 1
+    assert file.read().column("n").to_pylist() == list(range(10))
+
+
+async def test_a_value_its_type_cannot_hold_is_named_and_no_file_is_left(
+    tmp_path: Path,
+) -> None:
+    async def batches() -> AsyncIterator[ExportBatch]:
+        yield ExportBatch(rows=[["1"], ["2"]])
+        yield ExportBatch(rows=[["three"]])
+
+    with pytest.raises(ValueError, match=r"id in row 3 does not read as int64: three"):
+        await save_export(
+            home=tmp_path,
+            connector_id=uuid.UUID(int=13),
+            title="broken",
+            columns=[FileColumn(name="id", type=ColumnType(sql="int4", category="number"))],
+            batches=batches(),
+            file_format="parquet",
+        )
+
+    assert matching_files(tmp_path, "*.parquet") == []
+    assert matching_files(tmp_path, "*.part") == []
+
+
+async def test_a_page_downloads_as_parquet(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    created = await client.post(
+        f"{BASE}/",
+        headers=normal_user_token_headers,
+        json={
+            "name": "parquet page source",
+            "adapter_type": "postgres",
+            "options": working_postgres_options(),
+        },
+    )
+
+    response = await client.post(
+        f"{BASE}/{created.json()['id']}/downloads/page",
+        headers=normal_user_token_headers,
+        json={
+            "node_id": "pg_catalog.pg_class",
+            "limit": 5,
+            "sort": [{"column": "oid", "descending": False}],
+            "title": "classes",
+            "columns": ["relname", "relpages"],
+            "format": "parquet",
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("application/vnd.apache.parquet")
+    assert 'filename="classes-' in response.headers["content-disposition"]
+    assert ".parquet" in response.headers["content-disposition"]
+    table = pq.read_table(io.BytesIO(response.content))
+    assert table.num_rows == 5
+    assert str(table.schema.field("relpages").type) == "int64"
+
+
+async def test_every_row_exports_as_typed_parquet(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    schema: str,
+) -> None:
+    await run(
+        f"CREATE TABLE {schema}.parquet_route ("  # noqa: S608 -- schema is fixture-owned.
+        "id integer PRIMARY KEY, amount numeric(10, 2), at timestamptz, label text)"
+    )
+    await run(
+        f"INSERT INTO {schema}.parquet_route "  # noqa: S608 -- schema is fixture-owned.
+        "SELECT value, value * 1.5, timestamptz '2026-01-01 00:00+00' + value * interval '1 hour', "
+        "'row-' || value FROM generate_series(1, 1200) AS value"
+    )
+    created = await client.post(
+        f"{BASE}/",
+        headers=normal_user_token_headers,
+        json={
+            "name": "parquet export",
+            "adapter_type": "postgres",
+            "options": working_postgres_options(),
+        },
+    )
+
+    response = await client.post(
+        f"{BASE}/{created.json()['id']}/downloads/export",
+        headers=normal_user_token_headers,
+        json={
+            "node_id": f"{schema}.parquet_route",
+            "title": "parquet route",
+            "columns": ["id", "amount", "at", "label"],
+            "sort": [{"column": "id", "descending": False}],
+            "format": "parquet",
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    answer = response.json()
+    assert answer["row_count"] == 1200
+    assert answer["filename"].endswith(".parquet")
+    downloaded = await client.get(answer["download_url"])
+    assert downloaded.status_code == 200
+    assert downloaded.headers["content-type"].startswith("application/vnd.apache.parquet")
+    table = pq.read_table(io.BytesIO(downloaded.content))
+    assert [str(field.type) for field in table.schema] == [
+        "int64",
+        "decimal128(10, 2)",
+        "timestamp[us, tz=UTC]",
+        "string",
+    ]
+    first = table.slice(0, 1).to_pylist()[0]
+    assert first["id"] == 1
+    assert first["amount"] == Decimal("1.50")
+    assert first["at"] == datetime(2026, 1, 1, 1, tzinfo=UTC)
+    assert first["label"] == "row-1"
+

@@ -49,6 +49,7 @@ from app.adapters.query import (
     TransactionContext,
 )
 from app.adapters.resources import ResourcesDep, ResourceStore
+from app.adapters.table_files import PARQUET_MEDIA_TYPE
 from app.connectors import crud as connector_crud
 from app.connectors import downloads
 from app.connectors.access import (
@@ -811,9 +812,10 @@ async def read_result_page(
     responses={
         200: {
             "content": {
-                "text/csv": {"schema": {"type": "string", "format": "binary"}}
+                "text/csv": {"schema": {"type": "string", "format": "binary"}},
+                PARQUET_MEDIA_TYPE: {"schema": {"type": "string", "format": "binary"}},
             },
-            "description": "The captured rows as CSV",
+            "description": "The captured rows as CSV or Parquet",
         }
     },
 )
@@ -831,11 +833,11 @@ async def download_result(
     streaming operation that belongs to a relation.
     """
     result = await _captured_or_404(results, result_id, current_user.id)
-    content, _ = _csv_of(result, body)
-    filename = f"{snapshot.safe_stem(body.title)}.csv"
+    content, _ = await to_thread.run_sync(lambda: _file_of(result, body))
+    filename = f"{snapshot.safe_stem(body.title)}{downloads.EXTENSIONS[body.format]}"
     return Response(
         content=content,
-        media_type="text/csv",
+        media_type=downloads.MEDIA_TYPES[body.format],
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
@@ -861,14 +863,15 @@ async def keep_result(
     person who wanted a copy among their files does not also get the file.
     """
     result = await _captured_or_404(results, result_id, current_user.id)
-    content, row_count = _csv_of(result, body)
+    content, row_count = await to_thread.run_sync(lambda: _file_of(result, body))
     try:
         path = await to_thread.run_sync(
-            lambda: downloads.keep_csv(
+            lambda: downloads.keep_file(
                 home=storage.home_dir(current_user.id),
                 folder=KEPT_RESULTS_FOLDER,
                 title=body.title,
                 body=content,
+                file_format=body.format,
             )
         )
     except ValueError as exc:
@@ -881,15 +884,16 @@ async def keep_result(
     return downloads.KeptDownload(filename=path.name, row_count=row_count)
 
 
-def _csv_of(
+def _file_of(
     result: MaterialisedResult, body: SnapshotDownloadRequest
 ) -> tuple[bytes, int]:
-    """The CSV both destinations write, and how many rows are in it."""
+    """The file both destinations write, and how many rows are in it."""
     rows = _viewed(result, body.view)
     if body.scope == "page":
         rows = rows[body.offset : body.offset + body.limit]
     try:
-        return snapshot.to_csv(result.columns, rows, body.columns), len(rows)
+        write = snapshot.to_parquet if body.format == "parquet" else snapshot.to_csv
+        return write(result.columns, rows, body.columns), len(rows)
     except ValueError as unknown:
         raise HTTPException(
             status_code=422,

@@ -253,9 +253,12 @@ export const grid = {
     opening: "The table is opening",
   },
   download: {
-    title: "Download CSV",
+    title: "Download",
     subtitle: "The visible columns stay in their current order",
     rows: "Rows",
+    format: "Format",
+    csv_description: "Text that any spreadsheet opens",
+    parquet_description: "Typed and compressed, for analytics tools",
     page: "Current page",
     page_description: "{range} · {columns}",
     visible_columns: "{n} visible columns",

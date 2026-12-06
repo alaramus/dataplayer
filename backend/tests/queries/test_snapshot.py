@@ -4,6 +4,9 @@ Pure, because none of it touches a source: the rows were read once and every
 question after that is asked of them (D64).
 """
 
+import io
+
+import pyarrow.parquet as pq
 import pytest
 
 from app.adapters.query import MaterialisedResult, ResultColumn
@@ -218,3 +221,27 @@ def test_csv_starts_with_the_headings_as_they_are_shown() -> None:
 def test_a_filename_carries_nothing_but_a_name() -> None:
     assert snapshot.safe_stem('../../etc/passwd"') == "etc-passwd"
     assert snapshot.safe_stem("   ") == "result"
+
+
+def test_parquet_keeps_the_types_and_makes_repeated_headings_unique() -> None:
+    # SQL results repeat and leave out headings as a matter of course (D64);
+    # Parquet readers refuse both (D547).
+    captured = MaterialisedResult(
+        columns=[
+            ResultColumn(id="0", name="n", type=ColumnType(sql="int4", category="number")),
+            ResultColumn(id="1", name="n", type=ColumnType(sql="text", category="string")),
+            ResultColumn(id="2", name="", type=ColumnType(sql="bool", category="boolean")),
+        ],
+        rows=[["1", "a", "true"], [None, None, "false"]],
+    )
+
+    written = pq.read_table(
+        io.BytesIO(snapshot.to_parquet(captured.columns, captured.rows, ["2", "0", "1"]))
+    )
+
+    assert written.column_names == ["column_1", "n", "n_2"]
+    assert written.to_pylist() == [
+        {"column_1": True, "n": 1, "n_2": "a"},
+        {"column_1": False, "n": None, "n_2": None},
+    ]
+

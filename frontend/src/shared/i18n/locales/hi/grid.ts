@@ -255,9 +255,12 @@ export const grid: Messages["grid"] = {
     opening: "तालिका खुल रही है",
   },
   download: {
-    title: "CSV डाउनलोड करें",
+    title: "डाउनलोड करें",
     subtitle: "दिखने वाले कॉलम अपने वर्तमान क्रम में रहते हैं",
     rows: "पंक्तियाँ",
+    format: "फ़ॉर्मैट",
+    csv_description: "टेक्स्ट, जिसे कोई भी स्प्रेडशीट खोल लेती है",
+    parquet_description: "टाइप और कम्प्रेशन के साथ, एनालिटिक्स टूल के लिए",
     page: "वर्तमान पृष्ठ",
     page_description: "{range} · {columns}",
     visible_columns: "{n} दिखने वाले कॉलम",

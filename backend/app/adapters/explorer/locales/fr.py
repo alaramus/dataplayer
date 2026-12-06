@@ -286,4 +286,5 @@ MESSAGES: dict[str, str] = {
     'The array holds values, not objects.': 'Le tableau contient des valeurs, pas des objets.',
     'The array mixes objects with other values: item {number} is not an object.': 'Le tableau mélange des objets et d’autres valeurs : l’élément {number} n’est pas un objet.',
     'Line {line} is not an object.': 'La ligne {line} n’est pas un objet.',
+    "{column} in row {row} does not read as {type}: {value}. CSV keeps it as text": "{column} à la ligne {row} ne se lit pas comme {type} : {value}. Le CSV le garde comme texte",
 }

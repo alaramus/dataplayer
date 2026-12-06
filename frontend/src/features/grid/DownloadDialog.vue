@@ -6,7 +6,7 @@ import { AppButton, AppForm, AppRadioGroup } from "@/shared/ui"
 import type { RadioOption } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 
-import type { DownloadDestination, DownloadScope } from "./download"
+import type { DownloadDestination, DownloadFormat, DownloadScope } from "./download"
 
 const props = defineProps<{
   modelValue: boolean
@@ -24,10 +24,20 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   "update:modelValue": [value: boolean]
-  run: [scope: DownloadScope, destination: DownloadDestination]
+  run: [scope: DownloadScope, destination: DownloadDestination, format: DownloadFormat]
 }>()
 
 const scope = ref<DownloadScope>("page")
+const format = ref<DownloadFormat>("csv")
+
+const formats = computed<RadioOption[]>(() => [
+  { label: "CSV", value: "csv", description: t("grid.download.csv_description") },
+  { label: "Parquet", value: "parquet", description: t("grid.download.parquet_description") },
+])
+
+function chooseFormat(value: string) {
+  if (value === "csv" || value === "parquet") format.value = value
+}
 
 const scopes = computed<RadioOption[]>(() => [
   {
@@ -61,7 +71,10 @@ function chooseScope(value: string) {
 watch(
   () => props.modelValue,
   (open) => {
-    if (open) scope.value = "page"
+    if (open) {
+      scope.value = "page"
+      format.value = "csv"
+    }
   }
 )
 </script>
@@ -84,6 +97,13 @@ watch(
         data-testid="download-scope"
         @update:model-value="chooseScope"
       />
+      <AppRadioGroup
+        :model-value="format"
+        :aria-label="t('grid.download.format')"
+        :options="formats"
+        data-testid="download-format"
+        @update:model-value="chooseFormat"
+      />
     </AppForm>
     <template #actions>
       <AppButton
@@ -99,13 +119,13 @@ watch(
         variant="secondary"
         :loading="running"
         data-testid="grid-download-keep"
-        @click="emit('run', scope, 'files')"
+        @click="emit('run', scope, 'files', format)"
       />
       <AppButton
         :label="t('grid.download.run')"
         :loading="running"
         data-testid="grid-download-run"
-        @click="emit('run', scope, 'browser')"
+        @click="emit('run', scope, 'browser', format)"
       />
     </template>
   </WindowDialog>

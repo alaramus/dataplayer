@@ -17,6 +17,7 @@ PasteKindName = Literal[
     "file_copy",
     "file_move",
     "relation_csv",
+    "relation_parquet",
     "rows_new_relation",
     "rows_into_relation",
     "rows_since_last",

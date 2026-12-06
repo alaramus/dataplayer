@@ -20,6 +20,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.fetch import FilterOp, ScalarFilterOp
 from app.adapters.query import MaterialisedResult, ResultColumn
+from app.adapters.table_files import FileColumn
+from app.connectors import downloads
 
 # csv.QUOTE_NOTNULL keeps SQL null apart from an empty string: one is written
 # as nothing at all, the other as "".
@@ -225,6 +227,28 @@ def safe_stem(title: str) -> str:
     return stem[:120] or "result"
 
 
+def chosen_indexes(columns: list[ResultColumn], chosen: list[str] | None) -> list[int]:
+    """Where the chosen columns stand; every captured column when none were chosen."""
+    if chosen is None:
+        return list(range(len(columns)))
+    if len(chosen) != len(set(chosen)):
+        raise ValueError("Download columns must be unique")
+    return [_index_of(columns, column_id) for column_id in chosen]
+
+
+def to_parquet(
+    columns: list[ResultColumn],
+    rows: list[list[str | None]],
+    chosen: list[str] | None = None,
+) -> bytes:
+    """The rows as they are shown, typed from the result's columns (D547)."""
+    indexes = chosen_indexes(columns, chosen)
+    return downloads.rows_file(
+        [FileColumn(name=columns[index].name, type=columns[index].type) for index in indexes],
+        [[row[index] for index in indexes] for row in rows],
+    )
+
+
 def to_csv(
     columns: list[ResultColumn],
     rows: list[list[str | None]],
@@ -240,12 +264,7 @@ def to_csv(
     UTF-8 with a byte order mark, as everywhere else a table is saved: it is
     what a spreadsheet on Windows opens without asking.
     """
-    if chosen is None:
-        indexes = list(range(len(columns)))
-    else:
-        if len(chosen) != len(set(chosen)):
-            raise ValueError("Download columns must be unique")
-        indexes = [_index_of(columns, column_id) for column_id in chosen]
+    indexes = chosen_indexes(columns, chosen)
     output = io.StringIO(newline="")
     writer = csv.writer(output, quoting=NULL_QUOTING)
     writer.writerow([columns[index].name for index in indexes])

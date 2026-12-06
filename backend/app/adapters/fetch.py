@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.relation import ColumnType
 from app.adapters.row_commands import PickedRowsAction, RowCommand
+from app.adapters.table_files import TableFileFormat
 
 ScalarFilterOp = Literal[
     "eq",
@@ -96,6 +97,7 @@ class DownloadPageRequest(FetchRequest):
 
     title: str = Field(min_length=1, max_length=255)
     columns: list[str] = Field(min_length=1)
+    format: TableFileFormat = "csv"
 
 
 class FetchColumn(BaseModel):

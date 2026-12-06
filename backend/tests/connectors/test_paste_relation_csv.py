@@ -6,6 +6,7 @@ import uuid
 from collections.abc import AsyncGenerator
 from pathlib import Path
 
+import pyarrow.parquet as pq
 import pytest
 import redis.asyncio as redis
 
@@ -18,7 +19,7 @@ from app.adapters.redis.keyspace import folder_id, key_id
 from app.connectors import downloads
 from app.connectors.paste import relation_csv
 from app.connectors.paste.models import PastePair, PasteRun
-from app.connectors.paste.relation_csv import RelationCsv
+from app.connectors.paste.relation_csv import RelationCsv, RelationParquet
 from app.connectors.paste.transfer import Transfer, TransferStopped
 from tests.utils.keyspace import chosen_database, empty_keyspace, redis_options
 from tests.utils.paste_sources import Explorer, Table
@@ -109,9 +110,9 @@ async def test_the_file_holds_the_same_bytes_as_the_download(
 
     done = await transferred(RelationCsv(), Table(), destination, run())
 
-    downloaded, row_count = await downloads.stream_csv_export(
+    downloaded, row_count = await downloads.stream_export(
         title="people",
-        columns=["id", "name"],
+        columns=downloads.typed_columns(["id", "name"], {}),
         batches=Table().export_rows(
             ExportRequest(node_id="public.people", columns=["id", "name"])
         ),
@@ -408,3 +409,46 @@ async def test_stop_while_writing_leaves_no_file_and_closes_the_stream(
     assert prepared.items[0].outcome == "stopped"
     assert list(incoming.iterdir()) == []
     assert table.closed
+
+
+async def test_a_table_pasted_as_parquet_is_named_and_typed_as_one(
+    folder: tuple[Explorer, Path],
+) -> None:
+    destination, incoming = folder
+    kind = RelationParquet()
+
+    offer = await kind.offer(Table(), destination, pair())
+    done = await transferred(
+        kind, Table(), destination, run(kind="relation_parquet", name="people")
+    )
+    await transferred(
+        kind, Table(), destination, run(kind="relation_parquet", name="copy.PARQUET")
+    )
+
+    assert offer.available and offer.suggested_name == "people.parquet"
+    assert not kind.pipelines
+    table = pq.read_table(incoming / "people.parquet")
+    assert table.column_names == ["id", "name"]
+    assert table.num_rows == 3
+    [item] = done.items
+    assert (item.outcome, item.rows, item.published_as) == ("done", 3, "people.parquet")
+    assert sorted(path.name for path in incoming.iterdir()) == ["copy.PARQUET", "people.parquet"]
+
+
+async def test_a_parquet_paste_past_the_ceiling_says_so_and_leaves_nothing(
+    folder: tuple[Explorer, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    destination, incoming = folder
+    monkeypatch.setattr(relation_csv, "MAX_TRANSFER_BYTES", 3)
+    table = Table()
+    kind = RelationParquet()
+    prepared = await planned(kind, table, destination, run(kind="relation_parquet"))
+
+    with pytest.raises(TransferStopped):
+        await kind.transfer(table, destination, prepared, Recorder())
+
+    [item] = prepared.items
+    assert item.message == "people.parquet was not saved: the tables exceed 10 GB as Parquet"
+    assert list(incoming.iterdir()) == []
+    assert table.closed
+

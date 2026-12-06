@@ -9,8 +9,16 @@ import DownloadDialog from "@/features/grid/DownloadDialog.vue"
 import TabularGrid from "@/features/grid/TabularGrid.vue"
 import { defaultColumnLayout } from "@/features/grid/columnLayout"
 import type { ColumnLayoutState } from "@/features/grid/columnLayout"
-import { saveBrowserDownload, filenameFromDisposition } from "@/features/grid/download"
-import type { DownloadDestination, DownloadScope } from "@/features/grid/download"
+import {
+  FORMAT_EXTENSIONS,
+  saveBrowserDownload,
+  filenameFromDisposition,
+} from "@/features/grid/download"
+import type {
+  DownloadDestination,
+  DownloadFormat,
+  DownloadScope,
+} from "@/features/grid/download"
 import type { TabularColumn, TabularVisibleColumn } from "@/features/grid/tabular"
 import { GRID_COMMANDS, NOT_IN_A_RESULT, tipOf } from "@/features/grid/toolbar"
 import type { Filter, GridRow, PageSize } from "@/features/grid/types"
@@ -197,7 +205,11 @@ function openDownload(columns: TabularVisibleColumn[]) {
  * browser or into the caller's own files (D28). Written from what was
  * captured, so nothing is sent to the source again (D64).
  */
-async function save(scope: DownloadScope, destination: DownloadDestination) {
+async function save(
+  scope: DownloadScope,
+  destination: DownloadDestination,
+  format: DownloadFormat
+) {
   const body = {
     scope,
     title: props.title,
@@ -205,6 +217,7 @@ async function save(scope: DownloadScope, destination: DownloadDestination) {
     offset: page.value * pageSize.value,
     limit: pageSize.value,
     columns: downloadColumns.value.map((column) => column.id),
+    format,
   }
   try {
     if (destination === "files") {
@@ -222,7 +235,7 @@ async function save(scope: DownloadScope, destination: DownloadDestination) {
     const saved = await download.mutateAsync({ resultId: props.resultId, body })
     saveBrowserDownload(
       saved.blob,
-      filenameFromDisposition(saved.disposition ?? "", `${props.title}.csv`)
+      filenameFromDisposition(saved.disposition ?? "", `${props.title}${FORMAT_EXTENSIONS[format]}`)
     )
     downloadOpen.value = false
     toast.success(

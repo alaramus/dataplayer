@@ -77,7 +77,7 @@ documentation.
 | Opening a node as anything but rows: documents, media, archives, a source's JSON as a tree, rows read and changed as whole documents | [sources/content.md](docs/architecture/sources/content.md) |
 | A node opened as a view of its document: the blocks and values a source builds it from, the panel that draws any of them, its commands as icons, the node's actions over it, its JSON in a tab of its own, a value hidden until asked for, a page of documents as cards, a JSON file's records as cards | [sources/views.md](docs/architecture/sources/views.md) |
 | Actions and action previews | [sources/actions.md](docs/architecture/sources/actions.md) |
-| Downloads, what a download asks first, reports a source publishes | [sources/downloads.md](docs/architecture/sources/downloads.md) |
+| Downloads, what a download asks first, a table written out as Parquet, reports a source publishes | [sources/downloads.md](docs/architecture/sources/downloads.md) |
 | A share link, what it opens, an access request | [sharing.md](docs/architecture/sharing.md) |
 | A managed service, a service template, its ports, what a container is started with | [services.md](docs/architecture/services.md) |
 | Whether this server may start containers, and what that costs | [services-runtime.md](docs/architecture/services-runtime.md) |
@@ -136,7 +136,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/ddl](docs/architecture/sources/ddl.md) | D27, D29, D30, D32, D37–D40, D117 |
 | [sources/transfer](docs/architecture/sources/transfer.md) | D43–D45, D161, D163–D166, D168, D169, D171, D182 |
 | [sources/content](docs/architecture/sources/content.md) | D47, D48, D51–D53, D57, D71, D295, D459, D462 |
-| [sources/downloads](docs/architecture/sources/downloads.md) | D49, D55, D73 |
+| [sources/downloads](docs/architecture/sources/downloads.md) | D49, D55, D73, D547 |
 | [sharing](docs/architecture/sharing.md) | D58–D61 |
 | [querying](docs/architecture/querying.md) | D62–D66, D160, D206, D383 |
 | [sources/catalog](docs/architecture/sources/catalog.md) | D75, D76, D91, D265, D536 |

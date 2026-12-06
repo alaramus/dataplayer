@@ -10,6 +10,15 @@ export type DownloadScope = "page" | "all"
  */
 export type DownloadDestination = "browser" | "files"
 
+/** What the file is: text any spreadsheet opens, or typed columns (D547). */
+export type DownloadFormat = "csv" | "parquet"
+
+/** The extension a file of a format is given where the server named none. */
+export const FORMAT_EXTENSIONS: Record<DownloadFormat, string> = {
+  csv: ".csv",
+  parquet: ".parquet",
+}
+
 export {
   filenameFromDisposition,
   saveBrowserDownload,

@@ -1,11 +1,11 @@
 # Downloads and reports
 
-Taking a file away from a source, asking something before it is made, and a
-report a source publishes about itself. What an action is, and how one is
+Taking a file away from a source, asking something before it is made, a table
+written out as Parquet, and a report a source publishes about itself. What an action is, and how one is
 declared, is in [actions.md](actions.md); the grid's own current-page download
 is in [../grid.md](../grid.md).
 
-Decisions here: D49, D73, D55.
+Decisions here: D49, D73, D55, D547.
 
 ## D49. Download is a source-declared action
 
@@ -188,3 +188,39 @@ Known deviations:
   own.
 
 Spec: [What the PostgreSQL adapter does beyond the table rounds](../../decisions/2026-08-31-postgres-system-operations-design.md)
+
+## D547. A table is written out as Parquet too, typed from its columns
+
+The grid's Download window ([D28](../grid.md)) and a query result's ([D64](../querying.md))
+ask for a format, CSV by default or Parquet, for either scope and either
+destination. Paste of a table into a folder offers `relation_parquet`, "Save
+as Parquet", beside D165's Save as CSV, and is D165 in everything but the
+bytes ([transfer.md](transfer.md)).
+
+- **Values are read back from their canonical text** (D23) as their column's
+  category and spelling say: `bool`; `decimal128`/`decimal256` for a declared
+  precision; `int64` for an integer spelling, `uint64` for an unsigned 64-bit
+  one; `float64` for a floating one; `date32`; `time64[us]` for a time without
+  a zone; `timestamp[us]`, in UTC when its first value carries an offset;
+  `binary` from `0x…`. Everything else, a number of no stated precision
+  included, is `string`: a double would round a `numeric` holding money.
+- **A value that does not read is named** — column, row, the value cut to forty
+  characters — and nothing is kept: a download answers 422, a paste fails that
+  file. A column mixing moments with and without an offset is refused alike.
+- **pyarrow stays in the explorer.** The writer is
+  `adapters/explorer/parquet_out.py`; `adapters/table_files.py` is the seam
+  other layers call, importing the writer by name when first asked, as the
+  registry loads a driver (D1).
+- **Row groups of up to 64 Ki rows or 64 MB of text**, Snappy, the footer as the
+  last piece; a staged download and a paste into a remote folder (D168) take
+  the same pieces. Headings are made unique, an empty one named `column_N`.
+- **Every row's types are asked before a row is read**: the relation model when
+  the source describes the node, else one row's page of it.
+
+Known deviations:
+
+- **Save as a file (D45) and pipeline links stay CSV.**
+- **Parquet's JSON, UUID, interval and nested types are not written**; arrays
+  and composites are their canonical text.
+
+Spec: [Rows written out as Parquet](../../decisions/2026-12-06-parquet-out-design.md)

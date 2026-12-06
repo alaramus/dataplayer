@@ -284,4 +284,5 @@ MESSAGES: dict[str, str] = {
     'The array holds values, not objects.': 'تحتوي المصفوفة على قيم وليس على كائنات.',
     'The array mixes objects with other values: item {number} is not an object.': 'تخلط المصفوفة الكائنات بقيم أخرى: العنصر {number} ليس كائنًا.',
     'Line {line} is not an object.': 'السطر {line} ليس كائنًا.',
+    "{column} in row {row} does not read as {type}: {value}. CSV keeps it as text": "لا يُقرأ {column} في الصف {row} بوصفه {type}: {value}. يحتفظ CSV به نصًا",
 }

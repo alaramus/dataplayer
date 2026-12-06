@@ -25,6 +25,7 @@ from app.adapters.query import (
     StatementClass,
     StatementStatus,
 )
+from app.adapters.table_files import TableFileFormat
 from app.core.schemas import get_datetime_utc
 from app.queries.snapshot import SnapshotView
 
@@ -365,6 +366,7 @@ class SnapshotDownloadRequest(BaseModel):
     # The ids of the columns on screen, in their order; every captured column
     # when absent.
     columns: list[str] | None = PydanticField(default=None, min_length=1)
+    format: TableFileFormat = "csv"
 
 
 class ResultPage(BaseModel):

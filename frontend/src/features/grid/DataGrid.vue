@@ -78,11 +78,12 @@ import { fromTsv } from "./clipboard"
 import { defaultColumnLayout } from "./columnLayout"
 import type { ColumnLayoutState } from "./columnLayout"
 import {
+  FORMAT_EXTENSIONS,
   filenameFromDisposition,
   saveBrowserDownload,
   saveNativeDownload,
 } from "./download"
-import type { DownloadDestination, DownloadScope } from "./download"
+import type { DownloadDestination, DownloadFormat, DownloadScope } from "./download"
 import DownloadDialog from "./DownloadDialog.vue"
 import ShareDialog from "@/features/shares/ShareDialog.vue"
 import { useLockedKey } from "@/features/sshKeys/api"
@@ -594,7 +595,11 @@ function openEditor(request: TabularEditRequest) {
  * the server writes the same CSV either way and the destination decides
  * whether the answer is the file or a sentence about where it went (D28).
  */
-async function runDownload(scope: DownloadScope, destination: DownloadDestination) {
+async function runDownload(
+  scope: DownloadScope,
+  destination: DownloadDestination,
+  format: DownloadFormat
+) {
   if (result.value === undefined || downloadColumns.value.length === 0) return
   const title = props.title ?? "table"
   const columns = downloadColumns.value.map((column) => column.id)
@@ -604,8 +609,9 @@ async function runDownload(scope: DownloadScope, destination: DownloadDestinatio
     columns,
     filters: [...queryState.value.filters],
     sort: [...queryState.value.sort],
+    format,
   }
-  const page = { ...request.value, title, columns }
+  const page = { ...request.value, title, columns, format }
   try {
     if (destination === "files") {
       const kept =
@@ -632,7 +638,7 @@ async function runDownload(scope: DownloadScope, destination: DownloadDestinatio
     const downloaded = await downloadPage.mutateAsync(page)
     saveBrowserDownload(
       downloaded.blob,
-      filenameFromDisposition(downloaded.disposition, `${title}.csv`)
+      filenameFromDisposition(downloaded.disposition, `${title}${FORMAT_EXTENSIONS[format]}`)
     )
     downloadOpen.value = false
     toast.success(t("grid.download.page_done"))

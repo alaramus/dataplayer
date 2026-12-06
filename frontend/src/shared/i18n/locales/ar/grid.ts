@@ -256,9 +256,12 @@ export const grid: Messages["grid"] = {
     opening: "الجدول قيد الفتح",
   },
   download: {
-    title: "تنزيل CSV",
+    title: "تنزيل",
     subtitle: "تبقى الأعمدة الظاهرة بترتيبها الحالي",
     rows: "الصفوف",
+    format: "الصيغة",
+    csv_description: "نص يفتحه أي جدول بيانات",
+    parquet_description: "بأنواع البيانات ومضغوط، لأدوات التحليل",
     page: "الصفحة الحالية",
     page_description: "{range} · {columns}",
     visible_columns: "الأعمدة الظاهرة: {n}",

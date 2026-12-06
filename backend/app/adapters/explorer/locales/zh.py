@@ -284,4 +284,5 @@ MESSAGES: dict[str, str] = {
     'The array holds values, not objects.': '数组包含的是值，而不是对象。',
     'The array mixes objects with other values: item {number} is not an object.': '数组中对象与其他值混在一起：第 {number} 项不是对象。',
     'Line {line} is not an object.': '第 {line} 行不是对象。',
+    "{column} in row {row} does not read as {type}: {value}. CSV keeps it as text": "第 {row} 行的 {column} 无法读取为 {type}：{value}。CSV 会将其保留为文本",
 }

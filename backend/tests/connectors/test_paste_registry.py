@@ -25,7 +25,7 @@ def test_kinds_are_matched_by_what_each_end_can_do(tmp_path: Path) -> None:
         return [kind.name for kind in KINDS if kind.serves(source, destination)]
 
     assert serving(files, files) == ["file_copy", "file_move"]
-    assert serving(table, files) == ["relation_csv"]
+    assert serving(table, files) == ["relation_csv", "relation_parquet"]
     assert serving(files, table) == []
     assert serving(table, table) == []
     assert serving(Keys(), files) == []
@@ -73,7 +73,7 @@ def test_a_table_can_be_copied_but_never_cut(tmp_path: Path) -> None:
     copying = [kind.name for kind in KINDS if kind.mode == "copy" and kind.takes_from(table)]
     cutting = [kind.name for kind in KINDS if kind.mode == "move" and kind.takes_from(table)]
 
-    assert copying == ["relation_csv"]
+    assert copying == ["relation_csv", "relation_parquet"]
     assert cutting == []
     assert [kind.name for kind in KINDS if kind.takes_from(files)] == [
         "file_copy",

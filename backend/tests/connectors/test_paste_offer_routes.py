@@ -184,7 +184,9 @@ async def test_a_table_is_saved_as_csv_in_a_folder(
         f"{BASE}/{files}/paste/offers", headers=normal_user_token_headers, json=pair
     )
     assert offered.status_code == 200, offered.text
-    [offer] = offered.json()["offers"]
+    offer, parquet = offered.json()["offers"]
+    assert parquet["kind"] == "relation_parquet"
+    assert parquet["suggested_name"] == "regions.parquet"
     assert offer["kind"] == "relation_csv"
     assert offer["available"] and offer["converts"]
     assert offer["suggested_name"] == "regions.csv"
@@ -562,6 +564,7 @@ async def test_a_pair_says_what_it_could_do_before_anything_is_ticked(
     # The other way is the same question with the sides swapped.
     assert _answer(await _pair(client, normal_user_token_headers, database, files)) == [
         ("relation_csv", False, "Tick a table or a view"),
+        ("relation_parquet", False, "Tick a table or a view"),
     ]
 
 
@@ -590,9 +593,10 @@ async def test_a_pair_answers_from_the_ticks_of_both_sides(
         ("rows_new_relation", True, None),
         ("rows_into_relation", True, None),
     ]
-    [back] = await _pair(client, normal_user_token_headers, database, files)
+    back, parquet = await _pair(client, normal_user_token_headers, database, files)
     assert (back["kind"], back["available"], back["mode"]) == ("relation_csv", True, "copy")
     assert back["suggested_name"] == "regions.csv"
+    assert (parquet["kind"], parquet["available"]) == ("relation_parquet", True)
 
 
 async def test_two_folders_offer_copy_and_move(

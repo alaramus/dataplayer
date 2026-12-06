@@ -4,7 +4,7 @@ from app.adapters.protocol import DataAdapter
 from app.connectors.paste.files import FileCopy, FileMove
 from app.connectors.paste.kinds import PasteKind, refused
 from app.connectors.paste.models import PasteKindName, PasteOffer
-from app.connectors.paste.relation_csv import RelationCsv, RowsNewFile
+from app.connectors.paste.relation_csv import RelationCsv, RelationParquet, RowsNewFile
 from app.connectors.paste.rows import RowsIntoRelation, RowsNewRelation
 from app.connectors.paste.since import RowsByKey, RowsSinceLast, RowsSinceLastNew
 from app.connectors.paste.tables import TablesCopy
@@ -30,6 +30,7 @@ KINDS: tuple[PasteKind, ...] = (
     FileCopy(),
     FileMove(),
     RelationCsv(),
+    RelationParquet(),
     TablesCopy(),
     RowsNewRelation(),
     RowsIntoRelation(),

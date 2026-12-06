@@ -169,6 +169,7 @@ from app.adapters.references import (
 )
 from app.adapters.registry import AdapterType, searches_its_catalog
 from app.adapters.relation import (
+    ColumnType,
     RelationModel,
     RelationModelFailure,
     RelationModelsRequest,
@@ -203,6 +204,7 @@ from app.adapters.table_design import (
     TablePlan,
     TablePlanRequest,
 )
+from app.adapters.table_files import PARQUET_MEDIA_TYPE, FileColumn, TableFileFormat
 from app.adapters.terminal import OpensTerminal
 from app.adapters.tunnels import ListsTunnelTargets, TunnelTarget
 from app.adapters.update import (
@@ -595,7 +597,7 @@ async def download_finished_export(ticket: str) -> FileResponse:
         raise Problem(404, "connectors.export_not_found")
     return FileResponse(
         path,
-        media_type="text/csv",
+        media_type=downloads.media_type_of(path),
         filename=path.name,
         headers={"Cache-Control": "private, no-store"},
         background=(
@@ -1521,9 +1523,10 @@ async def read_tunnel_targets(
     responses={
         200: {
             "content": {
-                "text/csv": {"schema": {"type": "string", "format": "binary"}}
+                "text/csv": {"schema": {"type": "string", "format": "binary"}},
+                PARQUET_MEDIA_TYPE: {"schema": {"type": "string", "format": "binary"}},
             },
-            "description": "The visible table page as CSV",
+            "description": "The visible table page as CSV or Parquet",
         }
     },
 )
@@ -1544,16 +1547,20 @@ async def download_page(
         session, current_user, resources, connector_id, request
     )
     try:
-        body = downloads.page_csv(columns=request.columns, result=result)
+        body = await to_thread.run_sync(
+            lambda: downloads.page_file(
+                request.format, columns=request.columns, result=result
+            )
+        )
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
             detail=[{"loc": ["body"], "msg": str(exc), "type": "value_error"}],
         ) from None
-    filename = downloads.page_filename(request.title)
+    filename = downloads.page_filename(request.title, file_format=request.format)
     return Response(
         content=body,
-        media_type="text/csv",
+        media_type=downloads.MEDIA_TYPES[request.format],
         headers={
             "Cache-Control": "private, no-store",
             "Content-Disposition": content_tickets.content_disposition(
@@ -1580,12 +1587,13 @@ async def keep_page(
     )
     try:
         path = await to_thread.run_sync(
-            lambda: downloads.save_csv_page(
+            lambda: downloads.save_page(
                 home=storage.home_dir(current_user.id),
                 connector_id=connector_id,
                 title=request.title,
                 columns=request.columns,
                 result=result,
+                file_format=request.format,
             )
         )
     except ValueError as exc:
@@ -1617,7 +1625,7 @@ async def _page_for_download(
     if not isinstance(adapter, SupportsFetch):
         raise Problem(501, "connectors.no_reading_rows", error_kind="config")
     fetch_request = FetchRequest.model_validate(
-        request.model_dump(exclude={"title", "columns"})
+        request.model_dump(exclude={"title", "columns", "format"})
     )
     try:
         return await adapter.fetch(fetch_request)
@@ -1658,13 +1666,14 @@ async def export_all_rows(
         )
     )
     export_request = ExportRequest.model_validate(
-        request.model_dump(exclude={"title"})
+        request.model_dump(exclude={"title", "format"})
     )
     try:
-        path, row_count = await downloads.stream_csv_export(
+        path, row_count = await downloads.stream_export(
             title=request.title,
-            columns=request.columns,
+            columns=await _export_columns(adapter, export_request, request.format),
             batches=adapter.export_rows(export_request),
+            file_format=request.format,
         )
     except ExportCostQuestion as asked:
         raise _cost_question(asked) from None
@@ -1712,15 +1721,16 @@ async def keep_all_rows(
         )
     )
     export_request = ExportRequest.model_validate(
-        request.model_dump(exclude={"title"})
+        request.model_dump(exclude={"title", "format"})
     )
     try:
-        path, row_count = await downloads.save_csv_export(
+        path, row_count = await downloads.save_export(
             home=storage.home_dir(current_user.id),
             connector_id=connector_id,
             title=request.title,
-            columns=request.columns,
+            columns=await _export_columns(adapter, export_request, request.format),
             batches=adapter.export_rows(export_request),
+            file_format=request.format,
         )
     except ExportCostQuestion as asked:
         raise _cost_question(asked) from None
@@ -1745,6 +1755,33 @@ def _cost_question(asked: ExportCostQuestion) -> HTTPException:
         status_code=409,
         detail={"message": asked.message, "error_kind": "cost", "spend_bytes": asked.bytes},
     )
+
+
+async def _export_columns(
+    adapter: SupportsExport, request: ExportRequest, file_format: TableFileFormat
+) -> list[FileColumn]:
+    """The exported columns with their types, asked of the source before any
+    row is read: its relation model when it describes the node, otherwise one
+    row's page of the same node (D547). A CSV types nothing, so asks nothing."""
+    types: dict[str, ColumnType] = {}
+    if file_format == "parquet":
+        types = await _described_types(adapter, request.node_id)
+        if not types and isinstance(adapter, SupportsFetch):
+            page = await adapter.fetch(
+                FetchRequest(node_id=request.node_id, limit=1, spend_bytes=request.spend_bytes)
+            )
+            types = {column.name: column.type for column in page.columns}
+    return downloads.typed_columns(request.columns, types)
+
+
+async def _described_types(adapter: object, node_id: str) -> dict[str, ColumnType]:
+    if not isinstance(adapter, SupportsRelationModel):
+        return {}
+    try:
+        model = await adapter.relation_model(node_id)
+    except (NodeNotFound, ValueError, AdapterError):
+        return {}
+    return {column.name: column.type for column in model.columns}
 
 
 def _exporting_adapter(adapter: object) -> SupportsExport:

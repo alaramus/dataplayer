@@ -255,9 +255,12 @@ export const grid: Messages["grid"] = {
     opening: "La tabla se está abriendo",
   },
   download: {
-    title: "Descargar CSV",
+    title: "Descargar",
     subtitle: "Las columnas visibles mantienen su orden actual",
     rows: "Filas",
+    format: "Formato",
+    csv_description: "Texto que abre cualquier hoja de cálculo",
+    parquet_description: "Con tipos y comprimido, para herramientas de análisis",
     page: "Página actual",
     page_description: "{range} · {columns}",
     visible_columns: "{n} columnas visibles",
