@@ -458,9 +458,12 @@ test("opens a report the connection publishes about itself", async ({ page }) =>
   // The source's own line about each report, not a caption the list invents.
   await expect(catalogRow(page, "Tablespaces")).toContainText("size")
 
-  // A report opens in the ordinary grid, and carries the columns no relation
-  // holds: this is the whole reason a report is a statement (D55).
+  // A report opens as cards (D543) and as the ordinary grid on request, and
+  // carries the columns no relation holds: this is the whole reason a report
+  // is a statement (D55).
   await catalogRow(page, "Tablespaces").click()
+  await expect(page.getByTestId("row-card").first()).toContainText("pg_default")
+  await page.getByTestId("row-cards-table").click()
   await expect(page.getByTestId("grid-cell-0-name")).toContainText("pg_default")
   await expect(page.getByTestId("grid-cell-0-objects")).toBeVisible()
 

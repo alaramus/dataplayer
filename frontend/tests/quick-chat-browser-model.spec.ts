@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 import { login } from "./utils/login"
 
@@ -20,6 +20,19 @@ async function watchQuestions(page: Page) {
 }
 async function mostQuestionsSeen(page: Page): Promise<number> {
   return page.evaluate(() => (window as unknown as { __questionsSeen: { most: number } }).__questionsSeen.most)
+}
+
+/**
+ * Picks Gemini Nano once the providers' models are in the list. Until they
+ * land the field stays blank and the list holds only Nano; the rows that then
+ * arrive above it move it under a click that was already on its way.
+ */
+async function chooseBrowserModel(page: Page, chat: Locator) {
+  const field = chat.getByRole("combobox")
+  await expect(field).toHaveValue(/\S/)
+  await field.click()
+  await page.getByRole("listbox").getByRole("option", { name: /Gemini Nano/ }).click()
+  await expect(field).toHaveValue(/Gemini Nano/)
 }
 
 /**
@@ -54,8 +67,7 @@ test("the quick chat downloads the browser's model and keeps its answer in the h
   const chat = page.getByTestId("quick-chat-window")
   await expect(chat).toBeVisible()
 
-  await chat.getByRole("combobox").click()
-  await page.getByRole("listbox").getByRole("option", { name: /Gemini Nano/ }).click()
+  await chooseBrowserModel(page, chat)
   const offer = page.getByTestId("quick-chat-browser-model")
   await expect(offer).toContainText("Chrome downloads it once")
   await page.getByTestId("quick-chat-input").fill("Is it local?")
@@ -102,8 +114,7 @@ test("an answer the browser's model is writing can be stopped, and what it wrote
   await login(page)
   await page.getByTestId("quick-chat-rail").click()
   const chat = page.getByTestId("quick-chat-window")
-  await chat.getByRole("combobox").click()
-  await page.getByRole("listbox").getByRole("option", { name: /Gemini Nano/ }).click()
+  await chooseBrowserModel(page, chat)
   const question = `Stop me ${Date.now()}`
   await page.getByTestId("quick-chat-input").fill(question)
   await page.getByTestId("quick-chat-send").click()

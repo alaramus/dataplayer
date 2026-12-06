@@ -523,6 +523,8 @@ test("makes a database user from the report that lists the roles", async ({
   await catalogRow(page, "System").click()
   await expect(page.getByTestId("catalog-list")).toContainText("Roles")
   await catalogRow(page, "Roles").click()
+  // A report opens as cards (D543); the filter below is the grid's.
+  await page.getByTestId("row-cards-table").click()
 
   // Asked for above the rows it adds to rather than from behind a tick in the
   // catalog, and offered at all only because this connection belongs to the

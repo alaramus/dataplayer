@@ -109,6 +109,18 @@ describe("AppSelect", () => {
     expect(mountSelect({ modelValue: "file", options: LABELLED }).text()).toContain("Files")
   })
 
+  // The quick chat showed `openai:gpt-6.2-astra` until the model list landed.
+  it("keeps a value blank while the options that name it are still loading", async () => {
+    const wrapper = mountSelect({ modelValue: "s3", options: LABELLED, loading: true })
+    expect(wrapper.text()).not.toContain("s3")
+    await wrapper.setProps({ options: [...LABELLED, { label: "Amazon S3", value: "s3" }] })
+    expect(wrapper.text()).toContain("Amazon S3")
+  })
+
+  it("still shows a value no option names once nothing is loading", () => {
+    expect(mountSelect({ modelValue: "s3", options: LABELLED }).text()).toContain("s3")
+  })
+
   // Seven schemas ticked in the catalog's toolbar grew the field into four
   // rows of chips, which pushed out of the panel and over the tabs above it.
   it("counts several choices in one line while it stands in a toolbar", () => {

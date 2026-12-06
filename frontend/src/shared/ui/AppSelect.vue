@@ -210,6 +210,17 @@ const single = computed(() =>
     )
 )
 
+/**
+ * A single value the options still loading do not name yet. QSelect would
+ * draw the bare value — a model's key, `openai:gpt-6.2-astra`, for a moment —
+ * so the field stays blank beside its spinner until the label arrives.
+ */
+const awaitingLabel = computed(() => {
+  const value = choice.value.value
+  if (!props.loading || props.multiple || value === null || value === undefined || value === "") return false
+  return !props.options.some((option) => (typeof option === "object" ? option.value : option) === value)
+})
+
 /** What is ticked, in the words the field would have drawn on its chips. */
 const chosen = computed(() =>
   Array.isArray(choice.value.value) ? choice.value.value.map(labelOf) : []
@@ -254,6 +265,7 @@ const summary = computed(() => {
     :emit-value="labelled"
     :map-options="labelled"
     :loading="loading || choice.shown.value"
+    :display-value="awaitingLabel ? '' : undefined"
     :aria-busy="choice.busy.value ? 'true' : undefined"
     :multiple="multiple"
     :use-chips="multiple"

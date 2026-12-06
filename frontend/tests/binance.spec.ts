@@ -81,9 +81,12 @@ test("walks from a market to a symbol and reads its feeds as rows", async ({ pag
 
   await page.reload()
   await openConnector(page, name)
-  // The connection's own section first, its reports opening as rows (D320).
+  // The connection's own section first, its reports opening as rows (D320),
+  // a report of names and values read as one card until the table is asked for (D543).
   await openNode(page, "Exchange")
   await openNode(page, "Rate limit")
+  await expect(page.getByRole("term").first()).toHaveText("Spot: limit a minute")
+  await page.getByTestId("row-cards-table").click()
   await expect(page.getByTestId("grid-cell-0-Setting")).toHaveText("Spot: limit a minute")
   await page.getByTestId("catalog-home").click()
   await expect(catalogRow(page, "Spot")).toBeVisible()
