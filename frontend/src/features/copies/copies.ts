@@ -6,10 +6,16 @@ import { formatNumber } from "@/shared/i18n/format"
 
 /** Whether the copy history window is open (D460); drawn once by the workspace. */
 const open = ref(false)
+/** Counts copies the server has kept, so the rail button can flash on each. */
+const recorded = ref(0)
 
 export function useCopiesWindow() {
   return {
     open,
+    recorded,
+    noteRecorded() {
+      recorded.value += 1
+    },
     toggle() {
       open.value = !open.value
     },

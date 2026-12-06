@@ -47,7 +47,9 @@ frontend/src/features/copies/
   case-insensitive substring on the server, `%` and `_` read as letters.
 - **Recording is quiet.** It happens after the browser took the text and is
   never awaited by the copy: a failure leaves the clipboard as asked and says
-  nothing. Nothing is sent before sign-in.
+  nothing. Nothing is sent before sign-in. A copy the server kept flashes the
+  history's rail button once, for about half a second, so a person sees it
+  landed there; a failure does not flash, and reduced motion turns it off.
 - **The window** opens from the right top rail. One copy is deleted with its
   button and no question; the ticked ones, or all of them, after a
   confirmation. Ids a search or another tab already took away are not sent.

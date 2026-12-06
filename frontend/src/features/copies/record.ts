@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/vue-query"
 
 import { CopiesService } from "@/client"
 import { copiesKey } from "@/features/copies/api"
+import { useCopiesWindow } from "@/features/copies/copies"
 import { onCopied } from "@/shared/clipboard"
 import { useAuthStore } from "@/stores/auth"
 
@@ -28,7 +29,10 @@ export function recordCopies(queryClient: QueryClient): void {
         detail: origin.detail ? origin.detail.slice(0, DETAIL_CHARS) : null,
       },
     })
-      .then(() => queryClient.invalidateQueries({ queryKey: copiesKey }))
+      .then(() => {
+        useCopiesWindow().noteRecorded()
+        return queryClient.invalidateQueries({ queryKey: copiesKey })
+      })
       .catch(() => undefined)
   })
 }

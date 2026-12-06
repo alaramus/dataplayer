@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { chosenShown, originLine, sizeLine } from "./copies"
+import { chosenShown, originLine, sizeLine, useCopiesWindow } from "./copies"
 
 describe("the copy history's lines (D460)", () => {
   it("names where a copy came from, and what in it when that is known", () => {
@@ -19,5 +19,15 @@ describe("the copy history's lines (D460)", () => {
   it("deletes only the ticked copies still on the list", () => {
     const chosen = new Set(["a", "gone", "c"])
     expect(chosenShown(chosen, [{ id: "a" }, { id: "b" }, { id: "c" }])).toEqual(["a", "c"])
+  })
+})
+
+describe("the rail button's flash (D460)", () => {
+  it("counts every copy the server kept, so each one flashes", () => {
+    const window = useCopiesWindow()
+    const before = window.recorded.value
+    window.noteRecorded()
+    window.noteRecorded()
+    expect(window.recorded.value).toBe(before + 2)
   })
 })
