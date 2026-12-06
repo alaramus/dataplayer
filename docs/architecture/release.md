@@ -20,8 +20,9 @@ Decisions here: D544, D545, D546.
   copy is what the repository's Packages shows, through the image's
   `org.opencontainers.image.source` label, and a second address when Docker
   Hub refuses anonymous pulls: `DATAPLAYER_IMAGE` in `.env` names it. The
-  release file and the website's setup name Docker Hub alone. A package is
-  made private on its first push and was made public by hand once.
+  release file and the website's setup name Docker Hub alone. Pushed by the
+  workflow's own token from a public repository, the package was public from
+  its first push (1.0.0); nothing was switched by hand.
 - **`release/compose.yml` is the template of the file people get.** It pulls
   the image and builds nothing, requires no variable (no `:?`), and starts on
   `docker compose up -d` alone at `http://localhost:8000`. It names `latest`:
