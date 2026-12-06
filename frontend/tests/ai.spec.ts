@@ -536,6 +536,9 @@ test("marks each chat in the history by what its agent is doing, in both themes"
     await chooseTheme(page, theme)
     await page.getByTestId("space-ai").click()
     await historyRows(page)
+    // The AI button's own tooltip, left by the click, would stand beside a chat's.
+    await page.mouse.move(0, 0)
+    await expect(page.locator(".app-tooltip")).toHaveCount(0)
     const fill = (tone: string) => page.evaluate((name) => {
       const probe = document.createElement("span")
       probe.className = `dp-tone-fill-${name}`
