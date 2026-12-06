@@ -15,6 +15,17 @@ Decisions here: D544, D545, D546.
   `metrics`, `search-keeper` and `pipeline-runner` with their own commands.
   Pushing a tag `v1.2.3` publishes `1.2.3` and `latest` for amd64 and arm64
   (`.github/workflows/release.yml`).
+- **The image is `python:3.14-slim` with only `/app` built elsewhere.** A
+  stage on the same tag runs `uv sync --no-dev` and the final stage copies
+  `.venv` and `backend/`: no compiler, no uv, no dev group (the tests and
+  linters run from a checkout). Every dependency installs from a wheel for
+  both architectures, and the wheels bring their own libraries; outside them
+  nothing but glibc, libstdc++, zlib and asyncssh's `libnettle` is loaded,
+  all in slim. `curl` stays for the health check of every compose file,
+  copies already downloaded included. `.pyc` stay: six processes would
+  otherwise compile at every start. From 1.0.0's full `python:3.14` this took
+  amd64 from 717 MB to 274 MB compressed and arm64 from 695 MB to 268 MB;
+  pyarrow and duckdb are now the largest parts.
 - **Docker Hub is where it is pulled from; `ghcr.io/alaramus/dataplayer` is a
   copy.** The one build is pushed to both, so the digests are the same. The
   copy is what the repository's Packages shows, through the image's
