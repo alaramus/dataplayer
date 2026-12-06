@@ -15,6 +15,13 @@ Decisions here: D544, D545, D546.
   `metrics`, `search-keeper` and `pipeline-runner` with their own commands.
   Pushing a tag `v1.2.3` publishes `1.2.3` and `latest` for amd64 and arm64
   (`.github/workflows/release.yml`).
+- **Docker Hub is where it is pulled from; `ghcr.io/alaramus/dataplayer` is a
+  copy.** The one build is pushed to both, so the digests are the same. The
+  copy is what the repository's Packages shows, through the image's
+  `org.opencontainers.image.source` label, and a second address when Docker
+  Hub refuses anonymous pulls: `DATAPLAYER_IMAGE` in `.env` names it. The
+  release file and the website's setup name Docker Hub alone. A package is
+  made private on its first push and was made public by hand once.
 - **`release/compose.yml` is the template of the file people get.** It pulls
   the image and builds nothing, requires no variable (no `:?`), and starts on
   `docker compose up -d` alone at `http://localhost:8000`. It names `latest`:

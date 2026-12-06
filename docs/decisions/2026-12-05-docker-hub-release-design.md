@@ -23,7 +23,9 @@ The setup's questions are of three kinds, and each belongs somewhere else:
 ## Decision
 
 - One image on Docker Hub and one compose file that starts without a `.env`
-  (D544). The website asks one question at a time — where it runs, the
+  (D544). The same build is also pushed to `ghcr.io/alaramus/dataplayer`,
+  added before 1.0.0 so the repository's Packages lists it and a second
+  address exists; the file still pulls from Docker Hub. The website asks one question at a time — where it runs, the
   address, HTTPS, search by meaning, the shared cache, managed services —
   with the usual answer already chosen, and gives one compose.yml with the
   answers written in. The places are one's own computer or a company
