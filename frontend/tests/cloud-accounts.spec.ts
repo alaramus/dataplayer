@@ -44,8 +44,11 @@ test("an account is kept, refused in words, changed and deleted, its secret neve
   await page.getByTestId(`cloud-account-edit-${name}`).click()
   await expect(dialog.getByTestId("cloud-account-kind")).toBeDisabled()
   await expect(dialog.getByTestId("field-secret_access_key")).not.toHaveValue(SECRET)
-  // Chosen from Amazon's regions, not typed (D461).
-  await dialog.getByTestId("field-region").click()
+  // Chosen from Amazon's regions, not typed (D461). The field is typed until
+  // the list arrives, and a click before that opens nothing.
+  const region = dialog.getByTestId("field-region")
+  await expect(region).toHaveValue("Default")
+  await region.click()
   await page.getByRole("listbox").getByRole("option", { name: /^eu-west-1 / }).click()
   await dialog.getByTestId("cloud-account-save").click()
   const answer = await saved

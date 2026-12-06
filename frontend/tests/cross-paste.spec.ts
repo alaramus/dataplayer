@@ -44,10 +44,12 @@ test("saves a database table as a CSV file in a folder of another connection", a
   await expect(page.getByTestId("menu-item-client:cut")).toHaveCount(0)
   await page.getByTestId("menu-item-client:copy").click()
 
-  // A conversion asks for the name of what it makes before anything is sent.
+  // A table can become CSV or Parquet (D547); a conversion then asks for the
+  // name of what it makes before anything is sent.
   await openConnector(page, files)
   await openNode(page, "reports")
   await catalogAction(page, "client:cross-paste")
+  await page.getByTestId("cross-paste-offer-relation_csv").click()
   const name = page.getByTestId("cross-paste-file-name")
   await expect(name).toHaveValue("projects.csv")
   await name.fill(saved)
@@ -93,12 +95,14 @@ test("saves several tables as one CSV file each, and asks once about taken names
   await openConnector(page, files)
   await openNode(page, folder)
   await catalogAction(page, "client:cross-paste")
+  await page.getByTestId("cross-paste-offer-relation_csv").click()
   await expect(page.getByTestId("cross-paste-name")).toHaveCount(0)
   await expect(catalogRow(page, "projects.csv")).toBeVisible()
   await expect(catalogRow(page, "teams.csv")).toBeVisible()
 
   // Both names are taken now; the window asks once, for both.
   await catalogAction(page, "client:cross-paste")
+  await page.getByTestId("cross-paste-offer-relation_csv").click()
   const conflict = page.getByTestId("cross-paste-conflict")
   await expect(conflict).toContainText("projects.csv and 1 other file are already there")
   await page.getByTestId("cross-paste-keep-both").click()
