@@ -215,7 +215,8 @@ services:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
     profiles: ["meaning"]
     restart: unless-stopped
-    command: ["--model-id", "${EMBEDDINGS_MODEL:-intfloat/multilingual-e5-small}"]
+    # Sized by the work, not by the cores: TEI's own sizing took 6.5 GB on 24.
+    command: ["--model-id", "${EMBEDDINGS_MODEL:-intfloat/multilingual-e5-small}", "--tokenization-workers", "2", "--max-batch-tokens", "2048"]
     volumes:
       - embedder-models:/data
     logging: *default-logging

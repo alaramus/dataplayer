@@ -203,6 +203,15 @@ Spec: [Search, phase 3: what files hold, kept](../decisions/2026-10-11-search-co
   (`--model`): they share the prefixes and the similarity floor, so a choice
   changes nothing else, and D221 re-embeds for the new one; optional `HF_TOKEN` is passed to it alone.
   `EMBEDDINGS_URL` points the backend and the keeper at it; empty is off.
+- **The embedder is sized by the work, not by the host.** Left to itself TEI
+  starts a tokenizer per core and warms up on a batch of 16,384 tokens; on
+  24 cores the small model held 6.5 GB, was killed by a 2 GB Docker VM before
+  it was ready, and under 8 GB answered slower than with less. Every compose
+  file passes `--tokenization-workers 2 --max-batch-tokens 2048`: measured on
+  the small model, 1.2 GB, ready in 4 s, 32 passages of 512 tokens (the
+  keeper's batch, truncated) in 2 s. A CPU limit is not set, because Docker
+  refuses one above the host's cores and the file would not start on a
+  smaller server.
 - **A model that sends text out is not used.** An external provider is a second
   implementation that must first check D135 per connection and use the owner's
   key (D140); the words a person types never leave the server.
