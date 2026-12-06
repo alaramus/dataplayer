@@ -29,7 +29,6 @@ export const workspace: Messages["workspace"] = {
     relationships_tables:
       "لا جداول · {name} | جدول واحد · {name} | جدولان · {name} | {n} جداول · {name} | {n} جدولًا · {name} | {n} جدول · {name}",
     reread_relationships: "إعادة قراءة هذه الارتباطات",
-    edit_connection: "تحرير الاتصال",
     reread_level: "إعادة قراءة هذا المستوى",
     reread_table: "إعادة قراءة هذا الجدول",
     reread_ddl: "إعادة قراءة هذا DDL",

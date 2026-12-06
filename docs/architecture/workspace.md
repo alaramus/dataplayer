@@ -181,14 +181,22 @@ Consequences:
   Keyed by the id, being kept rebuilt the panel — the results in it and a
   half-answered parameter went with it. Windows have the same rule.
 - **A tab offers what the feature named, and the engine calls it back.**
-  `iconTooltip` with `onIconClick` is how a catalog tab opens the window of its
-  connection; `reloadTooltip` with `onReload` is how a tab is re-read. The engine
-  draws the button when the feature named it and calls back with the panel id.
+  `reloadTooltip` with `onReload` is how a tab is re-read. The engine draws the
+  button when the feature named it and calls back with the panel id.
   What re-reading means belongs to the panel — the connections list asks vue-query
   again, the catalog re-reads the level it stands on, the grid re-runs the page it
   shows — so panels register their own answer in a small registry and the engine
   never learns what a catalog is. Instance refs held by the engine are the
   coupling this prevents.
+- **A strip that runs out of room gives up names, not tabs.** Tabs stay on one
+  line, and when they do not fit, tabs give up their names one at a time and are
+  drawn as their icon, the name in the hover text (with the connection, where the
+  look names one). The tab brought forward longest ago goes first, the active tab
+  never does, and only when every other tab is an icon do they wrap. Wrapping at
+  once left each tab on a line of its own; turning every tab into an icon at once
+  left half the strip empty. The order is the section's `recent`, written by
+  `activatePanel` and `addPanel` and stored with the layout, so it survives a
+  reload. The connections column, which holds one tab, is left alone.
 - **A strip of tabs says that it is one.** The engine draws a `tablist` whose tabs
   say which of them is showing, and the arrows walk it. As a row of buttons it
   said nothing about what it was, nothing about which tab the screen was showing,
@@ -362,14 +370,11 @@ answered by hovering. The mark is a label rather than a control: it presses to
 nothing and never looks as though it would. A panel whose source keeps nothing
 shows the reload alone.
 
-One icon on a tab is still a button: a catalog's, which opens the connection
-behind it. It is not a command about what the panel shows, and the connection is
-reachable from nowhere else on that panel.
-
-`PanelLook` separates with two fields what it used to say with one: `iconTooltip`
-is hover text and `iconCommand` says the icon acts. An icon was previously drawn
-as a button wherever it had a tooltip, so four kinds offered a press with nothing
-behind it. The engine no longer knows how to reload anything: it draws no reload
+No icon on a tab is a button. A catalog's used to open the connection behind it;
+that went once a tab could be its icon alone, where a press on the icon has to
+choose the tab. The connection is opened from its row in the connections column.
+`iconTooltip` is hover text and nothing more: an icon was once drawn as a button
+wherever it had a tooltip, so four kinds offered a press with nothing behind it. The engine no longer knows how to reload anything: it draws no reload
 button, and the registry panels register into is also what presses.
 
 Two consequences are deliberate. A row view and a captured result now answer the

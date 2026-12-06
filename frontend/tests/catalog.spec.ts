@@ -17,10 +17,10 @@ import { toast } from "./utils/notices"
 import { signedApi } from "./utils/search"
 import { requireE2EService } from "./utils/services"
 import {
-  catalogTabIcon,
   connectorRow,
   connectionsHead,
   deleteConnector,
+  editConnector,
   openConnector,
 } from "./utils/workspace"
 
@@ -297,21 +297,46 @@ test("keeps filter history per connector and remembers deletions after reload", 
   for (const name of [first, second]) await deleteConnector(page, name)
 })
 
-test("the tab icon of the catalog opens the window of its connection", async ({ page }) => {
-  const name = `e2e-head-${Date.now()}`
+test("catalog tabs that do not fit give up their names, the one opened longest ago first", async ({ page }) => {
+  const stamp = Date.now()
+  const names = [1, 2, 3, 4, 5].map((n) => `e2e-fit-${stamp}-catalog-${n}`)
+  const tab = (name: string) => page.getByRole("tab", { name, exact: true })
+  const iconOnly = /workspace-leaf__tab--icon/
+  await page.setViewportSize({ width: 1280, height: 800 })
   await login(page)
-  await createPostgresConnector(page, name)
-  await openConnector(page, name)
+  for (const name of names) {
+    await createPostgresConnector(page, name)
+    await openConnector(page, name)
+    await expect(tab(name)).toHaveAttribute("aria-selected", "true")
+  }
+  const [first, second, , , last] = names as [string, string, string, string, string]
 
-  // The icon of the tab, rather than a button in the head: the tab is
-  // always visible while the catalog's own column can be collapsed.
-  await catalogTabIcon(page).click()
-  await expect(page.getByTestId("connector-name")).toHaveValue(name)
+  // Five long names do not fit the column: the active tab keeps its name.
+  await expect(tab(last)).not.toHaveClass(iconOnly)
+  await expect(tab(first)).toHaveClass(iconOnly)
 
-  await page.getByTestId("delete-connector").click()
-  await page.getByTestId("confirm-accept").click()
-  await expect(connectorRow(page, name)).toHaveCount(0)
+  // Chosen again, the first is the newest, and the second is now the oldest.
+  await tab(first).click()
+  await expect(tab(first)).not.toHaveClass(iconOnly)
+  await expect(tab(second)).toHaveClass(iconOnly)
+
+  // The name it no longer shows is in the hover text; the icon is no button.
+  await page.getByTestId(`workspace-tab-icon-${await tabPanelId(page, second)}`).hover()
+  await expect(page.locator(".app-tooltip")).toHaveText(second)
+
+  // The order is kept with the layout.
+  await page.reload()
+  await expect(tab(first)).toHaveAttribute("aria-selected", "true")
+  await expect(tab(first)).not.toHaveClass(iconOnly)
+  await expect(tab(second)).toHaveClass(iconOnly)
+
+  for (const name of names) await deleteConnector(page, name)
 })
+
+async function tabPanelId(page: import("@playwright/test").Page, name: string): Promise<string> {
+  const id = await page.getByRole("tab", { name, exact: true }).getAttribute("data-testid")
+  return (id ?? "").replace(/^workspace-tab-/, "")
+}
 
 test("deleting a connection asks whether its open tabs go with it", async ({ page }) => {
   const closed = `e2e-tabs-closed-${Date.now()}`
@@ -323,7 +348,7 @@ test("deleting a connection asks whether its open tabs go with it", async ({ pag
   await createPostgresConnector(page, closed)
   await openConnector(page, closed)
   await expect(catalogTabs).toHaveCount(1)
-  await catalogTabIcon(page).click()
+  await editConnector(page, closed)
   await page.getByTestId("delete-connector").click()
   await expect(page.getByTestId("confirm-also")).toContainText("(1)")
   await page.getByTestId("confirm-accept").click()
@@ -333,7 +358,7 @@ test("deleting a connection asks whether its open tabs go with it", async ({ pag
   // Unticked: the tab stays, to say its connection is gone.
   await createPostgresConnector(page, kept)
   await openConnector(page, kept)
-  await catalogTabIcon(page).click()
+  await editConnector(page, kept)
   await page.getByTestId("delete-connector").click()
   await page.getByTestId("confirm-also").click()
   await page.getByTestId("confirm-accept").click()

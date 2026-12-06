@@ -28,7 +28,6 @@ export const workspace: Messages["workspace"] = {
     relationships: "关系 · {name}",
     relationships_tables: "{n} 个表 · {name}",
     reread_relationships: "重新读取这些关系",
-    edit_connection: "编辑连接",
     reread_level: "重新读取此层级",
     reread_table: "重新读取此表",
     reread_ddl: "重新读取此 DDL",

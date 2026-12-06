@@ -90,13 +90,6 @@ export interface WorkspaceOptions<P extends { id: string }> {
    */
   sectionMinWidth?: (accepts: string | null) => number | null
   /**
-   * What a click on the icon of a tab does, if anything.
-   *
-   * Reached only from a look that sets `iconCommand`: an icon with a tooltip
-   * and no command behind it is drawn as plain hover text (D112).
-   */
-  onIconClick?: (panel: P) => void
-  /**
    * Whether a panel may be closed now.
    *
    * Asked the way reloading is asked: the engine knows a tab is going, and
@@ -445,13 +438,6 @@ export function useWorkspace<P extends { id: string }>(
     canDetach,
     detach,
     dock,
-    onIconClick:
-      options.onIconClick === undefined
-        ? undefined
-        : (panelId) => {
-            const panel = panelOf(panelId)
-            if (panel !== undefined) options.onIconClick?.(panel)
-          },
     close,
     requestClose: async (panelId) => {
       const allowed = await (options.beforeClose?.(panelId) ?? true)

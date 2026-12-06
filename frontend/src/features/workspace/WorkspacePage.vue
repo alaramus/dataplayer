@@ -199,14 +199,6 @@ const workspace = useWorkspace<Panel>({
   // The header button collapses the first column; its strip keeps no chevron
   // of its own.
   hideFirstCollapse: true,
-  // The one thing a tab's icon still does, and the only kind that offers it:
-  // the connection behind a catalog is not reachable from the catalog's own
-  // row of commands, while everything a panel offers about the node it shows
-  // is (D112). A look without `iconCommand` is never drawn as a button, so
-  // this list cannot grow a kind that presses and does nothing.
-  onIconClick: (panel) => {
-    if (panel.kind === "catalog") editConnector(panel.connectorId)
-  },
   // A tab is a person's decision to close something; what that costs is the
   // panel's to say. A console holding an open transaction is the reason (D66).
   beforeClose: (panelId) => closings.mayClose(panelId),

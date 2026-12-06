@@ -34,6 +34,7 @@ const leafSchema = z.object({
   // a layout: every field added to a stored section is optional, or the next
   // one refuses every tree anybody already has.
   minimized: z.boolean().optional(),
+  recent: z.array(z.string()).optional(),
 })
 
 const nodeSchema: ZodType<LayoutNode> = z.lazy(() =>

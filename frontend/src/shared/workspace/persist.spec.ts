@@ -35,6 +35,23 @@ describe("a stored workspace", () => {
     expect(restored?.panels).toEqual(panels)
   })
 
+  it("brings back the order a section's tabs were brought forward in", () => {
+    const kept = makeSplit(
+      "root",
+      "row",
+      [makeLeaf("a", ["p1"]), { ...makeLeaf("b", ["p2"]), recent: ["p2"] }],
+      [40, 60]
+    )
+    const restored = parseWorkspace(serializeWorkspace(kept, panels), panelSchema)
+    expect(restored?.tree).toEqual(kept)
+  })
+
+  it("brings back a section stored before it kept that order", () => {
+    // Every field added to a stored section is optional.
+    const restored = parseWorkspace(serializeWorkspace(tree, panels), panelSchema)
+    expect(restored).not.toBeNull()
+  })
+
   it("brings back an empty pinned section with the role it accepts", () => {
     const columns = makeSplit(
       "root",

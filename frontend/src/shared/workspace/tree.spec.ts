@@ -235,6 +235,33 @@ describe("panels in a leaf", () => {
   })
 })
 
+// A strip that runs out of room takes the name from the tab opened longest ago.
+describe("the order tabs were brought forward in", () => {
+  const leafB = (tree: ReturnType<typeof activatePanel>) => (tree as SplitNode).children[1] as LeafNode
+
+  it("puts the tab brought forward last", () => {
+    const next = activatePanel(activatePanel(sample(), "p3"), "p2")
+    expect(leafB(next).recent).toEqual(["p3", "p2"])
+  })
+
+  it("moves a tab brought forward again rather than repeating it", () => {
+    const next = activatePanel(activatePanel(activatePanel(sample(), "p2"), "p3"), "p2")
+    expect(leafB(next).recent).toEqual(["p3", "p2"])
+  })
+
+  it("counts a panel opened into the section as brought forward", () => {
+    const next = addPanel(activatePanel(sample(), "p2"), "b", "p9")
+    expect(leafB(next).recent).toEqual(["p2", "p9"])
+  })
+
+  it("forgets a tab closed since, the next time the order is written", () => {
+    const closed = removePanel(activatePanel(activatePanel(sample(), "p2"), "p3"), "p2")
+    if (closed === null) throw new Error("the section should remain")
+    const next = addPanel(closed, "b", "p9")
+    expect(leafB(next).recent).toEqual(["p3", "p9"])
+  })
+})
+
 describe("collapsing a section", () => {
   it("marks the leaf and touches no size", () => {
     const next = setCollapsed(sample(), "a", true) as SplitNode

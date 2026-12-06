@@ -266,7 +266,10 @@ describe("detached workspace panels", () => {
     workspace.context.detach("p2", "pair-1")
 
     expect(workspace.context.detached.value.map((entry) => entry.group)).toEqual(["pair-1"])
-    expect(JSON.parse(workspace.snapshot()).tree).toEqual(JSON.parse(serializeWorkspace(dragging().tree, dragging().panels)).tree)
+    // Docked back is put back into its strip, which counts as brought forward.
+    const expected = JSON.parse(serializeWorkspace(dragging().tree, dragging().panels)).tree
+    expected.children[1].recent = ["p2"]
+    expect(JSON.parse(workspace.snapshot()).tree).toEqual(expected)
   })
 
   it("removes only the layout reference and raises the existing detached panel on open", () => {

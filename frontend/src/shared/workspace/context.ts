@@ -16,14 +16,6 @@ export interface PanelLook {
   closable?: boolean
   /** Hover text for the icon. Says nothing about whether it can be pressed. */
   iconTooltip?: string
-  /**
-   * Whether pressing the icon does something of its own. Defaults to false.
-   *
-   * Separate from the tooltip: while they were one field, an icon was drawn as
-   * a button wherever it had hover text, and four kinds offered a press with
-   * nothing behind it (D112).
-   */
-  iconCommand?: boolean
   /** What the panel's own reload button says. Absent: it offers none (D112). */
   reloadTooltip?: string
 }
@@ -100,8 +92,6 @@ export interface WorkspaceContext {
   /** With a group, the window is the feature's to draw, shared with the rest of it. */
   detach: (panelId: PanelId, group?: string) => void
   dock: (panelId: PanelId) => void
-  /** Reached only from a look that sets `iconCommand`. */
-  onIconClick?: (panelId: PanelId) => void
   close: (panelId: PanelId) => void
   /**
    * Close a panel unless it says it is not ready to go — what the cross does.

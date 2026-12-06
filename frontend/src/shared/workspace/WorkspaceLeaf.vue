@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, ref } from "vue"
+import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import type { CSSProperties } from "vue"
 
 import { t } from "@/shared/i18n"
@@ -12,7 +12,8 @@ import { workspaceKey } from "./context"
 import type { WorkspaceContext } from "./context"
 import { dropShape, dropZoneFor, insertionAt } from "./dropZone"
 import type { SectionRects } from "./dropZone"
-import type { DropZone, LeafNode } from "./model"
+import type { DropZone, LeafNode, PanelId } from "./model"
+import { iconOnlyHover, namesGiveWay } from "./tabFit"
 import WorkspacePanelTarget from "./WorkspacePanelTarget.vue"
 
 const props = defineProps<{ leaf: LeafNode; collapsible: boolean }>()
@@ -85,6 +86,75 @@ function walkTabs(event: KeyboardEvent) {
   event.preventDefault()
   tabs[move(at, tabs.length)]?.focus()
 }
+
+/**
+ * A column keeps its tabs on one line. When they do not fit, names give way
+ * one tab at a time, the tab opened longest ago first, and the name moves into
+ * the hover text; the active tab keeps its name. Only when every other tab is
+ * an icon and the line still does not fit do the tabs wrap. The connections
+ * column has a single tab and is left as it was.
+ */
+const fits = computed(() => props.leaf.accepts !== "sources")
+const tabsElement = ref<HTMLElement | null>(null)
+const iconOnly = ref<ReadonlySet<PanelId>>(new Set())
+const wraps = ref(false)
+
+let fitting = false
+let fitAgain = false
+let fittedWidth = -1
+
+const overflows = (strip: HTMLElement) => strip.scrollWidth > strip.clientWidth + 1
+
+/**
+ * Names are taken away one at a time and the strip measured after each, since
+ * how wide a name is depends on the font and only the browser knows it. Each
+ * step lands before the frame is painted, so the steps are never seen.
+ */
+async function fitTabs() {
+  const strip = tabsElement.value
+  if (!fits.value || strip === null) return
+  if (fitting) {
+    fitAgain = true
+    return
+  }
+  fitting = true
+  try {
+    iconOnly.value = new Set()
+    wraps.value = false
+    await nextTick()
+    for (const panelId of namesGiveWay(shownTabs.value, props.leaf.recent ?? [], active.value)) {
+      if (!overflows(strip)) break
+      iconOnly.value = new Set([...iconOnly.value, panelId])
+      await nextTick()
+    }
+    wraps.value = overflows(strip)
+    await nextTick()
+    fittedWidth = strip.clientWidth
+  } finally {
+    fitting = false
+  }
+  if (fitAgain) {
+    fitAgain = false
+    await fitTabs()
+  }
+}
+
+// Only a change of width refits: wrapping changes the height, and refitting on
+// that would undo the wrap and start again. Absent where nothing lays out.
+const tabsObserver = typeof ResizeObserver === "undefined"
+  ? null
+  : new ResizeObserver(() => {
+      if (tabsElement.value !== null && tabsElement.value.clientWidth !== fittedWidth) void fitTabs()
+    })
+watch(tabsElement, (strip, previous) => {
+  if (previous) tabsObserver?.unobserve(previous)
+  if (strip) tabsObserver?.observe(strip)
+})
+watch(
+  () => [active.value, ...shownTabs.value.map((panelId) => workspace.lookOf(panelId).title)].join("\n"),
+  () => void fitTabs()
+)
+onBeforeUnmount(() => tabsObserver?.disconnect())
 
 /** A pinned section with nothing in it: the feature says what stands there. */
 const empty = computed(() => (active.value === null ? workspace.emptyOf(props.leaf.accepts ?? null) : null))
@@ -301,7 +371,12 @@ const overlayStyle = computed((): CSSProperties => {
            the way past (U09). -->
       <div
         v-else-if="!leaf.collapsed"
+        ref="tabsElement"
         class="workspace-leaf__tabs"
+        :class="{
+          'workspace-leaf__tabs--fit': fits,
+          'workspace-leaf__tabs--wrap': fits && wraps,
+        }"
         role="tablist"
         :aria-label="t('layout.leaf.open_tabs')"
         @keydown="walkTabs"
@@ -325,7 +400,10 @@ const overlayStyle = computed((): CSSProperties => {
             :tabindex="panelId === active ? 0 : -1"
             :aria-label="workspace.lookOf(panelId).title"
             class="workspace-leaf__tab"
-            :class="{ 'workspace-leaf__tab--active': panelId === active }"
+            :class="{
+              'workspace-leaf__tab--active': panelId === active,
+              'workspace-leaf__tab--icon': fits && iconOnly.has(panelId),
+            }"
             :style="panelColorStyle(workspace.lookOf(panelId).color)"
             :data-testid="`workspace-tab-${panelId}`"
             @pointerdown="onTabPointerDown($event, panelId)"
@@ -333,31 +411,9 @@ const overlayStyle = computed((): CSSProperties => {
             @keydown.enter.self.prevent="workspace.activate(panelId)"
             @keydown.space.self.prevent="workspace.activate(panelId)"
           >
-            <!-- A button only where pressing it reaches something the panel's
-                 own row of commands cannot — the connection behind a catalog.
-                 Everywhere else this is an icon with hover text, because an
-                 icon drawn as a button wherever it had a tooltip is how four
-                 kinds came to offer a press that did nothing. See D112. -->
+            <!-- Never a button: what a panel does is in its own row of
+                 commands (D112). -->
             <span
-              v-if="workspace.lookOf(panelId).iconCommand && workspace.onIconClick"
-              class="workspace-leaf__icon workspace-leaf__icon--action"
-              :data-testid="`workspace-tab-icon-${panelId}`"
-              role="button"
-              :aria-label="workspace.lookOf(panelId).iconTooltip"
-              :tabindex="panelId === active ? 0 : -1"
-              @click.stop="workspace.onIconClick?.(panelId)"
-              @keydown.enter.stop="workspace.onIconClick?.(panelId)"
-              @keydown.space.stop.prevent="workspace.onIconClick?.(panelId)"
-              @pointerdown.stop
-            >
-              <q-icon
-                :name="workspace.lookOf(panelId).icon"
-                size="var(--dp-icon-sm)"
-              />
-              <AppTooltip>{{ workspace.lookOf(panelId).iconTooltip }}</AppTooltip>
-            </span>
-            <span
-              v-else
               class="workspace-leaf__icon"
               :data-testid="`workspace-tab-icon-${panelId}`"
             >
@@ -365,7 +421,10 @@ const overlayStyle = computed((): CSSProperties => {
                 :name="workspace.lookOf(panelId).icon"
                 size="var(--dp-icon-sm)"
               />
-              <AppTooltip v-if="workspace.lookOf(panelId).iconTooltip">
+              <AppTooltip v-if="fits && iconOnly.has(panelId)">
+                {{ iconOnlyHover(workspace.lookOf(panelId)) }}
+              </AppTooltip>
+              <AppTooltip v-else-if="workspace.lookOf(panelId).iconTooltip">
                 {{ workspace.lookOf(panelId).iconTooltip }}
               </AppTooltip>
             </span>
@@ -557,6 +616,28 @@ const overlayStyle = computed((): CSSProperties => {
   min-width: 0;
   flex-wrap: wrap;
 }
+/* The catalog column: one line, the tabs at their full width so that running
+   out of room shows as overflow, which is what switches to icons. */
+.workspace-leaf__tabs--fit {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.workspace-leaf__tabs--fit .workspace-leaf__tab {
+  flex: none;
+}
+/* Icons that still do not fit wrap onto the next line, as the tabs elsewhere. */
+.workspace-leaf__tabs--wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.workspace-leaf__tabs--wrap .workspace-leaf__tab--active {
+  flex: 0 1 auto;
+}
+.workspace-leaf__tab--icon .workspace-leaf__title,
+.workspace-leaf__tab--icon .workspace-leaf__subtitle,
+.workspace-leaf__tab--icon .workspace-leaf__close {
+  display: none;
+}
 /* Where the tab would land: a line between two tabs, the same colour the drop
    zone of a whole section is outlined with. */
 .workspace-leaf__insertion {
@@ -622,15 +703,6 @@ const overlayStyle = computed((): CSSProperties => {
   align-items: center;
   justify-content: center;
   flex: none;
-}
-.workspace-leaf__icon--action {
-  cursor: pointer;
-  border-radius: var(--dp-radius-control);
-  padding: var(--dp-space-half);
-  margin: calc(-1 * var(--dp-space-half));
-}
-.workspace-leaf__icon--action:hover {
-  background: var(--dp-hover);
 }
 .workspace-leaf__title {
   min-width: 0;

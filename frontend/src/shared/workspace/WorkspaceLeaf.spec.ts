@@ -197,26 +197,6 @@ describe("a section", () => {
     wrapper.unmount()
   })
 
-  it("opens the window when the icon of a catalog tab is clicked", async () => {
-    const iconSeen: string[] = []
-    const activated: string[] = []
-    const wrapper = mountLeaf(
-      contextFor({
-        lookOf: (panelId) => ({
-          title: `title ${panelId}`,
-          icon: "square",
-          iconTooltip: panelId === "p1" ? "Edit connection" : undefined,
-          iconCommand: panelId === "p1",
-        }),
-        onIconClick: (id) => iconSeen.push(id),
-        activate: (id) => activated.push(id),
-      })
-    )
-    await wrapper.get('[data-testid="workspace-tab-icon-p1"]').trigger("click")
-    expect(iconSeen).toEqual(["p1"])
-    expect(activated).toEqual([])
-  })
-
   // The tab is not where a panel is re-read any more: the button stands in the
   // panel's own row of commands, where a detached panel keeps it too (D112).
   it("draws no reload in the strip, whatever the look says", () => {
@@ -233,10 +213,9 @@ describe("a section", () => {
     expect(wrapper.find('[data-testid="workspace-reload-p2"]').exists()).toBe(false)
   })
 
-  // The defect this replaced: an icon was a button wherever it had a tooltip,
-  // so four kinds offered a press with nothing behind it.
-  it("leaves the icon inert when the look gives it a tooltip and no command", async () => {
-    const iconSeen: string[] = []
+  // What a panel does is in its own row of commands (D112): pressing the icon
+  // is pressing the tab.
+  it("leaves the icon inert and lets the click choose the tab", async () => {
     const activated: string[] = []
     const wrapper = mountLeaf(
       contextFor({
@@ -245,7 +224,6 @@ describe("a section", () => {
           icon: "square",
           iconTooltip: "local pg",
         }),
-        onIconClick: (id) => iconSeen.push(id),
         activate: (id) => activated.push(id),
       })
     )
@@ -254,23 +232,7 @@ describe("a section", () => {
     expect(icon.attributes("role")).toBeUndefined()
     await icon.trigger("click")
 
-    expect(iconSeen).toEqual([])
-    // The click reached the tab, which is what a click anywhere on a tab does.
     expect(activated).toEqual(["p1"])
-  })
-
-  it("shows no actionable icon when the handler is absent even though the look asks", () => {
-    const wrapper = mountLeaf(
-      contextFor({
-        lookOf: () => ({
-          title: "title p1",
-          icon: "square",
-          iconTooltip: "Edit connection",
-          iconCommand: true,
-        }),
-      })
-    )
-    expect(wrapper.get('[data-testid="workspace-tab-icon-p1"]').attributes("role")).toBeUndefined()
   })
 
   it("does not activate the panel when its cross is clicked", async () => {

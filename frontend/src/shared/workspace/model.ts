@@ -53,6 +53,12 @@ export interface LeafNode {
    * costs room and says nothing.
    */
   minimized?: boolean
+  /**
+   * The tabs in the order they were last brought forward, most recent last.
+   * Read by a strip that runs out of room: the tab opened longest ago loses
+   * its name first. May name panels the section no longer holds.
+   */
+  recent?: PanelId[]
 }
 
 export interface SplitNode {

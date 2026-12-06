@@ -28,7 +28,6 @@ export const workspace: Messages["workspace"] = {
     relationships: "Vínculos · {name}",
     relationships_tables: "{n} tabla · {name} | {n} tablas · {name}",
     reread_relationships: "Volver a leer estos vínculos",
-    edit_connection: "Editar conexión",
     reread_level: "Volver a leer este nivel",
     reread_table: "Volver a leer esta tabla",
     reread_ddl: "Volver a leer este DDL",

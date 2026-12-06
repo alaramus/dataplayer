@@ -659,13 +659,10 @@ function baseLookOf(panel: Panel): PanelLook {
         reloadTooltip: t("workspace.look.reload_connections"),
       }
     case "catalog":
-      // The one tab whose icon is still a button: the connection behind a
-      // catalog is not a thing the catalog's own row of commands reaches.
       return {
         title: panel.title,
         icon: adapterIcon(panel.face ?? panel.adapterType),
-        iconTooltip: t("workspace.look.edit_connection"),
-        iconCommand: true,
+        iconTooltip: panel.title,
         reloadTooltip: t("workspace.look.reread_level"),
       }
     case "rows":

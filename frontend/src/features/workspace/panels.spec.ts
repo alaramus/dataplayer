@@ -350,7 +350,6 @@ describe("the panel registry", () => {
     // Two `users` from two databases are otherwise the same tab. Hover text
     // and nothing more: the way back to the node is a button in the panel.
     expect(lookOf(samples.rows).iconTooltip).toBe("local pg")
-    expect(lookOf(samples.rows).iconCommand).toBeUndefined()
   })
 
   it("draws a data tab with the table icon rather than a generic one", () => {
@@ -363,23 +362,9 @@ describe("the panel registry", () => {
     expect(lookOf(samples.catalog).icon).not.toBe(lookOf(samples.connectors).icon)
   })
 
-  // The catalog is the one tab whose icon is still a button: the connection
-  // behind it is not reachable from the catalog's own row of commands, and
-  // everything a panel offers about the node it shows is (D112).
-  it("lets the icon of a catalog tab open the window of that connection", () => {
-    expect(lookOf(samples.catalog).iconTooltip).toBe("Edit connection")
-    expect(lookOf(samples.catalog).iconCommand).toBe(true)
-  })
-
-  // The defect this replaced: an icon was drawn as a button wherever it had a
-  // tooltip, so four kinds offered a press with nothing behind it. Every kind
-  // but the catalog now says so.
-  it("asks for no icon command anywhere but the catalog", () => {
-    const commanding = Object.values(samples)
-      .filter((panel) => lookOf(panel).iconCommand === true)
-      .map((panel) => panel.kind)
-
-    expect(commanding).toEqual(["catalog"])
+  // A tab that has given way to its icon shows its name only on hover.
+  it("names the connection of a catalog tab in its icon's hover text", () => {
+    expect(lookOf(samples.catalog).iconTooltip).toBe(lookOf(samples.catalog).title)
   })
 
   it("restores a row view stored before it remembered which row", () => {

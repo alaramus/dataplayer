@@ -26,7 +26,6 @@ export const workspace = {
     relationships: "Relationships · {name}",
     relationships_tables: "{n} table · {name} | {n} tables · {name}",
     reread_relationships: "Re-read these relationships",
-    edit_connection: "Edit connection",
     reread_level: "Re-read this level",
     reread_table: "Re-read this table",
     reread_ddl: "Re-read this DDL",

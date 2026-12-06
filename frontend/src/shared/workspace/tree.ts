@@ -214,11 +214,17 @@ export function addPanel(
 ): LayoutNode {
   return withLeaf(root, leafId, (leaf) => {
     const back = shown(leaf)
-    if (back.panels.includes(panelId)) return { ...back, activePanel: panelId }
+    if (back.panels.includes(panelId)) return broughtForward({ ...back, activePanel: panelId }, panelId)
     const panels = [...back.panels]
     panels.splice(at ?? panels.length, 0, panelId)
-    return { ...back, panels, activePanel: panelId }
+    return broughtForward({ ...back, panels, activePanel: panelId }, panelId)
   })
+}
+
+/** The tab goes to the end of the section's `recent`, which forgets closed tabs. */
+function broughtForward(leaf: LeafNode, panelId: PanelId): LeafNode {
+  const recent = (leaf.recent ?? []).filter((id) => id !== panelId && leaf.panels.includes(id))
+  return { ...leaf, recent: [...recent, panelId] }
 }
 
 export function removePanel(root: LayoutNode, panelId: PanelId): LayoutNode | null {
@@ -250,7 +256,10 @@ export function activatePanel(root: LayoutNode, panelId: PanelId): LayoutNode {
   if (path === null) return root
   const leaf = nodeAt(root, path)
   if (leaf === null || leaf.kind !== "leaf") return root
-  return settle(replaceAt(root, path, { ...shown(leaf), activePanel: panelId }) ?? root, root)
+  return settle(
+    replaceAt(root, path, broughtForward({ ...shown(leaf), activePanel: panelId }, panelId)) ?? root,
+    root
+  )
 }
 
 export function setCollapsed(root: LayoutNode, leafId: NodeId, collapsed: boolean): LayoutNode {
