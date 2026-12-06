@@ -3,7 +3,7 @@
 Date: 2026-09-13.
 Status: DB1–DB6 implemented. Slices below.
 
-Decisions: D125 through D130, in [dashboards](../architecture/dashboards.md).
+Decisions: D125 through D130, in [dashboards](../architecture/dashboards.md) and [metrics](../architecture/metrics.md).
 
 ## Outcome
 

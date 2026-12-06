@@ -11,6 +11,23 @@ adapter.
 
 Decisions here: D267, D268, D269, D270, D271, D272, D273, D274, D275, D276, D277, D278, D279, D280.
 
+```
+backend/app/adapters/clickhouse/
+    session.py (the HTTP interface, its errors, addresses)
+    and pool.py (a kept client), sql.py (names and
+    parameters), inspection.py (system.tables, once),
+    catalog.py, relation.py, fetch.py, types.py (types
+    read from their text, values as written), content.py
+    (SHOW CREATE), summary.py, features.py, statements.py
+    (classing SQL), query.py (runs, KILL QUERY),
+    explain.py, metadata.py, rows.py (a row by its
+    values, written back), update.py, columns.py +
+    indexes.py (structure), vocabulary.py, design.py
+    (the designer), relation_changes.py, actions.py,
+    reports.py + row_commands.py (System), search.py,
+    export.py, adapter.py
+```
+
 ## D267. A ClickHouse source speaks HTTP, with the application's own client
 
 The adapter talks to the server's HTTP interface (8123, or 8443 with TLS)

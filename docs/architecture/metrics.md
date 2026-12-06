@@ -1,0 +1,231 @@
+# Metrics
+
+The store metrics are kept in, the process that collects them, who a series
+belongs to, and what an agent sends. The screen that draws them is
+[dashboards.md](dashboards.md); the agent is `dataplayer-monitor-agent`.
+
+Decisions here: D126, D127, D128, D130.
+
+## D126. The metrics store is a TimescaleDB that belongs to the installation
+
+Samples live in a TimescaleDB of their own, not in the application database.
+Chunking, retention, compression and continuous aggregates are the extension's.
+
+- **Not a connection.** One installation setting holds the address, with the
+  credentials encrypted under the connector key (D4). No catalog, console, share
+  or list of connections reaches it. A store owned as a superuser's connector
+  would give that superuser every person's metrics (D34) and would break every
+  dashboard when that connector or account went.
+- **Set up on first entry by a superuser**, one of two ways: start the
+  `timescaledb` template, whose create job writes the store setting instead of a
+  connector, publishes no port and does not count against D86's ceiling; or
+  connect an existing database, accepted when the check succeeds and the
+  extension is installed or installable (D120). Anybody else is told an
+  administrator has not set Dashboards up.
+- **Its schema is not Alembic's.** Numbered migrations in the metrics module, a
+  version table in the store, applied on connect and on start of the metrics
+  process under an advisory lock. Continuous aggregates are created outside a
+  transaction.
+- **Retention is a policy, and a long range is read from rollups.** Raw points
+  are kept 7 days and compressed after one; continuous aggregates hold a sum, a
+  count, a minimum and a maximum per series over 5 minutes (35 days) and over an
+  hour (400 days); process tables and restarts are kept 14 days, and what a host
+  is — one row per agent and host, replaced as the agent sends it — until its
+  agent's data is purged. History answers raw `[ts, value]` when the densest
+  series fits and raw samples reach the start, and `[ts, avg, min, max]`
+  otherwise, from the coarsest table that holds the start and divides the width.
+  `history.py` holds the tiers and a test holds them to the store's policies.
+- **Chosen from measured volume.** An agent reporting 62 series every 30 s writes
+  114 thousand points a day: 12 MB raw, 0.8 MB compressed. A one-minute rollup of
+  such an agent has half as many rows as its samples, so there is none.
+- **A refresh reaching back past raw retention deletes the rollup of that time.**
+  Policy windows are hours to three days, under raw retention, and raw retention
+  is shortened by a migration of its own, after the backfill.
+- **Removing the store** is a superuser's command with a warning that every
+  person's samples go. A store started here is removed with its volume by the job
+  that removes any service; a store somebody connected keeps its database, and
+  the tables the migrations made in it are dropped. The setting goes first, so
+  nothing prepares the schema again in between, and every widget naming a series
+  is taken off its dashboard: a new store numbers series from one again, and an
+  old id would draw another host. Process tables name an agent and a host, and
+  stay.
+- Agents and dashboards stay in the application database with their owners.
+
+Known deviations:
+
+- D83 does not hold for this one service. `ManagedService.purpose` says so, and
+  every person-scoped query of the services module reads connections only.
+- There is one store per installation.
+- **The store's service row belongs to the superuser who started it.** Deleting
+  that account deletes the row; the container keeps running and serving, but shows
+  among the containers no row claims, where an administrator could remove it. Such
+  a store is described and removed as a connected one: its tables are dropped and
+  the container stays. The backend suite deletes every service row, so a
+  development store is one of these after a test run.
+- **A store that stops answering is found out when somebody asks.** The status
+  says `unreachable`; nothing watches it in between.
+- **A purge deletes from the rollups' own tables**, found through Timescale's
+  catalog, because a view cannot be deleted from and a refresh does not reach that
+  far back.
+- **The rollups are built on raw points, not one on another**, so they work on
+  releases older than hierarchical aggregates; the hourly policy reads three days
+  of raw points every hour.
+- **The first start after an upgrade backfills both rollups** while holding the
+  migration lock; on a large store the first request waits for it.
+- **A connected store that does not answer is removed all the same**: the setting
+  goes, and the answer says its tables stayed in that database.
+- **Migration 4 took out everything agents had written** when the format of
+  `sys_monitor_agent` was dropped (D130), connections' series kept. A widget
+  naming such a series says the series does not exist, and its owner removes it:
+  the store's migration cannot reach the application database.
+
+Spec: [Dashboards](../decisions/2026-09-13-dashboards-design.md)
+
+## D127. Metrics are collected by one process of their own
+
+A `metrics` service from the backend image receives UDP and polls connections. It
+is one process, holding the port, the keys agents sign with, what it accepted
+from each agent instance and the previous reading of every connection counter.
+The web process reads the store and never writes points.
+
+- Not inside the web application, although that is one process too (D124): its
+  reloads and deploys would drop datagrams and counter state, the stream would
+  share the event loop with every request, and a port bound in the lifespan would
+  be one more thing scaling the web process out has to answer.
+- It reads the store setting from the application database and waits while there
+  is none.
+- It publishes `METRICS_UDP_PORT` (9999/udp) and joins `SERVICE_NETWORK`.
+- The receive loop never awaits; a bounded queue drops and counts. Points are
+  written in batches.
+- A datagram is checked before anything is written, and each refusal counted
+  apart: its frame, its key id, its signature, its body and its freshness (D130).
+- **It binds the port as it starts**, before any store exists, and keeps it when
+  the store changes. A published UDP port nobody listened on for minutes left
+  Docker Desktop forwarding an agent's datagrams nowhere until the container was
+  recreated; what arrives without a store is counted and dropped.
+- **Live points come from the store, not from this process.** A subscription to
+  `metrics.points` names nothing: one monitor per watching user reads, every two
+  seconds, the points written since the last round for every series that user may
+  read, and the screen lays them onto the raw histories it holds. Arguments on the
+  subscribe frame were the alternative, and would have changed the transport every
+  topic shares (D18) for a stream an agent sends a few dozen series of every half
+  minute. The collector marks a series seen a moment before its batch is written,
+  so a series seen without a newer point is asked again until ten seconds have
+  passed.
+- **Connections are polled here too**, and only here: every connection whose owner
+  switched reporting on and which is itself switched on, on the interval the owner
+  chose (15 s to 5 min), with the owner's stored credentials and no pool, at most
+  four at once and ten seconds each. A connection that cannot be read backs off
+  the way health does (D19). A counter becomes a rate per second over the time
+  between two polls, so its meaning does not change with the interval; the first
+  poll after a start draws no rate.
+
+Known deviations of the live points:
+
+- **Points of series nobody is looking at are pushed too**, bounded by what the
+  person's agents report.
+- **A reconnect loses the points in between** until the widget reads its history
+  again: on its interval, or on a reload when the interval is Off.
+- **A bucketed history takes no live points**: a sample is not an average over a
+  width. It is read again on the dashboard's interval.
+- **The topic has a store handle of its own**, a second small pool in the web
+  process, because topics are built before the lifespan builds anything else.
+
+Known deviations:
+
+- **Agent keys are held unsealed** in the process for the life of a store: a
+  signature is checked with the key itself.
+- **What was accepted is remembered in memory**, so a datagram sent again within
+  ten minutes of being sent before the process started is written twice.
+- **The process re-resolves every series every fifteen seconds.** A purge in the
+  web process deletes series rows the process still holds ids of; points written
+  under such an id in that window are lost. Re-resolving is an upsert per series
+  per interval.
+- **A batch that fails to write is dropped**, and counted in the log line the
+  process writes every minute.
+
+Spec: [Dashboards](../decisions/2026-09-13-dashboards-design.md)
+
+## D128. A series belongs to a typed source, and access follows its owner
+
+A source is an agent plus the host its datagram named, or a connection. The
+identity of a series is `(source, metric, field, label)`. No host name is
+invented for a connection: its series carry an empty host, and a screen names
+them after the connection.
+
+- **Whether a connection reports is its own capability**, `SupportsMetrics`, read
+  off the driver like every other (D2, D13), with the layouts it declares.
+  PostgreSQL, MySQL and Redis implement it; the file source does not, and switching it on
+  answers 501.
+- **Switching reporting on is the owner's decision alone**: it is this server
+  polling their database. Anybody the connection is shared with sees whether it
+  reports and reads its series.
+- **Reporting is a row of the metrics module**, not a field of the connector: the
+  connector knows nothing of dashboards.
+- An agent's series are its owner's; a connection's series follow D33; a superuser
+  is not special (D34).
+- The agent key is issued by the server, stored hashed for lookup and encrypted
+  for checking signatures and showing to the owner, and rotatable. It signs every
+  datagram and never travels; a datagram names it by the first sixteen characters
+  of its hash.
+- The Sources window gives a Compose file for `alaramus/dataplayer-monitor-agent`
+  with the server's address and the key, the host's `/proc`, `/sys` and `/`
+  mounted read-only, its process and network namespaces and the Docker socket
+  read-only. The host name is the host's own unless one is typed.
+
+Known deviations:
+
+- **Deleting an agent keeps its samples** until retention removes them; purging is
+  a separate command. Its series stay in the store, readable by nobody, because
+  nobody owns the agent any more. The same holds for a deleted connection.
+- **A connection's series stay readable after its reporting is switched off**, and
+  after the connection itself is: they are history, not a source.
+- **A grant taken away is noticed at the next read**, the way D33's is; points
+  already on screen stay there until then.
+
+Spec: [Dashboards](../decisions/2026-09-13-dashboards-design.md)
+
+## D130. What an agent sends is DPMA/1, checked before it is read, and a restart is a new agent process
+
+Agents are [`dataplayer-monitor-agent`](https://github.com/alaramus/dataplayer-monitor-agent),
+and the contract is its
+[`PROTOCOL.md`](https://github.com/alaramus/dataplayer-monitor-agent/blob/main/PROTOCOL.md): a
+UDP datagram `DPMA/1 <kid> <signature>\n<body>`, standing alone under 1400 bytes,
+whose body names the agent process, the host and its boot, a sequence number and
+the moment it measured. `protocol.py` is the receiving half.
+
+- **Checked in order before anything is written:** a DPMA/1 frame; a key id some
+  agent holds; an HMAC-SHA256 over the body's bytes as received, compared in
+  constant time and tried with every key the id names; a body that is the
+  protocol; a time no more than ten minutes old or two ahead; a sequence number
+  not yet accepted for that agent instance, remembered 1024 below the highest.
+- **A body is refused whole** when one sample or row breaks the protocol. The
+  agent checks each sample before it packs it; one that still arrives is a defect
+  to see, not data to salvage.
+- **Samples are written as they come.** Units, rates and labels are the agent's:
+  rates are computed between its own readings on a monotonic clock, so the process
+  keeps no counter state for agents. A process table sent in parts is the rows of
+  every part at one moment; a `host` body is what the host is.
+- **A restart is a new `agent.instance`**, at its `agent.started`, caused by the
+  host when `host.boot` changed with it and by the agent otherwise. An instance
+  that started earlier than the one known is an older process still sending, or a
+  second agent under the same host name, and is not a restart. The newest instance
+  of each host is kept in the store, so the process starting again does not take
+  every agent for restarted.
+- **Three restarts of one host within fifteen minutes are an attention item**
+  (D115) for the agent's owner, counted by the server. It cannot be waved away and
+  goes once the host stops restarting.
+
+Rejected: keeping `sys_monitor_agent`'s format beside this one — two interpreters
+and a store holding numbers that mean different things under similar names;
+checking a signature against the stored hash — the hash would become the secret,
+and it is stored in the clear.
+
+Known deviations:
+
+- **An agent reporting a host name another agent of the same key reports** is one
+  host: its series mix, and only the later process counts for restarts.
+- **Only agents are watched.** A database restarting behind a connection is not an
+  item.
+
+Spec: [Monitor agent protocol](../decisions/2026-09-14-monitor-agent-protocol-design.md)

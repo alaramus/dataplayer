@@ -1,12 +1,11 @@
-# Shipping the log to a store of yours
+# The server's log, and shipping it to a store of yours
 
-Read this before changing what leaves the machine of the application's log,
-how the shipper reads it, or what the setup asks about it. What each process
-writes and where is [backend.md](backend.md#d184-the-server-writes-down-what-went-wrong-whole-and-a-superuser-reads-it)
-(D184); the setup itself is
+Read this before changing what the server writes down and who reads it (D184),
+what leaves the machine of the application's log, how the shipper reads it, or
+what the setup asks about it. The setup itself is
 [backend.md](backend.md#two-ways-to-start-it-in-three-presets).
 
-Decisions here: D539.
+Decisions here: D539, D184.
 
 ## D539. A separate shipper reads the log files and sends them; the application does not change
 
@@ -84,6 +83,74 @@ Known deviations:
   written from then on.
 
 Spec: [Shipping the log to a store of yours](../decisions/2026-12-04-log-shipping-design.md)
+
+## D184. The server writes down what went wrong, whole, and a superuser reads it
+
+The log was standard output alone, gone with every rebuild of the container;
+the one `basicConfig` that set its level ran as a side effect of importing the
+mail module. Worse, a source failure the driver could not name became "Query
+failed" and nothing else: the exception was dropped with `from None` and
+written nowhere, so neither the person nor anybody else could learn why.
+
+- **One configuration per process**, `core.logs.configure`, called before the
+  application is built, by the metrics collector, by the search keeper (D214)
+  and by the pipeline runner (D538). `GET /logs/` lists the processes, and the
+  panel's filter is built from that list. Standard output keeps its text; with `LOG_DIR` set, each process also
+  writes `<process>.log` as JSON lines, rotated by size (`LOG_FILE_MAX_BYTES`,
+  `LOG_FILE_COUNT`). Compose puts every process's file on the `app-logs`
+  volume, so a rebuild keeps them, and bounds every container's standard output
+  with Docker's `json-file` driver (`DOCKER_LOG_MAX_SIZE`,
+  `DOCKER_LOG_MAX_FILE`, defaulting to `10m` and `3`).
+  Uvicorn's own loggers are taken over, so requests and tracebacks reach the
+  file. The health check Docker asks every ten seconds, and the panel reading
+  the log every three while it follows it, are not written down.
+- **Nothing written carries a secret.** Both formats pass `redact`: a password
+  in an address, `password=`, `token=`, `ticket=`, `api_key=` in any spelling
+  and a bearer token are replaced by `***`.
+- **A failure nobody expected is written whole and answered with a ref.**
+  `record_failure` logs it at ERROR with its traceback and a six-character ref,
+  and the sentence the person sees ends in `· ref K7Q3PD`. That covers an
+  exception reaching `RecordFailures` (a 500 that now carries CORS headers and
+  a sentence), a driver failure `classify` and the Redis and SSH reducers
+  cannot name, a job that raised, a query run that broke and an agent or quick
+  chat answer no sentence explains. An expected failure — a refused password,
+  an unreachable host, a server refusing a command — is an answer about the
+  source and gets no ref. One that says the source is down is written at INFO:
+  a connection whose server is off is a normal state, shown by its red dot, and
+  not the server's fault. A driver that logs every attempt of its retry loop
+  (aiormq, the Cassandra driver, kazoo) is silenced, since its failure is
+  reduced and logged once; a name lookup uvloop finishes after the connect that
+  wanted it was cancelled, which asyncio reports as "Future exception was never
+  retrieved", is lowered to one INFO line by `AbandonedAttemptIsInfo` in every
+  process.
+- **Private text stays out.** A query run and an agent's answer are logged by
+  type and frames only (`private=True`): the statement somebody ran and what a
+  provider echoed back of a conversation are theirs, not the operator's.
+- **Every entry names its request**, method and path without the query string,
+  through a context variable `RecordFailures` sets. Uvicorn's own access line
+  drops it too: the words of a search travel there (D63), and so does a
+  download ticket.
+- **The panel is a superuser's.** `GET /logs/` reads the files newest first
+  across rotation, filtered by level, process and words, at most 500 entries and
+  32 MB read per process per request; `before` pages back and `after` follows.
+  **Logs** stands on the rail beside Services, Terminals and Queries for a
+  superuser only (a block marked `superuserOnly`), and opens in the panel at the
+  foot of the screen (D143).
+
+Known deviations:
+
+- **The prestart container writes to standard output alone.** It runs once per
+  start and its failures stop the stack, where `docker compose logs prestart`
+  shows them.
+- **An access line is written at INFO whatever it answered.** The panel colours
+  a 4xx and a 5xx by their status instead of by their level.
+- **The reloading parent of `fastapi dev` is not configured.** It only watches
+  files; what it says stays on standard output.
+- **A ref is not stored with the entity it concerns.** It lives in the sentence
+  and in the log, so a log rotated away takes the detail with it, unless the
+  files are shipped to a store of the operator's own (D539).
+
+Spec: [The server's log](../decisions/2026-09-28-server-log-design.md)
 
 ## Turning it on, changing it, turning it off
 

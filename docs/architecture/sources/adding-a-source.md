@@ -84,12 +84,14 @@ template files to read.
   translations under `pages/<lang>/`: "What you can see" and "What you can
   change" items are at most 80 characters (`tests/guide/test_reader.py`), and
   "What … does not have here yet" shrinks slice by slice.
-- `docs/architecture/sources/<type>.md`: one `## D…` section per decision,
-  each ending in exactly one `Spec:` line, and the `Decisions here:` line
-  naming them all — on one line.
-- [AGENTS.md](../../../AGENTS.md): the "Read before changing" row and the
-  registry row (`D…–D…`). [README.md](README.md): the type's paragraph and its
-  files in the tree.
+- `docs/architecture/sources/<type>.md`: a paragraph saying what the type
+  is, the `Decisions here:` line naming every decision — on one line — and
+  under it the package's map of files; then one `## D…` section per decision,
+  each ending in exactly one `Spec:` line.
+- [AGENTS.md](../../../AGENTS.md): the "Read before changing" row, one line
+  naming the type and its few main subjects — what is in the file is the
+  file's own opening, not the row — and the registry row (`D…–D…`).
+  [README.md](README.md): one line in its list of types, nothing more.
 - Tests elsewhere that list every action or capability fail when the type
   adds one; that is their job. Seen so far: `test_action_routes.py`,
   `test_file_actions.py`, a route test asserting 501 for what a later slice

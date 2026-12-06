@@ -187,7 +187,7 @@ Consequences:
 - **A source may suggest one**, and the suggestion applies only where nobody
   has chosen for that relation. It is never written down — a default is not a
   decision — and Off therefore survives a source that suggests five seconds
-  ([D70](sources/relations.md)). A suggestion that is not an offered interval
+  ([D70](sources/row-edits.md)). A suggestion that is not an offered interval
   is rounded up rather than down: polling faster than a source asked to be
   polled is the one direction that costs it something.
 - **It re-reads through the grid's explicit refresh**, so the read cache is
@@ -346,7 +346,7 @@ panel of the relation, not a second reading of it.
   `useRowsPage` the grid does, so opening a row costs no request and the two
   cannot disagree about what the row holds.
 - **A row is a position, not a handle.** A handle exists only where a source can
-  version a row ([D25](sources/relations.md)), and a keyless relation still has
+  version a row ([D25](sources/row-edits.md)), and a keyless relation still has
   rows worth reading. The page travels with the position, because that is what
   the position is relative to.
 - **Walking crosses pages.** `PREV` and `NEXT` move within the loaded rows and,
@@ -369,7 +369,7 @@ panel of the relation, not a second reading of it.
   rather than a thing that holds rows: it has no relation model, no key and no
   reference to follow ([D55](sources/actions.md)), so the panel would be these
   same values in a column and nothing else. The corner of the row then holds
-  what the source does offer on it ([D70](sources/relations.md)).
+  what the source does offer on it ([D70](sources/row-edits.md)).
 
 Known deviations:
 

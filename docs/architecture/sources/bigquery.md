@@ -11,6 +11,21 @@ this before changing the `bigquery` adapter.
 
 Decisions here: D480, D481, D482, D483, D484, D485, D486, D487, D488, D489, D490, D491.
 
+```
+backend/app/adapters/bigquery/
+    options.py (account or emulator, the cost settings),
+    session.py (REST, the token, refusals, jobs),
+    ids.py, catalog.py, relation.py (tables.get: model,
+    summary, DDL), types.py (values), cost.py (the
+    guard), fetch.py, statements.py (classing SQL),
+    query.py (pricing, jobs, scripts), explain.py,
+    definitions.py (routines' and models' DDL),
+    names.py, vocabulary.py, columns.py, actions.py,
+    design.py (the designer), locations.py,
+    representations.py, reports.py, search.py,
+    metrics.py, loads.py (load jobs), adapter.py
+```
+
 ## D480. One type over REST, signed in with a Google Cloud account
 
 One type, `bigquery`, in `app/adapters/bigquery/`, speaking BigQuery's REST API

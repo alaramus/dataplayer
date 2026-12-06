@@ -10,6 +10,21 @@ this before changing the `spanner` adapter.
 
 Decisions here: D527, D528, D529, D530, D531, D532, D533, D534, D540, D541, D542.
 
+```
+backend/app/adapters/spanner/
+    options.py (account or emulator), session.py (REST,
+    the token, kept sessions, refusals, transactions),
+    sql.py (the dialect, names, parameters), ids.py,
+    types.py (types and values), inspection.py
+    (INFORMATION_SCHEMA), catalog.py, relation.py (model,
+    summary, DDL), fetch.py, representations.py,
+    statements.py, query.py, explain.py (console),
+    edits.py, references.py, columns.py, design.py,
+    vocabulary.py, new_tables.py (a table from rows),
+    reports.py, search.py, actions.py, table_copy.py,
+    metrics.py, samples.py (the lab), adapter.py
+```
+
 ## D527. One type over REST, signed in with a Google Cloud account
 
 One type, `spanner`, in `app/adapters/spanner/`, speaking Spanner's REST API

@@ -14,6 +14,25 @@ changing the `duckdb` adapter.
 
 Decisions here: D387, D388, D389, D390, D391, D392, D393, D394, D395, D396, D397, D398, D399, D400, D401, D402, D403, D404.
 
+```
+backend/app/adapters/duckdb/
+    session.py (opening and sealing the file, in a
+    thread), inspection.py (catalog functions), catalog.py,
+    relation.py, fetch.py, types.py (values as DuckDB's
+    text), sql.py, content.py, summary.py, features.py,
+    options.py, statements.py (DuckDB's parser),
+    query.py (runs, transactions, rehearsals),
+    explain.py, metadata.py, rows.py (handles),
+    update.py, references.py, structure.py (a change
+    in a transaction, views bound after), columns.py +
+    keys.py (structure), vocabulary.py, design.py (the
+    designer), relation_changes.py, actions.py,
+    reports.py (System), search.py, export.py,
+    table_copy.py, backup.py, samples.py + sample_data/
+    (the lab), file_tables.py (a file seen from a file
+    source), made_here.py, adapter.py
+```
+
 ## D387. A DuckDB source is one file of its owner's storage, opened per call
 
 The only option is a path below the owner's home, judged by the file source's

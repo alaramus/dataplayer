@@ -245,7 +245,7 @@ with no matching key is named instead of being handed SQLSTATE 42830.
   with the change.
 - Dropping issues no `CASCADE`, and a primary key is refused outright: without one
   a relation's rows cannot be edited at all, since the versioned handle of
-  [D25](relations.md) is built from the key.
+  [D25](row-edits.md) is built from the key.
 
 Known deviations:
 

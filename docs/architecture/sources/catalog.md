@@ -24,7 +24,7 @@ an opaque binary have no answer at all without a fourth capability.
   constraints — is vocabulary a folder does not have. A capability answers one
   question about one kind of thing.
 - `CatalogNode.summarizable` says which nodes have one, the way `describable`
-  says which answer a relation model ([D51](content.md)). A client that worked
+  says which answer a relation model ([D51](datasets.md)). A client that worked
   it out from the kind would be deciding what a source can answer.
 - The facts every node has are flat and shared: size, the times the platform
   states, the POSIX mode, and `representations` — the same ordered list the
@@ -73,7 +73,7 @@ Known deviations:
   nobody has asked it yet.
 - **An entry inside an archive states only what the archive states.** Counting
   its lines would cost expanding it to a temporary file of up to 32 MB
-  ([D53](content.md)), and this question is not worth one.
+  ([D53](datasets.md)), and this question is not worth one.
 - **A folder is counted one level deep.** A recursive size is a walk of the
   whole tree, which is a job rather than a request.
 - **A summary is not cached and not invalidated.** It is a stat and a bounded
@@ -82,7 +82,7 @@ Known deviations:
   Structure and no Details, because the node it shows is in the catalog,
   which is where the question is asked and where the nodes that have no
   rows are. It is a line of the catalog's one menu, beside Copy and Cut
-  ([D74](actions.md)).
+  ([D74](transfer.md)).
 
 Spec: [A node describes itself](../../decisions/2026-09-02-node-summary-design.md)
 
@@ -187,7 +187,7 @@ Known deviations:
 - **PostgreSQL folds with `lower()`**, not Python's case folding: see D202's
   deviation.
 - **Nothing inside a container is found.** A workbook's sheets and an archive's
-  entries are nodes ([D51](content.md), [D53](content.md)), and the walk does
+  entries are nodes ([D51](datasets.md), [D53](datasets.md)), and the walk does
   not open files.
 - **A search inside files answers with files, not with lines.** One line per
   file, the first that matched, so the answer stays a list of catalog nodes and

@@ -13,6 +13,21 @@ changing the `mongodb` adapter.
 
 Decisions here: D283, D284, D285, D287, D288, D289, D290, D291, D292, D293, D294, D296, D457.
 
+```
+backend/app/adapters/mongodb/
+    session.py (pymongo's client, its errors, addresses),
+    values.py (BSON as text, fields from documents),
+    inspection.py (a collection, its sample), catalog.py,
+    relation.py, fetch.py, content.py (the definition),
+    documents.py (documents whole), rows.py (a document
+    by its id and digest, values written), update.py,
+    structure.py + vocabulary.py (fields and indexes),
+    reports.py + report_pages.py + row_commands.py
+    (Server), search.py, export.py, actions.py,
+    table_copy.py, backup.py, metrics.py, samples.py,
+    console.py (mongosh), summary.py, adapter.py
+```
+
 ## D283. A MongoDB source speaks to one server through pymongo
 
 The adapter uses pymongo's own asynchronous client (`AsyncMongoClient`); Motor

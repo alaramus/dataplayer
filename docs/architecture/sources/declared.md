@@ -51,7 +51,7 @@ Spec: [References to and from a Redis table, by its key](../../decisions/2026-09
 ## D170. The Redis table overlay was withdrawn
 
 Redis folders are no longer described as tables. D171's CSV support for raw
-keys, folders and databases remains in [transfer.md](transfer.md).
+keys, folders and databases remains in [file-transfer.md](file-transfer.md).
 
 Spec: [Tables declared over Redis, and Redis saved as CSV](../../decisions/2026-09-25-redis-tables-design.md)
 
@@ -66,7 +66,7 @@ a connection, a node in it, and one of that node's columns.
   either side. A `swap relation` button would choose only which badge gets
   drawn.
 - **It belongs to the person who drew it**, and it is visible only while that
-  person can still read both ends. A revoked grant ([D33](../backend.md)), a
+  person can still read both ends. A revoked grant ([D33](../access.md)), a
   disabled connection or a deleted one takes the arrow off the screen rather
   than leaving one that answers 403.
 - **One column at each end.** A real composite key is read from the source and

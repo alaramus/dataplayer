@@ -330,7 +330,7 @@ the last check, and its name; everything else lives in the window the icon opens
 A connection that belongs to somebody else arrives with `access`, so its window
 shows options disabled, names who shared it and drops Apply, Delete and Share.
 The one comparison the client makes is `atLeast` in `features/connectors/access.ts`,
-whose scale is read off the generated client (D33 in [backend.md](backend.md)).
+whose scale is read off the generated client (D33 in [access.md](access.md)).
 
 A connection's optional tab colour is saved by its owner. Every tab of that
 connection is filled with it, text in whichever of black or white contrasts more;

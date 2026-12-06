@@ -17,6 +17,23 @@ adapter or `app/adapters/docker_api`.
 
 Decisions here: D405, D406, D407, D408, D409, D410, D411, D412, D413, D414, D415, D416, D417, D418, D422, D423.
 
+```
+backend/app/adapters/docker_api/
+    client.py (the Engine API over a transport it is
+    handed), frames.py, hijack.py: shared with services
+backend/app/adapters/docker/
+    session.py (the forwarded socket, the version),
+    inventory.py (lists read whole, states, counts),
+    catalog.py (ids and nodes), tables.py (levels and
+    views as rows), reports.py (System), options.py,
+    actions.py (lifecycle, removal, prune, new),
+    jobs.py (pull, commit), terminal.py (exec as a
+    terminal), watch.py (live logs, events),
+    metrics.py (stats), search.py, connect.py (a
+    container as a connection), card.py and
+    cards.py (views, D422), adapter.py
+```
+
 ## D405. Only a remote daemon, its socket forwarded through an SSH connection
 
 A Docker source is a daemon on another machine. The daemon this server runs

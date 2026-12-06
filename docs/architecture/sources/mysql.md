@@ -9,6 +9,26 @@ before changing the `mysql` adapter.
 
 Decisions here: D228, D229, D230, D231, D232, D233, D234, D235, D236, D237, D238, D239, D240, D241, D242, D243, D244, D245.
 
+```
+backend/app/adapters/mysql/
+    session.py and pool.py (reaching the server, the
+    profile), sql.py (composing a statement), ids.py,
+    inspection.py (information_schema, once), catalog.py,
+    relation.py, fetch.py, types.py (values as text),
+    content.py (SHOW CREATE), summary.py, statements.py
+    (classing SQL), query.py (runs, transactions, KILL
+    QUERY), explain.py, metadata.py, rows.py (handles,
+    values written back), update.py, references.py,
+    definitions.py + columns.py + keys.py (structure),
+    vocabulary.py (types, index kinds), design.py
+    (the designer), relation_changes.py, actions.py,
+    reports.py + row_commands.py (System), search.py,
+    export.py, table_copy.py, backup.py, metrics.py,
+    users.py (New user), samples.py + sample_data/
+    (the lab a started server opens on),
+    adapter.py
+```
+
 ## D228. One source type for MySQL and MariaDB, from a stated floor
 
 `mysql` speaks to both servers. They share a protocol, a driver and nearly

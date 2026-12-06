@@ -181,7 +181,7 @@ time hypertable: set (first or replacement) and remove, for each kind. The plan
 fingerprints the kind, the extension-owned policy job (identity, schedule, pause
 state and validated threshold), the exact add/remove API shapes of the
 installed version. Execution takes DataPlayer's job guard, never a lock on the
-job catalogs ([D211](timescale.md)), then ONLY the root; it replans, compares,
+job catalogs ([D211](timescale-changes.md)), then ONLY the root; it replans, compares,
 and removes and adds in one transaction, so a refused addition keeps the old
 policy. A paused policy is never replaced, because its replacement would be
 scheduled by default and resume it; it is removed first. Setting a retention

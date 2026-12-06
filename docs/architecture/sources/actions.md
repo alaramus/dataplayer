@@ -2,13 +2,14 @@
 
 For adding an action or changing what a form may be applied to. What an action
 changes in a relation is [ddl.md](ddl.md); downloads and reports are in
-[downloads.md](downloads.md).
+[downloads.md](downloads.md); Copy, Cut and Paste are
+[transfer.md](transfer.md) (D74, D162).
 
-Decisions here: D9, D56, D118, D79, D46, D68, D74, D162, D209, D210.
+Decisions here: D209, D210, D9, D56, D118, D79, D46, D68.
 
 ## D209. Rows picked in a report open a reviewed action on the node they belong to
 
-A row command ([D70](relations.md)) runs at once. Something reviewed first —
+A row command ([D70](row-edits.md)) runs at once. Something reviewed first —
 dropping chunks is a job with a plan (D123) — is an action of a catalog node,
 and a database-wide report's rows belong to many nodes whose ids the client
 cannot compose.
@@ -44,19 +45,6 @@ each refusal is a sentence chosen by SQLSTATE. A drop the server refuses
 because something is stored there loses nothing.
 
 Spec: [Tablespaces](../../decisions/2026-10-10-tablespaces-design.md)
-
-## D162. Paste asks about a taken name in a window
-
-The catalog offers one Paste command for either a same-connection or a
-cross-connection clipboard. A taken destination name opens a window with
-Cancel, Keep both and, where safe, Replace. D163 withholds Replace for a
-cross-connection Cut. An offer may know about the conflict before
-the command runs; a concurrent change may reveal it only when execution is
-attempted. Both paths open the same choice, rather than adding Paste variants
-to the action menu. The source-owned and application-owned transports retain
-their own execution paths and recheck availability when a choice is made.
-
-Spec: [Paste conflict window](../../decisions/2026-09-25-paste-conflict-window-design.md)
 
 ## D9. An action is one object
 
@@ -252,12 +240,12 @@ tables.
   Reaching it meant walking to the report in the catalog, ticking it and
   opening a menu, while the list of users it adds to was already on screen —
   the same distance installing an extension was moved out of
-  ([D70](relations.md)). `Action.offered_in` is `catalog` or `rows`, declared
+  ([D70](row-edits.md)). `Action.offered_in` is `catalog` or `rows`, declared
   by the action and read by the client, which knows no action's name: what
   says `rows` is drawn in the row of commands over the node it acts on and is
   left out of the menu, so one command is never in two places. It names the
   picture it is drawn as, `person_add` here, for the reason a row command
-  names one ([D70](relations.md)). Only this action says any of it; a second
+  names one ([D70](row-edits.md)). Only this action says any of it; a second
   one is when the statement earns a decision of its own.
 - **The password cannot be bound: PostgreSQL takes no parameters in DDL.** It
   travels as `psycopg.sql.Literal`, the driver's own quoting of a value — the
@@ -297,7 +285,7 @@ Known deviations:
   server's behalf which authentication method the new role can ever use.
 - **What the new role may read is not answered here.** It can connect and see
   nothing; grants are written as SQL by somebody who has left read-only on
-  purpose ([D66](../querying.md)).
+  purpose ([D66](../query-runs.md)).
 - **A name can race another creator.** The check is fresh, and the server
   refuses a duplicate safely; nothing is overwritten.
 
@@ -429,71 +417,3 @@ Known deviations:
 
 Spec: [Dropping several relations at once](../../decisions/2026-09-02-action-node-set-design.md)
 
-## D74. Copy and Cut are the client's, and Paste is the source's
-
-Every way of naming a destination in a form is bad: typing a path somebody is
-looking at, a select the source would walk its whole tree to fill, or a tree
-picker that is a second catalog inside the first. The shape people already know
-avoids all three — pick things up here, walk to where they go, put them down —
-and its destination is the place being looked at, which an action already knows
-how to be told (`acts_on: "children"`).
-
-So Copy and Cut change nothing and belong to the client: they remember a
-selection and a verb in `features/catalog/clipboard.ts`, nothing is sent, and
-somebody who changes their mind has changed nothing. `paste` is an ordinary
-declared action of the source, and what was picked up travels in the request —
-a selection held for ten minutes in a browser is not state the source should be
-keeping.
-
-Consequences:
-
-- **The form fills itself by purpose, never by name.** The action declares two
-  hidden fields, `clipboard-nodes` and `clipboard-mode`, and the dialog fills
-  them from what is held. The client learns that a field wants the selection,
-  not that the action is called paste — the arrangement `node-name`,
-  `grouping` and `file-conflict` already use.
-- **Copy and Cut are drawn only where a source has somewhere to put things**,
-  which is where its vocabulary holds a command with a `clipboard-nodes` field.
-  A database offers neither.
-- **They are lines of the same menu the source's actions are in**, together
-  with Details ([D75](contract.md)), rather than icons beside it: what can be
-  done with a ticked row is asked in one place, and a row of icons grows with
-  every verb the client gains. A client line carries a `client:` prefix, which
-  a source's identifier-named action cannot collide with.
-- **A command needing the clipboard is disabled while it is empty** and says
-  what it would paste while it is not.
-- **Paste opens no window.** A form whose every field is hidden, that is not
-  destructive, takes no file and previews nothing has nothing to ask, and the
-  window it opened was an empty confirmation of a gesture already made twice —
-  pick up, walk, put down. Such an action runs the moment its line is chosen;
-  the window comes up only when the source refuses, because the refusal is
-  read there. The rule is about the form and not about paste: any action that
-  asks nothing behaves the same way.
-- **Every id is judged on arrival**, by the containment rule of D8, exactly as
-  a path typed into a form is.
-- **A move names both ends** in `reload_node_ids`, and the clipboard is
-  forgotten once its contents land: offering to paste a file that has just been
-  moved away is offering a refusal.
-- **The ceilings are the archive's** — ten thousand entries and two gigabytes,
-  counted before anything is written ([D71](content.md)).
-- **What was acted on is unticked.** Copy and Cut let the ticks go and say what
-  was taken: left on, the tick was the only sign anything had been, and Paste
-  aimed at the copied file rather than at the folder. The same holds for every
-  action that was carried out — from the menu, a form, a download or a pair's
-  bar — except that what it failed on stays ticked for another try
-  (`ticksAfter` in `actions.ts`). What only shows something, and a form closed
-  with Cancel, leave the ticks alone.
-
-Known deviations:
-
-- **A tree's pick is not let go.** In a catalog drawn as a tree, the one node
-  acted on is where the tree stands rather than a tick, and stays picked.
-- **The source-owned action still takes ids from its own connection.** D161
-  lets the application copy files between two connections while keeping each
-  node id paired with the connection that issued it.
-- **A large copy has no internal progress or cancel.** D95 shows its request as
-  an indeterminate process; the request still has no filesystem checkpoints.
-- **There is no undo.** A move is a move.
-- **The clipboard does not survive a reload**, and says so by being empty.
-
-Spec: [Copying and moving files](../../decisions/2026-09-02-file-clipboard-design.md)

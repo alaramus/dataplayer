@@ -20,6 +20,16 @@ this before changing the `kubernetes` adapter.
 
 Decisions here: D463, D464, D465, D466, D467, D468, D469, D470, D471, D472, D473, D474, D475, D476, D477, D478, D503, D504.
 
+```
+backend/app/adapters/kubernetes/
+    options.py (the ways in), endpoint.py (a kubeconfig
+    read as data), session.py (httpx, the version,
+    refusals), discovery.py (kinds and sections),
+    catalog.py (ids and nodes), tables.py (the server's
+    tables, events, logs), reports.py (Cluster),
+    card.py (views, YAML, a Secret kept back), adapter.py
+```
+
 ## D463. One type, with a managed cluster as a way in
 
 GKE, EKS and AKS speak the same conformant API as any cluster; what differs

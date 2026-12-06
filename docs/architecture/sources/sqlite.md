@@ -8,6 +8,25 @@ cross to the grid and are changed there, how its structure is changed and a tabl
 
 Decisions here: D247, D248, D249, D250, D251, D252, D253, D254, D255, D256, D257, D258, D259, D260, D261, D262, D263.
 
+```
+backend/app/adapters/sqlite/
+    session.py (opening the file, guarded, in a thread),
+    definition.py (reading a CREATE TABLE), inspection.py
+    (pragmas and text, once), catalog.py, ids.py, sql.py,
+    relation.py, fetch.py, types.py (values by class),
+    content.py, summary.py, features.py, options.py,
+    statements.py (classing SQL), query.py (runs,
+    transactions, rehearsals), explain.py, metadata.py,
+    rows.py (handles, values written back), update.py,
+    references.py, restructure.py (the rebuild),
+    columns.py + keys.py (structure), vocabulary.py,
+    design.py (the designer), relation_changes.py,
+    actions.py, reports.py (System), search.py,
+    export.py, table_copy.py, backup.py, samples.py +
+    sample_data/ (the lab, a file),
+    adapter.py
+```
+
 ## D247. A SQLite source is one file of its owner's storage, opened defensively
 
 The only option is a path below the owner's home, judged by the file source's

@@ -1,7 +1,7 @@
 # The source contract
 
-For adding a source type, or changing what every source must answer. What the
-two existing types are and where their code sits: [README.md](README.md). What
+For adding a source type, or changing what every source must answer. Every type, and
+where the code they share sits: [README.md](README.md). What
 a catalog shows of a node, and searching it, are in [catalog.md](catalog.md).
 
 Timescale extension support is in [timescale.md](timescale.md): one PostgreSQL
@@ -387,7 +387,7 @@ ancestor of the root lets the tree be walked up to `/`.
 - Every path is checked against the root before anything is opened — one rule,
   in one place. A segment must be a plain name by the rules of both platforms,
   and symlinks are followed before the check. A name typed into a form, a
-  filename inside a multipart upload and an archive entry name ([D53](content.md))
+  filename inside a multipart upload and an archive entry name ([D53](datasets.md))
   all go through it.
 
 Known deviations:

@@ -136,7 +136,7 @@ to write the join.
 - A report is a named, read-only, tabular answer a source gives about itself. It
   is a catalog node of kind `report`, walked to and opened like anything else,
   and the section holding them is a report with children, the way a folder inside
-  an archive is an entry with children ([D53](content.md)).
+  an archive is an entry with children ([D53](datasets.md)).
 - The registry in `postgres/system_reports.py` holds one `sql.SQL` per report,
   written in this repository and never composed from anything a request carries.
   A node id selects one entry from a closed tuple; an id naming no entry is
@@ -161,7 +161,7 @@ to write the join.
   roles, routines and extensions. Extensions is one report rather than two,
   because `pg_available_extensions` already states the installed version —
   and it is where extensions are installed and removed, on its own rows
-  ([D70](relations.md)).
+  ([D70](row-edits.md)).
 - A report is not a relation and answers no relation model: `describable` is
   false, and a subquery has no constraints, indexes or owner.
 - **A report offers its own statement as a second representation.** It has no
@@ -191,11 +191,11 @@ Spec: [What the PostgreSQL adapter does beyond the table rounds](../../decisions
 
 ## D547. A table is written out as Parquet too, typed from its columns
 
-The grid's Download window ([D28](../grid.md)) and a query result's ([D64](../querying.md))
+The grid's Download window ([D28](../grid.md)) and a query result's ([D64](../query-runs.md))
 ask for a format, CSV by default or Parquet, for either scope and either
 destination. Paste of a table into a folder offers `relation_parquet`, "Save
 as Parquet", beside D165's Save as CSV, and is D165 in everything but the
-bytes ([transfer.md](transfer.md)).
+bytes ([file-transfer.md](file-transfer.md)).
 
 - **Values are read back from their canonical text** (D23) as their column's
   category and spelling say: `bool`; `decimal128`/`decimal256` for a declared

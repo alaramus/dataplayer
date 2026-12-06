@@ -35,46 +35,51 @@ documentation.
 | A source type, a capability, a node kind, untrusted input, the user's guide | [sources/contract.md](docs/architecture/sources/contract.md) |
 | Building a new source type: the slices, every place outside its package, the traps | [sources/adding-a-source.md](docs/architecture/sources/adding-a-source.md) |
 | What a catalog shows of a node, searching it, a key space, what an action made marked where it landed | [sources/catalog.md](docs/architecture/sources/catalog.md) |
-| Query documents, SQL execution, results, history, transactions | [querying.md](docs/architecture/querying.md) |
+| Query documents, the console, history, Explain | [querying.md](docs/architecture/querying.md) |
+| A query's run and its result snapshot, transactions, what SQL may change | [query-runs.md](docs/architecture/query-runs.md) |
 | SQL over files, the DuckDB sandbox behind it | [sources/file-sql.md](docs/architecture/sources/file-sql.md) |
-| MySQL and MariaDB, their catalog, values, pages, row and structure edits, console, reports, search, catalog actions, copying tables, backups, metrics | [sources/mysql.md](docs/architecture/sources/mysql.md) |
-| SQLite, the file it opens and how, its catalog, what is read from a table's text, values, pages, row edits, structure changes, the table designer, reports, search, catalog actions and console | [sources/sqlite.md](docs/architecture/sources/sqlite.md) |
-| DuckDB, the file it opens and how, the engine locked to the owner's storage, its catalog, values and pages, row edits, structure changes, the table designer, reports, search, export, catalog actions, copying tables, backups, its lab, a file in a file source, one made here, its console | [sources/duckdb.md](docs/architecture/sources/duckdb.md) |
-| BigQuery, its REST API and the Google Cloud account it signs in with, projects as folders and datasets as groupings, tables, views and snapshots, values, free pages by `tabledata.list`, a page's or a run's cost said before a query runs, the console's jobs and scripts, Stop, Explain, datasets, tables and columns changed from the catalog and rehearsed by a dry run, the table designer, routines and models read as DDL, the Jobs, Datasets and Locations reports, search, downloads, metrics, rows loaded in by load jobs, paid queries for convenience where a connection allows them, rows of a keyed table edited in the grid, the emulator as test stand | [sources/bigquery.md](docs/architecture/sources/bigquery.md) |
-| Spanner, its REST API and the Google Cloud account it signs in with, sessions kept between requests, instances, databases in GoogleSQL or PostgreSQL, schemas and interleaved tables, values, pages in key order, rows edited by key, references, the console in both dialects, columns, indexes and the table designer, reports, search, catalog actions, copying tables, metrics, the emulator as test stand and lab, an instance's backups made, restored, copied and scheduled | [sources/spanner.md](docs/architecture/sources/spanner.md) |
-| Cloud Logging, a project's log entries as rows, Logging's filter language built from the grid's filters, pages by tokens, the audit log of who did what | [sources/cloud-logging.md](docs/architecture/sources/cloud-logging.md) |
-| Cloud Monitoring, Google's measures of a project for dashboards, GKE, Cloud SQL, BigQuery and buckets, the readings a poll takes, its layouts, the REST session shared with Cloud Logging | [sources/cloud-monitoring.md](docs/architecture/sources/cloud-monitoring.md) |
-| ClickHouse, its HTTP interface, its catalog, values, pages, row edits, structure changes, the table designer, reports, search, export, catalog actions and console | [sources/clickhouse.md](docs/architecture/sources/clickhouse.md) |
-| ZooKeeper, the server it reaches, its znode tree, a znode's data, stat, ACL and children, making and deleting znodes, reports, metrics, search, export, its service and lab, zkCli | [sources/zookeeper.md](docs/architecture/sources/zookeeper.md) |
-| Kafka, the cluster it reaches, its topics and consumer groups, a topic's messages as rows, a group's positions and lag, sending messages, making and changing topics, moving a group's positions or deleting a group, reports, metrics, search, export, its service and lab, Kafka's tools in a terminal | [sources/kafka.md](docs/architecture/sources/kafka.md) |
-| RabbitMQ, the broker it reaches through the management API and AMQP, its virtual hosts, queues, streams and exchanges, a queue's and an exchange's bindings, a stream's messages as rows, sending messages, making and deleting queues, streams and exchanges, binding, purging, Peek, reports, metrics, search, its service and lab, its management page, a stream, queue or exchange read on by a link and messages taking rows, its SSH tunnel, rabbitmqadmin in a terminal | [sources/rabbitmq.md](docs/architecture/sources/rabbitmq.md) |
-| Cassandra and ScyllaDB, the node it reaches and how, its keyspaces, tables and materialized views, what a column of the key is, values, pages without an offset, filters with ALLOW FILTERING, editing rows by their key, columns and indexes, the table designer, catalog actions, reports, search, export, copying tables, metrics, its services and lab, CQL in the console, cqlsh in a terminal | [sources/cassandra.md](docs/architecture/sources/cassandra.md) |
-| What every exchange source shares: the catalog of markets and symbols, the columns of a feed, the rate limit's ceiling, the Exchange reports, metrics, search, the live view's socket; adding an exchange | [sources/market.md](docs/architecture/sources/market.md) |
-| Binance, the endpoint it reaches, its rate limit, its markets and COIN-M's contracts, an API key and the account it reads, quote assets and symbols, tickers, trading rules, candles, trades and the order book as rows, trades and candles read on by a link and their bookmarks, a symbol's market watched live, its reports, metrics and search | [sources/binance.md](docs/architecture/sources/binance.md) |
-| Bybit, the endpoint it reaches, the requests it counts against one budget for the address, spot, linear and inverse, volumes of one meaning, its newest trades, candles and the order book as rows, trades and candles read on by a link, a symbol's market watched live from its streams, its reports, metrics and search, a key and the unified account it reads | [sources/bybit.md](docs/architecture/sources/bybit.md) |
-| OKX, the endpoint it reaches, the limit of each path counted here and waited for, spot, linear and inverse contracts, volumes of one meaning, candles, trades by id and the order book as rows, trades and candles read on by a link with lost trades counted, a symbol's market watched live on two sockets, its reports, metrics and search, a key with its passphrase and the account it reads | [sources/okx.md](docs/architecture/sources/okx.md) |
-| Coinbase Exchange, the endpoint it reaches, one budget for the address waited for, its spot products, tickers in one request, candles, every trade by id and the order book as rows, trades and candles read on with nothing lost, a product watched live with its open candle kept from trades, its reports, metrics and search, a Developer Platform key signing a token per request and the account it reads | [sources/coinbase.md](docs/architecture/sources/coinbase.md) |
-| Email, a mailbox over IMAP and SMTP, its Mail tab instead of a catalog, folders and their roles, a page of letters, search, reading a letter and its HTML, writing, answering, forwarding, deleting to Trash, an attachment downloaded or kept in the owner's folder, who may open it, new letters announced, a Gmail card, a file attached from one's folder, drafts, moving letters | [sources/mail.md](docs/architecture/sources/mail.md) |
-| MongoDB, the server it reaches, its catalog, its query console, how a collection becomes columns, how documents are read and changed, fields and indexes, reports, search, export, catalog actions, copying collections, backups, metrics, its service and lab | [sources/mongodb.md](docs/architecture/sources/mongodb.md) |
+| MySQL and MariaDB: one type for both, the catalog, values, the console, row and structure edits, reports, backups | [sources/mysql.md](docs/architecture/sources/mysql.md) |
+| SQLite: a file of the owner's storage opened guarded, the catalog, the console, row and structure edits | [sources/sqlite.md](docs/architecture/sources/sqlite.md) |
+| DuckDB: a file of the owner's storage, the engine locked to it, the console, edits, backups, its lab, a DuckDB file in a file source | [sources/duckdb.md](docs/architecture/sources/duckdb.md) |
+| BigQuery: REST with a Google Cloud account, projects and datasets, what a page or a run costs, jobs in the console, the emulator | [sources/bigquery.md](docs/architecture/sources/bigquery.md) |
+| Spanner: REST with a Google Cloud account, kept sessions, GoogleSQL and PostgreSQL dialects, interleaved tables, backups, the emulator | [sources/spanner.md](docs/architecture/sources/spanner.md) |
+| Cloud Logging: a project's log entries as rows, the grid's filters in Logging's language, the audit log | [sources/cloud-logging.md](docs/architecture/sources/cloud-logging.md) |
+| Cloud Monitoring: Google's measures of a project for dashboards, the REST session shared with Cloud Logging | [sources/cloud-monitoring.md](docs/architecture/sources/cloud-monitoring.md) |
+| ClickHouse: its HTTP interface, the catalog, values, the console, row and structure edits, reports | [sources/clickhouse.md](docs/architecture/sources/clickhouse.md) |
+| ZooKeeper: the znode tree, a znode's data, stat and ACL, making and deleting znodes, zkCli | [sources/zookeeper.md](docs/architecture/sources/zookeeper.md) |
+| Kafka: topics and consumer groups, messages as rows, sending, positions and lag, its lab, Kafka's tools in a terminal | [sources/kafka.md](docs/architecture/sources/kafka.md) |
+| RabbitMQ: the management API and AMQP, queues, streams, exchanges and bindings, messages, Peek, its SSH tunnel | [sources/rabbitmq.md](docs/architecture/sources/rabbitmq.md) |
+| Cassandra and ScyllaDB: keyspaces, tables and views, the key's columns, pages without an offset, ALLOW FILTERING, cqlsh | [sources/cassandra.md](docs/architecture/sources/cassandra.md) |
+| What every exchange shares: markets and symbols, a feed's columns, the rate limit's ceiling, reports, the live socket; adding an exchange | [sources/market.md](docs/architecture/sources/market.md) |
+| Binance: spot, USDⓈ-M and COIN-M, its rate limit, feeds as rows, read on by a link, watched live, an API key | [sources/binance.md](docs/architecture/sources/binance.md) |
+| Bybit: spot, linear and inverse, one budget for the address, feeds as rows, watched live, the unified account | [sources/bybit.md](docs/architecture/sources/bybit.md) |
+| OKX: each path's limit, spot and contracts, feeds as rows, two sockets, a key with its passphrase | [sources/okx.md](docs/architecture/sources/okx.md) |
+| Coinbase Exchange: spot products, every trade by id, watched live, a Developer Platform key | [sources/coinbase.md](docs/architecture/sources/coinbase.md) |
+| Email: IMAP and SMTP, the Mail tab, reading, writing and moving letters, attachments, drafts, Gmail | [sources/mail.md](docs/architecture/sources/mail.md) |
+| MongoDB: the catalog, the console in mongosh's syntax, a collection as columns, documents read and changed, indexes, backups | [sources/mongodb.md](docs/architecture/sources/mongodb.md) |
 | Connection options, connection strings, pools, read cache | [sources/connecting.md](docs/architecture/sources/connecting.md) |
-| Amazon DynamoDB, an AWS account or DynamoDB Local, its tables, items as rows with attributes found from a sample, Query when a filter names the key and Scan otherwise, what a page cost, items changed by their key, items as documents in DynamoDB JSON, tables, global indexes and TTL by actions, the PartiQL console, reports, search, export, metrics, DynamoDB Local started here with its lab, a table opened as a query, the AWS CLI as its terminal, tables copied into another DynamoDB, a file loaded as a table, tables as code, capacity and a new table's options | [sources/dynamodb.md](docs/architecture/sources/dynamodb.md) |
+| Amazon DynamoDB: an AWS account or DynamoDB Local, attributes found from a sample, Query or Scan and what it cost, PartiQL, its lab | [sources/dynamodb.md](docs/architecture/sources/dynamodb.md) |
 | CloudWatch Logs, CloudTrail and CloudWatch Metrics, an AWS API asked with an account's keys, pages walked by tokens | [sources/cloudwatch.md](docs/architecture/sources/cloudwatch.md) |
-| TLS on a connection, a CA or client certificate, key files on disk, the name checked through a tunnel, a cloud account, a password issued per new connection, signing in as this server, RDS, ElastiCache and MSK IAM, Cloud SQL IAM, Microsoft Entra, a password from a secret store, Vault's dynamic credentials, Kafka OIDC, MongoDB X.509, an AWS region chosen from Amazon's list | [sources/cloud-auth.md](docs/architecture/sources/cloud-auth.md) |
-| TimescaleDB, extension discovery, hypertables, chunks and policies | [sources/timescale.md](docs/architecture/sources/timescale.md) |
+| TLS, certificates and key files, the name checked through a tunnel, cloud accounts, passwords issued per connection (RDS, ElastiCache, MSK, Cloud SQL, Entra), secret stores and Vault, Kafka OIDC, MongoDB X.509 | [sources/cloud-auth.md](docs/architecture/sources/cloud-auth.md) |
+| TimescaleDB, extension discovery, what it changes about relations | [sources/timescale.md](docs/architecture/sources/timescale.md) |
+| A hypertable designed, chunk maintenance, Timescale policies changed | [sources/timescale-changes.md](docs/architecture/sources/timescale-changes.md) |
 | A source action too long for a request: its plan, review and outcomes | [sources/operations.md](docs/architecture/sources/operations.md) |
 | A source made of files, the storage it brings, the explorer over it, the limit on a person's storage | [sources/explorer.md](docs/architecture/sources/explorer.md) |
-| Amazon S3 and stores that speak its API, a bucket and its keys as folders and files, keys left out of a listing, the client and its failures, conditional and multipart writes, rename as copy and delete, making and removing buckets, the form, addresses, the cards per provider, the test server | [sources/s3.md](docs/architecture/sources/s3.md) |
-| Google Cloud Storage on its JSON API, a Google Cloud account's token, writes under generations, storage classes, old versions as entries, signed links | [sources/gcs.md](docs/architecture/sources/gcs.md) |
-| An FTP or FTPS server, its pool of connections, MLSD and LIST, names not in UTF-8, reading at an offset, writes under a temporary name, copies through here, explicit and implicit TLS, the form and its address, the test server | [sources/ftp.md](docs/architecture/sources/ftp.md) |
-| A Docker daemon on another machine through an SSH connection, the Engine API client shared with services, its containers, images, volumes and networks, a container's logs and processes, the System reports, who refused, starting, stopping, removing and pruning, pull and commit as jobs, a terminal inside a container, live logs and levels, metrics, search, a database's container opened as a connection, a daemon on TCP with TLS, the overview of a container, image, volume or network | [sources/docker.md](docs/architecture/sources/docker.md) |
-| Kubernetes, one type for every cluster and a managed one as a way in, a kubeconfig read as data and what it may not hold, a token or a client certificate, the catalog built from discovery, a kind as the cluster's own table, an object's overview, YAML, events, pods and logs, a Secret kept back, a refusal said by what was asked, menus filtered by RBAC, scaling, restarting, cordoning, suspending, deleting rehearsed, YAML edited and applied, draining a node, a terminal in a pod, live logs, a port of the cluster as a tunnel and a database in it opened as a connection, metrics and the Top report, search, export, a GKE cluster reached with a Google Cloud account and its GKE report, an EKS cluster reached with an AWS account and its EKS report | [sources/kubernetes.md](docs/architecture/sources/kubernetes.md) |
+| Amazon S3 and stores that speak its API: buckets and keys as folders and files, conditional and multipart writes, the cards per provider | [sources/s3.md](docs/architecture/sources/s3.md) |
+| Google Cloud Storage: its JSON API, writes under generations, storage classes, old versions, signed links | [sources/gcs.md](docs/architecture/sources/gcs.md) |
+| FTP and FTPS: a pool of connections, MLSD and LIST, names not in UTF-8, writes under a temporary name | [sources/ftp.md](docs/architecture/sources/ftp.md) |
+| Docker: a daemon through SSH or on TCP with TLS, the Engine API client shared with services, containers, images, volumes, networks, a terminal in a container | [sources/docker.md](docs/architecture/sources/docker.md) |
+| Kubernetes: any cluster, GKE and EKS as ways in, a kubeconfig read as data, kinds from discovery, YAML, logs, scaling, a terminal in a pod, ports as tunnels | [sources/kubernetes.md](docs/architecture/sources/kubernetes.md) |
 | An SSH server, the server key it trusts, SSH keys and their passphrases, a database reached through an SSH tunnel | [sources/ssh.md](docs/architecture/sources/ssh.md) |
 | A terminal, its socket, who may open one, a client program run in a container as one | [terminals.md](docs/architecture/terminals.md) |
-| Reading a relation, changing the rows in it | [sources/relations.md](docs/architecture/sources/relations.md) |
-| Copying rows between sources, pasting into another connection, copying tables with their structure, a transfer job, loading a file in, exporting every row | [sources/transfer.md](docs/architecture/sources/transfer.md) |
+| Reading a relation: its description, cells, row identity, references | [sources/relations.md](docs/architecture/sources/relations.md) |
+| Changing rows: a row's handle, inserts and deletes, a pasted block, server-owned relations, commands over a report's rows | [sources/row-edits.md](docs/architecture/sources/row-edits.md) |
+| Copying rows between sources, Copy, Cut and Paste, pasting into another connection, copying tables with their structure, a transfer job, exporting every row | [sources/transfer.md](docs/architecture/sources/transfer.md) |
+| Files and folders copied or moved between connections, a table or key saved as CSV, a file loaded as a table | [sources/file-transfer.md](docs/architecture/sources/file-transfer.md) |
 | A reference somebody drew by hand between two columns or two sources, a table declared over Redis keys | [sources/declared.md](docs/architecture/sources/declared.md) |
 | Columns, indexes, constraints, renaming a node | [sources/ddl.md](docs/architecture/sources/ddl.md) |
-| Opening a node as anything but rows: documents, media, archives, a source's JSON as a tree, rows read and changed as whole documents | [sources/content.md](docs/architecture/sources/content.md) |
+| Opening a node as anything but rows: documents, media, a source's JSON as a tree, rows read and changed as whole documents | [sources/content.md](docs/architecture/sources/content.md) |
+| A file that states its schema read as a dataset, an archive walked into, made and taken apart | [sources/datasets.md](docs/architecture/sources/datasets.md) |
 | A node opened as a view of its document: the blocks and values a source builds it from, the panel that draws any of them, its commands as icons, the node's actions over it, its JSON in a tab of its own, a value hidden until asked for, a page of documents as cards, a JSON file's records as cards | [sources/views.md](docs/architecture/sources/views.md) |
 | Actions and action previews | [sources/actions.md](docs/architecture/sources/actions.md) |
 | Downloads, what a download asks first, a table written out as Parquet, reports a source publishes | [sources/downloads.md](docs/architecture/sources/downloads.md) |
@@ -83,25 +88,30 @@ documentation.
 | Whether this server may start containers, and what that costs | [services-runtime.md](docs/architecture/services-runtime.md) |
 | Copying a database out, putting it back, a program run in a container | [backups.md](docs/architecture/backups.md) |
 | Long work the server owns, its progress, its recovery | [jobs.md](docs/architecture/jobs.md) |
-| Backend modules, routes, migrations, secrets, database, the server's log | [backend.md](docs/architecture/backend.md) |
+| Backend modules, routes, migrations, secrets, database | [backend.md](docs/architecture/backend.md) |
+| Who may reach a connection and at which level, what an administrator may | [access.md](docs/architecture/access.md) |
 | The image on Docker Hub, the compose file people download, keys made on the first start, the first administrator claimed with a code from the log | [release.md](docs/architecture/release.md) |
-| Sending the server's log to Elasticsearch, OpenSearch, Loki, ClickHouse, HTTP or S3, the shipper's container, its configs and the setup's question | [log-shipping.md](docs/architecture/log-shipping.md) |
+| The server's log and who reads it, sending it to Elasticsearch, OpenSearch, Loki, ClickHouse, HTTP or S3, the shipper's container, its configs and the setup's question | [log-shipping.md](docs/architecture/log-shipping.md) |
 | Screens, where state lives, Markdown rendering | [frontend.md](docs/architecture/frontend.md) |
 | The first-visit welcome, the tours, a control or a mutation a tour waits for | [tour.md](docs/architecture/tour.md) |
 | The copy history, a copy button and whether what it copies is a secret, the window on the right rail | [copies.md](docs/architecture/copies.md) |
 | Any text a person reads, a language, the way it reads, a refusal a route sends | [localization.md](docs/architecture/localization.md) |
 | The component kit, colours, layers, a size of text, a weight, a height, an icon size, a theme, a press that waits for the server | [design-system.md](docs/architecture/design-system.md) |
 | A page of rows: the grid, downloads, charts | [grid.md](docs/architecture/grid.md) |
-| Layout, tabs, dragging, the bar and card at the foot | [workspace.md](docs/architecture/workspace.md) |
+| Layout, tabs, dragging | [workspace.md](docs/architecture/workspace.md) |
+| The bar at the foot of the screen and the card above it | [foot-bar.md](docs/architecture/foot-bar.md) |
 | A floating window, the forms in it, detaching a tab, a pair of catalogs | [windows.md](docs/architecture/windows.md) |
 | A notification, something waiting for an answer, running work on screen | [notifications.md](docs/architecture/notifications.md) |
 | A diagram of nodes and connections, in 2D or 3D | [graphs.md](docs/architecture/graphs.md) |
-| A pipeline, its cards, links, run, schedule and history, what connections can give each other, a link reading a topic on, a node's columns when rows move | [pipelines.md](docs/architecture/pipelines.md) |
+| A pipeline, its cards, links, run, schedule and history, what connections can give each other, a node's columns when rows move | [pipelines.md](docs/architecture/pipelines.md) |
+| A link reading a topic on, the table or keys it fills, a pipeline following its topics | [pipeline-topics.md](docs/architecture/pipeline-topics.md) |
 | Switching a pipeline on, the head of its canvas, where a dragged row can go, a link drawn ready, the status line under the canvas | [pipeline-switch.md](docs/architecture/pipeline-switch.md) |
 | The process pipelines run in, a job queued for another process, its heartbeat and Stop, what it says back to the backend | [pipeline-runner.md](docs/architecture/pipeline-runner.md) |
-| Metrics from agents and connections, their store, dashboards | [dashboards.md](docs/architecture/dashboards.md) |
+| Dashboards, their widgets, sharing one | [dashboards.md](docs/architecture/dashboards.md) |
+| Metrics from agents and connections, their store and collector, who owns a series, DPMA/1 | [metrics.md](docs/architecture/metrics.md) |
 | Sockets, topics, server-pushed state | [realtime.md](docs/architecture/realtime.md) |
-| The agent, its tools, sending data to a third party, quick chat, the agent reading the user's guide | [ai.md](docs/architecture/ai.md) |
+| The agent, its tools, sending data to a third party, the agent reading the user's guide | [ai.md](docs/architecture/ai.md) |
+| Quick chat without tools, Chrome's own model | [quick-chat.md](docs/architecture/quick-chat.md) |
 | An agent outside DataPlayer working through `/mcp`, its access tokens, outside MCP servers the agent calls | [mcp.md](docs/architecture/mcp.md) |
 | Models, provider keys, Gemini on Vertex AI through a Google Cloud account, Claude on Amazon Bedrock through an AWS account, Jev | [ai-models.md](docs/architecture/ai-models.md) |
 | One search over everything, its providers, the field in the header | [search.md](docs/architecture/search.md) |
@@ -120,25 +130,31 @@ file; `D247–D262` is every number between, all in that file.
 | Home | Decisions |
 | --- | --- |
 | [sources/contract](docs/architecture/sources/contract.md) | D1, D2, D2a, D2b, D2c, D2d, D8, D13, D20, D21, D98, D183, D264, D377, D378, D510 |
-| [backend](docs/architecture/backend.md) | D3–D5, D33, D34, D124, D184 |
-| [log-shipping](docs/architecture/log-shipping.md) | D539 |
+| [backend](docs/architecture/backend.md) | D3–D5, D124 |
+| [access](docs/architecture/access.md) | D33, D34 |
+| [log-shipping](docs/architecture/log-shipping.md) | D184, D539 |
 | [release](docs/architecture/release.md) | D544–D546 |
 | [frontend](docs/architecture/frontend.md) | D6, D7, D50, D99, D131 |
-| [sources/actions](docs/architecture/sources/actions.md) | D9, D46, D56, D68, D74, D79, D118, D162, D209, D210 |
+| [sources/actions](docs/architecture/sources/actions.md) | D9, D46, D56, D68, D79, D118, D209, D210 |
 | [sources/connecting](docs/architecture/sources/connecting.md) | D10, D15–D17, D31, D100–D105 |
 | [sources/cloud-auth](docs/architecture/sources/cloud-auth.md) | D446–D456, D461, D492 |
 | [design-system](docs/architecture/design-system.md) | D11, D185–D187, D196, D537 |
-| [workspace](docs/architecture/workspace.md) | D12, D69, D94, D112, D143 |
+| [workspace](docs/architecture/workspace.md) | D12, D94, D112 |
+| [foot-bar](docs/architecture/foot-bar.md) | D69, D143 |
 | [windows](docs/architecture/windows.md) | D14, D92, D93, D132, D155, D167 |
 | [realtime](docs/architecture/realtime.md) | D18, D19 |
-| [sources/relations](docs/architecture/sources/relations.md) | D22, D23, D25, D26, D36, D41, D42, D54, D70, D72, D109, D110, D246 |
+| [sources/relations](docs/architecture/sources/relations.md) | D22, D23, D36, D42, D72, D109, D110, D246 |
+| [sources/row-edits](docs/architecture/sources/row-edits.md) | D25, D26, D41, D54, D70 |
 | [grid](docs/architecture/grid.md) | D24, D28, D35, D67, D111, D116, D458 |
 | [sources/ddl](docs/architecture/sources/ddl.md) | D27, D29, D30, D32, D37–D40, D117 |
-| [sources/transfer](docs/architecture/sources/transfer.md) | D43–D45, D161, D163–D166, D168, D169, D171, D182 |
-| [sources/content](docs/architecture/sources/content.md) | D47, D48, D51–D53, D57, D71, D295, D459, D462 |
+| [sources/transfer](docs/architecture/sources/transfer.md) | D43, D44, D74, D162, D164, D166, D168, D182 |
+| [sources/file-transfer](docs/architecture/sources/file-transfer.md) | D45, D161, D163, D165, D169, D171 |
+| [sources/content](docs/architecture/sources/content.md) | D47, D48, D52, D57, D295, D459, D462 |
+| [sources/datasets](docs/architecture/sources/datasets.md) | D51, D53, D71 |
 | [sources/downloads](docs/architecture/sources/downloads.md) | D49, D55, D73, D547 |
 | [sharing](docs/architecture/sharing.md) | D58–D61 |
-| [querying](docs/architecture/querying.md) | D62–D66, D160, D206, D383 |
+| [querying](docs/architecture/querying.md) | D62, D63, D65, D160 |
+| [query-runs](docs/architecture/query-runs.md) | D64, D66, D206, D383 |
 | [sources/catalog](docs/architecture/sources/catalog.md) | D75, D76, D91, D265, D536 |
 | [sources/file-sql](docs/architecture/sources/file-sql.md) | D77, D78, D96 |
 | [services](docs/architecture/services.md) | D80, D83–D85, D88–D90, D333 |
@@ -148,15 +164,19 @@ file; `D247–D262` is every number between, all in that file.
 | [graphs](docs/architecture/graphs.md) | D97 |
 | [sources/declared](docs/architecture/sources/declared.md) | D106–D108, D170, D172, D173, D195 |
 | [notifications](docs/architecture/notifications.md) | D113–D115, D181 |
-| [sources/timescale](docs/architecture/sources/timescale.md) | D119–D122, D207, D208, D211 |
+| [sources/timescale](docs/architecture/sources/timescale.md) | D119–D122 |
+| [sources/timescale-changes](docs/architecture/sources/timescale-changes.md) | D207, D208, D211 |
 | [sources/operations](docs/architecture/sources/operations.md) | D123 |
-| [dashboards](docs/architecture/dashboards.md) | D125–D130 |
-| [ai](docs/architecture/ai.md) | D133–D139, D141, D142, D158, D159, D223, D359 |
+| [dashboards](docs/architecture/dashboards.md) | D125, D129 |
+| [metrics](docs/architecture/metrics.md) | D126–D128, D130 |
+| [ai](docs/architecture/ai.md) | D133–D139, D141, D142, D359 |
+| [quick-chat](docs/architecture/quick-chat.md) | D158, D159, D223 |
 | [ai-models](docs/architecture/ai-models.md) | D140, D156, D157, D502, D509 |
 | [sources/ssh](docs/architecture/sources/ssh.md) | D144–D147, D153, D154, D266, D282, D479 |
 | [terminals](docs/architecture/terminals.md) | D148, D149, D286 |
 | [sources/explorer](docs/architecture/sources/explorer.md) | D150–D152, D324 |
-| [pipelines](docs/architecture/pipelines.md) | D174–D180, D312–D315, D336 |
+| [pipelines](docs/architecture/pipelines.md) | D174–D180, D336 |
+| [pipeline-topics](docs/architecture/pipeline-topics.md) | D312–D315 |
 | [pipeline-switch](docs/architecture/pipeline-switch.md) | D362–D364 |
 | [pipeline-runner](docs/architecture/pipeline-runner.md) | D538 |
 | [search](docs/architecture/search.md) | D197–D205 |

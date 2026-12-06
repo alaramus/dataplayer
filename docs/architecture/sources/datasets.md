@@ -1,0 +1,197 @@
+# Files as data: datasets and archives
+
+A file that states its schema read as a dataset, and an archive walked into,
+made and taken apart. Every other way of opening a node is
+[content.md](content.md); the explorer is [explorer.md](explorer.md).
+
+Decisions here: D51, D53, D71.
+
+## D51. A file that states its schema is a dataset
+
+Parquet declares its columns, their types and its exact row count; a workbook
+declares nothing as a whole, because it holds several sheets and one has to be
+chosen before rows exist. The choice is made in the catalog rather than in the
+request, so no generic contract learns that one file can hold several tables,
+as a `sheet_title` parameter on every request would teach every caller.
+
+- An `.xlsx` or `.xlsm` file has children: listing it opens the workbook once and
+  answers with one node per worksheet, in workbook order, each declaring `table`.
+  `FetchRequest` keeps its single opaque `node_id`.
+- **It also opens as a table itself, which is its first visible sheet.** It used
+  to open as nothing at all, so a spreadsheet was a folder somebody walked into
+  before they could see a single figure — a file behaving like a directory
+  because of how it is built rather than because of what it is. A node that says
+  how it opens is opened; walking in is what is left for one that says nothing,
+  which is still an archive. The tab it opens offers the other sheets along the
+  foot of the grid, on the row the pager is on and marked like a tab strip —
+  where a spreadsheet puts them, and where something about the whole page
+  belongs. Choosing one switches the tab in place, and the tab keeps the name
+  of the file: which sheet is being read is what the strip says, and renaming
+  the tab made the file disappear from the screen the moment somebody looked
+  at its second table. What is named after the sheet is the structure of it,
+  which is one sheet's columns — and it is asked of the sheet being read
+  rather than of the node the tab was opened on: a file that holds tables
+  states no columns of its own, so asking it left the button missing until
+  somebody had switched sheets. Only a node that was opened
+  as one of several has them: the reading that answers "what else is in here"
+  is the container's own listing, and a node with no container asks for
+  nothing.
+- `dataset` is the node kind for a tabular member of a container file.
+  Deliberately not a `file`: it has no bytes of its own, so rename, delete and
+  download are ruled out by the kind their `applies_to` already names.
+- A sheet's id is the workbook's id plus the sheet's one-based position — a
+  position, because a sheet title is written by a person and need not survive the
+  containment rule of [D8](contract.md). A node id is split at most once, and only
+  when the whole of it names nothing on disk, so a directory named `book.xlsx`
+  holding a file named `1` keeps its ordinary meaning.
+- A Parquet file is one dataset in one file, so it stays a `file` node declaring
+  `table`.
+- A CSV or TSV states no source types, but its header is addressable and its
+  on-disk representation is safely rewritable within the upload bound. It
+  declares editable, insertable and deletable rows with versioned handles; each
+  rewrite stages a complete replacement beside the file and publishes it
+  atomically, and a handle names the row position and the file version, so an
+  external edit makes a stale write conflict. Its relation model offers only
+  add, rename and drop of a text column.
+- What only a format knows travels typed in `RelationModel.dataset`: a
+  discriminated union whose Parquet member states rows, row groups, compression
+  codecs, writer and format version, and whose worksheet member states title,
+  position, sibling count, hidden state and declared used range.
+- `CatalogNode.describable` says which node can be described, instead of the
+  client deciding from the kind. `schema_name`, `owner`, `persistence` and
+  `Column.storage` are relational vocabulary a file does not have and are absent
+  rather than filled with something plausible. `RelationKind` gains `dataset`.
+- Nothing reads a whole file to answer a bounded question. A Parquet page is read
+  from the row groups it falls in, located through the footer. A worksheet
+  streams through the read-only iterator and stops one row past the page. Because
+  XLSX is a zip, the central directory is read first and a workbook declaring
+  more uncompressed bytes than the ceiling is refused before a byte is inflated:
+  64 MB encoded, 512 MB declared, 10,000 entries, 1024 columns.
+- Parquet columns keep their declared types; worksheet columns are text, because
+  Excel types cells rather than columns, so a type read off one page would change
+  with the page.
+
+Known deviations:
+
+- **A formula cell shows the value the spreadsheet last saved.** The workbook is
+  opened with `data_only=True`, and no formula engine is run.
+- **Paging deep into a sheet walks the rows before it.** XLSX has no row index.
+- **`.xls` is not read.** The legacy binary format needs a different library; it
+  stays opaque and downloadable.
+- **A sheet's node id follows its position, not its title.** Reordering the sheets
+  of an open workbook changes what a reopened tab shows.
+- **The workbook's own id and its first sheet's id read the same rows.** Opening
+  the file gives a tab on the file; switching sheets and switching back gives a
+  tab on the sheet. Two ids for one page, which is the price of a file that both
+  opens and holds nodes.
+- **A workbook of nothing but hidden sheets opens the first of them.** They were
+  hidden by whoever wrote the file, and refusing to show anything would be worse
+  than showing what is there.
+- **Merged ranges, formatting and formulas are not carried.**
+- **A directory of Parquet part files is a directory.** One dataset over many
+  files needs a decision about schema unification.
+- **The page reads every column.** Parquet can prune columns, but the grid's
+  visible-column choice does not yet reach the reader.
+
+Spec: [Parquet files and workbook sheets as declared datasets](../../decisions/2026-08-31-parquet-and-workbook-datasets-design.md)
+
+## D53. An archive is a container of entries
+
+A `.zip` is a directory that happens to be one file, so it is a container in the
+sense D51 gave the word.
+
+- Walking into it lists its children, and each entry is a node whose id is the
+  archive's id plus the entry's path. Resolution splits an id at the longest
+  prefix naming a container file on disk, so a directory called `backup.zip`
+  keeps its ordinary meaning.
+- An entry name goes through the containment rule of [D8](contract.md) — the same
+  rule a name typed into a form and a filename inside a multipart upload go
+  through, because zip-slip is an entry called `../../etc/passwd` and the whole
+  value of that rule is that there is one of it. An archive holding a name that
+  fails it is refused whole, with the name in the message: listing the rest would
+  be a second rule, "mostly contained", and a reader could not tell that what
+  they see is not what the file holds.
+- Listing reads the central directory, which is metadata, so nothing is inflated
+  and the only bound listing needs is the entry count — 10,000, the number
+  [D49](actions.md) refuses to archive past.
+- Reading one entry expands it into a temporary file bounded at 32 MB, and the
+  viewer that asked reads that file under its own ceiling. Both ends are checked:
+  the declared size before anything is read, and the bytes as they are written.
+  Expanding rather than streaming is deliberate — every reader here reads a path,
+  so one bounded temporary file lets text, Markdown, JSON, JSONL, the image
+  viewer and the table projection all work inside an archive with no second
+  implementation. It costs one write per open.
+- A zip entry that says it is a symbolic link is listed, because it is in the
+  archive, but declares no viewer and cannot be read: a source that will not
+  follow a link out of its root on disk does not follow one written inside a
+  file either. An encrypted entry is listed the same way.
+- `entry` joins `dataset` as a kind of member, with `has_children` telling a
+  directory inside the archive from a file inside it. Rename, delete, new folder
+  and upload name `file` and `directory`, so an entry is out of all four without
+  a rule of its own; download names `entry` and streams one entry's decompressed
+  bytes.
+
+Known deviations:
+
+- **Only ZIP.** A tar has no index, so listing means reading it end to end and
+  every entry read means reading it again.
+- **Parquet, workbooks, media and PDF have no viewer inside an archive.** The
+  first two seek around their own bytes and the others are streamed by range
+  (D52); expansion answers neither.
+- **A nested archive is not walked into.** It is an entry with no viewer.
+- **Nothing is written into an archive**, and nothing is extracted out of one into
+  the personal directory. An entry still opens in the editor as an unwritable
+  document carrying the reason — the channel D48 already uses — because refusing
+  it would take the reading away with the writing.
+- **A directory inside an archive cannot be downloaded.** Building a zip out of a
+  zip is a different result, and the action refuses rather than guessing.
+- **An archive claims children by its name.** Bytes that are not an archive under
+  a `.zip` name are found when the node is walked into, as D47 says of every
+  misleading suffix.
+
+Spec: [Walking into an archive](../../decisions/2026-08-31-archive-browsing-design.md)
+
+## D71. An archive is made and taken apart by the same containment rule
+
+Browsing an archive is ZIP only, and stays that way for the reason
+[D53](#d53-an-archive-is-a-container-of-entries) gives. Packing and unpacking
+are one pass over the whole file and have no such requirement, so the tar
+family joins ZIP there: `zip`, `tar`, `tar.gz`, `tar.bz2`, `tar.xz` to make one,
+and those plus the short spellings and the single-stream compressions — `.gz`,
+`.bz2`, `.xz`, which are one file rather than a container — to expand one. All
+of it is the standard library; nothing is added to the dependency list to open
+what somebody received by email.
+
+Consequences:
+
+- **A name inside an archive is judged by the one rule.** Every member goes
+  through `stays_inside_root`, and an archive holding one that escapes is
+  refused whole — every member is judged before a byte is written, because
+  somebody told "that was refused" must not wonder what landed first.
+- **A link is not expanded and not packed.** A tar holding one is refused, as
+  is anything that is not a plain file or a directory; `tarfile`'s own `data`
+  filter runs beside this source's walk rather than instead of it.
+- **The ceilings are the download's ceilings**: ten thousand entries and two
+  gigabytes, applied to what an archive declares before it is expanded.
+- **Packing takes a set and expanding does not.** Five files chosen for one
+  archive are one archive ([D68](actions.md)); three archives to expand are
+  three expansions, and one refused says nothing about the other two.
+- **A refused expansion takes its folder with it.** Nothing half-extracted is
+  left wearing the name somebody will look for, which is the same statement
+  every other write in this source makes by staging beside its destination.
+- **The client needed no code at all.** The menu, the form with its format
+  select, the confirmation and the set transport all followed from what the
+  source declares — which is what D9 and D56 are for.
+
+Known deviations:
+
+- **Encrypted archives, RAR and 7z are not opened.** None of the three is in
+  the standard library.
+- **An expansion goes here or into a folder of its own, and nowhere else.**
+  There is no way to say which folder.
+- **A `.gz` that is not a tar is classified as opaque in the catalog** but is
+  still expandable: `formats.py` calls it a binary file, and `packing.py` knows
+  it holds one stream. Two answers about one name, which agree today because
+  they answer different questions.
+
+Spec: [Making an archive, and taking one apart](../../decisions/2026-09-02-archive-packing-design.md)
