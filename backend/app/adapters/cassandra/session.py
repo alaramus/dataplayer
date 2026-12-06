@@ -27,6 +27,7 @@ from cassandra import (
     ReadTimeout,
     Unauthorized,
     Unavailable,
+    UnresolvableContactPoints,
     WriteTimeout,
 )
 from cassandra.auth import PlainTextAuthProvider
@@ -57,6 +58,12 @@ from app.core.logs import record_failure, with_ref
 from app.core.translation import N_, say
 
 logger = logging.getLogger(__name__)
+
+# The driver logs every contact point it cannot reach at warning and error
+# level, in its own threads, with the address in it; the failure is reduced
+# by `classify` and logged once there.
+logging.getLogger("cassandra.cluster").setLevel(logging.CRITICAL)
+logging.getLogger("cassandra.pool").setLevel(logging.CRITICAL)
 
 CONNECT_TIMEOUT_SECONDS = 5.0
 # How long one statement may take before the driver gives up on it. A page of
@@ -167,7 +174,7 @@ def classify(
         return "network", say(
             "Not enough replicas are up for the consistency level asked"
         )
-    if isinstance(exc, OSError):
+    if isinstance(exc, OSError | UnresolvableContactPoints):
         return "network", say("Could not reach the database server")
     ref = record_failure(logger, f"Cassandra: {fallback_message}", exc)
     return "unknown", with_ref(say(fallback_message), ref)

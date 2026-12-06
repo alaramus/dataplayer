@@ -238,7 +238,7 @@ class MailSession:
 
 
 def _unreached(failure: BaseException, sentence: str) -> AdapterError:
-    logger.warning("Mail server not reached: %r", failure)
+    logger.info("Mail server not reached: %r", failure)
     if isinstance(failure, ssl.SSLError):
         return _tls_failed()
     if isinstance(failure, TimeoutError | socket.timeout):
@@ -256,10 +256,10 @@ def _tls_failed() -> AdapterError:
 def reduced(failure: BaseException, protocol: str) -> AdapterError:
     """A failure after signing in, as a kind and a sentence of this repository's."""
     if isinstance(failure, TimeoutError | socket.timeout):
-        logger.warning("Mail server timed out: %r", failure)
+        logger.info("Mail server timed out: %r", failure)
         return AdapterError("timeout", say("The mail server did not answer in time"))
     if isinstance(failure, OSError):
-        logger.warning("Mail server dropped the connection: %r", failure)
+        logger.info("Mail server dropped the connection: %r", failure)
         return AdapterError("network", say("The connection to the mail server was lost"))
     ref = record_failure(logger, f"{protocol}: an unexpected failure", failure)
     return AdapterError("unknown", with_ref(say("The mail server could not do that"), ref))

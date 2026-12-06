@@ -117,7 +117,7 @@ class Forwarder:
         return await connection.open_connection(self._host, self._port, encoding=None)
 
     def _refused(self, failure: asyncssh.ChannelOpenError) -> AdapterError:
-        logger.warning("SSH tunnel refused: %r", failure)
+        logger.info("SSH tunnel refused: %r", failure)
         if self._socket is not None:
             # OpenSSH answers a missing socket, one the account may not open
             # and socket forwarding switched off alike: "open failed", code 2
@@ -155,7 +155,7 @@ class Forwarder:
             except (AdapterError, asyncssh.Error, OSError, TimeoutError) as failure:
                 # The driver sees its connection closed and says so; what went
                 # wrong is said to the next caller of `endpoint`.
-                logger.warning("SSH tunnel could not open a channel: %r", failure)
+                logger.info("SSH tunnel could not open a channel: %r", failure)
                 local_writer.close()
                 return
             try:

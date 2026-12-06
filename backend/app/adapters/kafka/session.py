@@ -335,7 +335,7 @@ def reduced(failure: BaseException, reported: list[KafkaError]) -> AdapterError:
         errors.append(failure.args[0])
     known = _known({error.code() for error in errors})
     if known is not None:
-        logger.warning("Kafka failed: %r; reported %r", failure, reported)
+        logger.info("Kafka failed: %r; reported %r", failure, reported)
         return known
     ref = record_failure(logger, "Kafka: an unexpected failure", failure)
     return AdapterError(

@@ -52,6 +52,10 @@ from app.core.translation import say
 
 logger = logging.getLogger(__name__)
 
+# kazoo logs every refused or unresolved attempt of its retry loop at warning
+# level; the failure is reduced and logged once below.
+logging.getLogger("kazoo.client").setLevel(logging.CRITICAL)
+
 # kazoo warns when the chroot is missing; the connection check already says so
 # as a config error. A filter rather than catch_warnings around start(), which
 # swaps global state under the thread pool's concurrent sessions.
@@ -231,7 +235,7 @@ def reduced(failure: BaseException) -> AdapterError:
     """
     known = _known(failure)
     if known is not None:
-        logger.warning("ZooKeeper failed: %r", failure)
+        logger.info("ZooKeeper failed: %r", failure)
         return known
     ref = record_failure(logger, "ZooKeeper: an unexpected failure", failure)
     return AdapterError(

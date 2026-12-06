@@ -226,7 +226,7 @@ class PortForwarder:
             except AdapterError as failure:
                 # The driver sees its connection closed; the next `endpoint`
                 # says what went wrong.
-                logger.warning(
+                logger.info(
                     "A Kubernetes port forward did not open: %s", failure.message
                 )
                 writer.close()

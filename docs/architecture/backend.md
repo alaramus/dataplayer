@@ -519,7 +519,14 @@ written nowhere, so neither the person nor anybody else could learn why.
   cannot name, a job that raised, a query run that broke and an agent or quick
   chat answer no sentence explains. An expected failure — a refused password,
   an unreachable host, a server refusing a command — is an answer about the
-  source and gets no ref.
+  source and gets no ref. One that says the source is down is written at INFO:
+  a connection whose server is off is a normal state, shown by its red dot, and
+  not the server's fault. A driver that logs every attempt of its retry loop
+  (aiormq, the Cassandra driver, kazoo) is silenced, since its failure is
+  reduced and logged once; a name lookup uvloop finishes after the connect that
+  wanted it was cancelled, which asyncio reports as "Future exception was never
+  retrieved", is lowered to one INFO line by `AbandonedAttemptIsInfo` in every
+  process.
 - **Private text stays out.** A query run and an agent's answer are logged by
   type and frames only (`private=True`): the statement somebody ran and what a
   provider echoed back of a conversation are theirs, not the operator's.

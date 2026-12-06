@@ -284,7 +284,7 @@ def reduced(failure: BaseException) -> AdapterError:
     """
     known = _known(failure)
     if known is not None:
-        logger.warning("SSH failed: %r", failure)
+        logger.info("SSH failed: %r", failure)
         return known
     ref = record_failure(logger, "SSH: an unexpected failure", failure)
     return AdapterError("unknown", with_ref(say("The server could not do that"), ref))

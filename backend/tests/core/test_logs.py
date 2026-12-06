@@ -1,8 +1,11 @@
 """What the log keeps, and what it never keeps (D184)."""
 
+import asyncio
+import gc
 import io
 import json
 import logging
+import socket
 from pathlib import Path
 
 import pytest
@@ -185,3 +188,43 @@ def test_a_process_writes_its_own_file_of_json_lines(
         ("metrics", "app.test", "A datagram could not be stored"),
         ("metrics", "uvicorn.access", "a request"),
     ]
+
+
+def _abandon(failure: BaseException) -> None:
+    """A future that failed and that nobody awaited, as uvloop leaves a name
+    lookup a cancelled connect gave up on."""
+    loop = asyncio.new_event_loop()
+    try:
+        future = loop.create_future()
+        future.set_exception(failure)
+        del future
+        gc.collect()
+    finally:
+        loop.close()
+
+
+def test_a_connection_attempt_nobody_waited_for_is_information(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "LOG_DIR", tmp_path)
+    printed = io.StringIO()
+    monkeypatch.setattr("sys.stdout", printed)
+    try:
+        logs.configure("backend")
+        _abandon(socket.gaierror(-2, "Name or service not known"))
+        _abandon(ValueError("a defect"))
+    finally:
+        monkeypatch.setattr(settings, "LOG_DIR", None)
+        logs.configure("backend")
+
+    lines = (tmp_path / "backend.log").read_text(encoding="utf-8").splitlines()
+    entries = [json.loads(line) for line in lines if '"asyncio"' in line]
+    lookup, defect = entries
+    assert lookup["level"] == "INFO"
+    assert "Name or service not known" in lookup["message"]
+    assert "exception" not in lookup
+    assert defect["level"] == "ERROR"
+    assert "ValueError: a defect" in defect["exception"]
+    out = printed.getvalue()
+    assert "INFO asyncio A connection attempt nobody waited for failed" in out
+    assert out.count("ERROR asyncio") == 1

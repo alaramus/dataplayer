@@ -238,7 +238,7 @@ def _reduced(failure: RedisError) -> AdapterError:
     """
     known = _known(failure)
     if known is not None:
-        logger.warning("Redis failed: %s", failure)
+        logger.info("Redis failed: %s", failure)
         return known
     ref = record_failure(logger, "Redis: an unexpected failure", failure)
     return AdapterError(

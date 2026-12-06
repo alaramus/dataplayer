@@ -176,7 +176,7 @@ def reduced(failure: BaseException) -> AdapterError:
     """
     known = _known(failure)
     if known is not None:
-        logger.warning("S3 failed: %r", failure)
+        logger.info("S3 failed: %r", failure)
         return known
     ref = record_failure(logger, "S3: an unexpected failure", failure)
     return AdapterError("unknown", with_ref(say("The store could not do that"), ref))

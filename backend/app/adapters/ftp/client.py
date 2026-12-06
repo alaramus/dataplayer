@@ -381,7 +381,7 @@ def reduced(failure: BaseException) -> AdapterError:
     never passed on."""
     known = _known(failure)
     if known is not None:
-        logger.warning("FTP failed: %r", failure)
+        logger.info("FTP failed: %r", failure)
         return known
     ref = record_failure(logger, "FTP: an unexpected failure", failure)
     return AdapterError("unknown", with_ref(say("The server could not do that"), ref))

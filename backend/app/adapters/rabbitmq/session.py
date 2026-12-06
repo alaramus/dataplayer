@@ -300,7 +300,7 @@ def _failed(kind: ErrorKind, message: str) -> ConnectionCheckResult:
 
 
 def _unreachable(failure: httpx.HTTPError) -> AdapterError:
-    logger.warning("RabbitMQ management API unreachable: %s", type(failure).__name__)
+    logger.info("RabbitMQ management API unreachable: %s", type(failure).__name__)
     if isinstance(failure, httpx.ConnectError) and "CERTIFICATE" in str(failure):
         return AdapterError(
             "network", say("The broker's certificate could not be verified")
@@ -357,7 +357,7 @@ def reduced(failure: BaseException, node_id: str = "") -> AdapterError | NodeNot
             "network", say("The broker's certificate could not be verified")
         )
     if isinstance(failure, OSError | TimeoutError | amqp.AMQPConnectionError):
-        logger.warning("RabbitMQ AMQP unreachable: %s", type(failure).__name__)
+        logger.info("RabbitMQ AMQP unreachable: %s", type(failure).__name__)
         return AdapterError("network", say("Could not reach the broker over AMQP"))
     if isinstance(failure, amqp.ChannelPreconditionFailed):
         return AdapterError("config", say("The RabbitMQ broker refused that"))

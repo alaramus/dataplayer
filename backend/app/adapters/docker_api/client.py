@@ -117,7 +117,7 @@ class EngineClient:
         # An ssl.SSLError raised after the handshake — a client certificate
         # the daemon refused, under TLS 1.3 — reaches here unwrapped by httpx.
         except (httpx.HTTPError, OSError) as failure:
-            logger.warning("Docker is unreachable: %r", failure)
+            logger.info("Docker is unreachable: %r", failure)
             raise EngineUnreachable(str(failure), failure) from None
         if response.status_code not in expected:
             # Logged with the daemon's own words, because they are useful to
@@ -164,5 +164,5 @@ class EngineClient:
                         raise EngineRefused(response.status_code, method, path)
                     yield response
         except (httpx.HTTPError, OSError) as failure:
-            logger.warning("Docker is unreachable: %r", failure)
+            logger.info("Docker is unreachable: %r", failure)
             raise EngineUnreachable(str(failure), failure) from None

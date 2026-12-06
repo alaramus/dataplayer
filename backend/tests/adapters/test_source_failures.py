@@ -2,15 +2,32 @@
 carries; an expected one is an answer about the source (D184)."""
 
 import logging
+import socket
+from collections.abc import Callable
 
+import httpx
 import psycopg
 import pytest
+from botocore.exceptions import EndpointConnectionError
+from cassandra import UnresolvableContactPoints
+from confluent_kafka import KafkaError, KafkaException
+from kazoo.handlers.threading import KazooTimeoutError
 from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import RedisError
 
+from app.adapters.cassandra.session import classify as cassandra_classify
+from app.adapters.ftp.client import reduced as ftp_reduced
+from app.adapters.kafka.session import reduced as kafka_reduced
+from app.adapters.mail.session import _unreached as mail_unreached
+from app.adapters.mail.session import reduced as mail_reduced
 from app.adapters.postgres.session import classify
+from app.adapters.protocol import ErrorKind
+from app.adapters.rabbitmq.session import _unreachable as rabbitmq_unreachable
+from app.adapters.rabbitmq.session import reduced as rabbitmq_reduced
 from app.adapters.redis.session import _reduced as redis_reduced
+from app.adapters.s3.client import reduced as s3_reduced
 from app.adapters.ssh.session import reduced as ssh_reduced
+from app.adapters.zookeeper.session import reduced as zookeeper_reduced
 
 SECRET = "hunter2"
 
@@ -67,3 +84,55 @@ def test_ssh_answers_the_unexpected_with_a_ref(caplog: pytest.LogCaptureFixture)
     [ref] = _refs(caplog)
     assert expected.message == "The server did not answer in time"
     assert unexpected.message == f"The server could not do that · ref {ref}"
+
+
+UNRESOLVED = socket.gaierror(-2, "Name or service not known")
+
+
+def _kind_of(reduce: Callable[[], object]) -> ErrorKind:
+    answer = reduce()
+    if isinstance(answer, tuple):
+        kind: ErrorKind = answer[0]
+        return kind
+    return getattr(answer, "error_kind")  # noqa: B009 - AdapterError or NodeNotFound alike
+
+
+@pytest.mark.parametrize(
+    "reduce",
+    [
+        pytest.param(lambda: ftp_reduced(UNRESOLVED), id="ftp"),
+        pytest.param(
+            lambda: kafka_reduced(KafkaException(KafkaError(KafkaError._TIMED_OUT)), []),
+            id="kafka",
+        ),
+        pytest.param(lambda: redis_reduced(RedisConnectionError("refused")), id="redis"),
+        pytest.param(
+            lambda: s3_reduced(EndpointConnectionError(endpoint_url="http://store:9000/")),
+            id="s3",
+        ),
+        pytest.param(lambda: ssh_reduced(ConnectionRefusedError()), id="ssh"),
+        pytest.param(lambda: zookeeper_reduced(KazooTimeoutError()), id="zookeeper"),
+        pytest.param(lambda: rabbitmq_reduced(ConnectionRefusedError()), id="rabbitmq-amqp"),
+        pytest.param(lambda: rabbitmq_unreachable(httpx.ConnectError("refused")), id="rabbitmq-http"),
+        pytest.param(lambda: mail_unreached(UNRESOLVED, "Not reached"), id="mail-unreached"),
+        pytest.param(lambda: mail_reduced(ConnectionResetError(), "IMAP"), id="mail-dropped"),
+        pytest.param(lambda: cassandra_classify(UnresolvableContactPoints()), id="cassandra"),
+    ],
+)
+def test_an_unreachable_source_is_information_not_a_fault(
+    reduce: Callable[[], object], caplog: pytest.LogCaptureFixture
+) -> None:
+    """A source that is down is the normal state of some connection: its dot
+    turns red, and the log says so at INFO, never as the server's own fault."""
+    caplog.set_level(logging.DEBUG)
+
+    kind = _kind_of(reduce)
+
+    assert kind in ("network", "timeout")
+    assert [r.levelname for r in caplog.records if r.levelno >= logging.WARNING] == []
+
+
+@pytest.mark.parametrize("name", ["cassandra.cluster", "cassandra.pool", "kazoo.client"])
+def test_a_driver_retrying_a_dead_address_is_not_heard(name: str) -> None:
+    """Their retry loops log each attempt; the failure is reduced and logged once."""
+    assert not logging.getLogger(name).isEnabledFor(logging.ERROR)

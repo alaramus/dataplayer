@@ -170,6 +170,33 @@ class DropQueryStrings(logging.Filter):
         return True
 
 
+class AbandonedAttemptIsInfo(logging.Filter):
+    """A connection attempt given up on and failing afterwards is not a fault.
+
+    A probe or request that runs out of time cancels its connect, but uvloop
+    finishes the name lookup anyway; when it fails, asyncio logs "Future
+    exception was never retrieved" at ERROR with a traceback. The source being
+    unreachable is already said where it was asked (D184), so this becomes one
+    line at INFO. Any other unretrieved failure stays an error.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if record.name != "asyncio" or record.exc_info is None:
+            return True
+        failure = record.exc_info[1]
+        if not isinstance(failure, OSError) or not record.getMessage().startswith(
+            "Future exception was never retrieved"
+        ):
+            return True
+        record.levelno = logging.INFO
+        record.levelname = logging.getLevelName(logging.INFO)
+        record.msg = "A connection attempt nobody waited for failed: %r"
+        record.args = (failure,)
+        record.exc_info = None
+        record.exc_text = None
+        return True
+
+
 def configure(process: ProcessName) -> None:
     """Send every logger, the server's own included, through the two handlers."""
     handlers: dict[str, dict[str, Any]] = {
@@ -177,7 +204,7 @@ def configure(process: ProcessName) -> None:
             "class": "logging.StreamHandler",
             "stream": "ext://sys.stdout",
             "formatter": "text",
-            "filters": ["routine", "query"],
+            "filters": ["routine", "query", "abandoned"],
         },
     }
     if settings.LOG_DIR is not None:
@@ -189,7 +216,7 @@ def configure(process: ProcessName) -> None:
             "backupCount": settings.LOG_FILE_COUNT - 1,
             "encoding": "utf-8",
             "formatter": "json",
-            "filters": ["routine", "query"],
+            "filters": ["routine", "query", "abandoned"],
         }
     logging.config.dictConfig({
         "version": 1,
@@ -197,6 +224,7 @@ def configure(process: ProcessName) -> None:
         "filters": {
             "routine": {"()": SkipRoutineReads},
             "query": {"()": DropQueryStrings},
+            "abandoned": {"()": AbandonedAttemptIsInfo},
         },
         "formatters": {
             "text": {"()": RedactedText, "fmt": "%(asctime)s %(levelname)s %(name)s %(message)s"},
