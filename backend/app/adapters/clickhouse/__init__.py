@@ -1,4 +1,3 @@
-from app.adapters.clickhouse import adapter  # noqa: F401
 from app.adapters.clickhouse.locales.ar import MESSAGES as AR
 from app.adapters.clickhouse.locales.de import MESSAGES as DE
 from app.adapters.clickhouse.locales.es import MESSAGES as ES

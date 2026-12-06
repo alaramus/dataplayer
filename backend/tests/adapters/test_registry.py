@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
@@ -225,3 +227,33 @@ def test_conditional_action_capabilities_describe_the_feature_without_a_connecti
 def test_action_feature_requirements_default_to_empty() -> None:
     assert Sweep.feature_requirements == ()
     assert Polish.feature_requirements == ()
+
+
+def test_every_driver_registers_the_type_its_package_is_named_for() -> None:
+    """`load` finds a driver by its type's name, so the two must agree."""
+    registry.load_all()
+
+    names = {one.name for one in registry.all_types()}
+
+    assert names == {package.replace("_", "-") for package in registry.DRIVERS}
+
+
+@pytest.mark.parametrize(
+    "entry", ["app.metrics.collector", "app.pipeline_runner", "app.search.keeper"]
+)
+def test_a_helper_process_imports_no_driver_until_asked(entry: str) -> None:
+    """Thirty SDKs were most of these processes' memory (`registry.DRIVERS`)."""
+    probe = (
+        "import importlib, sys\n"
+        f"importlib.import_module({entry!r})\n"
+        "print(sorted(m for m in sys.modules if m.endswith('.adapter')"
+        " and m.startswith('app.adapters.')))\n"
+        "print(sorted(m for m in ('pymongo', 'duckdb', 'pyarrow', 'boto3',"
+        " 'cassandra', 'confluent_kafka', 'azure', 'google', 'kazoo', 'PIL')"
+        " if m in sys.modules))\n"
+    )
+    shown = subprocess.run(
+        [sys.executable, "-c", probe], capture_output=True, text=True, check=True
+    ).stdout.splitlines()
+
+    assert shown == ["[]", "[]"]

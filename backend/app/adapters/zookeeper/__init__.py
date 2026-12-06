@@ -1,4 +1,3 @@
-from app.adapters.zookeeper import adapter  # noqa: F401
 from app.adapters.zookeeper.locales.ar import MESSAGES as AR
 from app.adapters.zookeeper.locales.de import MESSAGES as DE
 from app.adapters.zookeeper.locales.es import MESSAGES as ES

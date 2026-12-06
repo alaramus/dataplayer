@@ -19,6 +19,16 @@ options with no typing and gathers them into one ever-growing file.
 
 - There is no `adapter` table; `Connector.adapter_type` is a plain string key.
 - Adding a source type needs no migration.
+- A driver is imported when its type is first asked for: `registry.get`
+  imports `app.adapters.<package>.adapter`, named in `registry.DRIVERS`, and
+  `all_types` imports them all. Neither `app.adapters` nor a driver package's
+  `__init__` imports a driver, so importing `ssh.keys` does not load the
+  explorer and its DuckDB. A cloud account's provider loads the same way, by
+  `issuer_for`. The backend loads every driver at its start (`app.main`); the
+  metrics collector, the pipeline runner and the search keeper load only the
+  drivers of connections they touch, which took each from about 340 MB to 140–160 MB.
+  Tests hold that each package registers the type it is named for and that
+  those three processes import no driver at their start.
 
 Spec: [The connector registry and the adapter contract](../../decisions/2026-08-15-connector-registry-design.md)
 

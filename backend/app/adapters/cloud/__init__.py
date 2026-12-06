@@ -7,9 +7,10 @@ outlives it. Which provider issues it is a `CredentialIssuer` registered for
 the account's kind; its SDK stays in a package of its own (`.importlinter`).
 """
 
+import importlib
 import uuid
 from dataclasses import dataclass
-from typing import Any, Literal, Protocol, runtime_checkable
+from typing import Any, Literal, Protocol, get_args, runtime_checkable
 
 from pydantic import BaseModel, Field
 
@@ -144,7 +145,13 @@ def register_issuer(kind: AccountKind, issuer: CredentialIssuer) -> None:
 
 
 def issuer_for(kind: AccountKind) -> CredentialIssuer | None:
-    """The provider of a kind, or None while none is installed."""
+    """The provider of a kind, or None while none is installed.
+
+    Its package is imported on the first question, so its SDK is loaded only
+    in a process that has an account of the kind (`registry.DRIVERS`).
+    """
+    if kind not in _issuers and kind in get_args(AccountKind):
+        importlib.import_module(f"app.adapters.cloud.{kind}")
     return _issuers.get(kind)
 
 

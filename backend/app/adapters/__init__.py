@@ -1,39 +1,5 @@
-# Imported for the side effect: drivers register themselves on import.
-from app.adapters import (  # noqa: F401
-    bigquery,
-    binance,
-    bybit,
-    cassandra,
-    clickhouse,
-    cloud_logging,
-    cloud_monitoring,
-    cloudwatch_logs,
-    cloudwatch_metrics,
-    coinbase,
-    docker,
-    duckdb,
-    dynamodb,
-    file,
-    ftp,
-    gcs,
-    kafka,
-    kubernetes,
-    mail,
-    mongodb,
-    mysql,
-    okx,
-    postgres,
-    rabbitmq,
-    redis,
-    s3,
-    spanner,
-    sqlite,
-    ssh,
-    zookeeper,
-)
-
-# Providers of cloud accounts' secrets register the same way (D449).
-from app.adapters.cloud import aws, azure, gcp, vault  # noqa: F401
+# Drivers and cloud providers are imported when first asked for, not here:
+# `registry.load` and `cloud.issuer_for`.
 from app.adapters.locales.ar import MESSAGES as AR
 from app.adapters.locales.de import MESSAGES as DE
 from app.adapters.locales.es import MESSAGES as ES

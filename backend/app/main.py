@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from starlette.middleware.cors import CORSMiddleware
 
+from app.adapters import registry
 from app.adapters.caches import build_data_cache
 from app.adapters.explorer.copies import copies
 from app.adapters.postgres.checkpoint_pool import checkpoint_pool
@@ -65,6 +66,10 @@ from app.transfers.handler import handlers as transfer_handlers
 from app.users import first_admin, quota
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
+
+# Every driver now, so the first request for a type does not pay for its SDK
+# and nothing the server lists of types depends on what was asked first.
+registry.load_all()
 
 
 def custom_generate_unique_id(route: APIRoute) -> str:

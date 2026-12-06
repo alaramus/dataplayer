@@ -386,6 +386,12 @@ def register_database_reader(engine: str, reader: DatabaseReader) -> None:
 
 
 def database_reader(engine: str) -> DatabaseReader | None:
+    # The engine's driver registers its reader when it is imported; the
+    # registry is imported here because it imports this module.
+    if engine not in _DATABASE_READERS:
+        from app.adapters import registry
+
+        registry.load(engine)
     return _DATABASE_READERS.get(engine)
 
 

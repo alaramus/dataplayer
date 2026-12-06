@@ -1,3 +1,4 @@
+import importlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -230,6 +231,57 @@ class AdapterType:
 
 _registry: dict[str, AdapterType] = {}
 
+# Every driver package, named as its type is with `-` for `_`; its `adapter`
+# module registers the type. A driver is imported when its type is first
+# asked for, not by its package's `__init__`, nor by `app.adapters`: a
+# process that serves two connections need not hold thirty SDKs, which in
+# the metrics collector and the pipeline runner were most of their memory.
+# The backend still loads them all at its start (`app.main`).
+DRIVERS: tuple[str, ...] = (
+    "bigquery",
+    "binance",
+    "bybit",
+    "cassandra",
+    "clickhouse",
+    "cloud_logging",
+    "cloud_monitoring",
+    "cloudwatch_logs",
+    "cloudwatch_metrics",
+    "coinbase",
+    "docker",
+    "duckdb",
+    "dynamodb",
+    "file",
+    "ftp",
+    "gcs",
+    "kafka",
+    "kubernetes",
+    "mail",
+    "mongodb",
+    "mysql",
+    "okx",
+    "postgres",
+    "rabbitmq",
+    "redis",
+    "s3",
+    "spanner",
+    "sqlite",
+    "ssh",
+    "zookeeper",
+)
+
+
+def load(name: str) -> None:
+    """Import the driver of a type by its name; nothing for a name of none."""
+    package = name.replace("-", "_")
+    if package in DRIVERS:
+        importlib.import_module(f"app.adapters.{package}.adapter")
+
+
+def load_all() -> None:
+    for package in DRIVERS:
+        importlib.import_module(f"app.adapters.{package}.adapter")
+
 
 def register(
     *,
@@ -291,6 +343,7 @@ def repository_of(image: str) -> str:
 def type_for_image(image: str) -> tuple[AdapterType, ContainerImage] | None:
     """The source type whose server an image is, by what the types declare."""
     repository = repository_of(image)
+    load_all()
     for adapter_type in _registry.values():
         for declared in adapter_type.images:
             if repository in declared.repositories:
@@ -492,6 +545,8 @@ def capabilities_of(adapter_type: AdapterType) -> list[Capability]:
 
 
 def get(name: str) -> AdapterType:
+    if name not in _registry:
+        load(name)
     try:
         return _registry[name]
     except KeyError:
@@ -499,4 +554,5 @@ def get(name: str) -> AdapterType:
 
 
 def all_types() -> list[AdapterType]:
+    load_all()
     return sorted(_registry.values(), key=lambda t: t.title)

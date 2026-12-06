@@ -1,4 +1,3 @@
-from app.adapters.kubernetes import adapter  # noqa: F401
 from app.adapters.kubernetes.locales.ar import MESSAGES as AR
 from app.adapters.kubernetes.locales.de import MESSAGES as DE
 from app.adapters.kubernetes.locales.es import MESSAGES as ES

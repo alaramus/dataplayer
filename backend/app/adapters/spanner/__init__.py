@@ -1,4 +1,3 @@
-from app.adapters.spanner import adapter  # noqa: F401
 from app.adapters.spanner.locales.ar import MESSAGES as AR
 from app.adapters.spanner.locales.de import MESSAGES as DE
 from app.adapters.spanner.locales.es import MESSAGES as ES

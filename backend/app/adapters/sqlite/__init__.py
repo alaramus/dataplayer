@@ -1,5 +1,4 @@
 from app.adapters.content import register_database_reader
-from app.adapters.sqlite import adapter  # noqa: F401
 from app.adapters.sqlite.file_tables import tables_of
 from app.adapters.sqlite.locales.ar import MESSAGES as AR
 from app.adapters.sqlite.locales.de import MESSAGES as DE

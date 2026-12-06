@@ -1,5 +1,4 @@
 from app.adapters.content import register_database_reader
-from app.adapters.duckdb import adapter  # noqa: F401
 from app.adapters.duckdb.file_tables import tables_of
 from app.adapters.duckdb.locales.ar import MESSAGES as AR
 from app.adapters.duckdb.locales.de import MESSAGES as DE

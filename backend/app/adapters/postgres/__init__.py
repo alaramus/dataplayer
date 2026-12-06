@@ -1,4 +1,3 @@
-from app.adapters.postgres import adapter  # noqa: F401
 from app.adapters.postgres.locales.ar import MESSAGES as AR
 from app.adapters.postgres.locales.de import MESSAGES as DE
 from app.adapters.postgres.locales.es import MESSAGES as ES

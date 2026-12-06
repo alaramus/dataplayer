@@ -1,5 +1,3 @@
-# Imported for the side effect: the driver registers itself on import.
-from app.adapters.cloud_logging import adapter  # noqa: F401
 from app.adapters.cloud_logging.locales.ar import MESSAGES as AR
 from app.adapters.cloud_logging.locales.de import MESSAGES as DE
 from app.adapters.cloud_logging.locales.es import MESSAGES as ES

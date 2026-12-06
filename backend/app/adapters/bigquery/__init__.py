@@ -1,4 +1,3 @@
-from app.adapters.bigquery import adapter  # noqa: F401
 from app.adapters.bigquery.locales.ar import MESSAGES as AR
 from app.adapters.bigquery.locales.de import MESSAGES as DE
 from app.adapters.bigquery.locales.es import MESSAGES as ES

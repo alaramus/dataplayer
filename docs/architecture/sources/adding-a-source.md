@@ -45,8 +45,9 @@ template files to read.
 
 1. **Read only.** Options (`SecretStr` for secrets), session, catalog,
    relation model, fetch with filters and sort, summary, content (DDL),
-   features. `@register(...)` in `adapter.py`; the package imported in
-   `adapters/__init__.py`; locales registered in the package's `__init__.py`.
+   features. `@register(...)` in `adapter.py`; the package named in
+   `registry.DRIVERS`, and its `__init__.py` registering locales but never
+   importing `adapter` (D1).
    A server that runs in a container declares its images there too
    (`images=`), so a Docker source can open its container as a connection
    (D417).

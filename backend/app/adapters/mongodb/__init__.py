@@ -1,4 +1,3 @@
-from app.adapters.mongodb import adapter  # noqa: F401
 from app.adapters.mongodb.locales.ar import MESSAGES as AR
 from app.adapters.mongodb.locales.de import MESSAGES as DE
 from app.adapters.mongodb.locales.es import MESSAGES as ES

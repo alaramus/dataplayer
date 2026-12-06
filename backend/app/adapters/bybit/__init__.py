@@ -1,4 +1,3 @@
-from app.adapters.bybit import adapter  # noqa: F401
 from app.adapters.bybit.locales.ar import MESSAGES as AR
 from app.adapters.bybit.locales.de import MESSAGES as DE
 from app.adapters.bybit.locales.es import MESSAGES as ES

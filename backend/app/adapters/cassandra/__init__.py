@@ -1,4 +1,3 @@
-from app.adapters.cassandra import adapter  # noqa: F401
 from app.adapters.cassandra.locales.ar import MESSAGES as AR
 from app.adapters.cassandra.locales.de import MESSAGES as DE
 from app.adapters.cassandra.locales.es import MESSAGES as ES

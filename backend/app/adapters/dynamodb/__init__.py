@@ -1,5 +1,3 @@
-# Imported for the side effect: the driver registers itself on import.
-from app.adapters.dynamodb import adapter  # noqa: F401
 from app.adapters.dynamodb.locales.ar import MESSAGES as AR
 from app.adapters.dynamodb.locales.de import MESSAGES as DE
 from app.adapters.dynamodb.locales.es import MESSAGES as ES

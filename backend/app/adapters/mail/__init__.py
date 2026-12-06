@@ -1,4 +1,3 @@
-from app.adapters.mail import adapter  # noqa: F401
 from app.adapters.mail.locales.ar import MESSAGES as AR
 from app.adapters.mail.locales.de import MESSAGES as DE
 from app.adapters.mail.locales.es import MESSAGES as ES

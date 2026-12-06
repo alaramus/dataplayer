@@ -1,4 +1,3 @@
-from app.adapters.kafka import adapter  # noqa: F401
 from app.adapters.kafka.locales.ar import MESSAGES as AR
 from app.adapters.kafka.locales.de import MESSAGES as DE
 from app.adapters.kafka.locales.es import MESSAGES as ES

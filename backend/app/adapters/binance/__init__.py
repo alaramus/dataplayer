@@ -1,4 +1,3 @@
-from app.adapters.binance import adapter  # noqa: F401
 from app.adapters.binance.locales.ar import MESSAGES as AR
 from app.adapters.binance.locales.de import MESSAGES as DE
 from app.adapters.binance.locales.es import MESSAGES as ES
