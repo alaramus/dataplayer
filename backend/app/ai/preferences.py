@@ -11,8 +11,6 @@ import logging
 import re
 import uuid
 
-from langchain_core.tools import tool
-from langchain_typesafe import Noul, TypeSafeClassifier
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -442,7 +440,6 @@ async def models_for(
     ]
 
 
-@tool
 def ping() -> str:
     """Answer that the connection works. Call it when asked to check."""
     return "pong"
@@ -470,6 +467,8 @@ async def check_key(
         key = candidate if candidate is not None else await key_for(session, user_id, provider)
         if key is None:
             return ProviderKeyCheck(ok=False, message=say("No key is set for this provider"))
+        from langchain_typesafe import Noul, TypeSafeClassifier
+
         try:
             async with asyncio.timeout(CHECK_TIMEOUT_SECONDS):
                 answer = await TypeSafeClassifier(api_key=key).ainvoke(
@@ -508,10 +507,12 @@ async def check_key(
     )
     if model is None:
         return ProviderKeyCheck(ok=False, message=say("The list has no model of this provider"))
+    from langchain_core.tools import tool
+
     chat = chat_models.build(model, credential, max_output_tokens=CHECK_OUTPUT_TOKENS)
     try:
         async with asyncio.timeout(CHECK_TIMEOUT_SECONDS):
-            chat_answer = await chat.bind_tools([ping]).ainvoke(
+            chat_answer = await chat.bind_tools([tool(ping)]).ainvoke(
                 "Call the ping tool to check the connection."
             )
     except TimeoutError:

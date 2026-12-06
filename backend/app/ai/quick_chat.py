@@ -6,7 +6,6 @@ import time
 import uuid
 from datetime import datetime
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict
 from pydantic import Field as PydanticField
 from sqlalchemy import Column, DateTime, Index, LargeBinary
@@ -325,6 +324,13 @@ async def send(
     if not text:
         raise ValueError(say("Write a message first"))
     history = await _history(session, chat)
+    from langchain_core.messages import (
+        AIMessage,
+        BaseMessage,
+        HumanMessage,
+        SystemMessage,
+    )
+
     messages: list[BaseMessage] = [SystemMessage(content=quick_prompt(current_language.get()))]
     messages.extend(
         HumanMessage(content=one.content) if one.role == "user" else AIMessage(content=one.content)

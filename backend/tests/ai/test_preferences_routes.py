@@ -76,7 +76,7 @@ async def test_jev_key_must_answer_before_it_is_saved(
                 raise RuntimeError("authentication failed")
             return SimpleNamespace(nouls={"ready": SimpleNamespace(noul=0.9)})
 
-    monkeypatch.setattr(preferences, "TypeSafeClassifier", FakeClassifier)
+    monkeypatch.setattr("langchain_typesafe.TypeSafeClassifier", FakeClassifier)
     refused = await client.put(
         f"{AI}/keys/typesafe", headers=headers, json={"key": "bad-key"}
     )

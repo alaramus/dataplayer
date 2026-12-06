@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from sqlalchemy import text as sql
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from app.ai import model_routing, preferences, tools
+from app.ai import preferences, tools
 from app.ai.models import Conversation
 from app.ai.topic import NAME, AgentTopic, AnswerDelta, RunChanged
 from app.core.config import settings
@@ -104,7 +104,7 @@ async def test_jev_selects_within_the_provider_and_records_the_actual_model(
             )
             return SimpleNamespace(choices={"model": SimpleNamespace(choice=target)})
 
-    monkeypatch.setattr(model_routing, "TypeSafeClassifier", FakeClassifier)
+    monkeypatch.setattr("langchain_typesafe.TypeSafeClassifier", FakeClassifier)
     await preferences.set_key(db, await user_id_of(client, headers), "typesafe", "jev-key")
     conversation_id = await new_conversation(client, headers)
     chosen = await client.patch(
@@ -142,7 +142,7 @@ async def test_a_jev_choice_without_a_model_pins_the_fallback_it_was_judged_by(
         async def ainvoke(self, request: dict[str, Any]) -> Any:
             return SimpleNamespace(choices={"model": SimpleNamespace(choice=target)})
 
-    monkeypatch.setattr(model_routing, "TypeSafeClassifier", FakeClassifier)
+    monkeypatch.setattr("langchain_typesafe.TypeSafeClassifier", FakeClassifier)
     await preferences.set_key(db, await user_id_of(client, headers), "typesafe", "jev-key")
     conversation_id = await new_conversation(client, headers)
     chosen = await client.patch(
@@ -180,7 +180,7 @@ async def test_jev_selects_across_keyed_providers_and_uses_the_routed_key(
             assert target in request["questions"]["model"].criteria
             return SimpleNamespace(choices={"model": SimpleNamespace(choice=target)})
 
-    monkeypatch.setattr(model_routing, "TypeSafeClassifier", FakeClassifier)
+    monkeypatch.setattr("langchain_typesafe.TypeSafeClassifier", FakeClassifier)
     conversation_id = await new_conversation(client, headers)
     chosen = await client.patch(
         f"{AI}/conversations/{conversation_id}", headers=headers,

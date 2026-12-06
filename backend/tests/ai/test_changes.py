@@ -16,7 +16,6 @@ from httpx import AsyncClient
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.ai import conversations, preferences
-from app.ai import tools as ai_tools
 from app.ai.models import AgentPreferences, Conversation
 from app.ai.tools import (
     ALLOW_ALL,
@@ -119,7 +118,7 @@ async def test_jev_decides_even_when_global_allow_is_on(
                 raise RuntimeError("provider failed")
             return SimpleNamespace(nouls={"allow": SimpleNamespace(noul=probability)})
 
-    monkeypatch.setattr(ai_tools, "TypeSafeClassifier", FakeClassifier)
+    monkeypatch.setattr("langchain_typesafe.TypeSafeClassifier", FakeClassifier)
     await preferences.set_key(db, await user_id_of(client, headers), "typesafe", "jev-test-key")
     await client.patch(f"{AI}/settings", headers=headers, json={"allow_all_changes": True})
     conversation_id = await new_conversation(client, headers)

@@ -14,9 +14,8 @@ import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from langchain_core.tools import BaseTool, StructuredTool
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.ai import mcp_client, mcp_servers
@@ -27,6 +26,9 @@ from app.ai.tools import ToolRuntime, for_person
 from app.core.db import async_session_maker
 from app.core.translation import say
 from app.users.models import User
+
+if TYPE_CHECKING:
+    from langchain_core.tools import BaseTool
 
 logger = logging.getLogger(__name__)
 
@@ -100,6 +102,8 @@ class Offered:
 
 
 def _tool(runtime: ToolRuntime, offered: Offered, name: str) -> BaseTool:
+    from langchain_core.tools import StructuredTool
+
     async def call(**arguments: Any) -> str:
         async def run(session: AsyncSession, user: User) -> Any:
             server = await mcp_servers.get_own(session, user.id, offered.server_id)

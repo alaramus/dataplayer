@@ -321,6 +321,19 @@ encrypts under `AI_CONTENT_KEY` with a test that no plaintext reaches its
 columns, deserialization is strict, `durability="exit"` with older checkpoints
 pruned, and versions are pinned and upgraded deliberately.
 
+### LangChain is loaded on the first chat
+
+LangChain, LangGraph, `langchain_typesafe` and the providers' SDKs are imported
+inside the functions that call them, never at the top of a module, and a
+provider's module is imported by `providers` when the provider is first asked
+for. The lifespan opens the saver's pool and hands the runner a factory for the
+saver, made on first use. A server nobody chats on does not hold them: the
+backend went from about 540 MB at rest to about 420 MB. A name used only in an
+annotation is imported under `TYPE_CHECKING`. A test patches
+`langchain_typesafe.TypeSafeClassifier`, where the call reads it, not a name in
+a module. `tests/test_main.py` holds that `app.main` imports none of them. On
+Python 3.15 these imports become `lazy import` lines at the top.
+
 Rejected: an own loop, Deep Agents as the harness, Pydantic AI, a checkpointer
 of this project's own, no checkpointer, the transcript only in the checkpointer.
 

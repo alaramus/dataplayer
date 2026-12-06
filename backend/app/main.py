@@ -181,7 +181,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         str(settings.DATABASE_URL), max_size=settings.AI_CHECKPOINT_POOL_SIZE
     ) as pool:
         application.state.agent_runner = AgentRunner(
-            checkpointer=checkpointer(pool),
+            checkpointer=partial(checkpointer, pool),
             chat_models=ProviderChatModels(),
             topics=application.state.topics,
             catalog=catalog(),

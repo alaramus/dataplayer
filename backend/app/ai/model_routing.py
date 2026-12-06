@@ -5,7 +5,6 @@ import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from langchain_typesafe import Choice, TypeSafeClassifier
 from pydantic import JsonValue
 
 from app.ai.catalog import ChatProvider, ModelCatalog, ModelInfo
@@ -51,6 +50,8 @@ async def choose(
         )
         for model in candidates
     }
+    from langchain_typesafe import Choice, TypeSafeClassifier
+
     try:
         async with asyncio.timeout(10):
             result = await TypeSafeClassifier(api_key=jev_key).ainvoke(

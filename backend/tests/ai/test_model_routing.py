@@ -29,7 +29,7 @@ async def test_jev_can_choose_any_compatible_model_in_the_provider(
             assert request["state"]["latest_user_request"] == "Explain this image"
             return SimpleNamespace(choices={"model": SimpleNamespace(choice=target.key)})
 
-    monkeypatch.setattr(model_routing, "TypeSafeClassifier", FakeClassifier)
+    monkeypatch.setattr("langchain_typesafe.TypeSafeClassifier", FakeClassifier)
     route = await model_routing.choose(
         catalog=models, providers=("openai",), fallback=fallback,
         text="Explain this image", needs_images=True, jev_key="jev-key",
@@ -61,7 +61,7 @@ async def test_jev_can_choose_across_providers_with_keys(
             assert request["state"]["providers"] == ["anthropic", "openai"]
             return SimpleNamespace(choices={"model": SimpleNamespace(choice=target.key)})
 
-    monkeypatch.setattr(model_routing, "TypeSafeClassifier", FakeClassifier)
+    monkeypatch.setattr("langchain_typesafe.TypeSafeClassifier", FakeClassifier)
     route = await model_routing.choose(
         catalog=models, providers=("openai", "anthropic"), fallback=fallback,
         text="Answer this", needs_images=False, jev_key="jev-key",
@@ -83,7 +83,7 @@ async def test_jev_failure_keeps_the_previously_selected_model(
         async def ainvoke(self, request: dict[str, Any]) -> Any:
             raise RuntimeError("provider unavailable")
 
-    monkeypatch.setattr(model_routing, "TypeSafeClassifier", FailingClassifier)
+    monkeypatch.setattr("langchain_typesafe.TypeSafeClassifier", FailingClassifier)
     route = await model_routing.choose(
         catalog=models, providers=("openai",), fallback=fallback,
         text="Answer this", needs_images=False, jev_key="jev-key",
@@ -123,7 +123,7 @@ async def test_a_fallback_without_a_key_gives_way_to_a_keyed_provider(
         async def ainvoke(self, request: dict[str, Any]) -> Any:
             raise RuntimeError("provider unavailable")
 
-    monkeypatch.setattr(model_routing, "TypeSafeClassifier", FailingClassifier)
+    monkeypatch.setattr("langchain_typesafe.TypeSafeClassifier", FailingClassifier)
     route = await model_routing.choose(
         catalog=models, providers=("anthropic",), fallback=fallback,
         text="Answer this", needs_images=False, jev_key="jev-key",
