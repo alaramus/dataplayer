@@ -151,8 +151,9 @@ services:
       - keys:/keys:ro
       - user-storage:/data/users
       - app-logs:/app/logs
-      # Managed services (SERVICES_ENABLED=true): whatever reaches this socket
-      # reaches the whole host, so it is off until this line is uncommented.
+      # Managed services (SERVICES_ENABLED=true) need this socket, and whatever
+      # reaches it reaches the whole host: the line stays commented out unless
+      # they are wanted.
       # - /var/run/docker.sock:/var/run/docker.sock
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/utils/health-check/"]
