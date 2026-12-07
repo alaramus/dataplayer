@@ -241,4 +241,7 @@ export const problems: Record<ProblemCode, string> = {
   "actions.not_a_job": "{action}: wird nicht als Auftrag ausgeführt",
   "actions.operation_running": "Auf dieser Verbindung läuft bereits eine andere Operation",
   "guide.page_not_found": "Es gibt keine solche Seite in der Anleitung",
+  "installation.no_such_setting": "Es gibt keine Einstellung {name}",
+  "installation.not_editable": "{name} wird in .env geändert, nicht hier",
+  "installation.value_refused": "{name} nimmt diesen Wert nicht an: {reason}",
 }

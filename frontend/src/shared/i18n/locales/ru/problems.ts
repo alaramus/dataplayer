@@ -241,4 +241,7 @@ export const problems: Record<ProblemCode, string> = {
   "actions.not_a_job": "{action}: не выполняется как задача",
   "actions.operation_running": "На этом подключении уже выполняется другая операция",
   "guide.page_not_found": "Такой страницы в руководстве нет",
+  "installation.no_such_setting": "Настройки {name} нет",
+  "installation.not_editable": "{name} меняется в .env, а не здесь",
+  "installation.value_refused": "{name} не принимает такое значение: {reason}",
 }

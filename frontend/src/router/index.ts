@@ -95,7 +95,7 @@ export const router = createRouter({
       //
       // The section is part of the address so that a link into one of them is
       // a link; an address that names none opens the first.
-      path: "/admin/:section?",
+      path: "/admin/:section?/:part?",
       name: "admin",
       component: () => import("@/features/admin/AdminPage.vue"),
       meta: { requiresAuth: true },

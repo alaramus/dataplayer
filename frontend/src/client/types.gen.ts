@@ -12874,6 +12874,9 @@ export type ProblemDetail = {
     | "actions.not_a_job"
     | "actions.operation_running"
     | "guide.page_not_found"
+    | "installation.no_such_setting"
+    | "installation.not_editable"
+    | "installation.value_refused"
   /**
    * Params
    */
@@ -16083,6 +16086,85 @@ export type ServiceTemplateInfo = {
    * Unavailable Reason
    */
   unavailable_reason?: string | null
+}
+
+/**
+ * SettingChanges
+ */
+export type SettingChanges = {
+  /**
+   * Values
+   */
+  values: {
+    [key: string]: number | number | boolean | string | null
+  }
+}
+
+/**
+ * SettingState
+ */
+export type SettingState = {
+  /**
+   * Name
+   */
+  name: string
+  /**
+   * Kind
+   */
+  kind: "editable" | "shown" | "hidden"
+  /**
+   * Group
+   */
+  group:
+    "accounts" | "mail" | "storage" | "work" | "queries" | "search" | "connections" | "agent" | null
+  /**
+   * Type
+   */
+  type: "integer" | "number" | "boolean" | "string" | "email" | "secret"
+  /**
+   * Nullable
+   */
+  nullable: boolean
+  /**
+   * Value
+   */
+  value: number | number | boolean | string | null
+  /**
+   * Is Set
+   */
+  is_set: boolean
+  /**
+   * Source
+   */
+  source: "default" | "environment" | "override"
+  /**
+   * Base Value
+   */
+  base_value: number | number | boolean | string | null
+  /**
+   * Applies
+   */
+  applies: "now" | "restart" | null
+  /**
+   * Waiting For Restart
+   */
+  waiting_for_restart: boolean
+  /**
+   * Minimum
+   */
+  minimum: number | null
+  /**
+   * Maximum
+   */
+  maximum: number | null
+  /**
+   * Updated At
+   */
+  updated_at: string | null
+  /**
+   * Updated By
+   */
+  updated_by: string | null
 }
 
 /**
@@ -20312,6 +20394,96 @@ export type logsReadLogsResponses = {
 }
 
 export type logsReadLogsResponse = logsReadLogsResponses[keyof logsReadLogsResponses]
+
+export type installationReadSettingsData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/v1/installation/settings"
+}
+
+export type installationReadSettingsErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type installationReadSettingsError =
+  installationReadSettingsErrors[keyof installationReadSettingsErrors]
+
+export type installationReadSettingsResponses = {
+  /**
+   * Response Installation-Read Settings
+   *
+   * Successful Response
+   */
+  200: Array<SettingState>
+}
+
+export type installationReadSettingsResponse =
+  installationReadSettingsResponses[keyof installationReadSettingsResponses]
+
+export type installationChangeSettingsData = {
+  body: SettingChanges
+  path?: never
+  query?: never
+  url: "/api/v1/installation/settings"
+}
+
+export type installationChangeSettingsErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type installationChangeSettingsError =
+  installationChangeSettingsErrors[keyof installationChangeSettingsErrors]
+
+export type installationChangeSettingsResponses = {
+  /**
+   * Response Installation-Change Settings
+   *
+   * Successful Response
+   */
+  200: Array<SettingState>
+}
+
+export type installationChangeSettingsResponse =
+  installationChangeSettingsResponses[keyof installationChangeSettingsResponses]
+
+export type installationResetSettingData = {
+  body?: never
+  path: {
+    /**
+     * Name
+     */
+    name: string
+  }
+  query?: never
+  url: "/api/v1/installation/settings/{name}"
+}
+
+export type installationResetSettingErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type installationResetSettingError =
+  installationResetSettingErrors[keyof installationResetSettingErrors]
+
+export type installationResetSettingResponses = {
+  /**
+   * Successful Response
+   */
+  200: SettingState
+}
+
+export type installationResetSettingResponse =
+  installationResetSettingResponses[keyof installationResetSettingResponses]
 
 export type connectorsDownloadFinishedExportData = {
   body?: never

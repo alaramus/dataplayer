@@ -256,6 +256,9 @@ ProblemCode = Literal[
     "actions.not_a_job",
     "actions.operation_running",
     "guide.page_not_found",
+    "installation.no_such_setting",
+    "installation.not_editable",
+    "installation.value_refused",
 ]
 
 # The English for each code. `{name}` takes a parameter by name, the syntax
@@ -500,6 +503,9 @@ MESSAGES: dict[ProblemCode, str] = {
     "actions.not_a_job": "{action} is not carried out as a job",
     "actions.operation_running": "Another operation is already running on this connection",
     "guide.page_not_found": "No such page in the guide",
+    "installation.no_such_setting": "There is no setting {name}",
+    "installation.not_editable": "{name} is changed in .env, not here",
+    "installation.value_refused": "{name} does not take that value: {reason}",
 }
 
 PROBLEM_CODES: tuple[ProblemCode, ...] = get_args(ProblemCode)

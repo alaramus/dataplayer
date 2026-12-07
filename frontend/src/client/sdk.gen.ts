@@ -438,6 +438,15 @@ import type {
   guideReadGuidePagesData,
   guideReadGuidePagesErrors,
   guideReadGuidePagesResponses,
+  installationChangeSettingsData,
+  installationChangeSettingsErrors,
+  installationChangeSettingsResponses,
+  installationReadSettingsData,
+  installationReadSettingsErrors,
+  installationReadSettingsResponses,
+  installationResetSettingData,
+  installationResetSettingErrors,
+  installationResetSettingResponses,
   jobsCancelJobData,
   jobsCancelJobErrors,
   jobsCancelJobResponses,
@@ -1676,6 +1685,66 @@ export class LogsService {
         ...options,
       }
     )
+  }
+}
+
+export class InstallationService {
+  /**
+   * Read Settings
+   */
+  public static readSettings<ThrowOnError extends boolean = true>(
+    options?: Options<installationReadSettingsData, ThrowOnError>
+  ) {
+    return (options?.client ?? client).get<
+      installationReadSettingsResponses,
+      installationReadSettingsErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/installation/settings",
+      ...options,
+    })
+  }
+
+  /**
+   * Change Settings
+   */
+  public static changeSettings<ThrowOnError extends boolean = true>(
+    options: Options<installationChangeSettingsData, ThrowOnError>
+  ) {
+    return (options.client ?? client).patch<
+      installationChangeSettingsResponses,
+      installationChangeSettingsErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/installation/settings",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+
+  /**
+   * Reset Setting
+   */
+  public static resetSetting<ThrowOnError extends boolean = true>(
+    options: Options<installationResetSettingData, ThrowOnError>
+  ) {
+    return (options.client ?? client).delete<
+      installationResetSettingResponses,
+      installationResetSettingErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/installation/settings/{name}",
+      ...options,
+    })
   }
 }
 

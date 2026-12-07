@@ -14,11 +14,19 @@ defineProps<{
 <template>
   <section class="app-setting-row">
     <div class="app-setting-row__what">
-      <span class="app-setting-row__title">{{ title }}</span>
-      <span
-        v-if="summary"
-        class="dp-helper"
-      >{{ summary }}</span>
+      <!-- Something beside the title — a badge — goes in the slot, after it. -->
+      <span class="app-setting-row__title">
+        {{ title }}
+        <slot name="title-after" />
+      </span>
+      <!-- A summary with more than words in it — a name to copy, a badge —
+           takes the slot instead of the prop. -->
+      <slot name="summary">
+        <span
+          v-if="summary"
+          class="dp-helper"
+        >{{ summary }}</span>
+      </slot>
     </div>
     <div class="app-setting-row__control">
       <slot />
@@ -42,6 +50,10 @@ defineProps<{
   min-width: 0;
 }
 .app-setting-row__title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dp-space-2);
   font-weight: 500;
 }
 .app-setting-row__control {

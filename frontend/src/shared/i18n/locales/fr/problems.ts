@@ -241,4 +241,7 @@ export const problems: Record<ProblemCode, string> = {
   "actions.not_a_job": "{action} : ne fait pas l'objet d'une tâche",
   "actions.operation_running": "Une autre opération est déjà en cours sur cette connexion",
   "guide.page_not_found": "Aucune page de ce type dans le guide",
+  "installation.no_such_setting": "Il n'existe pas de paramètre {name}",
+  "installation.not_editable": "{name} se modifie dans .env, pas ici",
+  "installation.value_refused": "{name} n'accepte pas cette valeur : {reason}",
 }

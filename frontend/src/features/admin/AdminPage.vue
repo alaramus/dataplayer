@@ -2,17 +2,18 @@
 import { computed } from "vue"
 import { useRoute, useRouter } from "vue-router"
 
+import SettingsSection from "@/features/admin/SettingsSection.vue"
 import UsersSection from "@/features/admin/UsersSection.vue"
 import { ADMIN_SECTIONS } from "@/features/admin/sections"
 import type { AdminSectionId } from "@/features/admin/sections"
 import { useCurrentUser } from "@/shared/auth/currentUser"
 import { t } from "@/shared/i18n"
-import { AppButton, AppEmptyState, AppLayout, AppPageHeader, AppSectionsLayout, sectionOf } from "@/shared/ui"
+import { AppButton, AppEmptyState, AppLayout, AppPageHeader, AppSectionsLayout, partOf, sectionOf } from "@/shared/ui"
 
 /**
  * Administering this installation: a list of sections beside what one of them
- * shows. There is one section today, and what comes next arrives as an entry
- * in `sections.ts` rather than as a rearrangement of this screen.
+ * shows. A new section arrives as an entry in `sections.ts` and a line below,
+ * not as a rearrangement of this screen.
  *
  * The address names the section, so a link into one is a link and the back
  * button walks between them.
@@ -27,16 +28,23 @@ const current = computed(() =>
 
 /** Which component draws the section. A table, for the reason every other
     table in this repository is one: a second section is a line. */
-const BODIES: Record<AdminSectionId, typeof UsersSection> = {
+const BODIES: Record<AdminSectionId, typeof UsersSection | typeof SettingsSection> = {
   users: UsersSection,
+  settings: SettingsSection,
 }
 
 const body = computed(() => BODIES[current.value.id])
 
+/** The screen of a section split into several (D548's settings). */
+const part = computed(() =>
+  partOf(current.value, typeof route.params.part === "string" ? route.params.part : undefined)
+)
+const bodyProps = computed(() => (current.value.id === "settings" ? { part: part.value } : {}))
+
 const isAdmin = computed(() => me.data.value?.is_superuser === true)
 
-function show(id: string) {
-  void router.replace({ name: "admin", params: { section: id } })
+function show(id: string, part?: string) {
+  void router.replace({ name: "admin", params: { section: id, part } })
 }
 </script>
 
@@ -71,10 +79,14 @@ function show(id: string) {
         v-else
         :sections="ADMIN_SECTIONS"
         :current="current.id"
+        :current-part="part"
         testid="admin"
         @select="show"
       >
-        <component :is="body" />
+        <component
+          :is="body"
+          v-bind="bodyProps"
+        />
       </AppSectionsLayout>
     </div>
   </AppLayout>

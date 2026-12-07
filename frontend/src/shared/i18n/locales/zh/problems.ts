@@ -241,4 +241,7 @@ export const problems: Record<ProblemCode, string> = {
   "actions.not_a_job": "{action}：不作为任务处理",
   "actions.operation_running": "此连接上已有另一个操作正在进行",
   "guide.page_not_found": "指南中没有此类页面",
+  "installation.no_such_setting": "没有名为 {name} 的设置",
+  "installation.not_editable": "{name} 在 .env 中修改，而不是在这里",
+  "installation.value_refused": "{name} 不接受该值：{reason}",
 }

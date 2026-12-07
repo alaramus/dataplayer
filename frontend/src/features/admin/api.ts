@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query"
 
-import { UsersService } from "@/client"
+import { InstallationService, UsersService } from "@/client"
 import type { UserInvite, UserUpdate } from "@/client"
 
 /**
@@ -59,5 +59,34 @@ export function useDeleteUser() {
     mutationFn: async (userId: string) =>
       (await UsersService.deleteUser({ path: { user_id: userId } })).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: usersKey }),
+  })
+}
+
+/** The installation's settings (D548), the administrator's alone like accounts. */
+export const settingsKey = ["installation", "settings"] as const
+
+export function useInstallationSettings() {
+  return useQuery({
+    queryKey: settingsKey,
+    queryFn: async () => (await InstallationService.readSettings()).data,
+  })
+}
+
+/** Several settings saved together: all of them, or none when one is refused. */
+export function useChangeSettings() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (values: Record<string, number | string | boolean | null>) =>
+      (await InstallationService.changeSettings({ body: { values } })).data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: settingsKey }),
+  })
+}
+
+export function useResetSetting() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (name: string) =>
+      (await InstallationService.resetSetting({ path: { name } })).data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: settingsKey }),
   })
 }

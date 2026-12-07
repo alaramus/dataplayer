@@ -241,4 +241,7 @@ export const problems: Record<ProblemCode, string> = {
   "actions.not_a_job": "{action}: जॉब के रूप में नहीं चलाया जाता",
   "actions.operation_running": "इस कनेक्शन पर पहले से कोई दूसरा संचालन चल रहा है",
   "guide.page_not_found": "उपयोगकर्ता गाइड में ऐसा कोई पेज नहीं है",
+  "installation.no_such_setting": "{name} नाम की कोई सेटिंग नहीं है",
+  "installation.not_editable": "{name} को .env में बदला जाता है, यहाँ नहीं",
+  "installation.value_refused": "{name} यह मान स्वीकार नहीं करता: {reason}",
 }

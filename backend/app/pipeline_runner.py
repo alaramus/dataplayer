@@ -12,9 +12,9 @@ import time
 
 from app.adapters.caches import build_data_cache
 from app.adapters.resources import ResourceStore
-from app.core import logs
+from app.core import installation, logs
 from app.core.config import settings
-from app.core.db import database_lost, listening, loop_factory
+from app.core.db import async_session_maker, database_lost, listening, loop_factory
 from app.core.logs import record_failure
 from app.jobs.runner import JobRunner
 from app.jobs.worker import WAKE, Worker, tell_moved
@@ -31,7 +31,18 @@ LOOK_SECONDS = 2.0
 RETRY_SECONDS = (1.0, 2.0, 5.0, 10.0)
 
 
+async def _read_settings(*, starting: bool) -> None:
+    """The administrator's overrides (D548), at the start and on every tick."""
+    async with async_session_maker() as session:
+        await installation.load(session, starting=starting)
+
+
 async def serve() -> None:
+    try:
+        await _read_settings(starting=True)
+    except Exception as failure:
+        # Not a reason to stay down: the first tick reads them again.
+        record_failure(logger, "The settings' overrides could not be read", failure)
     cache = TellingCache(build_data_cache())
     resources = ResourceStore(
         max_entries=settings.POOL_MAX_POOLS,
@@ -60,6 +71,8 @@ async def serve() -> None:
                     failures = 0
                     while True:
                         schedule = time.monotonic() >= next_tick
+                        if schedule:
+                            await _read_settings(starting=False)
                         await runner.look(schedule=schedule, missed_because=missed_because)
                         if schedule:
                             next_tick = time.monotonic() + settings.SCHEDULE_TICK_SECONDS

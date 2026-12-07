@@ -9,11 +9,14 @@ import type { PageSection } from "./sections"
 defineProps<{
   sections: readonly PageSection[]
   current: string
+  /** The part of the current section shown, when it has parts. */
+  currentPart?: string
   /** Names the layout, its list and each entry: `preferences-section-general`. */
   testid: string
 }>()
 
-const emit = defineEmits<{ select: [id: string] }>()
+/** A section, or one of its parts; the section alone opens its first part. */
+const emit = defineEmits<{ select: [id: string, part?: string] }>()
 </script>
 
 <template>
@@ -25,25 +28,47 @@ const emit = defineEmits<{ select: [id: string] }>()
       class="app-sections__list"
       :data-testid="`${testid}-sections`"
     >
-      <button
+      <template
         v-for="section in sections"
         :key="section.id"
-        type="button"
-        class="app-sections__entry"
-        :class="{ 'app-sections__entry--current': section.id === current }"
-        :aria-current="section.id === current ? 'page' : undefined"
-        :data-testid="`${testid}-section-${section.id}`"
-        @click="emit('select', section.id)"
       >
-        <q-icon
-          :name="section.icon"
-          size="var(--dp-icon-sm)"
-        />
-        <span class="app-sections__text">
-          <span class="app-sections__title">{{ section.title }}</span>
-          <span class="dp-helper">{{ section.summary }}</span>
-        </span>
-      </button>
+        <button
+          type="button"
+          class="app-sections__entry"
+          :class="{ 'app-sections__entry--current': section.id === current }"
+          :aria-current="section.id === current ? 'page' : undefined"
+          :data-testid="`${testid}-section-${section.id}`"
+          @click="emit('select', section.id)"
+        >
+          <q-icon
+            :name="section.icon"
+            size="var(--dp-icon-sm)"
+          />
+          <span class="app-sections__text">
+            <span class="app-sections__title">{{ section.title }}</span>
+            <span class="dp-helper">{{ section.summary }}</span>
+          </span>
+        </button>
+        <!-- The parts of the open section, under it: a long section split
+             into screens without a second list somewhere else. -->
+        <div
+          v-if="section.id === current && section.children?.length"
+          class="app-sections__parts"
+        >
+          <button
+            v-for="part in section.children"
+            :key="part.id"
+            type="button"
+            class="app-sections__part"
+            :class="{ 'app-sections__part--current': part.id === currentPart }"
+            :aria-current="part.id === currentPart ? 'page' : undefined"
+            :data-testid="`${testid}-part-${section.id}-${part.id}`"
+            @click="emit('select', section.id, part.id)"
+          >
+            {{ part.title }}
+          </button>
+        </div>
+      </template>
     </nav>
 
     <section class="app-sections__body">
@@ -85,6 +110,30 @@ const emit = defineEmits<{ select: [id: string] }>()
 /* The section shown is the current page of a list, marked as a tab is (D186). */
 .app-sections__entry--current {
   background: var(--dp-tab-current);
+}
+.app-sections__parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dp-space-half);
+  /* Under the section's title, past its icon. */
+  padding-inline-start: calc(var(--dp-space-3) + var(--dp-icon-sm) + var(--dp-space-2));
+}
+.app-sections__part {
+  padding: var(--dp-space-1) var(--dp-space-3);
+  border: 0;
+  border-radius: var(--dp-radius-control);
+  background: transparent;
+  color: var(--dp-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.app-sections__part:hover {
+  background: var(--dp-hover);
+}
+.app-sections__part--current {
+  background: var(--dp-tab-current);
+  font-weight: 500;
 }
 .app-sections__text {
   display: flex;

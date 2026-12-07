@@ -90,6 +90,7 @@ documentation.
 | Long work the server owns, its progress, its recovery | [jobs.md](docs/architecture/jobs.md) |
 | Backend modules, routes, migrations, secrets, database | [backend.md](docs/architecture/backend.md) |
 | Who may reach a connection and at which level, what an administrator may | [access.md](docs/architecture/access.md) |
+| A setting of the installation, what Administration may change of it and what it only shows | [installation-settings.md](docs/architecture/installation-settings.md) |
 | The image on Docker Hub, the compose file people download, keys made on the first start, the first administrator claimed with a code from the log | [release.md](docs/architecture/release.md) |
 | The server's log and who reads it, sending it to Elasticsearch, OpenSearch, Loki, ClickHouse, HTTP or S3, the shipper's container, its configs and the setup's question | [log-shipping.md](docs/architecture/log-shipping.md) |
 | Screens, where state lives, Markdown rendering | [frontend.md](docs/architecture/frontend.md) |
@@ -132,6 +133,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/contract](docs/architecture/sources/contract.md) | D1, D2, D2a, D2b, D2c, D2d, D8, D13, D20, D21, D98, D183, D264, D377, D378, D510 |
 | [backend](docs/architecture/backend.md) | D3–D5, D124 |
 | [access](docs/architecture/access.md) | D33, D34 |
+| [installation-settings](docs/architecture/installation-settings.md) | D548 |
 | [log-shipping](docs/architecture/log-shipping.md) | D184, D539 |
 | [release](docs/architecture/release.md) | D544–D546 |
 | [frontend](docs/architecture/frontend.md) | D6, D7, D50, D99, D131 |

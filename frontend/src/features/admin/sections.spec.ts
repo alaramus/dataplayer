@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { sectionOf } from "@/shared/ui"
+import { partOf, sectionOf } from "@/shared/ui"
+import type { PageSection } from "@/shared/ui"
 
 import { ADMIN_SECTIONS } from "./sections"
 
@@ -28,5 +29,21 @@ describe("what administering this installation is made of", () => {
 
   it("opens the section an address names", () => {
     expect(sectionOf(ADMIN_SECTIONS, "users").id).toBe("users")
+    expect(sectionOf(ADMIN_SECTIONS, "settings").id).toBe("settings")
+  })
+
+  it("splits settings into a screen per group and opens the first for an address that names none", () => {
+    const settings: PageSection = sectionOf(ADMIN_SECTIONS, "settings")
+    const parts = (settings.children ?? []).map((part) => part.id)
+
+    expect(parts[0]).toBe("accounts")
+    expect(parts.at(-1)).toBe("fixed")
+    expect(partOf(settings, undefined)).toBe("accounts")
+    expect(partOf(settings, "mail")).toBe("mail")
+    expect(partOf(settings, "nothing-of-ours")).toBe("accounts")
+  })
+
+  it("gives a section without parts none", () => {
+    expect(partOf(sectionOf(ADMIN_SECTIONS, "users"), "mail")).toBeUndefined()
   })
 })

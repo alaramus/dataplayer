@@ -24,7 +24,7 @@ from app.ai.runner import AgentRunner, settle_interrupted
 from app.ai.search import ChatTitles
 from app.api.main import api_router
 from app.connectors.health import unreachable_of
-from app.core import logs
+from app.core import installation, logs
 from app.core.config import settings
 from app.core.db import async_session_maker
 from app.core.failures import RecordFailures
@@ -87,6 +87,9 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     it exists — the container names no driver, and no driver reaches for a
     module global.
     """
+    # Before anything below sizes itself from a setting (D548).
+    async with async_session_maker() as session:
+        await installation.load(session, starting=True)
     application.state.resources = ResourceStore(
         max_entries=settings.POOL_MAX_POOLS,
         max_idle_seconds=settings.POOL_MAX_IDLE_SECONDS,

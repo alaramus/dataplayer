@@ -25,6 +25,7 @@ from app.core.config import settings # noqa
 # Every model module must be imported here: a table registers in
 # SQLModel.metadata only when its module is loaded, and autogenerate compares
 # against that metadata. A model in a new module has to be added to this list.
+from app.core.installation import InstallationSetting  # noqa
 from app.users.models import User  # noqa
 from app.users.preferences import UserPreferences  # noqa
 from app.users.copies import CopiedText  # noqa

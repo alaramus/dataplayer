@@ -32,6 +32,7 @@ from app.shares.routes import router as shares_router
 from app.source_operations.routes import router as source_operations_router
 from app.system.log_routes import router as logs_router
 from app.system.routes import router as utils_router
+from app.system.settings_routes import router as installation_router
 from app.terminals.routes import router as terminals_router
 from app.transfers.routes import router as transfers_router
 from app.users.auth_routes import router as auth_router
@@ -52,6 +53,7 @@ api_router.include_router(users_router)
 api_router.include_router(copies_router)
 api_router.include_router(utils_router)
 api_router.include_router(logs_router)
+api_router.include_router(installation_router)
 # Importing the connectors router pulls in app.adapters, so drivers register
 # themselves when the application starts.
 api_router.include_router(connectors_router)

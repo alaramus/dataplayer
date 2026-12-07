@@ -241,4 +241,7 @@ export const problems: Record<ProblemDetail["code"], string> = {
   "actions.not_a_job": "«{action}» لا يُنفَّذ كمهمة",
   "actions.operation_running": "توجد عملية أخرى جارية على هذا الاتصال بالفعل",
   "guide.page_not_found": "لا توجد صفحة بهذا الوصف في الدليل",
+  "installation.no_such_setting": "لا يوجد إعداد باسم {name}",
+  "installation.not_editable": "يُغيَّر {name} في ملف \u200e.env وليس هنا",
+  "installation.value_refused": "لا يقبل {name} هذه القيمة: {reason}",
 }
