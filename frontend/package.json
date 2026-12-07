@@ -36,7 +36,7 @@
     "axios": "1.21.1",
     "codemirror": "^6.0.2",
     "d3-force-3d": "^3.0.6",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
     "echarts": "^6.1.0",
     "franc-min": "^6.2.0",
     "katex": "^0.19.1",
