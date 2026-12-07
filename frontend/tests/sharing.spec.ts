@@ -145,7 +145,7 @@ test("the accounts screen is an administrator's", async ({ page }) => {
   await page.goto("/users")
   await page.waitForURL("/admin/users")
   await expect(
-    page.getByText("Only an administrator manages this installation")
+    page.getByText("Only the administrator and superusers manage this installation")
   ).toBeVisible()
 
   await signOut(page)
