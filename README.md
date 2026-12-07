@@ -183,7 +183,7 @@ it is saved.
 
 ### From Docker Hub
 
-All it needs is Docker, and no checkout. The setup on the website asks where
+All it needs is Docker with Compose 2.24 or later, and no checkout. The setup on the website asks where
 it runs — your computer, your company's network or a server on the internet —
 and a few questions after that, and gives one `compose.yml` with the answers
 in it. Put it in an empty folder and start it:
