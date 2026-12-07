@@ -32,14 +32,16 @@ export function letterDocument(
   inlineImages: Record<string, string>,
   showRemote: boolean
 ): LetterDocument {
-  const fragment = DOMPurify.sanitize(html, {
-    WHOLE_DOCUMENT: false,
-    RETURN_DOM_FRAGMENT: true,
-    FORBID_TAGS: FORBIDDEN,
-    ADD_TAGS: ["style"],
-    ADD_ATTR: ["target"],
-    ALLOW_UNKNOWN_PROTOCOLS: false,
-  })
+  // DOMPurify answers null for markup it cannot parse; such a letter shows empty.
+  const fragment =
+    DOMPurify.sanitize(html, {
+      WHOLE_DOCUMENT: false,
+      RETURN_DOM_FRAGMENT: true,
+      FORBID_TAGS: FORBIDDEN,
+      ADD_TAGS: ["style"],
+      ADD_ATTR: ["target"],
+      ALLOW_UNKNOWN_PROTOCOLS: false,
+    }) ?? document.createDocumentFragment()
   let blockedImages = 0
   for (const image of fragment.querySelectorAll("img")) {
     const source = image.getAttribute("src")?.trim() ?? ""
