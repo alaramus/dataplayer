@@ -7,7 +7,7 @@ export const admin: Messages["admin"] = {
   sections: {
     users: "Usuarios",
     users_summary: "Quién tiene una cuenta y quién administra esta instalación",
-    settings: "Ajustes",
+    settings: "Ajustes del servidor",
     settings_summary: "Límites, tiempos de espera y correo de esta instalación",
   },
   users: {

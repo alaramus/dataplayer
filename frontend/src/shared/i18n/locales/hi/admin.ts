@@ -7,7 +7,7 @@ export const admin: Messages["admin"] = {
   sections: {
     users: "उपयोगकर्ता",
     users_summary: "किसके पास खाता है, और इस इंस्टॉलेशन का प्रबंधन कौन करता है",
-    settings: "सेटिंग्स",
+    settings: "सर्वर सेटिंग्स",
     settings_summary: "इस इंस्टॉलेशन की सीमाएँ, टाइम-आउट और मेल",
   },
   users: {

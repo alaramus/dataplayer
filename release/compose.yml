@@ -29,6 +29,12 @@ name: dataplayer
 
 x-image: &image ${DATAPLAYER_IMAGE:-alaramus/dataplayer}:${DATAPLAYER_VERSION:-latest}
 
+# A `.env` beside this file reaches the application whole, so any setting
+# can be kept there; the list below still wins where it fixes a value.
+x-backend-env-file: &backend-env-file
+  - path: .env
+    required: false
+
 x-backend-environment: &backend-environment
   PROJECT_NAME: DataPlayer
   # Every key and the database password are files here, read as settings;
@@ -125,6 +131,7 @@ services:
       db:
         condition: service_healthy
     command: ["bash", "scripts/prestart.sh"]
+    env_file: *backend-env-file
     environment: *backend-environment
     volumes:
       - keys:/keys:ro
@@ -144,6 +151,7 @@ services:
       redis-cache:
         condition: service_healthy
         required: false
+    env_file: *backend-env-file
     environment: *backend-environment
     ports:
       - "${APP_PORT:-8000}:8000"
@@ -169,6 +177,7 @@ services:
       prestart:
         condition: service_completed_successfully
     command: ["python", "-m", "app.metrics.collector"]
+    env_file: *backend-env-file
     environment: *backend-environment
     ports:
       - "${METRICS_PORT:-9999}:9999/udp"
@@ -184,6 +193,7 @@ services:
       prestart:
         condition: service_completed_successfully
     command: ["python", "-m", "app.search.keeper"]
+    env_file: *backend-env-file
     environment: *backend-environment
     volumes:
       - keys:/keys:ro
@@ -201,6 +211,7 @@ services:
         condition: service_healthy
         required: false
     command: ["python", "-m", "app.pipeline_runner"]
+    env_file: *backend-env-file
     environment: *backend-environment
     volumes:
       - keys:/keys:ro

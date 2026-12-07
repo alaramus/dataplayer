@@ -7,7 +7,7 @@ export const admin: Messages["admin"] = {
   sections: {
     users: "المستخدمون",
     users_summary: "من لديه حساب، ومن يدير هذا التثبيت",
-    settings: "الإعدادات",
+    settings: "إعدادات الخادم",
     settings_summary: "حدود هذا التثبيت ومهلاته وبريده",
   },
   users: {

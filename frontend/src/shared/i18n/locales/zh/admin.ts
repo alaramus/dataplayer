@@ -7,7 +7,7 @@ export const admin: Messages["admin"] = {
   sections: {
     users: "用户",
     users_summary: "谁拥有账户，以及谁管理此安装",
-    settings: "设置",
+    settings: "服务器设置",
     settings_summary: "此安装的限制、超时和邮件",
   },
   users: {

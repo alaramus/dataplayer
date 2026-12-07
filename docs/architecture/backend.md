@@ -87,6 +87,13 @@ stock Python image, because `compose.yml` cannot be read before `.env`
 exists and the script needs nothing but the standard library. It writes and
 starts nothing; `docker compose up -d --build` follows.
 
+Every service built from the backend image reads `.env` whole (`env_file`),
+so a setting written there reaches the application without being named in
+`compose.yml` too; the `environment` list beside it still wins where it
+computes a value — the database's address, a path inside the container, the
+development mail server. Before, only the listed variables arrived, and some
+forty settings in `.env` were silently left at their defaults.
+
 - **`compose.yml,compose.override.yml`** — development: `fastapi dev`, sample
   data from `prestart-dev.sh`, the Docker socket, the interface from the Vite
   dev server. Adminer, Mailcatcher and the test Redis and SSH server are

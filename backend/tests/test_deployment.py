@@ -75,6 +75,19 @@ def test_the_release_needs_no_setting_to_start() -> None:
             assert key not in environment, (name, key)
 
 
+BACKEND_IMAGE = ("prestart", "backend", "metrics", "search-keeper", "pipeline-runner")
+
+
+def test_every_setting_in_env_reaches_the_application() -> None:
+    """A list of variables alone dropped every setting it did not name."""
+    for name in ("compose.yml", "release/compose.yml"):
+        loaded = yaml.safe_load((REPOSITORY / name).read_text(encoding="utf-8"))
+        for service in BACKEND_IMAGE:
+            assert loaded["services"][service]["env_file"] == [
+                {"path": ".env", "required": False}
+            ], (name, service)
+
+
 def test_the_release_carries_the_log_shippers_configuration() -> None:
     """The file travels alone, so deploy/vector is inside it (D539)."""
     release = _release()

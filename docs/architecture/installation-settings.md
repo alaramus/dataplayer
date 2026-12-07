@@ -1,7 +1,7 @@
 # Settings an administrator changes
 
 Read this before adding a setting to `app/core/config.py`, before letting the
-interface change one, or before changing what Administration's Settings
+interface change one, or before changing what Administration's Server settings
 section shows. Accounts are [access.md](access.md); where `.env` comes from is
 [release.md](release.md) and [backend.md](backend.md).
 
@@ -56,7 +56,7 @@ Decisions here: D548.
   until Save sends all of them in one `PATCH`: checked together and written
   in one transaction, so a refused value saves none. A switch is a change
   like a field, not saved as it turns.
-- **A screen per group.** Administration lists the groups under Settings
+- **A screen per group.** Administration lists the groups under Server settings
   (`/admin/settings/mail`), and the last of them is the read-only table:
   forty settings on one page were too many to find one in. A section of the
   kit may have parts (`PageSection.children`) for this reason.

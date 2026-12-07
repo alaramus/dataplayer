@@ -5,7 +5,7 @@ export const admin = {
   sections: {
     users: "Users",
     users_summary: "Who has an account, and who administers this installation",
-    settings: "Settings",
+    settings: "Server settings",
     settings_summary: "Limits, time-outs and mail of this installation",
   },
   users: {

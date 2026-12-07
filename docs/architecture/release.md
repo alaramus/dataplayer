@@ -60,7 +60,9 @@ Decisions here: D544, D545, D546.
 - **A `.env` beside the file still works** for whoever edits by hand: every
   piece the setup fills is also a variable (`DATAPLAYER_HOST`, `APP_PORT`,
   `COMPOSE_PROFILES`, `EMBEDDINGS_URL`, `DATA_CACHE_BACKEND`,
-  `SERVICES_ENABLED`, SMTP).
+  `SERVICES_ENABLED`, SMTP). The services of the image read that `.env` whole,
+  so any other setting can be kept there too; the file's own list wins where
+  it fixes a value (`KEYS_DIR`, `DATABASE_URL`, the paths).
 - **The cache is `redis-cache` under the `cache` profile** with
   `DATA_CACHE_BACKEND=redis`: D31's read cache of what sources answered —
   catalogs and pages of rows — kept in Redis, so a distant or slow source is

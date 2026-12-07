@@ -4,6 +4,13 @@ name: dataplayer
 
 # The environment of anything built from the backend image. Named once so a new
 # variable cannot be added to the application and forgotten in prestart.
+# Every setting written in `.env` reaches the application, so one the list
+# below does not name is not silently dropped; the list still wins where it
+# computes a value (an address, a path inside the container).
+x-backend-env-file: &backend-env-file
+  - path: .env
+    required: false
+
 x-backend-environment: &backend-environment
   PROJECT_NAME: ${PROJECT_NAME:?Variable not set}
   SECRET_KEY: ${SECRET_KEY:?Variable not set}
@@ -129,6 +136,7 @@ services:
         condition: service_healthy
         restart: true
     command: ["bash", "scripts/prestart.sh"]
+    env_file: *backend-env-file
     environment: *backend-environment
     # init_db creates the home directory of the first superuser, so this writes
     # to USER_STORAGE_ROOT and needs the same volume as the application.
@@ -152,6 +160,7 @@ services:
       redis-cache:
         condition: service_healthy
         required: false
+    env_file: *backend-env-file
     environment: *backend-environment
 
     volumes:
@@ -182,6 +191,7 @@ services:
       prestart:
         condition: service_completed_successfully
     command: ["python", "-m", "app.metrics.collector"]
+    env_file: *backend-env-file
     environment: *backend-environment
     # The backend reads this process's log file from the same volume.
     volumes:
@@ -206,6 +216,7 @@ services:
       prestart:
         condition: service_completed_successfully
     command: ["python", "-m", "app.search.keeper"]
+    env_file: *backend-env-file
     environment: *backend-environment
     volumes:
       - user-storage:/data/users
@@ -235,6 +246,7 @@ services:
         condition: service_healthy
         required: false
     command: ["python", "-m", "app.pipeline_runner"]
+    env_file: *backend-env-file
     environment: *backend-environment
     volumes:
       - user-storage:/data/users
