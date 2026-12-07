@@ -10,8 +10,12 @@ from app.core.problems import Problem
 from app.core.schemas import Message
 from app.core.security import get_password_hash_off_loop, verify_password_off_loop
 from app.core.translation import say
-from app.users import crud, invitations, preferences, quota, storage
-from app.users.deps import CurrentUser, get_current_active_superuser
+from app.users import administrator, crud, invitations, preferences, quota, storage
+from app.users.deps import (
+    CurrentUser,
+    get_current_active_superuser,
+    get_current_administrator,
+)
 from app.users.models import (
     InvitationLink,
     StorageUsage,
@@ -76,7 +80,9 @@ async def read_directory(session: SessionDep, current_user: CurrentUser) -> Any:
 
 
 @router.post(
-    "/", dependencies=[Depends(get_current_active_superuser)], response_model=UserInvited
+    "/",
+    dependencies=[Depends(get_current_active_superuser)],
+    response_model=UserInvited,
 )
 async def create_user(*, session: SessionDep, user_in: UserInvite) -> Any:
     """
@@ -100,7 +106,9 @@ async def create_user(*, session: SessionDep, user_in: UserInvite) -> Any:
     dependencies=[Depends(get_current_active_superuser)],
     response_model=InvitationLink,
 )
-async def invite_user(*, session: SessionDep, user_id: uuid.UUID) -> Any:
+async def invite_user(
+    *, session: SessionDep, current_user: CurrentUser, user_id: uuid.UUID
+) -> Any:
     """
     A new link to choose a password, the old one no longer working.
 
@@ -110,6 +118,7 @@ async def invite_user(*, session: SessionDep, user_id: uuid.UUID) -> Any:
     user = await session.get(User, user_id)
     if user is None:
         raise Problem(404, "users.not_found")
+    administrator.protect(current_user, user)
     user = await crud.lock_password(session=session, user=user)
     return invitations.issue(user)
 
@@ -168,7 +177,9 @@ async def read_user_me(current_user: CurrentUser) -> Any:
 @router.get("/me/storage", response_model=StorageUsage)
 async def read_my_storage(current_user: CurrentUser) -> Any:
     """How full the caller's personal storage is, against its limit (D324)."""
-    used = await to_thread.run_sync(storage.used_bytes, storage.home_dir(current_user.id))
+    used = await to_thread.run_sync(
+        storage.used_bytes, storage.home_dir(current_user.id)
+    )
     return StorageUsage(used_bytes=used, limit_bytes=quota.limit_bytes(current_user.id))
 
 
@@ -237,6 +248,7 @@ async def read_user_by_id(
 async def update_user(
     *,
     session: SessionDep,
+    current_user: CurrentUser,
     user_id: uuid.UUID,
     user_in: UserUpdate,
 ) -> Any:
@@ -247,6 +259,11 @@ async def update_user(
     db_user = await session.get(User, user_id)
     if not db_user:
         raise Problem(404, "users.not_found")
+    administrator.protect(current_user, db_user)
+    if db_user.is_admin and (
+        user_in.is_active is False or user_in.is_superuser is False
+    ):
+        raise Problem(409, "users.administrator_stays")
     if user_in.email:
         existing_user = await crud.get_user_by_email(
             session=session, email=user_in.email
@@ -270,5 +287,21 @@ async def delete_user(
         raise Problem(404, "users.not_found")
     if user == current_user:
         raise Problem(403, "users.superuser_cannot_delete_self")
+    administrator.protect(current_user, user)
     await crud.delete_user(session=session, user=user)
     return Message(message=say("User deleted successfully"))
+
+
+@router.post(
+    "/{user_id}/administrator",
+    dependencies=[Depends(get_current_administrator)],
+    response_model=UserPublic,
+)
+async def hand_over_administrator(session: SessionDep, user_id: uuid.UUID) -> Any:
+    """Make this person the administrator; the caller stays a superuser (D549)."""
+    user = await session.get(User, user_id)
+    if not user:
+        raise Problem(404, "users.not_found")
+    await administrator.hand_over(session, user)
+    await session.refresh(user)
+    return user

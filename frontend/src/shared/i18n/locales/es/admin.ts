@@ -3,7 +3,7 @@ import type { Messages } from "../en"
 
 export const admin: Messages["admin"] = {
   title: "Administración",
-  only_admin: "Solo un administrador gestiona esta instalación",
+  only_admin: "Solo el administrador y los superusuarios gestionan esta instalación",
   sections: {
     users: "Usuarios",
     users_summary: "Quién tiene una cuenta y quién administra esta instalación",
@@ -12,7 +12,7 @@ export const admin: Messages["admin"] = {
   },
   users: {
     new_user: "Nuevo usuario",
-    only_admin: "Solo un administrador gestiona las cuentas",
+    only_admin: "Solo el administrador y los superusuarios gestionan las cuentas",
     empty: "Aún no hay cuentas",
     columns: {
       email: "Correo electrónico",
@@ -23,6 +23,16 @@ export const admin: Messages["admin"] = {
     },
     administrator: "Administrador",
     user: "Usuario",
+    superuser_role: "Superusuario",
+    protected: "Solo el administrador cambia la cuenta del administrador",
+    admin_stays: "El administrador sigue siendo un superusuario activo; primero ceda el rol",
+    make_admin: "Hacer administrador",
+    make_admin_title: "Ceder el rol de administrador",
+    make_admin_message: "{email} pasa a ser el administrador: solo el administrador cambia los ajustes del servidor y esa cuenta. Usted sigue siendo superusuario.",
+    make_admin_confirm: "Ceder",
+    made_admin: "{email} es ahora el administrador",
+    make_admin_failed: "No se pudo ceder el rol",
+    make_admin_blocked: "Solo una cuenta activa con contraseña puede ser administrador",
     active: "Activa",
     switched_off: "Desactivada",
     edit: "Editar esta cuenta",
@@ -40,7 +50,7 @@ export const admin: Messages["admin"] = {
     email: "Correo electrónico",
     name: "Nombre",
     can_sign_in: "Puede iniciar sesión",
-    superuser: "Administrador: gestiona las cuentas, no los datos de otras personas",
+    superuser: "Superusuario: gestiona las cuentas, no los datos de otras personas",
     email_invalid: "Se requiere una dirección de correo electrónico válida",
     storage_limit: "Límite de almacenamiento, MB",
     storage_limit_hint: "Vacío usa el límite del servidor; 0 es sin límite",

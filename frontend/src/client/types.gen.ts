@@ -12640,6 +12640,7 @@ export type ProblemDetail = {
     | "auth.invalid_token"
     | "auth.not_signed_in"
     | "auth.not_enough_privileges"
+    | "auth.not_administrator"
     | "auth.no_user_with_email"
     | "setup.done"
     | "setup.wrong_code"
@@ -12648,6 +12649,9 @@ export type ProblemDetail = {
     | "users.wrong_password"
     | "users.same_password"
     | "users.superuser_cannot_delete_self"
+    | "users.administrator_protected"
+    | "users.administrator_stays"
+    | "users.cannot_become_administrator"
     | "copies.not_found"
     | "connectors.not_found"
     | "connectors.disabled"
@@ -18509,6 +18513,10 @@ export type UserPublic = {
    * Storage Quota Mb
    */
   storage_quota_mb?: number | null
+  /**
+   * Is Admin
+   */
+  is_admin?: boolean
 }
 
 /**
@@ -20101,6 +20109,38 @@ export type usersUpdateUserResponses = {
 }
 
 export type usersUpdateUserResponse = usersUpdateUserResponses[keyof usersUpdateUserResponses]
+
+export type usersHandOverAdministratorData = {
+  body?: never
+  path: {
+    /**
+     * User Id
+     */
+    user_id: string
+  }
+  query?: never
+  url: "/api/v1/users/{user_id}/administrator"
+}
+
+export type usersHandOverAdministratorErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type usersHandOverAdministratorError =
+  usersHandOverAdministratorErrors[keyof usersHandOverAdministratorErrors]
+
+export type usersHandOverAdministratorResponses = {
+  /**
+   * Successful Response
+   */
+  200: UserPublic
+}
+
+export type usersHandOverAdministratorResponse =
+  usersHandOverAdministratorResponses[keyof usersHandOverAdministratorResponses]
 
 export type copiesClearCopiesData = {
   body?: never

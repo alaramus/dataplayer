@@ -3,7 +3,7 @@ import type { Messages } from "../en"
 
 export const admin: Messages["admin"] = {
   title: "Administration",
-  only_admin: "Nur ein Administrator verwaltet diese Installation",
+  only_admin: "Nur der Administrator und Superuser verwalten diese Installation",
   sections: {
     users: "Benutzer",
     users_summary: "Wer ein Konto hat und wer diese Installation verwaltet",
@@ -12,7 +12,7 @@ export const admin: Messages["admin"] = {
   },
   users: {
     new_user: "Neuer Benutzer",
-    only_admin: "Nur ein Administrator verwaltet Konten",
+    only_admin: "Nur der Administrator und Superuser verwalten Konten",
     empty: "Noch keine Konten",
     columns: {
       email: "E-Mail",
@@ -23,6 +23,16 @@ export const admin: Messages["admin"] = {
     },
     administrator: "Administrator",
     user: "Benutzer",
+    superuser_role: "Superuser",
+    protected: "Nur der Administrator ändert das Konto des Administrators",
+    admin_stays: "Der Administrator bleibt ein aktiver Superuser; übergeben Sie zuerst die Rolle",
+    make_admin: "Zum Administrator machen",
+    make_admin_title: "Administratorrolle übergeben",
+    make_admin_message: "{email} wird Administrator: Nur der Administrator ändert die Servereinstellungen und dieses Konto. Sie bleiben Superuser.",
+    make_admin_confirm: "Übergeben",
+    made_admin: "{email} ist jetzt Administrator",
+    make_admin_failed: "Die Rolle konnte nicht übergeben werden",
+    make_admin_blocked: "Nur ein aktives Konto mit Passwort kann Administrator werden",
     active: "Aktiv",
     switched_off: "Ausgeschaltet",
     edit: "Dieses Konto bearbeiten",
@@ -40,7 +50,7 @@ export const admin: Messages["admin"] = {
     email: "E-Mail",
     name: "Name",
     can_sign_in: "Kann sich anmelden",
-    superuser: "Administrator: verwaltet Konten, nicht die Daten anderer",
+    superuser: "Superuser: verwaltet Konten, nicht die Daten anderer",
     email_invalid: "Eine gültige E-Mail-Adresse ist erforderlich",
     storage_limit: "Speicherlimit, MB",
     storage_limit_hint: "Leer gilt das Limit des Servers; 0 ist kein Limit",

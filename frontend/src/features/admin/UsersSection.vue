@@ -6,6 +6,7 @@ import type { InvitationLink, UserPublic } from "@/client"
 import {
   useCreateUser,
   useDeleteUser,
+  useHandOverAdministrator,
   useInviteUser,
   useUpdateUser,
   useUsers,
@@ -13,10 +14,12 @@ import {
 import {
   emptyForm,
   formOf,
+  handOverBlocker,
   storageLimitText,
   toCreate,
   toUpdate,
   undeletableReason,
+  untouchableReason,
   validate,
 } from "@/features/admin/users"
 import type { UserForm } from "@/features/admin/users"
@@ -55,14 +58,19 @@ const createUser = useCreateUser()
 const updateUser = useUpdateUser()
 const removeUser = useDeleteUser()
 const inviteUser = useInviteUser()
+const handOver = useHandOverAdministrator()
 
 /** The link just issued, and for whom: shown once, to be handed on. */
 const invitation = ref<{ email: string; link: InvitationLink } | null>(null)
 
+// Accounts are every superuser's; the administrator is one of them (D549).
 const isAdmin = computed(() => me.data.value?.is_superuser === true)
+const iAmAdministrator = computed(() => me.data.value?.is_admin === true)
 const myId = computed(() => me.data.value?.id ?? null)
 
 const editing = ref<UserPublic | null>(null)
+/** The administrator stays an active superuser, so their own form cannot say otherwise. */
+const editingAdministrator = computed(() => editing.value?.is_admin === true)
 const dialogOpen = ref(false)
 const form = ref<UserForm>(emptyForm())
 const errors = ref<Record<string, string>>({})
@@ -141,6 +149,21 @@ async function copyInvitation() {
   toast.success(t("admin.users.link_copied"))
 }
 
+async function makeAdministrator(user: UserPublic) {
+  const ok = await confirm({
+    title: t("admin.users.make_admin_title"),
+    message: t("admin.users.make_admin_message", { email: user.email }),
+    confirmLabel: t("admin.users.make_admin_confirm"),
+  })
+  if (!ok) return
+  try {
+    await handOver.mutateAsync(user.id)
+    toast.success(t("admin.users.made_admin", { email: user.email }))
+  } catch (error) {
+    toast.error(messageOf(error, t("admin.users.make_admin_failed")))
+  }
+}
+
 async function remove(user: UserPublic) {
   const ok = await confirm({
     title: t("admin.users.delete_title"),
@@ -188,8 +211,14 @@ async function remove(user: UserPublic) {
       <template #body-cell-role="cellProps">
         <q-td :props="cellProps">
           <AppBadge
-            v-if="cellProps.row.is_superuser"
+            v-if="cellProps.row.is_admin"
             :label="t('admin.users.administrator')"
+            tone="success"
+            :data-testid="`administrator-${cellProps.row.email}`"
+          />
+          <AppBadge
+            v-else-if="cellProps.row.is_superuser"
+            :label="t('admin.users.superuser_role')"
             tone="info"
           />
           <span v-else>{{ t('admin.users.user') }}</span>
@@ -215,14 +244,24 @@ async function remove(user: UserPublic) {
       <template #body-cell-actions="cellProps">
         <q-td :props="cellProps">
           <AppIconButton
+            v-if="iAmAdministrator && cellProps.row.id !== myId"
+            :icon="appIcons.administration"
+            :tooltip="handOverBlocker(cellProps.row) || t('admin.users.make_admin')"
+            :disable="handOverBlocker(cellProps.row) !== ''"
+            :data-testid="`make-admin-${cellProps.row.email}`"
+            @click="makeAdministrator(cellProps.row)"
+          />
+          <AppIconButton
             :icon="appIcons.key"
-            :tooltip="t('admin.users.invite')"
+            :tooltip="untouchableReason(cellProps.row, myId) || t('admin.users.invite')"
+            :disable="untouchableReason(cellProps.row, myId) !== ''"
             :data-testid="`invite-user-${cellProps.row.email}`"
             @click="invite(cellProps.row)"
           />
           <AppIconButton
             :icon="appIcons.edit"
-            :tooltip="t('admin.users.edit')"
+            :tooltip="untouchableReason(cellProps.row, myId) || t('admin.users.edit')"
+            :disable="untouchableReason(cellProps.row, myId) !== ''"
             :data-testid="`edit-user-${cellProps.row.email}`"
             @click="openEdit(cellProps.row)"
           />
@@ -267,13 +306,21 @@ async function remove(user: UserPublic) {
         <AppCheckbox
           v-model="form.isActive"
           :label="t('admin.users.can_sign_in')"
+          :disable="editingAdministrator"
           data-testid="user-active"
         />
         <AppCheckbox
           v-model="form.isSuperuser"
           :label="t('admin.users.superuser')"
+          :disable="editingAdministrator"
           data-testid="user-superuser"
         />
+        <p
+          v-if="editingAdministrator"
+          class="dp-helper users-section__note"
+        >
+          {{ t('admin.users.admin_stays') }}
+        </p>
         <AppNumberInput
           v-model="form.storageQuotaMb"
           :label="t('admin.users.storage_limit')"

@@ -5,7 +5,7 @@ needs, and what an administrator may do with accounts but not with data.
 Sharing a link is [sharing.md](sharing.md); the backend's modules are
 [backend.md](backend.md).
 
-Decisions here: D33, D34.
+Decisions here: D33, D34, D549.
 
 ## D33. Access to a connection is a grant of an ordered level, and a route states the level it needs
 
@@ -121,3 +121,34 @@ account. The link is copied by hand for now; mailing it is the next step, and
 the old mail that carried a password to a new account is no longer sent.
 
 Spec: [Sharing a connection](../decisions/2026-08-29-connector-sharing-design.md)
+
+## D549. One administrator above the superusers
+
+D34's "administrator" is any superuser in the code (`is_superuser`). Above
+them stands one administrator (`User.is_admin`): whoever claimed the
+installation with the code from the log (D546), or the first superuser of
+`.env` where nobody claims it. A partial unique index keeps it to one row.
+
+- **What only the administrator does.** The server's settings (D548): the
+  section is not shown to a superuser at all, and its routes answer
+  `auth.not_administrator`. Handing the role on:
+  `POST /users/{id}/administrator`, to an active account with a password,
+  which becomes a superuser if it was not; the one before stays a superuser.
+- **What nobody else does to the administrator.** Delete the account, change
+  it or issue it a new password link: `users.administrator_protected`. The
+  administrator cannot switch themselves off or drop superuser either
+  (`users.administrator_stays`) — the installation would be left with none.
+- **Everything else is every superuser's**, as before: accounts, including
+  making and removing other superusers.
+- **Recovery is from the machine.** Nobody in the interface can replace a
+  lost administrator, which is the point; whoever can reach the server runs
+  `docker compose exec backend python -m app.users.administrator EMAIL`, the
+  same proof the setup code asks for.
+- **An installation that already ran** made its oldest active superuser the
+  administrator in the migration.
+
+The role moves by statements, not by setting the attribute on loaded users: a
+`User` read before the role last moved still says what it said then, and an
+assignment equal to that writes nothing (`administrator.hand_over`).
+
+Spec: [One administrator](../decisions/2026-12-07-one-administrator-design.md)

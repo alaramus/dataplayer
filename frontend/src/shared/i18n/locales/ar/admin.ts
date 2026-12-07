@@ -3,7 +3,7 @@ import type { Messages } from "../en"
 
 export const admin: Messages["admin"] = {
   title: "الإدارة",
-  only_admin: "لا يدير هذا التثبيت إلا مسؤول",
+  only_admin: "لا يدير هذا التثبيت إلا المسؤول والمستخدمون الفائقون",
   sections: {
     users: "المستخدمون",
     users_summary: "من لديه حساب، ومن يدير هذا التثبيت",
@@ -12,7 +12,7 @@ export const admin: Messages["admin"] = {
   },
   users: {
     new_user: "مستخدم جديد",
-    only_admin: "لا يدير الحسابات إلا مسؤول",
+    only_admin: "لا يدير الحسابات إلا المسؤول والمستخدمون الفائقون",
     empty: "لا توجد حسابات بعد",
     columns: {
       email: "البريد الإلكتروني",
@@ -23,6 +23,16 @@ export const admin: Messages["admin"] = {
     },
     administrator: "مسؤول",
     user: "مستخدم",
+    superuser_role: "مستخدم فائق",
+    protected: "لا يغيّر حساب المسؤول إلا المسؤول",
+    admin_stays: "يبقى المسؤول مستخدمًا فائقًا نشطًا؛ انقل الدور أولًا",
+    make_admin: "اجعله المسؤول",
+    make_admin_title: "نقل دور المسؤول",
+    make_admin_message: "سيصبح {email} المسؤول: لا يغيّر إعدادات الخادم وهذا الحساب إلا المسؤول. ستبقى مستخدمًا فائقًا.",
+    make_admin_confirm: "نقل",
+    made_admin: "أصبح {email} المسؤول الآن",
+    make_admin_failed: "تعذّر نقل الدور",
+    make_admin_blocked: "لا يصبح مسؤولًا إلا حساب نشط له كلمة مرور",
     active: "نشط",
     switched_off: "معطل",
     edit: "تعديل هذا الحساب",
@@ -40,7 +50,7 @@ export const admin: Messages["admin"] = {
     email: "البريد الإلكتروني",
     name: "الاسم",
     can_sign_in: "يمكن تسجيل الدخول",
-    superuser: "مسؤول: يدير الحسابات، لا بيانات الآخرين",
+    superuser: "مستخدم فائق: يدير الحسابات، لا بيانات الآخرين",
     email_invalid: "يلزم بريد إلكتروني صالح",
     storage_limit: "حد التخزين، ميغابايت",
     storage_limit_hint: "الفراغ يعني حد الخادم؛ 0 يعني بلا حد",

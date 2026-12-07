@@ -7,7 +7,7 @@ from app.core import security
 from app.core.config import settings
 from app.core.db import SessionDep
 from app.core.problems import Problem
-from app.users import crud
+from app.users import administrator, crud
 from app.users.first_admin import FirstAdmin, anyone_exists, get_first_admin
 from app.users.models import FirstAdminCreate, SetupState, Token, UserCreate
 
@@ -42,6 +42,7 @@ async def claim(session: SessionDep, first: FirstAdminDep, body: FirstAdminCreat
                 is_superuser=True,
             ),
         )
+        await administrator.hand_over(session, user)
         first.close()
     return Token(
         access_token=security.create_access_token(

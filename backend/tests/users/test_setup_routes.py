@@ -9,7 +9,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.core.config import settings
 from app.main import app
-from app.users import crud, setup_routes
+from app.users import administrator, crud, setup_routes
 from app.users.first_admin import FirstAdmin, new_code
 from app.users.models import User
 from tests.utils.utils import random_email
@@ -104,6 +104,7 @@ async def test_the_right_code_makes_a_signed_in_administrator_once(
         )
         assert me.json()["email"] == email
         assert me.json()["is_superuser"] is True
+        assert me.json()["is_admin"] is True
 
         again = await client.post(
             URL, json={"code": code, "email": random_email(), "password": "a-long-password"}
@@ -111,6 +112,10 @@ async def test_the_right_code_makes_a_signed_in_administrator_once(
         assert again.status_code == 409
         assert not first.waiting
     finally:
+        # The claim made the administrator: give the role back to the suite's.
+        suite = await crud.get_user_by_email(session=db, email=settings.FIRST_SUPERUSER)
+        assert suite is not None
+        await administrator.hand_over(db, suite)
         await db.exec(delete(User).where(User.email == email))  # type: ignore[arg-type]  # SQLModel types the column as str
         await db.commit()
 

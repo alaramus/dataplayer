@@ -3,7 +3,7 @@ import type { Messages } from "../en"
 
 export const admin: Messages["admin"] = {
   title: "प्रशासन",
-  only_admin: "इस इंस्टॉलेशन का प्रबंधन केवल व्यवस्थापक करता है",
+  only_admin: "इस इंस्टॉलेशन का प्रबंधन केवल व्यवस्थापक और सुपरयूज़र करते हैं",
   sections: {
     users: "उपयोगकर्ता",
     users_summary: "किसके पास खाता है, और इस इंस्टॉलेशन का प्रबंधन कौन करता है",
@@ -12,7 +12,7 @@ export const admin: Messages["admin"] = {
   },
   users: {
     new_user: "नया उपयोगकर्ता",
-    only_admin: "खातों का प्रबंधन केवल व्यवस्थापक करता है",
+    only_admin: "खातों का प्रबंधन केवल व्यवस्थापक और सुपरयूज़र करते हैं",
     empty: "अभी कोई खाता नहीं",
     columns: {
       email: "ईमेल",
@@ -23,6 +23,16 @@ export const admin: Messages["admin"] = {
     },
     administrator: "व्यवस्थापक",
     user: "उपयोगकर्ता",
+    superuser_role: "सुपरयूज़र",
+    protected: "व्यवस्थापक का खाता केवल व्यवस्थापक बदलता है",
+    admin_stays: "व्यवस्थापक सक्रिय सुपरयूज़र रहता है; पहले भूमिका सौंपें",
+    make_admin: "व्यवस्थापक बनाएँ",
+    make_admin_title: "व्यवस्थापक की भूमिका सौंपें",
+    make_admin_message: "{email} व्यवस्थापक बनेगा: सर्वर सेटिंग्स और यह खाता केवल व्यवस्थापक बदलता है। आप सुपरयूज़र बने रहेंगे।",
+    make_admin_confirm: "सौंपें",
+    made_admin: "{email} अब व्यवस्थापक है",
+    make_admin_failed: "भूमिका सौंपी नहीं जा सकी",
+    make_admin_blocked: "केवल पासवर्ड वाला सक्रिय खाता व्यवस्थापक बन सकता है",
     active: "सक्रिय",
     switched_off: "बंद",
     edit: "इस खाते को संपादित करें",
@@ -40,7 +50,7 @@ export const admin: Messages["admin"] = {
     email: "ईमेल",
     name: "नाम",
     can_sign_in: "साइन इन कर सकते हैं",
-    superuser: "व्यवस्थापक: खातों का प्रबंधन करता है, दूसरों के डेटा का नहीं",
+    superuser: "सुपरयूज़र: खातों का प्रबंधन करता है, दूसरों के डेटा का नहीं",
     email_invalid: "एक मान्य ईमेल पता आवश्यक है",
     storage_limit: "संग्रहण सीमा, MB",
     storage_limit_hint: "खाली छोड़ने पर सर्वर की सीमा; 0 का अर्थ कोई सीमा नहीं",

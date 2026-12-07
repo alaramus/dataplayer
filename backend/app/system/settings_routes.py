@@ -7,12 +7,13 @@ from app.core import installation
 from app.core.db import SessionDep
 from app.core.installation import SettingState, Value
 from app.core.problems import Problem
-from app.users.deps import CurrentUser, get_current_active_superuser
+from app.users.deps import CurrentUser, get_current_administrator
 
 router = APIRouter(
     prefix="/installation",
     tags=["installation"],
-    dependencies=[Depends(get_current_active_superuser)],
+    # The administrator's, not every superuser's (D549).
+    dependencies=[Depends(get_current_administrator)],
 )
 
 

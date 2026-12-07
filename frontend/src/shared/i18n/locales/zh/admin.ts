@@ -3,7 +3,7 @@ import type { Messages } from "../en"
 
 export const admin: Messages["admin"] = {
   title: "管理",
-  only_admin: "只有管理员才能管理此安装",
+  only_admin: "只有管理员和超级用户才能管理此安装",
   sections: {
     users: "用户",
     users_summary: "谁拥有账户，以及谁管理此安装",
@@ -12,7 +12,7 @@ export const admin: Messages["admin"] = {
   },
   users: {
     new_user: "新建用户",
-    only_admin: "只有管理员才能管理账户",
+    only_admin: "只有管理员和超级用户才能管理账户",
     empty: "暂无账户",
     columns: {
       email: "邮箱",
@@ -23,6 +23,16 @@ export const admin: Messages["admin"] = {
     },
     administrator: "管理员",
     user: "用户",
+    superuser_role: "超级用户",
+    protected: "只有管理员才能更改管理员的账户",
+    admin_stays: "管理员始终是已启用的超级用户；请先移交该角色",
+    make_admin: "设为管理员",
+    make_admin_title: "移交管理员角色",
+    make_admin_message: "{email} 将成为管理员：只有管理员才能更改服务器设置和该账户。您仍是超级用户。",
+    make_admin_confirm: "移交",
+    made_admin: "{email} 现在是管理员",
+    make_admin_failed: "无法移交该角色",
+    make_admin_blocked: "只有已启用且设有密码的账户才能成为管理员",
     active: "已启用",
     switched_off: "已停用",
     edit: "编辑此账户",
@@ -40,7 +50,7 @@ export const admin: Messages["admin"] = {
     email: "邮箱",
     name: "名称",
     can_sign_in: "可以登录",
-    superuser: "管理员：管理账户，而非他人的数据",
+    superuser: "超级用户：管理账户，而非他人的数据",
     email_invalid: "需要一个有效的邮箱地址",
     storage_limit: "存储上限（MB）",
     storage_limit_hint: "留空使用服务器的上限；0 表示不限",

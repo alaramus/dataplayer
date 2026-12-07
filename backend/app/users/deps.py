@@ -91,3 +91,10 @@ def get_current_active_superuser(current_user: CurrentUser) -> User:
     if not current_user.is_superuser:
         raise Problem(403, "auth.not_enough_privileges")
     return current_user
+
+
+def get_current_administrator(current_user: CurrentUser) -> User:
+    """The installation's one administrator, not any superuser (D549)."""
+    if not current_user.is_admin:
+        raise Problem(403, "auth.not_administrator")
+    return current_user

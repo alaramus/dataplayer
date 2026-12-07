@@ -3,7 +3,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.core.config import settings
-from app.users import crud, storage
+from app.users import administrator, crud, storage
 from app.users.models import User, UserCreate
 
 
@@ -28,6 +28,10 @@ async def init_db(session: AsyncSession) -> None:
             is_superuser=True,
         )
         user = await crud.create_user(session=session, user_create=user_in)
+    # The first superuser of `.env` stands for the claim in the browser (D546),
+    # so it is the administrator while there is none (D549).
+    if await administrator.current(session) is None and administrator.can_become(user):
+        await administrator.hand_over(session, user)
     # Unconditional: the superuser predates personal storage, so an existing
     # one has no directory yet.
     await to_thread.run_sync(storage.create_home, user.id)

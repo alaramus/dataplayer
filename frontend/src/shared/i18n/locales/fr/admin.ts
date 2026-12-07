@@ -3,7 +3,7 @@ import type { Messages } from "../en"
 
 export const admin: Messages["admin"] = {
   title: "Administration",
-  only_admin: "Seul un administrateur gère cette installation",
+  only_admin: "Seuls l'administrateur et les superutilisateurs gèrent cette installation",
   sections: {
     users: "Utilisateurs",
     users_summary: "Qui possède un compte et qui administre cette installation",
@@ -12,7 +12,7 @@ export const admin: Messages["admin"] = {
   },
   users: {
     new_user: "Nouvel utilisateur",
-    only_admin: "Seul un administrateur gère les comptes",
+    only_admin: "Seuls l'administrateur et les superutilisateurs gèrent les comptes",
     empty: "Aucun compte pour l'instant",
     columns: {
       email: "E-mail",
@@ -23,6 +23,16 @@ export const admin: Messages["admin"] = {
     },
     administrator: "Administrateur",
     user: "Utilisateur",
+    superuser_role: "Superutilisateur",
+    protected: "Seul l'administrateur modifie le compte de l'administrateur",
+    admin_stays: "L'administrateur reste un superutilisateur actif ; transmettez d'abord le rôle",
+    make_admin: "Nommer administrateur",
+    make_admin_title: "Transmettre le rôle d'administrateur",
+    make_admin_message: "{email} devient l'administrateur : seul l'administrateur modifie les paramètres du serveur et ce compte. Vous restez superutilisateur.",
+    make_admin_confirm: "Transmettre",
+    made_admin: "{email} est désormais l'administrateur",
+    make_admin_failed: "Le rôle n'a pas pu être transmis",
+    make_admin_blocked: "Seul un compte actif avec un mot de passe peut devenir administrateur",
     active: "Actif",
     switched_off: "Désactivé",
     edit: "Modifier ce compte",
@@ -40,7 +50,7 @@ export const admin: Messages["admin"] = {
     email: "E-mail",
     name: "Nom",
     can_sign_in: "Peut se connecter",
-    superuser: "Administrateur : gère les comptes, pas les données des autres",
+    superuser: "Superutilisateur : gère les comptes, pas les données des autres",
     email_invalid: "Une adresse e-mail valide est requise",
     storage_limit: "Limite de stockage, Mo",
     storage_limit_hint: "Vide : la limite du serveur ; 0 : aucune limite",

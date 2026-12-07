@@ -22,8 +22,17 @@ const route = useRoute()
 const router = useRouter()
 const me = useCurrentUser()
 
+// The server's settings are the administrator's alone (D549): a superuser
+// does not see the section at all rather than a screen of disabled fields.
+type AdminSection = (typeof ADMIN_SECTIONS)[number]
+const sections = computed<readonly [AdminSection, ...AdminSection[]]>(() => {
+  if (me.data.value?.is_admin === true) return ADMIN_SECTIONS
+  const [first, ...rest] = ADMIN_SECTIONS
+  return [first, ...rest.filter((section) => section.id !== "settings")]
+})
+
 const current = computed(() =>
-  sectionOf(ADMIN_SECTIONS, typeof route.params.section === "string" ? route.params.section : undefined)
+  sectionOf(sections.value, typeof route.params.section === "string" ? route.params.section : undefined)
 )
 
 /** Which component draws the section. A table, for the reason every other
@@ -77,7 +86,7 @@ function show(id: string, part?: string) {
 
       <AppSectionsLayout
         v-else
-        :sections="ADMIN_SECTIONS"
+        :sections="sections"
         :current="current.id"
         :current-part="part"
         testid="admin"

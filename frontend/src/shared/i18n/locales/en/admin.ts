@@ -1,7 +1,7 @@
 /** Administration (features/admin). */
 export const admin = {
   title: "Administration",
-  only_admin: "Only an administrator manages this installation",
+  only_admin: "Only the administrator and superusers manage this installation",
   sections: {
     users: "Users",
     users_summary: "Who has an account, and who administers this installation",
@@ -10,7 +10,7 @@ export const admin = {
   },
   users: {
     new_user: "New user",
-    only_admin: "Only an administrator manages accounts",
+    only_admin: "Only the administrator and superusers manage accounts",
     empty: "No accounts yet",
     columns: {
       email: "Email",
@@ -21,6 +21,16 @@ export const admin = {
     },
     administrator: "Administrator",
     user: "User",
+    superuser_role: "Superuser",
+    protected: "Only the administrator changes the administrator's account",
+    admin_stays: "The administrator stays an active superuser; hand the role on first",
+    make_admin: "Make the administrator",
+    make_admin_title: "Hand on the administrator's role",
+    make_admin_message: "{email} becomes the administrator: only the administrator changes the server's settings and that account. You stay a superuser.",
+    make_admin_confirm: "Hand on",
+    made_admin: "{email} is the administrator now",
+    make_admin_failed: "The role could not be handed on",
+    make_admin_blocked: "Only an active account with a password can become the administrator",
     active: "Active",
     switched_off: "Switched off",
     edit: "Edit this account",
@@ -38,7 +48,7 @@ export const admin = {
     email: "Email",
     name: "Name",
     can_sign_in: "Can sign in",
-    superuser: "Administrator: manages accounts, not other people's data",
+    superuser: "Superuser: manages accounts, not other people's data",
     email_invalid: "A valid email address is required",
     storage_limit: "Storage limit, MB",
     storage_limit_hint: "Empty uses the server's limit; 0 is no limit",

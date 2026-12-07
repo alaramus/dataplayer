@@ -873,6 +873,9 @@ import type {
   usersDeleteUserMeErrors,
   usersDeleteUserMeResponses,
   usersDeleteUserResponses,
+  usersHandOverAdministratorData,
+  usersHandOverAdministratorErrors,
+  usersHandOverAdministratorResponses,
   usersInviteUserData,
   usersInviteUserErrors,
   usersInviteUserResponses,
@@ -1470,6 +1473,26 @@ export class UsersService {
         "Content-Type": "application/json",
         ...options.headers,
       },
+    })
+  }
+
+  /**
+   * Hand Over Administrator
+   *
+   * Make this person the administrator; the caller stays a superuser (D549).
+   */
+  public static handOverAdministrator<ThrowOnError extends boolean = true>(
+    options: Options<usersHandOverAdministratorData, ThrowOnError>
+  ) {
+    return (options.client ?? client).post<
+      usersHandOverAdministratorResponses,
+      usersHandOverAdministratorErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/users/{user_id}/administrator",
+      ...options,
     })
   }
 }

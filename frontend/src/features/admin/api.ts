@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query"
 
 import { InstallationService, UsersService } from "@/client"
 import type { UserInvite, UserUpdate } from "@/client"
+import { currentUserKey } from "@/shared/auth/currentUser"
 
 /**
  * The accounts an administrator manages.
@@ -50,6 +51,20 @@ export function useUpdateUser() {
         })
       ).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: usersKey }),
+  })
+}
+
+/** The administrator's role to another account; the caller stays a superuser (D549). */
+export function useHandOverAdministrator() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (userId: string) =>
+      (await UsersService.handOverAdministrator({ path: { user_id: userId } })).data,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: usersKey })
+      // The caller is no longer the administrator: the settings leave their screen.
+      await queryClient.invalidateQueries({ queryKey: currentUserKey })
+    },
   })
 }
 

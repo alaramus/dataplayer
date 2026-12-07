@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 
 from pydantic import EmailStr
-from sqlalchemy import DateTime
+from sqlalchemy import DateTime, Index, text
 from sqlmodel import Field, SQLModel
 
 from app.core.schemas import get_datetime_utc
@@ -66,6 +66,16 @@ PASSWORD_LOCK = "!"
 
 # Database model, database table inferred from class name
 class User(UserBase, table=True):
+    # One administrator at most, held by the database rather than by care (D549).
+    __table_args__ = (
+        Index(
+            "ix_user_one_administrator",
+            "is_admin",
+            unique=True,
+            postgresql_where=text("is_admin"),
+        ),
+    )
+
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     hashed_password: str
     created_at: datetime | None = Field(
@@ -74,6 +84,8 @@ class User(UserBase, table=True):
     )
     # Not on UserBase: signing up would let a person name their own (D324).
     storage_quota_mb: int | None = Field(default=None, ge=0)
+    # Not on UserBase either: the role moves only by being handed on (D549).
+    is_admin: bool = Field(default=False)
 
     @property
     def password_set(self) -> bool:
@@ -87,6 +99,7 @@ class UserPublic(UserBase):
     # False until the person has chosen one through their link.
     password_set: bool = True
     storage_quota_mb: int | None = None
+    is_admin: bool = False
 
 
 class StorageUsage(SQLModel):

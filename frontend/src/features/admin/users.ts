@@ -86,9 +86,21 @@ export function storageLimitText(user: UserPublic): string {
 /**
  * Why this account cannot be removed, or nothing.
  *
- * The server refuses a superuser deleting themselves; saying so before the
- * press is the same rule shown rather than explained after the fact.
+ * The server refuses a superuser deleting themselves, and anybody but the
+ * administrator touching the administrator (D549); saying so before the press
+ * is the same rule shown rather than explained after the fact.
  */
 export function undeletableReason(user: UserPublic, currentUserId: string | null): string {
-  return user.id === currentUserId ? t("admin.users.cannot_delete_self") : ""
+  if (user.id === currentUserId) return t("admin.users.cannot_delete_self")
+  return untouchableReason(user, currentUserId)
+}
+
+/** Why this account cannot be changed by the one looking at it, or nothing (D549). */
+export function untouchableReason(user: UserPublic, currentUserId: string | null): string {
+  return user.is_admin === true && user.id !== currentUserId ? t("admin.users.protected") : ""
+}
+
+/** Why the administrator's role cannot go to this account, or nothing (D549). */
+export function handOverBlocker(user: UserPublic): string {
+  return user.is_active === true && user.password_set !== false ? "" : t("admin.users.make_admin_blocked")
 }
