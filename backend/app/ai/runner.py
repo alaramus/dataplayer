@@ -591,6 +591,7 @@ class AgentRunner:
         )
         config: RunnableConfig = {"configurable": {"thread_id": str(conversation_id)}}
         deltas = _Deltas()
+        paused = False
         async with asyncio.timeout(settings.AI_RUN_TIMEOUT_SECONDS):
             # Written when the answer ends or pauses, not after every step: the
             # older states are pruned anyway (D139).
@@ -601,9 +602,13 @@ class AgentRunner:
                 durability="exit",
                 version="v2",
             ):
+                # The interrupt is announced while the paused state is still
+                # being saved. Leaving the stream here let the pruning that
+                # follows a pause race the save and delete it, so Allow resumed
+                # from the state before the question and ended at once.
                 if is_interrupted(item):
-                    await self._flush(run_id, owner_id, conversation_id, deltas)
-                    raise RunPaused
+                    paused = True
+                    continue
                 chunk = model_chunk(item)
                 if chunk is None:
                     continue
@@ -618,6 +623,8 @@ class AgentRunner:
                 if deltas.due():
                     await self._flush(run_id, owner_id, conversation_id, deltas)
             await self._flush(run_id, owner_id, conversation_id, deltas)
+        if paused:
+            raise RunPaused
 
     async def _flush(
         self,

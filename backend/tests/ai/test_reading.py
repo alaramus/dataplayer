@@ -15,6 +15,7 @@ import pytest
 from httpx import AsyncClient
 from langchain_core.messages import ToolMessage
 from pydantic import BaseModel
+from sqlalchemy import text as sql
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.ai.prompts import SYSTEM_PROMPT
@@ -327,6 +328,67 @@ async def test_the_owner_allows_transfer_from_the_refused_step(
     connector = (await client.get(f"{CONNECTORS}/{connector_id}", headers=headers)).json()
     assert connector["allow_third_party_transfer"] is True
     [catalog] = tool_results(script, 1)
+    assert any(node["id"] == "public" for node in catalog["nodes"])
+
+
+async def test_a_pause_is_saved_before_it_is_announced(
+    client: AsyncClient,
+    headers: dict[str, str],
+    script: Script,
+    db: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Allow continues the paused answer even when saving the pause is slow.
+
+    The pause used to be announced, and the older states pruned, while
+    LangGraph was still saving it; the pruning could delete the pause, and
+    Allow then resumed the conversation's previous state and ended silently.
+    """
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+
+    slow_put, slow_writes = AsyncPostgresSaver.aput, AsyncPostgresSaver.aput_writes
+
+    async def put(self: AsyncPostgresSaver, *args: Any, **kwargs: Any) -> Any:
+        await asyncio.sleep(0.3)
+        return await slow_put(self, *args, **kwargs)
+
+    async def put_writes(self: AsyncPostgresSaver, *args: Any, **kwargs: Any) -> None:
+        await asyncio.sleep(0.3)
+        await slow_writes(self, *args, **kwargs)
+
+    monkeypatch.setattr(AsyncPostgresSaver, "aput", put)
+    monkeypatch.setattr(AsyncPostgresSaver, "aput_writes", put_writes)
+    connector_id = await postgres_connector(client, headers, transfer=False)
+    script.turns += [
+        Turn(pieces=[text("Hello.")]),
+        Turn(tool_calls=[call("browse_catalog", {"connector_id": connector_id}, "c1")]),
+        Turn(pieces=[text("Here are the schemas.")]),
+    ]
+    conversation_id = await new_conversation(client, headers)
+    await rename(client, headers, conversation_id)
+    earlier = await send(client, headers, conversation_id, "hello")
+    await settled(client, headers, earlier["id"])
+
+    run = await send(client, headers, conversation_id, "show the schemas")
+    await paused(client, headers, run["id"])
+    interrupts = (
+        await db.exec(  # type: ignore[call-overload]  # a raw statement over LangGraph's tables
+            sql(
+                "SELECT count(*) FROM checkpoint_writes"
+                " WHERE thread_id = :thread AND channel = '__interrupt__'"
+            ).bindparams(thread=conversation_id)
+        )
+    ).scalar_one()
+    assert interrupts == 1
+
+    continued = await client.post(
+        f"{AI}/runs/{run['id']}/answer", headers=headers, json={"answer": "Allow"}
+    )
+    assert continued.status_code == 200, continued.text
+    finished = await settled(client, headers, run["id"], seconds=20)
+
+    assert finished["status"] == "succeeded"
+    [catalog] = tool_results(script, 2)
     assert any(node["id"] == "public" for node in catalog["nodes"])
 
 
