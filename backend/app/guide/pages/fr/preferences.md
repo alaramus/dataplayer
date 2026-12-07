@@ -52,12 +52,6 @@ connexions. Leur création est décrite sur la page [L'agent IA](assistant.md).
 
 ## Administration
 
-Un administrateur dispose en plus de **Administration** dans le menu utilisateur, avec **Utilisateurs** :
-
-- **Nouvel utilisateur** crée un compte. Il attend un mot de passe : **Lien pour définir le mot de passe** fournit un lien à envoyer à la
-  personne, qui fonctionne une fois et pendant une durée limitée. Le même lien réinitialise un mot de passe oublié.
-- **Modifier ce compte** modifie le nom, si la personne **Peut se connecter**, si elle est **Administrateur**, et sa
-  **Limite de stockage**.
-- **Supprimer ce compte et tout ce qu'il possède** supprime la personne avec ses connexions et ses fichiers.
-
-Un administrateur gère les comptes, pas les données des autres : il ne voit pas les connexions des autres personnes.
+Un superutilisateur dispose en plus d'**Administration** dans le menu
+utilisateur. Les comptes, les rôles et les paramètres du serveur sont décrits
+sur la page [Utilisateurs et accès](users.md).

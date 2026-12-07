@@ -54,13 +54,6 @@ Verbindungen arbeitet. Wie man einen erstellt, steht auf der Seite [Der KI-Agent
 
 ## Verwaltung
 
-Ein Administrator hat außerdem **Verwaltung** im Benutzermenü, mit **Benutzer**:
-
-- **Neuer Benutzer** legt ein Konto an. Es wartet auf ein Passwort: **Link zum Festlegen des Passworts** liefert einen Link,
-  den Sie der Person senden; er funktioniert einmal und für begrenzte Zeit. Derselbe Link setzt ein vergessenes
-  Passwort zurück.
-- **Dieses Konto bearbeiten** ändert den Namen, ob die Person **Kann sich anmelden** darf, ob sie **Administrator** ist, und
-  ihr **Speicherlimit**.
-- **Dieses Konto und alles, was es besitzt, löschen** entfernt die Person mit ihren Verbindungen und Dateien.
-
-Ein Administrator verwaltet Konten, nicht die Daten anderer: Er sieht die Verbindungen anderer Personen nicht.
+Ein Superuser hat im Benutzermenü außerdem **Verwaltung**. Konten, Rollen
+und die Einstellungen des Servers beschreibt die Seite
+[Benutzer und Zugriff](users.md).

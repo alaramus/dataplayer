@@ -63,15 +63,5 @@ Codex, works with your connections. How to make one is on
 
 ## Administration
 
-An administrator also has **Admin** in the user menu, with **Users**:
-
-- **New user** makes an account. It waits for a password: **Link to set a
-  password** gives a link to send the person, which works once and for a
-  limited time. The same link resets a forgotten password.
-- **Edit this account** changes the name, whether the person **Can sign in**,
-  whether they are an **Administrator**, and their **Storage limit**.
-- **Delete this account and all it owns** removes the person with their
-  connections and their files.
-
-An administrator manages accounts, not other people's data: they do not see
-other people's connections.
+A superuser also has **Admin** in the user menu. Accounts, roles and the
+server's settings are described on the [Users and access](users.md) page.

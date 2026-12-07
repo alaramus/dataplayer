@@ -40,10 +40,6 @@ Los tokens con los que un agente de IA ajeno a DataPlayer, como Claude Code, Cur
 
 ## Administración
 
-Un administrador tiene además **Administración** en el menú de usuario, con **Usuarios**:
-
-- **Nuevo usuario** crea una cuenta. Espera una contraseña: **Enlace para establecer la contraseña** da un enlace para enviar a la persona, que funciona una vez y durante un tiempo limitado. El mismo enlace restablece una contraseña olvidada.
-- **Editar esta cuenta** cambia el nombre, si la persona **Puede iniciar sesión**, si es **Administrador**, y su **Límite de almacenamiento**.
-- **Eliminar esta cuenta y todo lo que posee** elimina a la persona con sus conexiones y sus archivos.
-
-Un administrador gestiona cuentas, no los datos de otros: no ve las conexiones de otras personas.
+Un superusuario tiene además **Administración** en el menú de usuario. Las
+cuentas, los roles y los ajustes del servidor se describen en la página
+[Usuarios y acceso](users.md).
