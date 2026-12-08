@@ -49,6 +49,7 @@ export const connectors: Messages["connectors"] = {
     no_match: "Keine Quellenart passt dazu.",
     connection_string: "Wählen Sie einen Quellentyp zum Verbinden, oder geben Sie eine Verbindungszeichenfolge ein",
     connection_string_unreadable: "Kein Quellentyp liest diese Verbindungszeichenfolge",
+    connection_string_detect: "Verbindungstyp erkennen",
   },
   make_here: {
     subtitle: "Eine neue Datenbankdatei in Ihrem Speicher; die Verbindung wird für Sie gespeichert.",

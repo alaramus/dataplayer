@@ -115,9 +115,10 @@ test("a pasted connection string opens its form filled in", async ({ page }) => 
   await page.keyboard.press("Control+V")
 
   // A paste only puts the text in the box: nothing opens until it is asked
-  // for, by Enter here.
+  // for, by the arrow button inside the box here (Enter is the error
+  // scenario's way below).
   await expect(page.getByTestId("adapter-catalog")).toBeVisible()
-  await page.getByTestId("adapter-connection-string").press("Enter")
+  await page.getByTestId("detect-connection-string").click()
 
   // The type was never picked: the string named it, and its fields are the draft.
   await expect(page.getByTestId("adapter-catalog")).toHaveCount(0)

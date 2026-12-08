@@ -49,6 +49,7 @@ export const connectors: Messages["connectors"] = {
     no_match: "Ningún tipo de fuente coincide con eso.",
     connection_string: "Elige un tipo de fuente al que conectarte, o introduce una cadena de conexión",
     connection_string_unreadable: "Ningún tipo de fuente lee esa cadena de conexión",
+    connection_string_detect: "Detectar el tipo de conexión",
   },
   make_here: {
     subtitle: "Un nuevo archivo de base de datos en tu almacenamiento; la conexión se guarda por ti.",

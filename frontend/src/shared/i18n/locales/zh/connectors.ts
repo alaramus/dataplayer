@@ -49,6 +49,7 @@ export const connectors: Messages["connectors"] = {
     no_match: "没有匹配的数据源类型。",
     connection_string: "请选择要连接的数据源类型，或输入连接字符串",
     connection_string_unreadable: "没有数据源类型能读取该连接字符串",
+    connection_string_detect: "检测连接类型",
   },
   make_here: {
     subtitle: "在你的存储中新建一个数据库文件，并为你保存连接。",

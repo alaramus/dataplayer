@@ -164,12 +164,12 @@ opens under that type with the string's fields already in it.
   A driver's own refusal is never passed on — it says "not mine" about
   another source — and the string, which may carry a password, is quoted in
   no answer, decided by count alone.
-- **Asked on Enter, never by the paste and never while typing.** A paste
-  only puts the text there, so it can be read and corrected before anything
-  opens — asking on the paste itself took the choice away the moment the
-  string landed. No button stands in the box: one drawn only with text
-  made the box jump, and one always drawn was furniture nobody pressed.
-  Every prefix
+- **Asked on Enter or on the arrow button beside the box, never by the paste
+  and never while typing.** A paste only puts the text there, so it can be
+  read and corrected before anything opens — asking on the paste itself
+  took the choice away the moment the string landed. The button is always
+  drawn, greyed while the box is empty: one arriving only with text made
+  the box jump. Every prefix
   of an address parses as some address, which is why the form's own URL box
   is not rewritten under the cursor either (D17).
 - **The form opens through the ordinary `pick`**, with the parsed options as

@@ -47,6 +47,7 @@ export const connectors = {
     no_match: "No source type matches that.",
     connection_string: "Pick a source type to connect to, or enter a connection string",
     connection_string_unreadable: "No source type reads that connection string",
+    connection_string_detect: "Detect the connection type",
   },
   make_here: {
     subtitle: "A new database file in your storage; the connection is saved for you.",

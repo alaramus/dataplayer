@@ -13,7 +13,16 @@ import { useServiceTemplates } from "@/features/services/api"
 import { useProviderHits } from "@/features/search/useProviderHits"
 import { messageOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
-import { AppButton, AppEmptyState, AppForm, AppInput, AppPopup, AppSpinner, appIcons } from "@/shared/ui"
+import {
+  AppButton,
+  AppEmptyState,
+  AppForm,
+  AppIconButton,
+  AppInput,
+  AppPopup,
+  AppSpinner,
+  appIcons,
+} from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 
 /**
@@ -123,8 +132,9 @@ function start(template: ServiceTemplateInfo) {
  * The connection string in the footer's box, taken apart before any type
  * is chosen (D550).
  *
- * Asked by Enter — never by the paste itself: a paste only puts the text
- * there, so it can be read and corrected before anything opens. The server
+ * Asked by Enter or by the arrow button beside the box — never by the
+ * paste itself: a paste only puts the text there, so it can be read and
+ * corrected before anything opens. The server
  * asks every driver that reads a string and answers only when exactly one
  * does; the form then opens under that type with the parsed fields as its
  * draft, through the same `pick` a tile uses. Nothing answering — or two
@@ -162,6 +172,9 @@ function enterConnectionString(event: KeyboardEvent) {
   void detectConnectionString(pastedUrl.value)
 }
 
+/** Whether there is a string in the box for the arrow button to ask about. */
+const hasPastedText = computed(() => pastedUrl.value.trim() !== "")
+
 /** Editing the string puts the refusal behind it: the popup closes with it. */
 function editPastedUrl() {
   pasteError.value = ""
@@ -197,6 +210,16 @@ function editPastedUrl() {
             data-testid="adapter-connection-string"
             @update:model-value="editPastedUrl"
           />
+          <!-- Enter's second shape, beside the box at its right edge:
+               always drawn, greyed while the box is empty, so nothing
+               arrives and shifts the box when text does. -->
+          <AppIconButton
+            :icon="appIcons.arrowForward"
+            :tooltip="t('connectors.catalog_dialog.connection_string_detect')"
+            :disable="!hasPastedText || detect.isPending.value"
+            data-testid="detect-connection-string"
+            @click="detectConnectionString(pastedUrl)"
+          />
           <!-- A refusal alone in its popup, under the box: no heading, no
                copy button — there is nothing here but the sentence. -->
           <AppPopup
@@ -216,78 +239,78 @@ function editPastedUrl() {
       </AppForm>
 
       <div class="adapter-catalog">
-      <!-- Plain rows and not AppMenu: a menu is a list of commands that
+        <!-- Plain rows and not AppMenu: a menu is a list of commands that
            closes when one is chosen, and this is a filter that stays. -->
-      <div class="adapter-catalog__sidebar">
-        <div
-          v-for="row in categories"
-          :key="row.id"
-          role="button"
-          tabindex="0"
-          class="adapter-catalog__category"
-          :class="{
-            'adapter-catalog__category--active': !searching && row.id === category,
-          }"
-          :data-testid="`adapter-category-${row.id}`"
-          @click="selectCategory(row.id)"
-          @keydown.enter="selectCategory(row.id)"
-          @keydown.space.prevent="selectCategory(row.id)"
-        >
-          <q-icon
-            :name="row.id === ALL_CATEGORIES ? 'apps' : categoryIcon(row.id)"
-            size="var(--dp-icon-sm)"
-          />
-          <span class="adapter-catalog__category-name">{{ row.title }}</span>
-          <span class="adapter-catalog__count">{{ row.count }}</span>
-        </div>
-      </div>
-
-      <div class="adapter-catalog__main">
-        <AppInput
-          v-model="query"
-          clearable
-          compact
-          :prepend-icon="appIcons.search"
-          :placeholder="t('connectors.catalog_dialog.search')"
-          data-testid="adapter-search"
-        />
-
-        <AppSpinner v-if="adapterTypes.isLoading.value" />
-
-        <div
-          v-else
-          class="adapter-catalog__grid"
-        >
-          <AdapterTile
-            v-for="card in visible"
-            :key="card.key"
-            :card="card"
-            :selected="card.key === selectedKey"
-            @pick="selectedKey = card.key"
-            @open="pick(card)"
-          />
-
+        <div class="adapter-catalog__sidebar">
           <div
-            v-if="visible.length === 0"
-            class="adapter-catalog__empty"
+            v-for="row in categories"
+            :key="row.id"
+            role="button"
+            tabindex="0"
+            class="adapter-catalog__category"
+            :class="{
+              'adapter-catalog__category--active': !searching && row.id === category,
+            }"
+            :data-testid="`adapter-category-${row.id}`"
+            @click="selectCategory(row.id)"
+            @keydown.enter="selectCategory(row.id)"
+            @keydown.space.prevent="selectCategory(row.id)"
           >
-            <AppEmptyState
-              icon="search_off"
-              :text="t('connectors.catalog_dialog.no_match')"
+            <q-icon
+              :name="row.id === ALL_CATEGORIES ? 'apps' : categoryIcon(row.id)"
+              size="var(--dp-icon-sm)"
             />
+            <span class="adapter-catalog__category-name">{{ row.title }}</span>
+            <span class="adapter-catalog__count">{{ row.count }}</span>
           </div>
         </div>
-      </div>
 
-      <AdapterDetailPanel
-        :type="selected"
-        :title="selectedCard?.title"
-        :icon-key="selectedCard?.key"
-        :templates="templates"
-        @create="selectedCard && pick(selectedCard)"
-        @start="start"
-        @make-here="selected && emit('makeHere', selected)"
-      />
+        <div class="adapter-catalog__main">
+          <AppInput
+            v-model="query"
+            clearable
+            compact
+            :prepend-icon="appIcons.search"
+            :placeholder="t('connectors.catalog_dialog.search')"
+            data-testid="adapter-search"
+          />
+
+          <AppSpinner v-if="adapterTypes.isLoading.value" />
+
+          <div
+            v-else
+            class="adapter-catalog__grid"
+          >
+            <AdapterTile
+              v-for="card in visible"
+              :key="card.key"
+              :card="card"
+              :selected="card.key === selectedKey"
+              @pick="selectedKey = card.key"
+              @open="pick(card)"
+            />
+
+            <div
+              v-if="visible.length === 0"
+              class="adapter-catalog__empty"
+            >
+              <AppEmptyState
+                icon="search_off"
+                :text="t('connectors.catalog_dialog.no_match')"
+              />
+            </div>
+          </div>
+        </div>
+
+        <AdapterDetailPanel
+          :type="selected"
+          :title="selectedCard?.title"
+          :icon-key="selectedCard?.key"
+          :templates="templates"
+          @create="selectedCard && pick(selectedCard)"
+          @start="start"
+          @make-here="selected && emit('makeHere', selected)"
+        />
       </div>
     </div>
 
@@ -390,6 +413,8 @@ function editPastedUrl() {
   flex: 0 1 var(--dp-width-text);
   min-width: 0;
   display: flex;
+  align-items: center;
+  gap: var(--dp-space-2);
 }
 .adapter-catalog__paste-field {
   flex: 1;

@@ -45,13 +45,14 @@ Exactly one driver must answer.
   string may not belong to and say nothing; asking the person to pick a
   tile costs one click and cannot be wrong.
 
-Asking is triggered by Enter — never by the paste itself, which only puts
-the text there to be read and corrected, and never while a person types
-character by character: every prefix of an address looks like some other
-address, which is the same reason the form's URL box is never rewritten
-under the cursor (D17). No button stands in the box: one drawn only with
-text made the box jump under the pointer, and one always drawn was
-furniture nobody pressed. A refusal is not written under the box either —
+Asking is triggered by Enter or by the arrow button beside the box —
+never by the paste itself, which only puts the text there to be read and
+corrected, and never while a person types character by character: every
+prefix of an address looks like some other address, which is the same
+reason the form's URL box is never rewritten under the cursor (D17). The
+button is always drawn, greyed while the box is empty: arriving only with
+text made the box jump under the pointer. A refusal is not written under
+the box either —
 it opens under it in a popup holding the sentence alone, so nothing grows
 or jumps when a string is refused.
 

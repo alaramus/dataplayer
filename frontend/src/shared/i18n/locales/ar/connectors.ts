@@ -49,6 +49,7 @@ export const connectors: Messages["connectors"] = {
     no_match: "لا يطابق ذلك أي نوع من المصادر.",
     connection_string: "اختر نوع المصدر الذي تريد الاتصال به، أو أدخل سلسلة الاتصال",
     connection_string_unreadable: "لا يقرأ أي نوع مصدر سلسلة الاتصال هذه",
+    connection_string_detect: "تحديد نوع الاتصال",
   },
   make_here: {
     subtitle: "ملف قاعدة بيانات جديد في تخزينك؛ ويُحفظ الاتصال نيابةً عنك.",

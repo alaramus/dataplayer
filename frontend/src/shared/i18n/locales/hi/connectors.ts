@@ -49,6 +49,7 @@ export const connectors: Messages["connectors"] = {
     no_match: "उससे मेल खाता कोई स्रोत प्रकार नहीं।",
     connection_string: "कनेक्ट करने के लिए स्रोत प्रकार चुनें, या कनेक्शन स्ट्रिंग दर्ज करें",
     connection_string_unreadable: "कोई स्रोत प्रकार इस कनेक्शन स्ट्रिंग को नहीं पढ़ता",
+    connection_string_detect: "कनेक्शन प्रकार पहचानें",
   },
   make_here: {
     subtitle: "आपके स्टोरेज में एक नई डेटाबेस फ़ाइल; कनेक्शन आपके लिए सहेजा जाता है।",

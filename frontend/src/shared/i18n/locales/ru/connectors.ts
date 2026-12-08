@@ -48,6 +48,7 @@ export const connectors: Messages["connectors"] = {
     no_match: "Подходящих типов источников нет.",
     connection_string: "Выберите тип источника для подключения или введите строку подключения",
     connection_string_unreadable: "Ни один тип источника не читает такую строку подключения",
+    connection_string_detect: "Определить тип подключения",
   },
   make_here: {
     subtitle: "Новый файл базы данных в вашем хранилище; подключение сохранится за вас.",
