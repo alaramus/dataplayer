@@ -175,6 +175,8 @@ export const grid: Messages["grid"] = {
     set_null: "Задать SQL NULL",
     done: "Ячейка обновлена",
     failed: "Не удалось обновить ячейку",
+    copy: "Копировать значение",
+    copy_failed: "Не удалось скопировать значение",
   },
   cell_viewer: {
     copy: "Копировать значение целиком",

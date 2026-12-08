@@ -121,6 +121,25 @@ describe("the cell editor", () => {
     wrapper.unmount()
   })
 
+  it("copies the value as it stands in the editor, edited or not", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    })
+    const wrapper = mountEditor(columnOf(), '{"a":1}')
+    await flushPromises()
+
+    const editor = editorElement()
+    editor.value = '{"a":2}'
+    editor.dispatchEvent(new Event("input", { bubbles: true }))
+    document.body.querySelector<HTMLElement>('[data-testid="grid-edit-copy"]')?.click()
+    await flushPromises()
+
+    expect(writeText).toHaveBeenCalledWith('{"a":2}')
+    wrapper.unmount()
+  })
+
   it("keeps a short scalar in its one-line field", async () => {
     const wrapper = mountEditor(
       columnOf({ name: "name", type: { sql: "text", category: "string" } }),

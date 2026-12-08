@@ -174,6 +174,8 @@ export const grid = {
     set_null: "Set SQL NULL",
     done: "Cell updated",
     failed: "Could not update the cell",
+    copy: "Copy the value",
+    copy_failed: "Could not copy the value",
   },
   cell_viewer: {
     copy: "Copy the full value",

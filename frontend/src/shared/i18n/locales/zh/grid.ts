@@ -176,6 +176,8 @@ export const grid: Messages["grid"] = {
     set_null: "设为 SQL NULL",
     done: "单元格已更新",
     failed: "无法更新单元格",
+    copy: "复制值",
+    copy_failed: "无法复制该值",
   },
   cell_viewer: {
     copy: "复制完整值",

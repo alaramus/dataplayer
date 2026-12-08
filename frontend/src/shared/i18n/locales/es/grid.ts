@@ -176,6 +176,8 @@ export const grid: Messages["grid"] = {
     set_null: "Establecer SQL NULL",
     done: "Celda actualizada",
     failed: "No se pudo actualizar la celda",
+    copy: "Copiar el valor",
+    copy_failed: "No se pudo copiar el valor",
   },
   cell_viewer: {
     copy: "Copiar el valor completo",

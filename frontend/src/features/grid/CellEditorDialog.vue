@@ -3,14 +3,17 @@ import { computed, ref, watch } from "vue"
 
 import type { FetchColumn } from "@/client"
 import CodeEditor from "@/features/content/CodeEditor.vue"
+import { copyText } from "@/shared/clipboard"
 import { t } from "@/shared/i18n"
 import {
   AppBanner,
   AppButton,
   AppCheckbox,
+  AppCopyButton,
   AppForm,
   AppInput,
   AppSelect,
+  useToast,
 } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 
@@ -52,6 +55,18 @@ watch(
   },
   { immediate: true }
 )
+
+const toast = useToast()
+
+// What is on screen, edited or not: the draft is the value a save would
+// write, and the button is disabled while NULL stands in its place.
+async function copyValue() {
+  try {
+    await copyText(draft.value, { from: "grid", detail: props.column.name })
+  } catch {
+    toast.error(t("grid.cell_editor.copy_failed"))
+  }
+}
 
 function save() {
   emit("save", isNull.value ? null : draft.value)
@@ -144,6 +159,12 @@ function save() {
       />
     </AppForm>
     <template #actions>
+      <AppCopyButton
+        :tooltip="t('grid.cell_editor.copy')"
+        :disable="isNull || saving"
+        data-testid="grid-edit-copy"
+        @click="copyValue"
+      />
       <AppButton
         variant="quiet"
         :label="t('catalog.common.cancel')"

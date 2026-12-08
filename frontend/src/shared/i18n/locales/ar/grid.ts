@@ -176,6 +176,8 @@ export const grid: Messages["grid"] = {
     set_null: "التعيين إلى SQL NULL",
     done: "تم تحديث الخلية",
     failed: "تعذّر تحديث الخلية",
+    copy: "نسخ القيمة",
+    copy_failed: "تعذّر نسخ القيمة",
   },
   cell_viewer: {
     copy: "نسخ القيمة كاملة",
