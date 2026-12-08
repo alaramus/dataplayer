@@ -74,6 +74,8 @@ export const problems: Record<ProblemCode, string> = {
   "connectors.no_content_stream": "Die Quelle überträgt Inhalte nicht als Stream",
   "connectors.no_live_changes": "Diese Quelle meldet keine Änderungen",
   "connectors.no_connection_string": "Die Quelle hat keine Verbindungszeichenfolge",
+  "connectors.connection_string_unknown": "Kein Quellentyp liest diese Verbindungszeichenfolge",
+  "connectors.connection_string_ambiguous": "Mehr als ein Quellentyp liest diese Verbindungszeichenfolge; wählen Sie oben einen aus",
   "connectors.not_made_here": "Eine Quelle dieser Art kann auf diesem Server nicht erstellt werden",
   "connectors.no_file_to_remove": "Diese Verbindung hält keine Datei Ihres Speichers, die gelöscht werden könnte",
   "connectors.file_shared": "{names} öffnen diese Datei ebenfalls; löschen Sie sie zuerst oder behalten Sie die Datei",

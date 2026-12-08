@@ -179,3 +179,96 @@ async def test_requires_authentication(client: AsyncClient) -> None:
     )
 
     assert response.status_code == 401
+
+
+async def _detect(
+    client: AsyncClient, headers: dict[str, str], url: str
+) -> tuple[int, dict[str, object]]:
+    response = await client.post(
+        f"{BASE}/detect-connection-string",
+        headers=headers,
+        json={"url": url},
+    )
+    return response.status_code, response.json()
+
+
+async def test_a_pasted_string_names_its_type(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """Before any type is chosen, one driver answers and names itself (D550)."""
+    status, body = await _detect(
+        client, normal_user_token_headers, "postgresql://ann:pw@db:6543/app"
+    )
+
+    assert status == 200
+    assert body["adapter_type"] == "postgres"
+    assert body["options"] == {
+        "auth_method": "user_password",
+        "host": "db",
+        "port": 6543,
+        "database": "app",
+        "user": "ann",
+        "password": "pw",
+    }
+
+
+async def test_another_types_string_is_not_claimed_by_the_first(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    status, body = await _detect(
+        client, normal_user_token_headers, "redis://reader:secret@cache/3"
+    )
+
+    assert status == 200
+    assert body["adapter_type"] == "redis"
+    options = body["options"]
+    assert isinstance(options, dict)
+    assert options["host"] == "cache"
+    assert options["password"] == "secret"
+
+
+async def test_a_string_no_type_reads_is_unknown(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """A refused string may still have carried a password: it is not quoted back."""
+    response = await client.post(
+        f"{BASE}/detect-connection-string",
+        headers=normal_user_token_headers,
+        json={"url": "postgresql://ann:hunter2@db:nope/app"},
+    )
+
+    assert response.status_code == 422
+    assert "hunter2" not in response.text
+    assert response.json()["detail"]["code"] == "connectors.connection_string_unknown"
+
+
+async def test_a_string_two_types_read_is_ambiguous(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """`https://` is ClickHouse's interface and an S3 endpoint alike (D550)."""
+    status, body = await _detect(
+        client, normal_user_token_headers, "https://storage.example.com/reports"
+    )
+
+    assert status == 422
+    assert body["detail"]["code"] == "connectors.connection_string_ambiguous"  # type: ignore[index]
+
+
+async def test_a_bare_word_names_no_type(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """`AA` is not a ZooKeeper connect string (D550): a bare host with no
+    port, no scheme and no chroot is a fragment of text, not an address."""
+    status, body = await _detect(client, normal_user_token_headers, "AA")
+
+    assert status == 422
+    assert body["detail"]["code"] == "connectors.connection_string_unknown"  # type: ignore[index]
+
+
+async def test_detection_requires_authentication(client: AsyncClient) -> None:
+    response = await client.post(
+        f"{BASE}/detect-connection-string",
+        json={"url": "postgresql://db/app"},
+    )
+
+    assert response.status_code == 401

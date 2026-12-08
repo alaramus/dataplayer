@@ -3,7 +3,7 @@
 For changing how a connection is described, composed or parsed, and for anything
 holding connections or cached answers between requests.
 
-Decisions here: D16, D15, D17, D10, D31, D100, D101, D102, D103, D104, D105.
+Decisions here: D16, D15, D17, D550, D10, D31, D100, D101, D102, D103, D104, D105.
 
 ## D16. A way of connecting is a variant of the options
 
@@ -138,6 +138,66 @@ Known deviations:
   of a log.
 
 Spec: [Ways of connecting](../../decisions/2026-08-23-connection-variants-design.md)
+
+## D550. A pasted string names its own type before one is chosen
+
+The catalog of types carries a box at its head, where its subtitle stood,
+where a connection string can be entered before any type is picked. The
+server is asked which kind of source the string belongs to, and the form
+opens under that type with the string's fields already in it.
+
+- `POST /connectors/detect-connection-string` asks every type that
+  implements `ParsesConnectionString` — through the registry, never a list
+  kept in the route — and answers only when exactly one does, with that
+  type's name and the options it parsed. A screen reading the type off the
+  scheme would be a second parser of every grammar (D17); a screen calling
+  `parse-url` once per type would send a password-carrying string to every
+  driver in turn.
+- **None answering, and more than one, are refusals, not guesses**
+  (`connectors.connection_string_unknown`,
+  `connectors.connection_string_ambiguous`). `https://…` is ClickHouse's
+  interface and an S3 endpoint; a bare `host:port` is a broker list and a
+  ZooKeeper server of one. First-in-registry-order would open a form the
+  string may not belong to. Either refusal leaves the catalog open with the
+  text kept and the sentence alone in a popup under the box — no heading,
+  no copy button; the tile is one click away.
+  A driver's own refusal is never passed on — it says "not mine" about
+  another source — and the string, which may carry a password, is quoted in
+  no answer, decided by count alone.
+- **Asked on Enter, never by the paste and never while typing.** A paste
+  only puts the text there, so it can be read and corrected before anything
+  opens — asking on the paste itself took the choice away the moment the
+  string landed. No button stands in the box: one drawn only with text
+  made the box jump, and one always drawn was furniture nobody pressed.
+  Every prefix
+  of an address parses as some address, which is why the form's own URL box
+  is not rewritten under the cursor either (D17).
+- **The form opens through the ordinary `pick`**, with the parsed options as
+  the draft a card's own options would be, under the type's own card — the
+  one named after the type, or its only one. `mariadb://` is read by the
+  `mysql` driver and opens as MySQL: guessing the card from the scheme
+  would again be the screen restating a grammar, and every card of a type
+  is the one form (D264).
+- **ZooKeeper's parser stopped claiming every authority.** It read any
+  authority without `@` or `,` as a host, so `host=db dbname=app` was a
+  ZooKeeper address too — a host named that whole sentence — and no
+  PostgreSQL keyword string could ever name its type uniquely. A host with
+  whitespace or `=` in it is refused; `compose_url` never wrote one. A bare
+  word is refused for the same reason: with no port, no `zookeeper://`
+  scheme and no chroot, `AA` was read as a host and opened a ZooKeeper form
+  for any fragment of text typed into the catalog's box.
+
+Known deviations:
+
+- **A string of a type that parses nothing is unknown, not unsupported.**
+  A file source has no address to paste, so its absence from the answer
+  reads the same as garbage. Nothing could be pasted for it in the first
+  place.
+- **Every paste is parsed by every driver that parses.** String work over
+  one line, opening nothing — the price D15 already pays per draft edit,
+  paid once per paste rather than per keystroke.
+
+Spec: [Naming a pasted connection string's source type](../../decisions/2026-12-08-connection-string-detection-design.md)
 
 ## D10. What outlives a request belongs to the application
 

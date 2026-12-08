@@ -42,10 +42,11 @@ export const connectors = {
   },
   new_connection: "New connection",
   catalog_dialog: {
-    subtitle: "Pick the kind of source to connect to.",
     all: "All",
     search: "Search by name or by what it can do",
     no_match: "No source type matches that.",
+    connection_string: "Pick a source type to connect to, or enter a connection string",
+    connection_string_unreadable: "No source type reads that connection string",
   },
   make_here: {
     subtitle: "A new database file in your storage; the connection is saved for you.",

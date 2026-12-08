@@ -74,6 +74,8 @@ export const problems: Record<ProblemCode, string> = {
   "connectors.no_content_stream": "Источник не передаёт содержимое потоком",
   "connectors.no_live_changes": "Этот источник не сообщает об изменениях",
   "connectors.no_connection_string": "У источника нет строки подключения",
+  "connectors.connection_string_unknown": "Ни один тип источника не читает такую строку подключения",
+  "connectors.connection_string_ambiguous": "Такую строку подключения читает не один тип источника; выберите один выше",
   "connectors.not_made_here": "Источник этого вида нельзя создать на этом сервере",
   "connectors.no_file_to_remove": "Это подключение не держит файла в вашем хранилище, удалять нечего",
   "connectors.file_shared": "Этот файл открывают ещё {names}; сначала удалите их или оставьте файл",

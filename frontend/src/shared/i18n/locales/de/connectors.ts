@@ -44,10 +44,11 @@ export const connectors: Messages["connectors"] = {
   },
   new_connection: "Neue Verbindung",
   catalog_dialog: {
-    subtitle: "Wählen Sie die Art der Quelle, mit der Sie sich verbinden möchten.",
     all: "Alle",
     search: "Nach Name oder Fähigkeit suchen",
     no_match: "Keine Quellenart passt dazu.",
+    connection_string: "Wählen Sie einen Quellentyp zum Verbinden, oder geben Sie eine Verbindungszeichenfolge ein",
+    connection_string_unreadable: "Kein Quellentyp liest diese Verbindungszeichenfolge",
   },
   make_here: {
     subtitle: "Eine neue Datenbankdatei in Ihrem Speicher; die Verbindung wird für Sie gespeichert.",

@@ -167,7 +167,7 @@ from app.adapters.references import (
     ReferencedRows,
     ReferenceTarget,
 )
-from app.adapters.registry import AdapterType, searches_its_catalog
+from app.adapters.registry import AdapterType, all_types, searches_its_catalog
 from app.adapters.relation import (
     ColumnType,
     RelationModel,
@@ -1083,6 +1083,55 @@ async def parse_url(body: ConnectionStringRequest) -> Any:
             status_code=422,
             detail=[{"loc": ["body", "url"], "msg": str(exc), "type": "value_error"}],
         ) from None
+
+
+class ConnectionStringDetectionRequest(BaseModel):
+    url: str
+
+
+class DetectedConnectionString(BaseModel):
+    """The one source type that reads a pasted string, and what it made of it."""
+
+    adapter_type: str
+    options: dict[str, Any]
+
+
+@router.post(
+    "/detect-connection-string",
+    response_model=DetectedConnectionString,
+    dependencies=[Depends(get_current_user)],
+)
+async def detect_connection_string(body: ConnectionStringDetectionRequest) -> Any:
+    """
+    Say which kind of source a pasted connection string belongs to (D550).
+
+    Asked before any type is chosen — the catalog's paste box — so there is
+    no `adapter_type` to ask. Every type that takes a string apart is asked,
+    and exactly one must answer: none is unknown, more than one is ambiguous
+    (`http://` is ClickHouse's interface and an S3 endpoint, `host:port` is a
+    broker and a ZooKeeper ensemble of one). A screen that guessed the type
+    from the scheme would be a second parser of every grammar (D17).
+
+    A driver's refusal is its own business and is not shown: the string is
+    not this driver's address, so its sentence would only say so in words
+    about another source. Nothing is opened, and the string — which may carry
+    a password — is never quoted back.
+    """
+    found: list[tuple[str, dict[str, Any]]] = []
+    for adapter_type in all_types():
+        driver = adapter_type.adapter_class
+        if not issubclass(driver, ParsesConnectionString):
+            continue
+        try:
+            found.append((adapter_type.name, driver.options_from_url(body.url)))
+        except ValueError:
+            continue
+    if not found:
+        raise Problem(422, "connectors.connection_string_unknown", error_kind="config")
+    if len(found) > 1:
+        raise Problem(422, "connectors.connection_string_ambiguous", error_kind="config")
+    name, options = found[0]
+    return DetectedConnectionString(adapter_type=name, options=options)
 
 
 @router.post("/{connector_id}/check", response_model=ConnectionCheckReport)

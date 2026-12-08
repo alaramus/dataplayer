@@ -284,7 +284,8 @@ def options_from_url(url: str) -> dict[str, Any]:
     (D297).
     """
     text = url.strip()
-    if text.lower().startswith("zookeeper://"):
+    had_scheme = text.lower().startswith("zookeeper://")
+    if had_scheme:
         text = text[len("zookeeper://") :]
     authority, slash, path = text.partition("/")
     if authority == "":
@@ -303,6 +304,11 @@ def options_from_url(url: str) -> dict[str, Any]:
     problem = chroot_problem(chroot)
     if problem is not None:
         raise ValueError(problem)
+    # A bare word with no port, no scheme and no chroot is not a connect
+    # string anyone meant: reading `AA` as a host to connect to would claim
+    # every fragment of text as this source's address (D550).
+    if port is None and not had_scheme and not chroot:
+        raise ValueError(say("The connection string names no usable port"))
     if chroot:
         options["chroot"] = chroot
     return options
@@ -314,7 +320,10 @@ def _host_and_port(authority: str) -> tuple[str, int | None]:
         port_text = rest.removeprefix(":")
     else:
         host, _, port_text = authority.partition(":")
-    if host == "":
+    # A keyword form (`host=db dbname=app`) is not this source's address, and
+    # reading it as a host named that whole sentence would claim every other
+    # source's string as well as this one's (D550).
+    if host == "" or any(character.isspace() or character == "=" for character in host):
         raise ValueError(say("The connection string names no host"))
     if port_text == "":
         return host, None

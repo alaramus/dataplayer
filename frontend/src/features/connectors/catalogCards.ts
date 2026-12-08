@@ -32,6 +32,20 @@ export function cardsOf(types: AdapterTypeInfo[]): CatalogCard[] {
   )
 }
 
+/**
+ * The card a detected connection string opens: the type's own, never an
+ * alias card of it (D550).
+ *
+ * A `mariadb://` string is read by the `mysql` driver, and guessing
+ * "MariaDB" from the scheme would be the screen restating a driver's
+ * grammar; the type's own card — the one named after the type, or its only
+ * one — is the same form under its plain name.
+ */
+export function cardForType(cards: CatalogCard[], adapterType: string): CatalogCard | null {
+  const ofType = cards.filter((card) => card.type.name === adapterType)
+  return ofType.find((card) => card.key === adapterType) ?? ofType[0] ?? null
+}
+
 /** The services of this card that this server offers to start. */
 export function templatesOf(card: CatalogCard, startable: ServiceTemplateInfo[]): ServiceTemplateInfo[] {
   const ofType = startable.filter((offered) => offered.adapter_type === card.type.name)

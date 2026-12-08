@@ -162,6 +162,7 @@ POST   /api/v1/connectors/{connector_id}/check
 POST   /api/v1/connectors/check-draft
 POST   /api/v1/connectors/describe-draft
 POST   /api/v1/connectors/parse-url
+POST   /api/v1/connectors/detect-connection-string
 POST   /api/v1/connectors/server-key
 GET    /api/v1/connectors/{connector_id}/catalog?refresh=false
 GET    /api/v1/connectors/{connector_id}/features

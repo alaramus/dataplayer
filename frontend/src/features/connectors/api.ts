@@ -247,6 +247,21 @@ export function useParseUrl() {
 }
 
 /**
+ * Which kind of source a pasted connection string belongs to (D550).
+ *
+ * Asked of the server before any type is chosen: every driver that takes a
+ * string apart is asked, and exactly one must answer — the screen guessing
+ * from the scheme would be a second parser of each grammar (D17). Nothing
+ * is opened, and nothing is stored.
+ */
+export function useDetectConnectionString() {
+  return useMutation({
+    mutationFn: async (body: { url: string }) =>
+      (await ConnectorsService.detectConnectionString({ body })).data,
+  })
+}
+
+/**
  * Where a connection that carries others leads (D479), for the host of a form
  * going through it. Asked only of a type that says it lists them.
  */

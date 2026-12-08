@@ -44,10 +44,11 @@ export const connectors: Messages["connectors"] = {
   },
   new_connection: "新建连接",
   catalog_dialog: {
-    subtitle: "选择要连接的数据源类型。",
     all: "全部",
     search: "按名称或功能搜索",
     no_match: "没有匹配的数据源类型。",
+    connection_string: "请选择要连接的数据源类型，或输入连接字符串",
+    connection_string_unreadable: "没有数据源类型能读取该连接字符串",
   },
   make_here: {
     subtitle: "在你的存储中新建一个数据库文件，并为你保存连接。",

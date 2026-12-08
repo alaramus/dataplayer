@@ -74,6 +74,8 @@ export const problems: Record<ProblemCode, string> = {
   "connectors.no_content_stream": "Esta fuente no envía el contenido como flujo continuo",
   "connectors.no_live_changes": "Esta fuente no avisa de los cambios",
   "connectors.no_connection_string": "Esta fuente no tiene cadena de conexión",
+  "connectors.connection_string_unknown": "Ningún tipo de fuente lee esa cadena de conexión",
+  "connectors.connection_string_ambiguous": "Más de un tipo de fuente lee esa cadena de conexión; elige uno arriba",
   "connectors.not_made_here": "Una fuente de este tipo no se puede crear en este servidor",
   "connectors.no_file_to_remove": "Esta conexión no tiene ningún archivo de tu almacenamiento que eliminar",
   "connectors.file_shared": "{names} también abren este archivo; elimínalas primero o conserva el archivo",

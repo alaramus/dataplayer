@@ -93,7 +93,16 @@ def test_a_connect_string_fills_the_form() -> None:
 
 
 @pytest.mark.parametrize(
-    "url", ["a:2181,b:2181", "user@zk:2181", "zk:99999", "zk:2181/a//b", "/only/a/path"]
+    "url",
+    [
+        "a:2181,b:2181",
+        "user@zk:2181",
+        "zk:99999",
+        "zk:2181/a//b",
+        "/only/a/path",
+        "host=db dbname=app",
+        "zk",
+    ],
 )
 def test_a_connect_string_this_source_cannot_use_is_refused(url: str) -> None:
     with pytest.raises(ValueError):

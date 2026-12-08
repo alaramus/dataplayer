@@ -74,6 +74,8 @@ export const problems: Record<ProblemCode, string> = {
   "connectors.no_content_stream": "此数据源不以流的方式传输内容",
   "connectors.no_live_changes": "此数据源不会通知变化",
   "connectors.no_connection_string": "此数据源没有连接字符串",
+  "connectors.connection_string_unknown": "没有数据源类型能读取该连接字符串",
+  "connectors.connection_string_ambiguous": "不止一种数据源类型能读取该连接字符串；请在上方选择一种",
   "connectors.not_made_here": "无法在此服务器上创建此类数据源",
   "connectors.no_file_to_remove": "此连接没有占用你存储中可删除的文件",
   "connectors.file_shared": "{names} 也打开了此文件；请先删除它们，或保留该文件",

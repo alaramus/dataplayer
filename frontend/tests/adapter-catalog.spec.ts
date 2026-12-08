@@ -105,6 +105,52 @@ test("the catalog leads to the form, and back again", async ({ page }) => {
   await expect(connectorRow(page, name)).toHaveCount(0)
 })
 
+test("a pasted connection string opens its form filled in", async ({ page }) => {
+  await login(page)
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+
+  await page.getByTestId("add-connector").click()
+  await page.evaluate((text) => navigator.clipboard.writeText(text), "postgresql://ann:pw@paste-db.example.com:6543/app")
+  await page.getByTestId("adapter-connection-string").click()
+  await page.keyboard.press("Control+V")
+
+  // A paste only puts the text in the box: nothing opens until it is asked
+  // for, by Enter here.
+  await expect(page.getByTestId("adapter-catalog")).toBeVisible()
+  await page.getByTestId("adapter-connection-string").press("Enter")
+
+  // The type was never picked: the string named it, and its fields are the draft.
+  await expect(page.getByTestId("adapter-catalog")).toHaveCount(0)
+  await expect(page.getByTestId("connector-name")).toHaveValue("PostgreSQL")
+  await expect(page.getByTestId("field-host")).toHaveValue("paste-db.example.com")
+  await expect(page.getByTestId("field-port")).toHaveValue("6543")
+  await expect(page.getByTestId("field-database")).toHaveValue("app")
+  await expect(page.getByTestId("field-user")).toHaveValue("ann")
+  await expect(page.getByTestId("field-password")).toHaveValue("pw")
+})
+
+test("a string no type reads, or two read, stays in the catalog saying so", async ({ page }) => {
+  await login(page)
+
+  await page.getByTestId("add-connector").click()
+  const box = page.getByTestId("adapter-connection-string")
+  // A port that is not a number, read by no driver. (A bare word would be a
+  // ZooKeeper host: its connect string makes the port optional.)
+  await box.fill("postgresql://ann:pw@db:nope/app")
+  await box.press("Enter")
+  // The refusal is not written under the box: it opens under it in a popup
+  // holding nothing but the sentence.
+  await expect(page.getByTestId("connection-string-error")).toContainText("No source type reads that connection string")
+  await expect(box).toHaveValue("postgresql://ann:pw@db:nope/app")
+
+  // An https address is ClickHouse's interface and an S3 endpoint alike:
+  // nothing is guessed, and the text is kept to pick a tile instead.
+  await box.fill("https://storage.example.com/reports")
+  await box.press("Enter")
+  await expect(page.getByTestId("connection-string-error")).toContainText("More than one kind of source reads that connection string")
+  await expect(box).toHaveValue("https://storage.example.com/reports")
+})
+
 test("editing an existing connection opens its form directly", async ({ page }) => {
   const name = `e2e-edit-direct-${Date.now()}`
   await login(page)

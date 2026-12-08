@@ -74,6 +74,8 @@ export const problems: Record<ProblemCode, string> = {
   "connectors.no_content_stream": "Cette source ne diffuse pas le contenu en flux",
   "connectors.no_live_changes": "Cette source ne signale pas les changements",
   "connectors.no_connection_string": "Cette source n'a pas de chaîne de connexion",
+  "connectors.connection_string_unknown": "Aucun type de source ne lit cette chaîne de connexion",
+  "connectors.connection_string_ambiguous": "Plus d'un type de source lit cette chaîne de connexion ; choisissez-en un ci-dessus",
   "connectors.not_made_here": "Une source de ce type ne peut pas être créée sur ce serveur",
   "connectors.no_file_to_remove": "Cette connexion ne tient aucun fichier de votre stockage à supprimer",
   "connectors.file_shared": "{names} ouvrent aussi ce fichier ; supprimez-les d'abord ou gardez le fichier",

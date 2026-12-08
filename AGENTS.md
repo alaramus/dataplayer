@@ -138,7 +138,7 @@ file; `D247–D262` is every number between, all in that file.
 | [release](docs/architecture/release.md) | D544–D546 |
 | [frontend](docs/architecture/frontend.md) | D6, D7, D50, D99, D131 |
 | [sources/actions](docs/architecture/sources/actions.md) | D9, D46, D56, D68, D79, D118, D209, D210 |
-| [sources/connecting](docs/architecture/sources/connecting.md) | D10, D15–D17, D31, D100–D105 |
+| [sources/connecting](docs/architecture/sources/connecting.md) | D10, D15–D17, D31, D100–D105, D550 |
 | [sources/cloud-auth](docs/architecture/sources/cloud-auth.md) | D446–D456, D461, D492 |
 | [design-system](docs/architecture/design-system.md) | D11, D185–D187, D196, D537 |
 | [workspace](docs/architecture/workspace.md) | D12, D94, D112 |

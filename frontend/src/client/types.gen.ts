@@ -3283,6 +3283,16 @@ export type ConnectionPlace_Output = {
 }
 
 /**
+ * ConnectionStringDetectionRequest
+ */
+export type ConnectionStringDetectionRequest = {
+  /**
+   * Url
+   */
+  url: string
+}
+
+/**
  * ConnectionStringRequest
  */
 export type ConnectionStringRequest = {
@@ -5392,6 +5402,24 @@ export type DesignUnique = {
    * Initially Deferred
    */
   initially_deferred?: boolean
+}
+
+/**
+ * DetectedConnectionString
+ *
+ * The one source type that reads a pasted string, and what it made of it.
+ */
+export type DetectedConnectionString = {
+  /**
+   * Adapter Type
+   */
+  adapter_type: string
+  /**
+   * Options
+   */
+  options: {
+    [key: string]: unknown
+  }
 }
 
 /**
@@ -12707,6 +12735,8 @@ export type ProblemDetail = {
     | "connectors.no_content_stream"
     | "connectors.no_live_changes"
     | "connectors.no_connection_string"
+    | "connectors.connection_string_unknown"
+    | "connectors.connection_string_ambiguous"
     | "connectors.not_made_here"
     | "connectors.no_file_to_remove"
     | "connectors.file_shared"
@@ -20850,6 +20880,33 @@ export type connectorsParseUrlResponses = {
 
 export type connectorsParseUrlResponse =
   connectorsParseUrlResponses[keyof connectorsParseUrlResponses]
+
+export type connectorsDetectConnectionStringData = {
+  body: ConnectionStringDetectionRequest
+  path?: never
+  query?: never
+  url: "/api/v1/connectors/detect-connection-string"
+}
+
+export type connectorsDetectConnectionStringErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type connectorsDetectConnectionStringError =
+  connectorsDetectConnectionStringErrors[keyof connectorsDetectConnectionStringErrors]
+
+export type connectorsDetectConnectionStringResponses = {
+  /**
+   * Successful Response
+   */
+  200: DetectedConnectionString
+}
+
+export type connectorsDetectConnectionStringResponse =
+  connectorsDetectConnectionStringResponses[keyof connectorsDetectConnectionStringResponses]
 
 export type connectorsCheckConnectorData = {
   body?: never

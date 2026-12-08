@@ -228,6 +228,9 @@ import type {
   connectorsDescribeServerKeyData,
   connectorsDescribeServerKeyErrors,
   connectorsDescribeServerKeyResponses,
+  connectorsDetectConnectionStringData,
+  connectorsDetectConnectionStringErrors,
+  connectorsDetectConnectionStringResponses,
   connectorsDownloadFinishedExportData,
   connectorsDownloadFinishedExportErrors,
   connectorsDownloadFinishedExportResponses,
@@ -2050,6 +2053,42 @@ export class ConnectorsService {
       responseType: "json",
       security: [{ scheme: "bearer", type: "http" }],
       url: "/api/v1/connectors/parse-url",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+
+  /**
+   * Detect Connection String
+   *
+   * Say which kind of source a pasted connection string belongs to (D550).
+   *
+   * Asked before any type is chosen — the catalog's paste box — so there is
+   * no `adapter_type` to ask. Every type that takes a string apart is asked,
+   * and exactly one must answer: none is unknown, more than one is ambiguous
+   * (`http://` is ClickHouse's interface and an S3 endpoint, `host:port` is a
+   * broker and a ZooKeeper ensemble of one). A screen that guessed the type
+   * from the scheme would be a second parser of every grammar (D17).
+   *
+   * A driver's refusal is its own business and is not shown: the string is
+   * not this driver's address, so its sentence would only say so in words
+   * about another source. Nothing is opened, and the string — which may carry
+   * a password — is never quoted back.
+   */
+  public static detectConnectionString<ThrowOnError extends boolean = true>(
+    options: Options<connectorsDetectConnectionStringData, ThrowOnError>
+  ) {
+    return (options.client ?? client).post<
+      connectorsDetectConnectionStringResponses,
+      connectorsDetectConnectionStringErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/connectors/detect-connection-string",
       ...options,
       headers: {
         "Content-Type": "application/json",

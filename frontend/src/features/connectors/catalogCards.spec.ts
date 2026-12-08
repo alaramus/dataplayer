@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { AdapterTypeInfo, ServiceTemplateInfo } from "@/client"
 
-import { cardsOf, templatesOf } from "./catalogCards"
+import { cardForType, cardsOf, templatesOf } from "./catalogCards"
 
 function type(name: string, title: string, faces: AdapterTypeInfo["faces"] = []): AdapterTypeInfo {
   return { name, title, category: "sql", category_title: "SQL", faces } as AdapterTypeInfo
@@ -33,6 +33,14 @@ describe("the cards of the catalog of types (D264)", () => {
       ["mysql", "MySQL", "mysql"],
       ["mariadb", "MariaDB", "mysql"],
     ])
+  })
+
+  it("opens a detected string by the type's own card, and nothing for a type nobody offers", () => {
+    const cards = cardsOf([POSTGRES, MYSQL])
+
+    expect(cardForType(cards, "postgres")?.key).toBe("postgres")
+    expect(cardForType(cards, "mysql")?.key).toBe("mysql")
+    expect(cardForType(cards, "nope")).toBeNull()
   })
 
   it("offers each card its own server, and a type of one card every server of it", () => {

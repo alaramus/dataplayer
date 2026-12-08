@@ -44,10 +44,11 @@ export const connectors: Messages["connectors"] = {
   },
   new_connection: "Nueva conexión",
   catalog_dialog: {
-    subtitle: "Elige el tipo de fuente al que conectarte.",
     all: "Todos",
     search: "Buscar por nombre o por lo que puede hacer",
     no_match: "Ningún tipo de fuente coincide con eso.",
+    connection_string: "Elige un tipo de fuente al que conectarte, o introduce una cadena de conexión",
+    connection_string_unreadable: "Ningún tipo de fuente lee esa cadena de conexión",
   },
   make_here: {
     subtitle: "Un nuevo archivo de base de datos en tu almacenamiento; la conexión se guarda por ti.",

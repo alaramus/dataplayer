@@ -44,10 +44,11 @@ export const connectors: Messages["connectors"] = {
   },
   new_connection: "नया कनेक्शन",
   catalog_dialog: {
-    subtitle: "कनेक्ट करने के लिए स्रोत का प्रकार चुनें।",
     all: "सभी",
     search: "नाम या क्षमता से खोजें",
     no_match: "उससे मेल खाता कोई स्रोत प्रकार नहीं।",
+    connection_string: "कनेक्ट करने के लिए स्रोत प्रकार चुनें, या कनेक्शन स्ट्रिंग दर्ज करें",
+    connection_string_unreadable: "कोई स्रोत प्रकार इस कनेक्शन स्ट्रिंग को नहीं पढ़ता",
   },
   make_here: {
     subtitle: "आपके स्टोरेज में एक नई डेटाबेस फ़ाइल; कनेक्शन आपके लिए सहेजा जाता है।",

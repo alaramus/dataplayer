@@ -44,10 +44,11 @@ export const connectors: Messages["connectors"] = {
   },
   new_connection: "اتصال جديد",
   catalog_dialog: {
-    subtitle: "اختر نوع المصدر الذي تريد الاتصال به.",
     all: "الكل",
     search: "البحث بالاسم أو بما يمكنه فعله",
     no_match: "لا يطابق ذلك أي نوع من المصادر.",
+    connection_string: "اختر نوع المصدر الذي تريد الاتصال به، أو أدخل سلسلة الاتصال",
+    connection_string_unreadable: "لا يقرأ أي نوع مصدر سلسلة الاتصال هذه",
   },
   make_here: {
     subtitle: "ملف قاعدة بيانات جديد في تخزينك؛ ويُحفظ الاتصال نيابةً عنك.",
