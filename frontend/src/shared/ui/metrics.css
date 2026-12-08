@@ -24,11 +24,11 @@
   --dp-font-size-lg: 15px; /* the title of a panel that describes one thing */
   --dp-font-size-page: 20px; /* the title of a page */
   --dp-font-size-display: 24px; /* a number shown as the whole of a widget */
-  --dp-font-size-mono: 12px; /* the editor, a log, a value read character by character */
+  --dp-font-size-mono: 13px; /* the editor, a log, a value read character by character */
   --dp-line-height-sm: 16px; /* for both small sizes, when they wrap */
   --dp-line-height: 20px;
   --dp-line-height-page: 28px;
-  --dp-line-height-mono: 18px;
+  --dp-line-height-mono: 20px;
   --dp-line-height-xs: 12px; /* a badge's one line, which sets its height */
   /* Text that is read rather than scanned: a Markdown document, the agent's
      answer and the question it answers. The chrome around it stays at the
