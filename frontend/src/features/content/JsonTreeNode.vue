@@ -96,9 +96,10 @@ const open = ref(props.root || props.depth < props.openLevels)
   display: flex;
   align-items: baseline;
   gap: var(--dp-space-1);
-  min-height: 20px;
+  min-height: var(--dp-line-height-mono);
   font-family: var(--dp-font-mono);
-  font-size: var(--dp-font-size-xs);
+  font-size: var(--dp-font-size-mono);
+  line-height: var(--dp-line-height-mono);
   white-space: nowrap;
 }
 .json-node__toggle {

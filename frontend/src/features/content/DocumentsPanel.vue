@@ -563,6 +563,7 @@ useClosable(props.panelId, leaveEdit)
   margin: 0;
   overflow: auto;
   font-family: var(--dp-font-mono);
-  font-size: var(--dp-font-size-xs);
+  font-size: var(--dp-font-size-mono);
+  line-height: var(--dp-line-height-mono);
 }
 </style>
