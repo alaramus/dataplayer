@@ -116,7 +116,7 @@ export const grid: Messages["grid"] = {
   },
   cell: {
     edit: "Double-cliquez pour modifier",
-    view_or_edit: "Double-cliquez pour consulter ; Maj+double-clic pour modifier",
+    view: "Double-cliquez pour consulter",
   },
   columns: {
     move_up: "Déplacer {column} vers le haut",

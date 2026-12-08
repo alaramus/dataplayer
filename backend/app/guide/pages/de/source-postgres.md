@@ -88,8 +88,9 @@ warum.
 - **Diese Zeile nach unten lesen**, in der Ecke einer Zeile, zeigt eine Zeile als
   Spalte von Namen und Werten. Seine Pfeile gehen zur nächsten und vorherigen
   Zeile.
-- Ein JSON- oder Array-Wert öffnet sich bei Doppelklick ganz in einem Viewer;
-  Shift + Doppelklick bearbeitet ihn. **Den vollen Wert kopieren** kopiert ihn.
+- Ein JSON- oder Array-Wert öffnet sich bei Doppelklick ganz: im Code-Editor
+  (als JSON, wenn es JSON ist), wo die Zelle geändert werden kann, und in
+  einem Viewer, wo nicht.
 - Das Anhaken von Zellen und Drücken von Ctrl+C kopiert sie als
   tabulatorgetrennten Text.
 

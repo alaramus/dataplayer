@@ -117,7 +117,7 @@ export const grid: Messages["grid"] = {
   },
   cell: {
     edit: "双击编辑",
-    view_or_edit: "双击查看；Shift+双击编辑",
+    view: "双击查看",
   },
   columns: {
     move_up: "上移 {column}",

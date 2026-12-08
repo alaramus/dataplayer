@@ -76,7 +76,14 @@ primary key itself.
 
 A double click on a simple `editable` cell opens one dialog. For a complex
 value an ordinary double click keeps the existing full-value viewer, and
-Shift + double click opens the technical editor. An empty string stays an
+Shift + double click opens the technical editor.
+
+*Later (2026-12-08):* the Shift gesture is gone. A plain double-click opens
+the editor for a complex value too, and the editor is the code editor when
+the value is JSON or otherwise long or multi-line, the one-line field when it
+is a short scalar. See [grid.md](../architecture/grid.md) D24.
+
+An empty string stays an
 empty string; SQL `NULL` is a separate checkbox, only for a nullable column. A
 boolean is chosen from two values; the other categories are entered as
 canonical text at this stage. The server remains the only place of final

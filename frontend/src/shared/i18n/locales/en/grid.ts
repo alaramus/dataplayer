@@ -115,7 +115,7 @@ export const grid = {
   },
   cell: {
     edit: "Double-click to edit",
-    view_or_edit: "Double-click to view; Shift+double-click to edit",
+    view: "Double-click to view",
   },
   columns: {
     move_up: "Move {column} up",

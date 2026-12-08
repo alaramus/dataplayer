@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { ColumnType } from "@/client"
 
-import { inputHint } from "./model"
+import { cellEditorSurface, formatJsonText, inputHint } from "./model"
 
 function typeOf(category: ColumnType["category"], sql: string = category, enum_values?: string[]): ColumnType {
   return { sql, category, ...(enum_values === undefined ? {} : { enum_values }) }
@@ -21,6 +21,56 @@ describe("what a cell of a type takes", () => {
     expect(inputHint(typeOf("enum", "project_status", ["active", "paused"]))).toBe(
       "one of: active, paused"
     )
+  })
+
+  it("opens a json column in the JSON editor, whatever it holds", () => {
+    expect(cellEditorSurface(typeOf("json", "jsonb"), '{"a":1}')).toBe("json")
+    expect(cellEditorSurface(typeOf("json", "jsonb"), "123")).toBe("json")
+    expect(cellEditorSurface(typeOf("json", "jsonb"), null)).toBe("json")
+  })
+
+  it("recognises JSON held in a text column by its text", () => {
+    expect(cellEditorSurface(typeOf("string", "text"), ' {"a":1} ')).toBe("json")
+    expect(cellEditorSurface(typeOf("string", "text"), '[{"a":1}]')).toBe("json")
+    // Text that only looks like the start of JSON is edited as the text it is,
+    // and a JSON string scalar is still a string.
+    expect(cellEditorSurface(typeOf("string", "text"), "{not json")).toBe("text")
+    expect(cellEditorSurface(typeOf("string", "text"), '"just a string"')).toBe("text")
+  })
+
+  it("gives a long or multi-line value the multiline editor and a short one a line", () => {
+    expect(cellEditorSurface(typeOf("string", "text"), "one\ntwo")).toBe("multiline")
+    expect(cellEditorSurface(typeOf("string", "text"), "x".repeat(121))).toBe("multiline")
+    expect(cellEditorSurface(typeOf("array", "text[]"), "{a,b}")).toBe("multiline")
+    expect(cellEditorSurface(typeOf("string", "text"), "short")).toBe("text")
+  })
+
+  it("keeps boolean a choice", () => {
+    expect(cellEditorSurface(typeOf("boolean", "bool"), "true")).toBe("choice")
+  })
+
+  it("lays a one-line JSON value out over lines", () => {
+    expect(formatJsonText('{"a":1,"b":{"c":[1,2]},"d":[],"e":{}}')).toBe(
+      '{\n  "a": 1,\n  "b": {\n    "c": [\n      1,\n      2\n    ]\n  },\n  "d": [],\n  "e": {}\n}'
+    )
+    expect(formatJsonText('{\n  "a": 1\n}')).toBe('{\n  "a": 1\n}')
+    expect(formatJsonText("123")).toBe("123")
+  })
+
+  it("keeps a number's digits and a string's spelling exactly", () => {
+    // A parse-and-stringify round trip would round the big integer and drop
+    // the repeated key; copying the tokens does neither.
+    expect(formatJsonText('{"id":123456789012345678901234567890,"id":1.50e+10}')).toBe(
+      '{\n  "id": 123456789012345678901234567890,\n  "id": 1.50e+10\n}'
+    )
+    expect(formatJsonText('{"s":"} not a bracket, \\"quoted\\""}')).toBe(
+      '{\n  "s": "} not a bracket, \\"quoted\\""\n}'
+    )
+  })
+
+  it("leaves text that is not JSON as it stands", () => {
+    expect(formatJsonText("{not json")).toBe("{not json")
+    expect(formatJsonText("plain text")).toBe("plain text")
   })
 
   it("covers every category", () => {

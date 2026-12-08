@@ -87,8 +87,9 @@ Selection and TSV copying use the current page's data and visible column order,
 never rendered or truncated DOM text. A row number selects its whole row;
 Ctrl+click adds rows and Shift+click extends from the last one picked, so
 several rows are what Delete and the row commands act on. Typed renderers change alignment and
-appearance but not the canonical string; complex or long values open that same
-full string in a read-only viewer. The page ceiling is 500 rows, with explicit
+appearance but not the canonical string; a complex or long value opens that
+same full string whole — in the editor when the cell can be edited, and in a
+read-only viewer when it cannot. The page ceiling is 500 rows, with explicit
 pagination.
 
 Only what is in view is drawn: the rows and unpinned columns crossing the
@@ -122,12 +123,24 @@ the remembered query rather than under it, which is why the grid knows it was
 navigated to.
 
 Double-click opens an editor only when the fetched column is marked editable and
-the row has a handle. A complex value keeps the established double-click viewer;
-Shift + double-click opens its technical editor. The value remains canonical
-text; SQL null is a separate choice, never an empty string. Saving is pessimistic
-in the dialog and the successful mutation invalidates the page because a filter
-or sort change can move the row. A 409 stays in the editor and asks for a reload
-rather than overwriting a newer value.
+the row has a handle — for a complex value exactly as for a simple one, with no
+modifier. The editor is the one code surface the application already has, the
+one the file and document screens edit ([D48](sources/content.md)): a value
+that is JSON — by its column's type, or by text that parses as a JSON object
+or array — opens in it as JSON, with the JSON language and its lint; a long or
+multi-line value opens in it as plain text; a short scalar keeps the one-line
+field, and a boolean its choice. A JSON value is laid out over lines on the
+way in — indented by structure, its tokens copied verbatim, so a number's
+digits and a repeated key survive exactly as the source wrote them (D23);
+what is typed from there is saved as typed. Which surface a cell opens in is
+decided from the value it opened with, never from the draft, so typing into
+JSON cannot swap the surface under
+the caret. A complex value in a cell that cannot be edited keeps the
+read-only viewer. The value remains canonical text; SQL null is a separate
+choice, never an empty string. Saving is pessimistic in the dialog and the
+successful mutation invalidates the page because a filter or sort change can
+move the row. A 409 stays in the editor and asks for a reload rather than
+overwriting a newer value.
 
 Insert adds a draft row at the end of the current page, in the same columns as
 the data it will become. Required columns are always supplied; entering an
@@ -263,7 +276,9 @@ the bottom one. Pressing a mark opens a menu naming each destination; choosing
 one follows that reference.
 The row view uses the same two-step navigation. A complete value opens as plain
 preformatted content in a stable wide window; editing uses the compact form
-composition, with a refusal appearing above the value without moving the window.
+for a short scalar and the code editor in a wide-form window for a JSON, long
+or multi-line one, with a refusal stated over the value without moving the
+window.
 
 **Create table from these rows** uses D43's bounded cross-connector creation.
 The grid remains the source: the workflow chooses a structure-writable target

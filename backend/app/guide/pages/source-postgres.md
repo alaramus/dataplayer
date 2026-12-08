@@ -81,8 +81,9 @@ and says why when you point at it.
   the matching rows in them.
 - **Read this row downwards**, in the corner of a row, shows one row as a
   column of names and values. Its arrows walk to the next and previous rows.
-- A JSON or array value opens whole in a viewer when you double-click it;
-  Shift + double-click edits it. **Copy the full value** copies it.
+- A JSON or array value opens whole on a double-click: in the code editor
+  (as JSON, when it is JSON) where the cell can be changed, and in a
+  read-only viewer where it cannot.
 - Ticking cells and pressing Ctrl+C copies them as tab-separated text.
 
 The filters, sort and columns of a table are remembered in this browser.

@@ -85,8 +85,9 @@ queda en su sitio, atenuado, y explica por qué cuando pasas el puntero sobre é
 - **Leer esta fila hacia abajo**, en la esquina de una fila, muestra una fila
   como una columna de nombres y valores. Sus flechas avanzan a las filas
   siguiente y anterior.
-- Un valor JSON o de tipo arras se abre entero en un visor al hacer doble clic;
-  Mayús + doble clic lo edita. **Copiar el valor completo** lo copia.
+- Un valor JSON o de tipo array se abre entero con doble clic: en el editor
+  de código (como JSON, cuando lo es) cuando la celda se puede editar, y en
+  un visor cuando no.
 - Marcar celdas y pulsar Ctrl+C las copia como texto separado por tabulaciones.
 
 Los filtros, el orden y las columnas de una tabla se recuerdan en este navegador.

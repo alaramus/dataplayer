@@ -86,6 +86,109 @@ export function inputHint(type: ColumnType): string {
   }
 }
 
+/**
+ * Which surface edits a cell: a choice, the JSON code editor, the plain code
+ * editor, or one line.
+ *
+ * JSON is recognised by the value as well as by the column's type: a text
+ * column can hold a JSON document (a MongoDB document read as text, say), and
+ * forcing that through a one-line field is how a document got edited blind.
+ * Only an object or an array counts from the text — a scalar parses as JSON
+ * too, and a number does not need a code editor.
+ */
+export type CellEditorSurface = "choice" | "json" | "multiline" | "text"
+
+export function cellEditorSurface(
+  type: ColumnType,
+  value: string | null
+): CellEditorSurface {
+  if (type.category === "boolean") return "choice"
+  if (type.category === "json" || isJsonText(value)) return "json"
+  if (value !== null && (value.includes("\n") || shouldOpenViewer(value, type))) {
+    return "multiline"
+  }
+  return "text"
+}
+
+/**
+ * A JSON text laid out over lines, for opening in the editor.
+ *
+ * The tokens are copied, never parsed into values: a JavaScript number would
+ * round a big integer on the way through (D23), a repeated key would be lost,
+ * and a string's escapes are the source's own. Whitespace outside strings is
+ * the only thing rebuilt. Text that does not parse is returned as it stands.
+ */
+export function formatJsonText(value: string): string {
+  try {
+    JSON.parse(value)
+  } catch {
+    return value
+  }
+  const out: string[] = []
+  let depth = 0
+  let index = 0
+  const indent = () => "  ".repeat(depth)
+  while (index < value.length) {
+    const char = value[index]!
+    if (char === '"') {
+      const start = index
+      index += 1
+      while (index < value.length) {
+        const inside = value[index]!
+        index += 1
+        if (inside === "\\") index += 1
+        else if (inside === '"') break
+      }
+      out.push(value.slice(start, index))
+      continue
+    }
+    if (char === "{" || char === "[") {
+      const closing = char === "{" ? "}" : "]"
+      let next = index + 1
+      while (next < value.length && " \t\r\n".includes(value[next]!)) next += 1
+      if (value[next] === closing) {
+        out.push(char + closing)
+        index = next + 1
+        continue
+      }
+      depth += 1
+      out.push(char + "\n" + indent())
+      index += 1
+      continue
+    }
+    if (char === "}" || char === "]") {
+      depth = Math.max(0, depth - 1)
+      out.push("\n" + indent() + char)
+      index += 1
+      continue
+    }
+    if (char === ",") {
+      out.push(",\n" + indent())
+      index += 1
+      continue
+    }
+    if (char === ":") {
+      out.push(": ")
+      index += 1
+      continue
+    }
+    if (char !== " " && char !== "\t" && char !== "\r" && char !== "\n") out.push(char)
+    index += 1
+  }
+  return out.join("")
+}
+
+function isJsonText(value: string | null): boolean {
+  if (value === null) return false
+  const trimmed = value.trim()
+  if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) return false
+  try {
+    return typeof JSON.parse(trimmed) === "object"
+  } catch {
+    return false
+  }
+}
+
 export function shouldOpenViewer(value: string | null, type: ColumnType): boolean {
   if (value === null) return false
   switch (type.category) {

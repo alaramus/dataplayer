@@ -278,6 +278,39 @@ describe("the controlled tabular grid", () => {
     }
   })
 
+  it("opens the editor on a plain double-click of a complex editable value", async () => {
+    const columns: TabularColumn[] = [
+      {
+        id: "payload",
+        label: "payload",
+        type: { sql: "jsonb", category: "json" },
+        sortable: false,
+        filter_operators: [],
+        editable: true,
+      },
+    ]
+    const wrapper = mountGrid({
+      columns,
+      rows: [{ id: "row-a", values: ['{"full":"value"}'] }],
+      layout: defaultColumnLayout(columns),
+      editableRowIds: ["row-a"],
+    })
+
+    // No modifier: a complex value is edited by the same gesture as a simple
+    // one, and Shift no longer means anything else beside it.
+    await wrapper.get('[data-testid="grid-cell-row-a-payload"]').trigger("dblclick")
+    expect(first(wrapper.emitted("edit") ?? [])[0]).toMatchObject({
+      rowIndex: 0,
+      column: { id: "payload" },
+      value: '{"full":"value"}',
+    })
+
+    await wrapper
+      .get('[data-testid="grid-cell-row-a-payload"]')
+      .trigger("dblclick", { shiftKey: true })
+    expect(wrapper.emitted("edit")).toHaveLength(2)
+  })
+
   it("leaves a mark in the cell its own tooltip", async () => {
     const wrapper = mount(TabularGrid, {
       props: {

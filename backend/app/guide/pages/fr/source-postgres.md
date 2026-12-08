@@ -90,9 +90,9 @@ la pointez.
 - **Lire cette ligne champ par champ**, dans le coin d'une ligne, montre une
   ligne sous forme de colonne de noms et de valeurs. Ses flèches passent à la
   ligne suivante et à la précédente.
-- Une valeur JSON ou tableau s'ouvre entièrement dans une visionneuse quand vous
-  double-cliquez dessus ; Maj + double-clic la modifie. **Copier la valeur
-  complète** la copie.
+- Une valeur JSON ou tableau s'ouvre entièrement au double-clic : dans
+  l'éditeur de code (en JSON, quand c'en est un) quand la cellule est
+  modifiable, et dans une visionneuse sinon.
 - Cocher des cellules et appuyer sur Ctrl+C les copie comme texte séparé par des
   tabulations.
 

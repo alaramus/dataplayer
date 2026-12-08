@@ -766,15 +766,12 @@ function cellIsEditable(cell: Cell<GridFeatures, GridRow, unknown>): boolean {
   )
 }
 
-function openCell(cell: Cell<GridFeatures, GridRow, unknown>, event: MouseEvent) {
+function openCell(cell: Cell<GridFeatures, GridRow, unknown>) {
   const column = sourceOf(cell.column.id)
   if (column === undefined) return
   const value = cell.getValue() as string | null
-  const opensViewer = shouldOpenViewer(value, column.type)
-  if (event.shiftKey === false && value !== null && opensViewer) {
-    viewer.value = { columnName: column.label, typeSql: column.type.sql, value }
-    return
-  }
+  // One gesture, one answer: an editable cell opens its editor, complex or
+  // not. The viewer is what a cell that cannot be edited has instead.
   if (cellIsEditable(cell)) {
     emit("edit", {
       row: cell.row.original,
@@ -784,18 +781,17 @@ function openCell(cell: Cell<GridFeatures, GridRow, unknown>, event: MouseEvent)
     })
     return
   }
-  if (value === null || !opensViewer) return
+  if (value === null || !shouldOpenViewer(value, column.type)) return
   viewer.value = { columnName: column.label, typeSql: column.type.sql, value }
 }
 
 function cellTitle(cell: Cell<GridFeatures, GridRow, unknown>): string | undefined {
   const column = sourceOf(cell.column.id)
   if (column === undefined) return undefined
-  if (!cellIsEditable(cell)) return props.updateReason || undefined
+  if (cellIsEditable(cell)) return t("grid.cell.edit")
   const value = cell.getValue() as string | null
-  return shouldOpenViewer(value, column.type)
-    ? t("grid.cell.view_or_edit")
-    : t("grid.cell.edit")
+  if (value !== null && shouldOpenViewer(value, column.type)) return t("grid.cell.view")
+  return props.updateReason || undefined
 }
 
 function rowNumber(row: GridRow, index: number): number {
@@ -1117,7 +1113,7 @@ defineExpose({
                   :style="columnStyle(entry.item.column)"
                   @mousedown="startSelection(entry.item, $event)"
                   @mouseenter="entry.item.getSelectionExtendHandler()($event)"
-                  @dblclick="openCell(entry.item, $event)"
+                  @dblclick="openCell(entry.item)"
                   @mouseover="pointCell(entry.item.id, $event)"
                 >
                   <!-- The kit tooltip rather than the browser's own `title`, on

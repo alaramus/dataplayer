@@ -117,7 +117,7 @@ export const grid: Messages["grid"] = {
   },
   cell: {
     edit: "انقر نقرًا مزدوجًا للتحرير",
-    view_or_edit: "انقر نقرًا مزدوجًا للعرض؛ ونقرتان مع Shift للتحرير",
+    view: "انقر نقرًا مزدوجًا للعرض",
   },
   columns: {
     move_up: "نقل {column} إلى الأعلى",

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from "vue"
+import { computed, ref, watch } from "vue"
 
 import type { FetchColumn } from "@/client"
+import CodeEditor from "@/features/content/CodeEditor.vue"
 import { t } from "@/shared/i18n"
 import {
+  AppBanner,
   AppButton,
   AppCheckbox,
   AppForm,
@@ -12,7 +14,7 @@ import {
 } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 
-import { inputHint } from "./model"
+import { cellEditorSurface, formatJsonText, inputHint } from "./model"
 
 const props = defineProps<{
   modelValue: boolean
@@ -29,10 +31,23 @@ const emit = defineEmits<{
 const draft = ref("")
 const isNull = ref(false)
 
+// Decided by the value the editor opened with, not by the draft: typing a
+// value into JSON (or out of it) must not swap the surface under the caret.
+const surface = computed(() => cellEditorSurface(props.column.type, props.value))
+const isCode = computed(() => surface.value === "json" || surface.value === "multiline")
+const filename = computed(() =>
+  surface.value === "json" ? `${props.column.name}.json` : `${props.column.name}.txt`
+)
+
 watch(
   () => [props.value, props.modelValue] as const,
   ([value]) => {
-    draft.value = value ?? ""
+    draft.value =
+      value === null
+        ? ""
+        : surface.value === "json"
+          ? formatJsonText(value)
+          : value
     isNull.value = value === null
   },
   { immediate: true }
@@ -47,15 +62,56 @@ function save() {
   <WindowDialog
     :model-value="modelValue"
     :title="t('grid.cell_editor.title', { column: column.name })"
-    size="compact-form"
+    :size="isCode ? 'wide-form' : 'compact-form'"
     sizing="stable"
     data-testid="grid-cell-editor"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <!-- What the source refused is said under the value it refused, as any
-         field's error is, rather than in a banner above the whole form; and
-         NULL, the alternative to a value, follows the value (D187). -->
-    <AppForm layout="section">
+    <div
+      v-if="isCode"
+      class="cell-editor-dialog__code"
+    >
+      <!-- A JSON, long or multi-line value is a document, not a field: it is
+           edited in the code editor the file and document screens use, with
+           line numbers, wrapping and — for JSON — the language and its lint.
+           A JSON value arrives laid out over lines (its tokens unchanged), so
+           a one-line document can be read; what is typed from there is saved
+           as typed. A refusal is said over the value, as a document editor
+           says it (D48). -->
+      <span class="cell-editor-dialog__hint">
+        {{ column.type.sql }} — {{ inputHint(column.type) }}
+      </span>
+      <AppBanner
+        v-if="error"
+        tone="error"
+      >
+        {{ error }}
+      </AppBanner>
+      <CodeEditor
+        v-model="draft"
+        :filename="filename"
+        :language-hint="surface === 'json' ? 'json' : null"
+        :validation="surface === 'json' ? 'json' : null"
+        :readonly="isNull || saving"
+        wrap
+        class="cell-editor-dialog__editor"
+        data-testid="grid-edit-value"
+      />
+      <AppCheckbox
+        v-if="column.nullable === true"
+        :model-value="isNull"
+        :label="t('grid.cell_editor.set_null')"
+        data-testid="grid-edit-null"
+        @update:model-value="isNull = $event"
+      />
+    </div>
+    <AppForm
+      v-else
+      layout="section"
+    >
+      <!-- What the source refused is said under the value it refused, as any
+           field's error is, rather than in a banner above the whole form; and
+           NULL, the alternative to a value, follows the value (D187). -->
       <AppSelect
         v-if="column.type.category === 'boolean'"
         :model-value="draft"
@@ -104,3 +160,24 @@ function save() {
     </template>
   </WindowDialog>
 </template>
+
+<style scoped>
+.cell-editor-dialog__code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dp-space-3);
+  height: 100%;
+  min-height: 0;
+  padding: var(--dp-space-4);
+}
+.cell-editor-dialog__hint {
+  color: var(--dp-text-muted);
+  font-size: var(--dp-font-size-sm);
+}
+/* A document, not a field: it takes the height the window can spare and
+   scrolls inside itself. */
+.cell-editor-dialog__editor {
+  flex: 1;
+  min-height: 0;
+}
+</style>
