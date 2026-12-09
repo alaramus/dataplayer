@@ -112,9 +112,10 @@ genau auf einen Wert.
 - **Diktieren**, über dem Editor, schreibt dorthin, wo die Schreibmarke steht:
   der Browser führt Gehörtes an Ort und Stelle nach, und Getipptes daneben
   übernimmt.
-- In einer CSV- oder TSV-Tabelle können Sie Zellen ändern, Zeilen einfügen,
-  angehakte Zeilen löschen und Spalten über **Struktur** hinzufügen, umbenennen
-  oder verwerfen.
+- In einer CSV-, TSV- oder Parquet-Tabelle können Sie Zellen ändern, Zeilen
+  einfügen, angehakte Zeilen löschen und Spalten über **Struktur** hinzufügen,
+  umbenennen oder verwerfen; für eine Parquet-Spalte dort auch ihr Typ und ob
+  sie leer sein darf.
 
 ## Dateien und Ordner
 

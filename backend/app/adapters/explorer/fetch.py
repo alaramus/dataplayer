@@ -12,6 +12,7 @@ from anyio import to_thread
 from app.adapters.explorer import archive, parquet, workbook
 from app.adapters.explorer.binary import looks_binary
 from app.adapters.explorer.formats import format_of
+from app.adapters.explorer.handles import encode_handle
 from app.adapters.explorer.members import ResolvedNode, resolve_node
 from app.adapters.explorer.readers import (
     FILE_FILTER_OPERATORS,
@@ -23,8 +24,7 @@ from app.adapters.explorer.readers import (
     TextReader,
 )
 from app.adapters.explorer.storage import Storage
-from app.adapters.explorer.update import encode_handle
-from app.adapters.fetch import FetchRequest, FetchResult
+from app.adapters.fetch import FetchColumn, FetchRequest, FetchResult
 from app.core.config import settings
 from app.core.translation import say
 
@@ -49,9 +49,10 @@ class ExplorerFetch:
 
         # One hop into the worker thread, resolution included: deciding what a
         # node id names asks the filesystem, which blocks like the read does.
-        page, editable, version = await to_thread.run_sync(self._read, request)
+        page, mode, version = await to_thread.run_sync(self._read, request)
+        editable = mode != ""
         columns = [
-            column.model_copy(update=_column_capabilities(editable))
+            column.model_copy(update=_column_capabilities(mode, column))
             for column in page.columns
         ]
         return FetchResult(
@@ -73,7 +74,7 @@ class ExplorerFetch:
             delete_reason=None if editable else say("This file representation is read-only"),
         )
 
-    def _read(self, request: FetchRequest) -> tuple[Page, bool, str | None]:
+    def _read(self, request: FetchRequest) -> tuple[Page, str, str | None]:
         resolved = resolve_node(self._storage, request.node_id)
         if resolved.member is not None:
             with self._storage.local_file(resolved.place) as container:
@@ -84,8 +85,8 @@ class ExplorerFetch:
                     # the ceiling is for.
                     with archive.expanded(container, resolved.member) as entry:
                         page = self._read_path(entry, request, name=entry_name(resolved))
-                        return page, False, None
-                return self._sheet(resolved, container, request), False, None
+                        return page, "", None
+                return self._sheet(resolved, container, request), "", None
 
         found = resolved.entry
         if found is None:
@@ -98,15 +99,23 @@ class ExplorerFetch:
         before = self._storage.version(place)
         with self._storage.local_file(place) as path:
             page = self._read_path(path, request, name=place.name)
-        editable = (
-            format_of(place.name) == "delimited"
-            and found.size_bytes <= settings.MAX_UPLOAD_BYTES
-            and len(page.columns) > 0
-        )
+        # The mode says which representation this source can write back
+        # (D48): a delimited file, held whole, is bounded by the upload
+        # ceiling; a Parquet file is rewritten streaming, so its size is
+        # no bound at all (D551).
+        mode = ""
+        if len(page.columns) > 0:
+            if format_of(place.name) == "parquet":
+                mode = "parquet"
+            elif (
+                format_of(place.name) == "delimited"
+                and found.size_bytes <= settings.MAX_UPLOAD_BYTES
+            ):
+                mode = "delimited"
         after = self._storage.version(place)
-        if editable and before != after:
+        if mode and before != after:
             raise ValueError(say("The file changed while this page was being read; reload it"))
-        return page, editable, after if editable else None
+        return page, mode, after if mode else None
 
     def _read_path(self, path: Path, request: FetchRequest, *, name: str) -> Page:
         """One page out of a path, with the reader chosen by the node's name.
@@ -162,19 +171,32 @@ class ExplorerFetch:
         )
 
 
-def _column_capabilities(editable: bool) -> dict[str, Any]:
+def _column_capabilities(mode: str, column: FetchColumn) -> dict[str, Any]:
     """What the file source states every column of a page can do.
 
     Filtering is stated for every tabular projection, editing only where the
-    representation is one the source can write back (D48).
+    representation is one the source can write back (D48). A delimited
+    column is all text and may be empty; a Parquet column keeps the
+    nullability its file declares and is editable only where its type
+    reads back from canonical text (D551).
     """
-    if not editable:
-        return {"filter_operators": FILE_FILTER_OPERATORS}
+    if mode == "parquet":
+        return {
+            "filter_operators": FILE_FILTER_OPERATORS,
+            "editable": column.editable,
+            "insertable": column.insertable,
+        }
+    if mode == "delimited":
+        return {
+            "filter_operators": FILE_FILTER_OPERATORS,
+            "editable": True,
+            "nullable": True,
+            "insertable": True,
+        }
     return {
         "filter_operators": FILE_FILTER_OPERATORS,
-        "editable": True,
-        "nullable": True,
-        "insertable": True,
+        "editable": False,
+        "insertable": False,
     }
 
 

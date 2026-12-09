@@ -110,9 +110,10 @@ qu'à une valeur exacte.
 - **Dicter**, au-dessus de l'éditeur, écrit là où se trouve le curseur : le
   navigateur corrige sur place ce qu'il a entendu, et ce qui est tapé à côté
   prend le relais.
-- Dans une table CSV ou TSV, vous pouvez modifier des cellules, insérer des
-  lignes, supprimer les lignes cochées, et ajouter, renommer ou supprimer des
-  colonnes depuis **Structure**.
+- Dans une table CSV, TSV ou Parquet, vous pouvez modifier des cellules, insérer
+  des lignes, supprimer les lignes cochées, et ajouter, renommer ou supprimer
+  des colonnes depuis **Structure** ; le type d'une colonne Parquet et le fait
+  qu'elle puisse être vide s'y changent aussi.
 
 ## Fichiers et dossiers
 

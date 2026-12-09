@@ -31,7 +31,7 @@ RelationKind = Literal[
     "materialized_view",
     "foreign_table",
     # A file that states its own columns: a Parquet file, a worksheet. Not a
-    # table, because nothing in it can be changed and no server owns it (D51).
+    # table, because no server owns it and its shape is its file's (D51).
     "dataset",
     # A key of a key-value store, read as its type reads: a hash as fields and
     # values, a list as positions and values.

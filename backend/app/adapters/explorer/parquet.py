@@ -15,7 +15,7 @@ from typing import Any
 import pyarrow.parquet as pq
 
 from app.adapters.dataset import ParquetDataset
-from app.adapters.explorer.arrow import column_type, encoder
+from app.adapters.explorer.arrow import column_type, editable_type, encoder
 from app.adapters.explorer.readers import Page, matcher, select
 from app.adapters.fetch import FetchColumn, Filter
 from app.adapters.relation import Column
@@ -183,10 +183,23 @@ def _rows_of(batch: Any, encoders: list[Callable[[Any], str | None]]) -> list[li
 
 def _fetch_columns(schema: Any) -> list[FetchColumn]:
     _guard_width(schema)
-    return [
-        FetchColumn(name=field.name, type=column_type(field.type), nullable=bool(field.nullable))
-        for field in schema
-    ]
+    columns: list[FetchColumn] = []
+    for field in schema:
+        # A column is editable where its value reads back from canonical
+        # text (D551); the declared nullability is the file's own, unlike a
+        # delimited file's, whose columns are all text and all may be empty.
+        writable = editable_type(field.type)
+        columns.append(
+            FetchColumn(
+                name=field.name,
+                type=column_type(field.type),
+                nullable=bool(field.nullable),
+                editable=writable,
+                insertable=writable,
+                insert_required=writable and not field.nullable,
+            )
+        )
+    return columns
 
 
 def _guard_width(schema: Any) -> None:

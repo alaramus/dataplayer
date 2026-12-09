@@ -16,6 +16,10 @@ from app.adapters.catalog import CatalogNode
 from app.adapters.column_changes import (
     AddColumnRequest,
     ColumnChangeResult,
+    ColumnNullabilityRequest,
+    ColumnNullabilityResult,
+    ColumnTypeChangeResult,
+    ColumnTypeRequest,
     DropColumnRequest,
     RenameColumnRequest,
 )
@@ -193,6 +197,16 @@ class Explorer:
 
     async def rename_column(self, request: RenameColumnRequest) -> ColumnChangeResult:
         return await self._table_changes.rename_column(request)
+
+    async def change_column_nullability(
+        self, request: ColumnNullabilityRequest
+    ) -> ColumnNullabilityResult:
+        return await self._table_changes.change_column_nullability(request)
+
+    async def change_column_type(
+        self, request: ColumnTypeRequest
+    ) -> ColumnTypeChangeResult:
+        return await self._table_changes.change_column_type(request)
 
     def query_profile(self) -> QueryProfile:
         return self._query.profile()

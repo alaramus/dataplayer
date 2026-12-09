@@ -1,8 +1,13 @@
-"""Atomic row changes for delimited files in personal storage."""
+"""Atomic row changes for a file in personal storage, by its format.
 
-import base64
+A delimited file is rewritten as text held whole (D51); a Parquet file is
+rewritten streaming, batch by batch (`parquet_update`, D551). Both publish
+the same way — a staged file beside the old one, replaced in one step
+against the version that was read — so this module only chooses between
+them and keeps the delimited table it has always kept.
+"""
+
 import csv
-import json
 from dataclasses import dataclass
 
 from anyio import to_thread
@@ -10,12 +15,18 @@ from anyio import to_thread
 from app.adapters.column_changes import (
     AddColumnRequest,
     ColumnChangeResult,
+    ColumnNullabilityRequest,
+    ColumnNullabilityResult,
+    ColumnTypeChangeResult,
+    ColumnTypeRequest,
     DropColumnRequest,
     RenameColumnRequest,
 )
 from app.adapters.delimited import delimiter_of, fit, usable_names
 from app.adapters.explorer.formats import format_of
+from app.adapters.explorer.handles import decode_handle, encode_handle
 from app.adapters.explorer.members import resolve_node
+from app.adapters.explorer.parquet_update import ExplorerParquetChanges
 from app.adapters.explorer.storage import Place, Storage, VersionChanged
 from app.adapters.update import (
     CellsUpdated,
@@ -36,6 +47,8 @@ from app.adapters.update import (
 from app.core.config import settings
 from app.core.translation import say
 
+__all__ = ["ExplorerTableChanges", "decode_handle", "encode_handle"]
+
 
 @dataclass
 class CsvTable:
@@ -46,31 +59,10 @@ class CsvTable:
     version: str
 
 
-def encode_handle(row: int, version: str) -> str:
-    raw = json.dumps([row, version], separators=(",", ":")).encode()
-    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
-
-
-def decode_handle(value: str) -> tuple[int, str]:
-    try:
-        padded = value + "=" * (-len(value) % 4)
-        decoded = json.loads(base64.urlsafe_b64decode(padded).decode())
-    except (ValueError, TypeError, json.JSONDecodeError) as exc:
-        raise ValueError(say("The row handle is not valid for this file")) from exc
-    if (
-        not isinstance(decoded, list)
-        or len(decoded) != 2
-        or not isinstance(decoded[0], int)
-        or decoded[0] < 0
-        or not isinstance(decoded[1], str)
-    ):
-        raise ValueError(say("The row handle is not valid for this file"))
-    return decoded[0], decoded[1]
-
-
 class ExplorerTableChanges:
     def __init__(self, storage: Storage) -> None:
         self._storage = storage
+        self._parquet = ExplorerParquetChanges(storage)
 
     async def update_cell(self, request: UpdateCellRequest) -> UpdateCellResult:
         return await to_thread.run_sync(self._update_cell, request)
@@ -98,10 +90,38 @@ class ExplorerTableChanges:
     ) -> ColumnChangeResult:
         return await to_thread.run_sync(self._rename_column, request)
 
+    async def change_column_nullability(
+        self, request: ColumnNullabilityRequest
+    ) -> ColumnNullabilityResult:
+        return await to_thread.run_sync(self._change_column_nullability, request)
+
+    async def change_column_type(
+        self, request: ColumnTypeRequest
+    ) -> ColumnTypeChangeResult:
+        return await to_thread.run_sync(self._change_column_type, request)
+
+    def _parquet_place(self, node_id: str) -> Place | None:
+        """The place of a Parquet file itself, or None for any other node.
+
+        A member of an archive is not its own file, so it is not edited
+        here either: it falls through to the delimited refusal below.
+        """
+        try:
+            resolved = resolve_node(self._storage, node_id)
+        except Exception:
+            return None
+        if resolved.member is not None or format_of(resolved.name) != "parquet":
+            return None
+        if resolved.entry is None or resolved.entry.is_directory:
+            return None
+        return resolved.place
+
     def _place(self, node_id: str) -> Place:
         resolved = resolve_node(self._storage, node_id)
         if resolved.member is not None or format_of(resolved.name) != "delimited":
-            raise ValueError(say("Only a CSV or TSV file on disk can be edited as rows"))
+            raise ValueError(
+                say("Only a CSV, TSV or Parquet file on disk can be edited as rows")
+            )
         if resolved.entry is None or resolved.entry.is_directory:
             raise ValueError(say("No such file: {node_id}", node_id=node_id))
         if resolved.entry.size_bytes > settings.MAX_UPLOAD_BYTES:
@@ -143,6 +163,8 @@ class ExplorerTableChanges:
         return row
 
     def _update_cell(self, request: UpdateCellRequest) -> UpdateCellResult:
+        if (place := self._parquet_place(request.node_id)) is not None:
+            return self._parquet.update_cell(place, request)
         place, table = self._read(request.node_id)
         row = self._row(table, request.row_handle)
         table.rows[row][self._column(table, request.column)] = request.value
@@ -150,6 +172,8 @@ class ExplorerTableChanges:
         return UpdateCellResult(values=table.rows[row], row_handle=encode_handle(row, version))
 
     def _update_cells(self, request: UpdateCellsRequest) -> UpdateCellsResult:
+        if (place := self._parquet_place(request.node_id)) is not None:
+            return self._parquet.update_cells(place, request)
         place, table = self._read(request.node_id)
         changed: list[int] = []
         for edit in request.rows:
@@ -168,6 +192,8 @@ class ExplorerTableChanges:
         )
 
     def _insert_row(self, request: InsertRowRequest) -> InsertRowResult:
+        if (place := self._parquet_place(request.node_id)) is not None:
+            return self._parquet.insert_row(place, request)
         place, table = self._read(request.node_id)
         values: list[str | None] = [None] * len(table.names)
         for item in request.values:
@@ -179,6 +205,8 @@ class ExplorerTableChanges:
         )
 
     def _insert_rows(self, request: InsertRowsRequest) -> InsertRowsResult:
+        if (place := self._parquet_place(request.node_id)) is not None:
+            return self._parquet.insert_rows(place, request)
         place, table = self._read(request.node_id)
         positions = [self._column(table, name) for name in request.columns]
         for incoming in request.rows:
@@ -190,6 +218,8 @@ class ExplorerTableChanges:
         return RowsInserted(inserted=len(request.rows))
 
     def _delete_rows(self, request: DeleteRowsRequest) -> DeleteRowsResult:
+        if (place := self._parquet_place(request.node_id)) is not None:
+            return self._parquet.delete_rows(place, request)
         place, table = self._read(request.node_id)
         rows = [self._row(table, handle) for handle in request.row_handles]
         if len(rows) != len(set(rows)):
@@ -200,6 +230,8 @@ class ExplorerTableChanges:
         return DeleteRowsResult(deleted=len(rows))
 
     def _add_column(self, request: AddColumnRequest) -> ColumnChangeResult:
+        if (place := self._parquet_place(request.node_id)) is not None:
+            return self._parquet.add_column(place, request)
         place, table = self._read(request.node_id)
         if request.type_code != "text":
             raise ValueError(say("A delimited file can add only a text column"))
@@ -215,6 +247,8 @@ class ExplorerTableChanges:
         return ColumnChangeResult(name=request.name)
 
     def _drop_column(self, request: DropColumnRequest) -> ColumnChangeResult:
+        if (place := self._parquet_place(request.node_id)) is not None:
+            return self._parquet.drop_column(place, request)
         place, table = self._read(request.node_id)
         if len(table.names) == 1:
             raise ValueError(say("A delimited file must keep at least one column"))
@@ -227,6 +261,8 @@ class ExplorerTableChanges:
         return ColumnChangeResult(name=request.name)
 
     def _rename_column(self, request: RenameColumnRequest) -> ColumnChangeResult:
+        if (place := self._parquet_place(request.node_id)) is not None:
+            return self._parquet.rename_column(place, request)
         place, table = self._read(request.node_id)
         if request.new_name in table.names:
             raise ValueError(
@@ -237,6 +273,23 @@ class ExplorerTableChanges:
         table.names[position] = request.new_name
         self._write(place, table)
         return ColumnChangeResult(name=request.new_name)
+
+    def _change_column_nullability(
+        self, request: ColumnNullabilityRequest
+    ) -> ColumnNullabilityResult:
+        # A delimited file's columns are all text and all may be empty: it
+        # has no nullability to change, which its relation model says by
+        # offering no such operation (D51). A direct call is told the same.
+        if (place := self._parquet_place(request.node_id)) is not None:
+            return self._parquet.change_column_nullability(place, request)
+        raise ValueError(say("A delimited file has no column nullability to change"))
+
+    def _change_column_type(
+        self, request: ColumnTypeRequest
+    ) -> ColumnTypeChangeResult:
+        if (place := self._parquet_place(request.node_id)) is not None:
+            return self._parquet.change_column_type(place, request)
+        raise ValueError(say("A delimited file has no column types to change"))
 
     def _write(self, place: Place, table: CsvTable) -> str:
         """Write the whole file beside itself, then replace it in one step.

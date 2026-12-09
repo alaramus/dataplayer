@@ -4,7 +4,7 @@ A file that states its schema read as a dataset, and an archive walked into,
 made and taken apart. Every other way of opening a node is
 [content.md](content.md); the explorer is [explorer.md](explorer.md).
 
-Decisions here: D51, D53, D71.
+Decisions here: D51, D53, D71, D551.
 
 ## D51. A file that states its schema is a dataset
 
@@ -94,6 +94,63 @@ Known deviations:
   visible-column choice does not yet reach the reader.
 
 Spec: [Parquet files and workbook sheets as declared datasets](../../decisions/2026-08-31-parquet-and-workbook-datasets-design.md)
+
+## D551. A Parquet file is rewritten to be changed
+
+Parquet was read only because nothing wrote it: D51 gave the format readers
+and said neither it nor a workbook would be written. A cell, a row and a
+column can now be changed, by rewriting the file whole — there is no other
+way to change a columnar container — and the rewrite streams in batches, so
+it holds in bounded memory at any file size and needs no ceiling of the kind
+a delimited file's whole-table rewrite has (D51).
+
+- Rows travel the contracts every source uses: update one cell, paste a
+  block, insert one row or a mapped block, delete ticked rows. A handle
+  names the row's position and the file's version, as a delimited file's
+  does, so a file changed underneath is a conflict rather than an
+  overwrite. Values are read back from canonical text as the column's
+  declared Arrow type (`arrow.read_value` is the inverse of `encoder`),
+  nested values from their JSON against the nested type; a value the type
+  cannot hold is refused by name before anything is written, and a pasted
+  or moved block answers with the rejected cells named (D41).
+- Structure offers add, drop and rename, and the two things a delimited
+  header does not have: a column's type and whether it may be empty. The
+  type vocabulary is the source's closed list of scalars (D27); a type
+  change is a safe cast, counted first against the rows it cannot read,
+  and a nullability change counts the rows holding no value, both stopping
+  at the same ceiling other sources count to (D37, D38). Adding a column
+  that may not be empty is refused unless the file has no rows, and a file
+  must keep at least one column. Defaults, indexes and constraints are not
+  offered: a Parquet schema has none of them.
+- The rewrite streams batches from the old file to a staged file beside it
+  and publishes against the version that was read, so a refusal midway
+  leaves the file as it was. Unchanged batches keep their typed values —
+  that is what preserves a nested column's type, which the export writer
+  (D547) writes as text. The new file is pyarrow's: Snappy, its writer and
+  format version in the footer, row groups recomposed at batch size. Those
+  footer facts describe the file that is there now, not the one replaced.
+- SQL over the file source stays read only (D77): the grid owns changing a
+  file's rows, as it does a delimited file's. Writing through SQL would
+  mean materialising a file into the disposable sandbox and publishing it
+  back per run — a promise worth making separately, not smuggled in here.
+- A column whose type has no canonical text to read back — an interval, a
+  union — is not editable or insertable while its neighbours are. A
+  Parquet entry inside an archive stays read only with everything else in
+  an archive (D53).
+
+Known deviations:
+
+- **A rewritten file is a new file** even when one cell changed: page
+  statistics, row-group layout and the writer's identity are the new
+  writer's. Parquet has no in-place update to preserve them with.
+- **Adding a column offers scalars only.** A nested or decimal column
+  cannot be added or changed to, for want of typed parameters in the
+  request (D27); existing nested columns keep their type.
+- **A type change casts safely or not at all.** A conversion that would
+  truncate or overflow counts as rows the target cannot read, where
+  PostgreSQL's cast would round (D38).
+
+Spec: [Editing a Parquet file by rewriting it](../../decisions/2026-12-09-parquet-editing-design.md)
 
 ## D53. An archive is a container of entries
 

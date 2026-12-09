@@ -147,12 +147,14 @@ async def test_a_file_without_rows_still_states_its_columns(fetch: ExplorerFetch
     assert result.has_more is False
 
 
-async def test_a_parquet_file_is_read_only(fetch: ExplorerFetch) -> None:
+async def test_a_parquet_file_can_be_changed(fetch: ExplorerFetch) -> None:
     result = await fetch.fetch(FetchRequest(node_id="cities.parquet", limit=1))
 
-    assert result.update_supported is False
-    assert result.insert_supported is False
-    assert result.delete_supported is False
+    assert result.update_supported is True
+    assert result.insert_supported is True
+    assert result.delete_supported is True
+    assert all(handle is not None for handle in result.row_handles)
+    assert all(column.editable for column in result.columns)
 
 
 async def test_bytes_that_are_not_parquet_are_refused_without_driver_text(
@@ -217,12 +219,23 @@ async def test_a_described_file_has_no_relational_vocabulary_it_lacks(
     assert all(column.storage is None for column in model.columns)
 
 
-async def test_nothing_about_a_file_dataset_may_be_changed(
+async def test_a_parquet_dataset_offers_column_changes_but_no_relational_extras(
     relations: ExplorerRelations,
 ) -> None:
     model = await relations.relation_model("cities.parquet")
 
-    assert model.column_changes_supported is False
+    assert model.column_changes_supported is True
+    assert model.column_operations == ["add", "drop", "rename", "nullability", "type"]
+    assert [option.code for option in model.column_type_options] == [
+        "text",
+        "integer",
+        "float",
+        "boolean",
+        "date",
+        "timestamp",
+        "binary",
+    ]
     assert model.index_changes_supported is False
     assert model.constraint_changes_supported is False
-    assert model.column_changes_reason is not None
+    assert model.index_changes_reason is not None
+    assert model.constraint_changes_reason is not None

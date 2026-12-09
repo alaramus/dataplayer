@@ -17,13 +17,14 @@ from app.adapters.dataset import DatasetInfo, WorksheetDataset
 from app.adapters.explorer import parquet, workbook
 from app.adapters.explorer.formats import format_of
 from app.adapters.explorer.members import ResolvedNode, resolve_node
+from app.adapters.explorer.parquet_update import type_options
 from app.adapters.explorer.readers import CsvReader
 from app.adapters.explorer.storage import Storage
 from app.adapters.protocol import NodeNotFound
 from app.adapters.relation import Column, ColumnTypeOption, RelationModel
 from app.core.translation import N_, say
 
-# One reason for all three gates: nothing about the shape of a file dataset is
+# One reason for all three gates: nothing about a worksheet's shape is
 # changed through this source, so the structure screen says so once per gate
 # rather than offering a command that would be refused (D2d).
 READ_ONLY = N_("This source reads a file dataset and cannot change its shape")
@@ -56,13 +57,23 @@ class ExplorerRelations:
 
 def _parquet_model(path: Path, node_id: str) -> RelationModel:
     columns, dataset = parquet.describe(path)
-    return _model(
+    # A Parquet file's shape is its declared schema, and it can be changed
+    # as a delimited file's header can — plus the two things a delimited
+    # file does not have: a column's type and whether it may be empty. It
+    # has no defaults, indexes or constraints to offer (D551).
+    return RelationModel(
         node_id=node_id,
         name=path.name,
+        kind="dataset",
         columns=columns,
         row_estimate=dataset.rows,
         size_bytes=dataset.size_bytes,
         dataset=dataset,
+        column_changes_supported=True,
+        column_operations=["add", "drop", "rename", "nullability", "type"],
+        column_type_options=type_options(),
+        index_changes_reason=say("A Parquet file has no indexes"),
+        constraint_changes_reason=say("A Parquet file has no constraints"),
     )
 
 

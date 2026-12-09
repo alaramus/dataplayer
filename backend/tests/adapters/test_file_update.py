@@ -178,7 +178,7 @@ async def test_non_delimited_files_are_not_changed(
     path.write_text('[["Ada"]]', encoding="utf-8")
     changes = ExplorerTableChanges(LocalStorage(tmp_path))
 
-    with pytest.raises(ValueError, match="CSV or TSV"):
+    with pytest.raises(ValueError, match="CSV, TSV or Parquet"):
         await changes.insert_row(InsertRowRequest(node_id="people.json"))
 
     assert path.read_text(encoding="utf-8") == '[["Ada"]]'
