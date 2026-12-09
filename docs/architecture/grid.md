@@ -149,8 +149,14 @@ what is typed from there is saved as typed. Which surface a cell opens in is
 decided from the value it opened with, never from the draft, so typing into
 JSON cannot swap the surface under
 the caret. A complex value in a cell that cannot be edited keeps the
-read-only viewer. The value remains canonical text; SQL null is a separate
-choice, never an empty string. Saving is pessimistic in the dialog and the
+read-only viewer, and a JSON one is drawn in that same code editor —
+read-only, laid out over lines, in the wide-form window the editor uses —
+rather than as one line of text. That is how a Parquet list, struct or map
+reads: nested values arrive as category `json` in one compact line, and the
+file itself is not editable, so the viewer is the only surface they reach.
+The viewer's copy button copies what is on screen, laid out for JSON and as
+it stands for anything else. The value remains canonical text; SQL null is a
+separate choice, never an empty string. Saving is pessimistic in the dialog and the
 successful mutation invalidates the page because a filter or sort change can
 move the row. A 409 stays in the editor and asks for a reload rather than
 overwriting a newer value.
@@ -287,8 +293,9 @@ is aligned left regardless of its source type. A cell carries at most one mark
 per direction: the keys leaving it share the top corner, the keys landing on it
 the bottom one. Pressing a mark opens a menu naming each destination; choosing
 one follows that reference.
-The row view uses the same two-step navigation. A complete value opens as plain
-preformatted content in a stable wide window; editing uses the compact form
+The row view uses the same two-step navigation. A complete JSON value opens laid
+out in the read-only code editor in a stable wide window, and another complete
+value as plain preformatted content there; editing uses the compact form
 for a short scalar and the code editor in a wide-form window for a JSON, long
 or multi-line one, with a refusal stated over the value without moving the
 window.

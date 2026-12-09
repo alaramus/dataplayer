@@ -22,7 +22,7 @@ import type {
 import { computed, nextTick, onBeforeUnmount, reactive, ref, useTemplateRef, watch } from "vue"
 import type { CSSProperties } from "vue"
 
-import type { Sort } from "@/client"
+import type { ColumnType, Sort } from "@/client"
 import { copyText } from "@/shared/clipboard"
 import { t } from "@/shared/i18n"
 import { onMac } from "@/shared/keys/shortcuts"
@@ -157,7 +157,7 @@ defineSlots<{
 
 const toast = useToast()
 const gridFocus = useTemplateRef<HTMLElement>("gridFocus")
-const viewer = ref<{ columnName: string; typeSql: string; value: string } | null>(null)
+const viewer = ref<{ columnName: string; columnType: ColumnType; value: string } | null>(null)
 const editableRows = computed(() => new Set(props.editableRowIds))
 const features = tableFeatures({
   columnSizingFeature,
@@ -782,7 +782,7 @@ function openCell(cell: Cell<GridFeatures, GridRow, unknown>) {
     return
   }
   if (value === null || !shouldOpenViewer(value, column.type)) return
-  viewer.value = { columnName: column.label, typeSql: column.type.sql, value }
+  viewer.value = { columnName: column.label, columnType: column.type, value }
 }
 
 function cellTitle(cell: Cell<GridFeatures, GridRow, unknown>): string | undefined {
@@ -1214,7 +1214,7 @@ defineExpose({
       v-if="viewer !== null"
       :model-value="true"
       :column-name="viewer.columnName"
-      :type-sql="viewer.typeSql"
+      :column-type="viewer.columnType"
       :value="viewer.value"
       @update:model-value="viewer = null"
     />

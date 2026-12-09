@@ -18,6 +18,31 @@ import DataGrid from "./DataGrid.vue"
 import type { Filter } from "./types"
 import { loadGridState, saveGridState } from "./persist"
 
+// CodeMirror itself is a browser editor (the cell editor's spec stubs it the
+// same way): the grid's tests are about which surface a cell opens in, and
+// what it was given, not about CodeMirror rendering in jsdom.
+const CodeEditorStub = {
+  props: {
+    modelValue: { type: String, required: true },
+    filename: { type: String, required: true },
+    languageHint: { type: String, default: null },
+    validation: { type: String, default: null },
+    readonly: { type: Boolean, default: false },
+    wrap: { type: Boolean, default: false },
+  },
+  emits: ["update:modelValue"],
+  template: `
+    <textarea
+      :value="modelValue"
+      :readonly="readonly"
+      :data-filename="filename"
+      :data-language-hint="languageHint"
+      :data-validation="validation"
+      @input="$emit('update:modelValue', $event.target.value)"
+    />
+  `,
+}
+
 function result(offset: number, limit: number): FetchResult {
   return {
     columns: [
@@ -83,6 +108,7 @@ function mountGrid(
           // cannot be mounted at all.
           createPinia(),
         ],
+        stubs: { CodeEditor: CodeEditorStub },
         // What the application provides at its root: an action opened from
         // over the rows reports itself here while it runs (D113).
         provide: { [operationsKey as symbol]: createOperations() },
@@ -1401,7 +1427,11 @@ describe("the basic data grid", () => {
 
     await wrapper.get('[data-testid="grid-cell-0-payload"]').trigger("dblclick")
     await flushPromises()
-    expect(document.body.textContent).toContain('{"full":"value"}')
+    // A JSON value the cell cannot edit still opens laid out, in the code
+    // editor read-only — not as one compact line of text.
+    expect(
+      document.body.querySelector<HTMLTextAreaElement>('[data-testid="grid-viewer-value"]')?.value
+    ).toBe('{\n  "full": "value"\n}')
   })
 
   it("offers what the source wants asked from above its rows, and opens its form", async () => {
