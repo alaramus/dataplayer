@@ -1,10 +1,18 @@
 import uuid
 from collections.abc import AsyncGenerator
+from pathlib import Path
 
+import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 from httpx import AsyncClient
+from pydantic import BaseModel
+from sqlmodel.ext.asyncio.session import AsyncSession
 
+from app.adapters import registry
+from app.adapters.protocol import ConnectionCheckResult
 from app.core.config import settings
+from app.users import crud, storage
 from tests.utils.database import working_postgres_options
 from tests.utils.relation_fixture import make_schema, run
 
@@ -43,6 +51,57 @@ async def _file_connector(client: AsyncClient, headers: dict[str, str]) -> str:
     )
     assert response.status_code == 200
     return str(response.json()["id"])
+
+
+@pytest.fixture
+async def home(db: AsyncSession) -> Path:
+    """The personal directory of the user the route tests sign in as."""
+    user = await crud.get_user_by_email(session=db, email=settings.EMAIL_TEST_USER)
+    assert user is not None
+    home = storage.create_home(user.id)
+    (home / "notes.csv").write_text("note\nx\n")
+    return home
+
+
+async def _ping_connector(client: AsyncClient, headers: dict[str, str]) -> str:
+    """A source with no capability beyond being reachable.
+
+    The file source changes types of a Parquet file since D551, so it
+    cannot stand for a source that cannot change them at all.
+    """
+
+    class PingOptions(BaseModel):
+        url: str
+
+    class PingAdapter:
+        def __init__(
+            self, options: PingOptions, _context: registry.AdapterContext
+        ) -> None:
+            self.options = options
+
+        async def check_connection(self) -> ConnectionCheckResult:
+            return ConnectionCheckResult(ok=True, message="pong", latency_ms=1)
+
+    registry.register(
+        name="ping",
+        title="Ping",
+        category="sql",
+        description="A source that can only be reached.",
+        options_schema=PingOptions,
+        adapter_class=PingAdapter,
+    )(PingAdapter)
+
+    created = await client.post(
+        f"{BASE}/",
+        headers=headers,
+        json={
+            "name": f"ping {uuid.uuid4()}",
+            "adapter_type": "ping",
+            "options": {"url": "https://example.com"},
+        },
+    )
+    assert created.status_code == 200
+    return str(created.json()["id"])
 
 
 async def _column(client: AsyncClient, headers: dict[str, str], connector_id: str, schema: str) -> None:
@@ -176,10 +235,11 @@ async def test_a_relation_that_is_gone_is_not_a_failure(
     assert response.status_code == 404
 
 
+@pytest.mark.usefixtures("isolated_registry")
 async def test_a_source_that_cannot_change_types_says_so(
     client: AsyncClient, normal_user_token_headers: dict[str, str]
 ) -> None:
-    connector_id = await _file_connector(client, normal_user_token_headers)
+    connector_id = await _ping_connector(client, normal_user_token_headers)
 
     response = await client.patch(
         f"{BASE}/{connector_id}/columns/type",
@@ -188,6 +248,47 @@ async def test_a_source_that_cannot_change_types_says_so(
     )
 
     assert response.status_code == 501
+
+
+@pytest.mark.usefixtures("home")
+async def test_a_delimited_file_has_no_column_types_to_change(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """The file source has the capability (D551), but a delimited file's
+    columns are all text: the refusal names that."""
+    connector_id = await _file_connector(client, normal_user_token_headers)
+
+    response = await client.patch(
+        f"{BASE}/{connector_id}/columns/type",
+        headers=normal_user_token_headers,
+        json={"node_id": "notes.csv", "name": "note", "type_code": "integer"},
+    )
+
+    assert response.status_code == 422
+    assert "has no column types" in response.text
+
+
+async def test_a_parquet_file_changes_type_through_the_route(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    home: Path,
+) -> None:
+    name = f"scores-{uuid.uuid4().hex}.parquet"
+    pq.write_table(
+        pa.table({"id": pa.array([1, 2], type=pa.int64())}),
+        home / name,
+    )
+    connector_id = await _file_connector(client, normal_user_token_headers)
+
+    response = await client.patch(
+        f"{BASE}/{connector_id}/columns/type",
+        headers=normal_user_token_headers,
+        json={"node_id": name, "name": "id", "type_code": "text"},
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {"kind": "changed", "name": "id", "type_sql": "string"}
+    assert pq.ParquetFile(home / name).schema_arrow.field("id").type == pa.string()
 
 
 async def test_requires_authentication(client: AsyncClient) -> None:

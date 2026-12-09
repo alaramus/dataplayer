@@ -277,11 +277,14 @@ class ExplorerTableChanges:
     def _change_column_nullability(
         self, request: ColumnNullabilityRequest
     ) -> ColumnNullabilityResult:
-        # A delimited file's columns are all text and all may be empty: it
-        # has no nullability to change, which its relation model says by
-        # offering no such operation (D51). A direct call is told the same.
         if (place := self._parquet_place(request.node_id)) is not None:
             return self._parquet.change_column_nullability(place, request)
+        # `_place` is the gate every other edit here goes through: anything
+        # it refuses — no such file, a worksheet, a member of an archive —
+        # is refused with its reason, and a delimited file that passes it
+        # has no nullability to change (D51), which its relation model says
+        # by offering no such operation. A direct call is told the same.
+        self._place(request.node_id)
         raise ValueError(say("A delimited file has no column nullability to change"))
 
     def _change_column_type(
@@ -289,6 +292,7 @@ class ExplorerTableChanges:
     ) -> ColumnTypeChangeResult:
         if (place := self._parquet_place(request.node_id)) is not None:
             return self._parquet.change_column_type(place, request)
+        self._place(request.node_id)
         raise ValueError(say("A delimited file has no column types to change"))
 
     def _write(self, place: Place, table: CsvTable) -> str:
