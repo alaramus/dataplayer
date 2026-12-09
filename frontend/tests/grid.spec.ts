@@ -449,6 +449,53 @@ test("edits one PostgreSQL cell and can write SQL NULL", async ({ page }) => {
   await deleteConnector(page, name)
 })
 
+test("picks a day for a timestamp and a date cell in their own spelling", async ({ page }) => {
+  const name = `e2e-grid-moment-${Date.now()}`
+  await login(page)
+  await createPostgresConnector(page, name)
+  await openConnector(page, name)
+  await pickSchema(page, "demo_lab")
+  await openNode(page, "projects")
+  await addFilter(page, "name", "equals", "Core Platform")
+
+  // A date is picked as a date: no time is given to it.
+  await page.getByTestId("grid-cell-0-launch_date").dblclick()
+  await page.getByTestId("date-time-picker").click()
+  await page.getByRole("button", { name: "20 January 2026", exact: true }).click()
+  await expect(page.getByTestId("grid-edit-value")).toHaveValue("2026-01-20")
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Cancel", exact: true }).click()
+  await expect(page.getByTestId("grid-cell-editor")).toHaveCount(0)
+
+  // Only the columns in view are drawn (D24), so scroll to the right edge
+  // for the timestamp and the interval past them.
+  const deadline = page.getByTestId("grid-cell-0-deadline")
+  await expect(async () => {
+    await page.getByTestId("grid-focus").evaluate((el) => { el.scrollLeft = el.scrollWidth })
+    await expect(deadline).toBeAttached({ timeout: 1000 })
+  }).toPass()
+
+  // The timestamp keeps the separator and zone suffix it arrived in.
+  const before = (await deadline.textContent()) ?? ""
+  const suffix = before.slice("2026-12-20".length)
+  await deadline.dblclick()
+  await expect(page.getByTestId("date-time-picker")).toBeVisible()
+  await page.getByTestId("date-time-picker").click()
+  await page.getByRole("button", { name: "25 December 2026", exact: true }).click()
+  await expect(page.getByTestId("grid-edit-value")).toHaveValue(`2026-12-25${suffix}`)
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Cancel", exact: true }).click()
+  await expect(page.getByTestId("grid-cell-editor")).toHaveCount(0)
+
+  // An interval is datetime by category here, and has no instant to pick.
+  await page.getByTestId("grid-cell-0-duration").dblclick()
+  await expect(page.getByTestId("grid-edit-value")).toBeVisible()
+  await expect(page.getByTestId("date-time-picker")).toHaveCount(0)
+  await page.getByRole("button", { name: "Cancel", exact: true }).click()
+
+  await deleteConnector(page, name)
+})
+
 test("inserts and deletes a PostgreSQL row", async ({ page }) => {
   const name = `e2e-grid-mutations-${Date.now()}`
   const label = `e2e-${Date.now()}`

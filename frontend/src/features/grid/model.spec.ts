@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { ColumnType } from "@/client"
 
-import { cellEditorSurface, formatJsonText, inputHint } from "./model"
+import { cellEditorSurface, dateTimeColumnKind, formatJsonText, inputHint } from "./model"
 
 function typeOf(category: ColumnType["category"], sql: string = category, enum_values?: string[]): ColumnType {
   return { sql, category, ...(enum_values === undefined ? {} : { enum_values }) }
@@ -47,6 +47,37 @@ describe("what a cell of a type takes", () => {
 
   it("keeps boolean a choice", () => {
     expect(cellEditorSurface(typeOf("boolean", "bool"), "true")).toBe("choice")
+  })
+
+  it("names the part of a moment a datetime cell holds, as written", () => {
+    expect(dateTimeColumnKind(typeOf("datetime", "date"), "2026-01-15")).toBe("date")
+    expect(dateTimeColumnKind(typeOf("datetime", "time without time zone"), "03:00:00")).toBe("time")
+    expect(
+      dateTimeColumnKind(typeOf("datetime", "timestamp without time zone"), "2026-01-15T03:00:00")
+    ).toBe("timestamp")
+    expect(dateTimeColumnKind(typeOf("datetime", "timestamp with time zone"), "2026-01-15T03:00:00+03:00")).toBe(
+      "timestamp"
+    )
+    // A space separator is a spelling, not a different kind of moment.
+    expect(dateTimeColumnKind(typeOf("datetime", "DateTime64(3, 'UTC')"), "2026-01-15 03:00:00")).toBe(
+      "timestamp"
+    )
+    // A BSON date is spelled "date" and holds a moment: the value decides.
+    expect(dateTimeColumnKind(typeOf("datetime", "date"), "2026-01-15T03:00:00.123Z")).toBe("timestamp")
+  })
+
+  it("lets an empty datetime cell's type choose the picker", () => {
+    expect(dateTimeColumnKind(typeOf("datetime", "date"), null)).toBe("date")
+    expect(dateTimeColumnKind(typeOf("datetime", "time"), null)).toBe("time")
+    expect(dateTimeColumnKind(typeOf("datetime", "timestamptz"), null)).toBe("timestamp")
+    expect(dateTimeColumnKind(typeOf("datetime", "DATETIME"), "")).toBe("timestamp")
+  })
+
+  it("offers no picker for an interval, another category, or a value in neither shape", () => {
+    expect(dateTimeColumnKind(typeOf("datetime", "interval"), "11 months")).toBeNull()
+    expect(dateTimeColumnKind(typeOf("datetime", "interval"), null)).toBeNull()
+    expect(dateTimeColumnKind(typeOf("string", "text"), "2026-01-15")).toBeNull()
+    expect(dateTimeColumnKind(typeOf("datetime", "timestamp with time zone"), "infinity")).toBeNull()
   })
 
   it("lays a one-line JSON value out over lines", () => {

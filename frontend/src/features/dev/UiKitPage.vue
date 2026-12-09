@@ -62,6 +62,8 @@ const BUTTON_VARIANTS: ButtonVariant[] = ["primary", "secondary", "chosen", "cur
 const iconFilter = ref("")
 const instant = ref("2026-01-15T00:00:00Z")
 const timeOfDay = ref("03:00")
+const day = ref("2026-01-15")
+const plainStamp = ref("2026-01-15 03:00:00+03:00")
 const visibleIcons = computed(() => {
   const query = iconFilter.value.trim().toLowerCase()
   return namedIcons.filter(({ name, icon }) =>
@@ -598,9 +600,21 @@ function removeSavedEntry(name: string) {
           />
           <AppDateTimeInput
             v-model="timeOfDay"
-            clock
+            mode="clock"
             label="Time (UTC)"
             hint="A time of day from the clock, said by yours too"
+          />
+          <AppDateTimeInput
+            v-model="day"
+            mode="date"
+            label="Day"
+            hint="A day alone, picked or typed"
+          />
+          <AppDateTimeInput
+            v-model="plainStamp"
+            mode="timestamp"
+            label="Timestamp as written"
+            hint="Picked in the spelling it arrived in"
           />
           <AppFormControl>
             Prefer tries TLS first and falls back to a plain connection.

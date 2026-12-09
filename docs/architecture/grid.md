@@ -129,7 +129,15 @@ one the file and document screens edit ([D48](sources/content.md)): a value
 that is JSON — by its column's type, or by text that parses as a JSON object
 or array — opens in it as JSON, with the JSON language and its lint; a long or
 multi-line value opens in it as plain text; a short scalar keeps the one-line
-field, and a boolean its choice. A JSON value is laid out over lines on the
+field, and a boolean its choice. A date, time or timestamp — recognised from
+the column's type and the value it opened with — keeps that field and gains
+the shared date-time picker's button beside it, the control an action
+form's calendar is: a day or time picked there is written back in the
+spelling the cell arrived in, its separator, seconds and zone suffix
+unchanged, so a picked day does not turn a naive timestamp into a UTC
+instant or a date into a moment. An interval, `datetime` by category in
+some sources, keeps the plain field, because it has no instant to pick.
+A JSON value is laid out over lines on the
 way in — indented by structure, its tokens copied verbatim, so a number's
 digits and a repeated key survive exactly as the source wrote them (D23);
 what is typed from there is saved as typed. Which surface a cell opens in is

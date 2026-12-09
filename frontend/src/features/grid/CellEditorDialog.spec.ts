@@ -150,6 +150,58 @@ describe("the cell editor", () => {
     const editor = editorElement()
     expect(editor.tagName).toBe("INPUT")
     expect(editor).toHaveProperty("value", "Ada")
+    expect(document.body.querySelector('[data-testid="date-time-picker"]')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it("puts the date-time picker beside a timestamp, and saves the typed text as it stands", async () => {
+    const wrapper = mountEditor(
+      columnOf({
+        name: "deadline",
+        type: { sql: "timestamp with time zone", category: "datetime" },
+      }),
+      "2026-12-20T00:00:00+00:00"
+    )
+    await flushPromises()
+
+    const editor = editorElement()
+    expect(editor.tagName).toBe("INPUT")
+    expect(editor).toHaveProperty("value", "2026-12-20T00:00:00+00:00")
+    expect(document.body.querySelector('[data-testid="date-time-picker"]')).not.toBeNull()
+
+    editor.value = "2026-12-25T00:00:00+00:00"
+    editor.dispatchEvent(new Event("input", { bubbles: true }))
+    document.body.querySelector<HTMLElement>('[data-testid="grid-edit-save"]')?.click()
+    await flushPromises()
+
+    expect(wrapper.findComponent(CellEditorDialog).emitted("save")).toEqual([
+      ["2026-12-25T00:00:00+00:00"],
+    ])
+    wrapper.unmount()
+  })
+
+  it("puts the picker beside a date and a time, and none beside an interval", async () => {
+    for (const [sql, value] of [
+      ["date", "2026-01-15"],
+      ["time without time zone", "03:00:00"],
+      ["timestamp without time zone", null],
+    ] as const) {
+      const wrapper = mountEditor(
+        columnOf({ name: "moment", type: { sql, category: "datetime" } }),
+        value
+      )
+      await flushPromises()
+      expect(document.body.querySelector('[data-testid="date-time-picker"]')).not.toBeNull()
+      wrapper.unmount()
+      await flushPromises()
+    }
+
+    const wrapper = mountEditor(
+      columnOf({ name: "duration", type: { sql: "interval", category: "datetime" } }),
+      "11 months"
+    )
+    await flushPromises()
+    expect(document.body.querySelector('[data-testid="date-time-picker"]')).toBeNull()
     wrapper.unmount()
   })
 })

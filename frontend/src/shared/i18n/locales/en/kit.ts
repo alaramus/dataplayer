@@ -13,6 +13,9 @@ export const kit = {
   date_time: {
     pick: "Pick a day and time, in UTC",
     pick_time: "Pick a time, in UTC",
+    pick_day: "Pick a day",
+    pick_day_and_time: "Pick a day and time",
+    pick_time_of_day: "Pick a time of day",
     local: "{time} by your clock",
   },
   fullscreen: {

@@ -4,21 +4,23 @@ import { t } from "@/shared/i18n"
 
 import AppIconButton from "./AppIconButton.vue"
 import AppInput from "./AppInput.vue"
+import { pickedValue, pickerValue, type DateTimeInputMode } from "./dateTime"
 import { appIcons } from "./icons"
 
 /**
- * An instant written as the server reads it, `2026-01-15T00:00:00Z`, typed or
- * picked from a calendar and a clock.
+ * A moment written as text, typed or picked from a calendar and a clock.
  *
  * The text stays the value: a calendar is a faster way to write it, not a
- * second state to keep in step, and anything the picker cannot express —
- * another offset, seconds — can still be typed. The picker works in UTC,
- * which is what the trailing `Z` says, so a picked day is the same day on
- * every screen.
+ * second state to keep in step, and anything the picker cannot express can
+ * still be typed. What the picker writes depends on `mode` (see
+ * `dateTime.ts`): `instant` and `clock` are the UTC spellings schema forms
+ * use, while `date`, `time` and `timestamp` edit a value in the spelling
+ * it arrived in, so a picked day never turns a naive timestamp into a
+ * UTC one.
  *
- * `clock` asks for a time of day alone, `03:00`, from the clock only. A time
- * in UTC is hard to read as one's own, so the hint says it by the browser's
- * clock as well.
+ * `clock` is a time of day alone in UTC, `03:00`, from the clock only. A
+ * time in UTC is hard to read as one's own, so the hint says it by the
+ * browser's clock as well.
  */
 const props = withDefaults(
   defineProps<{
@@ -28,21 +30,49 @@ const props = withDefaults(
     placeholder?: string
     error?: string
     disable?: boolean
-    clock?: boolean
+    mode?: DateTimeInputMode
   }>(),
-  { label: undefined, hint: undefined, placeholder: undefined, error: "", disable: false, clock: false }
+  { label: undefined, hint: undefined, placeholder: undefined, error: "", disable: false, mode: "instant" }
 )
 
 const emit = defineEmits<{ "update:modelValue": [value: string] }>()
 
-/** Quasar's mask: literal text in brackets, so the `Z` is written, not parsed. */
-const MASK = "YYYY-MM-DDTHH:mm:ss[Z]"
-const CLOCK_MASK = "HH:mm"
-const mask = computed(() => (props.clock ? CLOCK_MASK : MASK))
+/** Quasar's masks: literal text in brackets, so the `Z` is written, not parsed. */
+const MASKS: Record<DateTimeInputMode, string> = {
+  instant: "YYYY-MM-DDTHH:mm:ss[Z]",
+  clock: "HH:mm",
+  date: "YYYY-MM-DD",
+  time: "HH:mm:ss",
+  timestamp: "YYYY-MM-DDTHH:mm:ss",
+}
+const mask = computed(() => MASKS[props.mode])
+const shown = computed(() => pickerValue(props.mode, props.modelValue))
+const showDay = computed(() => props.mode === "instant" || props.mode === "date" || props.mode === "timestamp")
+const showClock = computed(() => props.mode !== "date")
+
+const tooltip = computed(() => {
+  switch (props.mode) {
+    case "clock":
+      return t("kit.date_time.pick_time")
+    case "date":
+      return t("kit.date_time.pick_day")
+    case "time":
+      return t("kit.date_time.pick_time_of_day")
+    case "timestamp":
+      return t("kit.date_time.pick_day_and_time")
+    case "instant":
+      return t("kit.date_time.pick")
+    default:
+      return t("kit.date_time.pick")
+  }
+})
+const icon = computed(() =>
+  props.mode === "clock" || props.mode === "time" ? appIcons.schedule : appIcons.calendar
+)
 
 /** The time typed, as the browser's clock shows it today; none for anything else. */
 const local = computed(() => {
-  const found = props.clock ? /^([01]\d|2[0-3]):([0-5]\d)$/.exec(props.modelValue) : null
+  const found = props.mode === "clock" ? /^([01]\d|2[0-3]):([0-5]\d)$/.exec(props.modelValue) : null
   if (found === null) return null
   const now = new Date()
   const instant = new Date(
@@ -54,7 +84,9 @@ const local = computed(() => {
 const shownHint = computed(() => [props.hint, local.value].filter((part) => part).join(" · ") || undefined)
 
 function pick(value: unknown) {
-  if (typeof value === "string" && value !== props.modelValue) emit("update:modelValue", value)
+  if (typeof value !== "string") return
+  const next = pickedValue(props.mode, props.modelValue, value)
+  if (next !== props.modelValue) emit("update:modelValue", next)
 }
 </script>
 
@@ -70,8 +102,8 @@ function pick(value: unknown) {
   >
     <template #after>
       <AppIconButton
-        :icon="clock ? appIcons.schedule : appIcons.calendar"
-        :tooltip="clock ? t('kit.date_time.pick_time') : t('kit.date_time.pick')"
+        :icon="icon"
+        :tooltip="tooltip"
         :disable="disable"
         data-testid="date-time-picker"
       >
@@ -83,8 +115,8 @@ function pick(value: unknown) {
           <div class="app-date-time__picker">
             <!-- The application's primary action colour, not Quasar's blue (D131). -->
             <q-date
-              v-if="!clock"
-              :model-value="modelValue"
+              v-if="showDay"
+              :model-value="shown"
               :mask="mask"
               color="dp-action-primary"
               text-color="dp-on-action-primary"
@@ -93,7 +125,8 @@ function pick(value: unknown) {
               @update:model-value="pick"
             />
             <q-time
-              :model-value="modelValue"
+              v-if="showClock"
+              :model-value="shown"
               :mask="mask"
               color="dp-action-primary"
               text-color="dp-on-action-primary"

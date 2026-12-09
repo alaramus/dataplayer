@@ -110,6 +110,36 @@ export function cellEditorSurface(
   return "text"
 }
 
+export type DateTimeColumnKind = "date" | "time" | "timestamp"
+
+/**
+ * Which part of a moment this cell holds, for the picker's button beside
+ * its field; none for anything a calendar cannot write back as written.
+ *
+ * The value as opened decides first — a BSON `date` is a moment, a plain
+ * `date` is a day, and both arrive spelled `date` — and its type decides
+ * an empty cell. An interval, datetime by category in some sources, has
+ * no instant to pick; neither does a value in neither shape (`infinity`).
+ */
+export function dateTimeColumnKind(
+  type: ColumnType,
+  value: string | null
+): DateTimeColumnKind | null {
+  if (type.category !== "datetime") return null
+  const sql = type.sql.trim().toLowerCase()
+  if (sql.includes("interval")) return null
+  if (value !== null && value !== "") {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return "date"
+    if (/^\d{2}:\d{2}/.test(value)) return "time"
+    if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(value)) return "timestamp"
+    return null
+  }
+  if (sql === "date" || sql === "date32") return "date"
+  if (sql.includes("timestamp") || sql.startsWith("datetime")) return "timestamp"
+  if (sql.startsWith("time")) return "time"
+  return null
+}
+
 /**
  * A JSON text laid out over lines, for opening in the editor.
  *

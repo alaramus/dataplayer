@@ -15,6 +15,9 @@ export const kit: Messages["kit"] = {
   date_time: {
     pick: "Elige un día y una hora, en UTC",
     pick_time: "Elige una hora, en UTC",
+    pick_day: "Elige un día",
+    pick_day_and_time: "Elige un día y una hora",
+    pick_time_of_day: "Elige una hora del día",
     local: "{time} en tu hora local",
   },
   fullscreen: {

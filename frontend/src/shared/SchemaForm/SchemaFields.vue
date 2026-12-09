@@ -392,7 +392,7 @@ function dropped(field: FieldSpec, event: DragEvent) {
         <AppDateTimeInput
           v-else-if="field.kind === 'datetime' || field.kind === 'time'"
           :data-testid="`field-${field.name}`"
-          :clock="field.kind === 'time'"
+          :mode="field.kind === 'time' ? 'clock' : 'instant'"
           :model-value="textValue(field.name)"
           :label="field.label"
           :hint="field.description"

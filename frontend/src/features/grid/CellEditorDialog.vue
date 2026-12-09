@@ -10,6 +10,7 @@ import {
   AppButton,
   AppCheckbox,
   AppCopyButton,
+  AppDateTimeInput,
   AppForm,
   AppInput,
   AppSelect,
@@ -17,7 +18,7 @@ import {
 } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 
-import { cellEditorSurface, formatJsonText, inputHint } from "./model"
+import { cellEditorSurface, dateTimeColumnKind, formatJsonText, inputHint } from "./model"
 
 const props = defineProps<{
   modelValue: boolean
@@ -37,6 +38,7 @@ const isNull = ref(false)
 // Decided by the value the editor opened with, not by the draft: typing a
 // value into JSON (or out of it) must not swap the surface under the caret.
 const surface = computed(() => cellEditorSurface(props.column.type, props.value))
+const dateTimeKind = computed(() => dateTimeColumnKind(props.column.type, props.value))
 const isCode = computed(() => surface.value === "json" || surface.value === "multiline")
 const filename = computed(() =>
   surface.value === "json" ? `${props.column.name}.json` : `${props.column.name}.txt`
@@ -139,6 +141,21 @@ function save() {
         :disable="isNull || saving"
         data-testid="grid-edit-value"
         @update:model-value="draft = String($event)"
+      />
+      <!-- A moment keeps its one-line field and gains the kit's picker
+           beside it: the picked day or time is written back in the
+           spelling the cell arrived in (dateTime.ts), never as a UTC
+           instant the column did not have. -->
+      <AppDateTimeInput
+        v-else-if="dateTimeKind !== null"
+        :mode="dateTimeKind"
+        :model-value="draft"
+        :label="t('grid.cell_editor.value')"
+        :hint="`${column.type.sql} — ${inputHint(column.type)}`"
+        :error="error"
+        :disable="isNull || saving"
+        data-testid="grid-edit-value"
+        @update:model-value="draft = $event"
       />
       <AppInput
         v-else
