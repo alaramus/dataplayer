@@ -150,6 +150,8 @@ export const appIcons = {
   tableRows: "table_rows",
   tableView: "table_view",
   terminal: "terminal",
+  textIncrease: "text_increase",
+  textDecrease: "text_decrease",
   toc: "toc",
   unarchive: "unarchive",
   unfoldLess: "unfold_less",

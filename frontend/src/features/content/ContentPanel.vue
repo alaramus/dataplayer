@@ -230,7 +230,7 @@ watch(
         <AppToolbarRule v-if="editor.data.value" />
         <AppIconButton
           v-if="editor.data.value"
-          :icon="appIcons.remove"
+          :icon="appIcons.textDecrease"
           :tooltip="t('content.editor.smaller_text')"
           :disable="editorFontSize <= MIN_EDITOR_FONT_SIZE"
           data-testid="content-text-smaller"
@@ -238,7 +238,7 @@ watch(
         />
         <AppIconButton
           v-if="editor.data.value"
-          :icon="appIcons.add"
+          :icon="appIcons.textIncrease"
           :tooltip="t('content.editor.larger_text')"
           :disable="editorFontSize >= MAX_EDITOR_FONT_SIZE"
           data-testid="content-text-larger"
