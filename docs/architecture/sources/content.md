@@ -118,6 +118,19 @@ against.
   spoken land at the caret and are revised there as the browser settles on them,
   and anything typed beside them takes the place over. A document that is not
   writable offers no microphone, because there is nowhere to put the words.
+- **The text can be drawn larger or smaller.** The head leads with Save, then
+  a rule, the sound commands (listen, dictate) and another rule, then two
+  icon buttons — smaller, then larger, each named by its tooltip — which
+  step the editor's text by
+  a pixel between 9 and 28, greyed at the bounds, and the line it stands on
+  grows with it so larger glyphs are not clipped. One choice for every file,
+  kept in the browser under the server profile it was made on
+  (`editorFontSize.ts`), because the size is the reader's, not the
+  document's; the default is the mono size. A file that cannot be written
+  offers the buttons too — there is still text to read — though dictation
+  stays withheld above. The choice is spent only here: the SQL console, the
+  documents editor and a read-only DDL keep the mono token, because their
+  heads are not a file's.
 
 Known deviations:
 

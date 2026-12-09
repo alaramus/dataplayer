@@ -17,6 +17,8 @@ export const content: Messages["content"] = {
     saved: "تم حفظ {name}",
     could_not_save: "تعذّر حفظ هذا الملف",
     listen: "استماع إلى الملف",
+    larger_text: "نص أكبر",
+    smaller_text: "نص أصغر",
     save: "حفظ",
     reload_file: "إعادة تحميل الملف",
     invalid_json: "قيمة JSON غير صالحة",

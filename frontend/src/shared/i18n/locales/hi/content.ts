@@ -18,6 +18,8 @@ export const content: Messages["content"] = {
     saved: "{name} सहेजा गया",
     could_not_save: "यह फ़ाइल सहेजी नहीं जा सकी",
     listen: "फ़ाइल सुनें",
+    larger_text: "बड़ा पाठ",
+    smaller_text: "छोटा पाठ",
     save: "सहेजें",
     reload_file: "फ़ाइल फिर से लोड करें",
     invalid_json: "अमान्य JSON मान",

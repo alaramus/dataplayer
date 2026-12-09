@@ -13,6 +13,7 @@ import { notices } from "@/shared/notifications/notices"
 import { withWindowHost } from "@/shared/testing/windows"
 
 import ContentPanel from "./ContentPanel.vue"
+import { MAX_EDITOR_FONT_SIZE, saveEditorFontSize } from "./editorFontSize"
 
 const openRows = vi.fn()
 const openRepresentation = vi.fn()
@@ -27,12 +28,14 @@ const CodeEditorStub = {
     modelValue: { type: String, required: true },
     filename: { type: String, required: true },
     readonly: { type: Boolean, default: false },
+    fontSize: { type: Number, default: undefined },
   },
   emits: ["update:modelValue"],
   template: `
     <textarea
       :value="modelValue"
       :readonly="readonly"
+      :data-font-size="fontSize"
       :aria-label="filename + ' source'"
       @input="$emit('update:modelValue', $event.target.value)"
     />
@@ -108,6 +111,7 @@ function failure(status: number, message: string): AxiosError {
 
 beforeEach(() => {
   vi.restoreAllMocks()
+  localStorage.clear()
   openRows.mockReset()
   openRepresentation.mockReset()
   registry = createReloadRegistry()
@@ -143,6 +147,52 @@ describe("the file content editor", () => {
     expect(wrapper.get('[data-testid="content-editor"]').element).toHaveProperty(
       "value",
       "print('before')\n"
+    )
+  })
+
+  it("draws the text larger and smaller from its head, and keeps the choice for the next file", async () => {
+    vi.spyOn(ConnectorsService, "readEditorContent").mockResolvedValue(editorAnswer())
+
+    const wrapper = mountPanel()
+    await flushPromises()
+    const size = () => wrapper.get('[data-testid="content-editor"]').attributes("data-font-size")
+
+    expect(size()).toBe("13")
+    // Save leads the row, then the sound commands, then the text size (D48).
+    const order = wrapper.findAll("[data-testid]").map((node) => node.attributes("data-testid"))
+    expect(order.indexOf("content-save")).toBeLessThan(order.indexOf("content-dictate"))
+    expect(order.indexOf("content-dictate")).toBeLessThan(order.indexOf("content-text-smaller"))
+    expect(order.indexOf("content-text-smaller")).toBeLessThan(order.indexOf("content-text-larger"))
+    await wrapper.get('[data-testid="content-text-larger"]').trigger("click")
+    expect(size()).toBe("14")
+    await wrapper.get('[data-testid="content-text-smaller"]').trigger("click")
+    await wrapper.get('[data-testid="content-text-smaller"]').trigger("click")
+    expect(size()).toBe("12")
+    wrapper.unmount()
+
+    const reopened = mountPanel()
+    await flushPromises()
+    expect(reopened.get('[data-testid="content-editor"]').attributes("data-font-size")).toBe("12")
+    reopened.unmount()
+  })
+
+  it("offers the text size for a file that cannot be written, and stops at the largest", async () => {
+    saveEditorFontSize(MAX_EDITOR_FONT_SIZE)
+    vi.spyOn(ConnectorsService, "readEditorContent").mockResolvedValue(
+      editorAnswer({ writable: false, version: null, truncated: true, reason: "Too large to edit." })
+    )
+
+    const wrapper = mountPanel()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="content-save"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="content-editor"]').attributes("data-font-size")).toBe(
+      String(MAX_EDITOR_FONT_SIZE)
+    )
+    expect(wrapper.get('[data-testid="content-text-larger"]').attributes("disabled")).toBeDefined()
+    await wrapper.get('[data-testid="content-text-smaller"]').trigger("click")
+    expect(wrapper.get('[data-testid="content-editor"]').attributes("data-font-size")).toBe(
+      String(MAX_EDITOR_FONT_SIZE - 1)
     )
   })
 

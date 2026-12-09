@@ -15,6 +15,8 @@ export const content = {
     saved: "{name} saved",
     could_not_save: "Could not save this file",
     listen: "Listen to file",
+    larger_text: "Larger text",
+    smaller_text: "Smaller text",
     save: "Save",
     reload_file: "Reload file",
     invalid_json: "Invalid JSON value",

@@ -14,6 +14,7 @@ import { isolateHistory } from "@codemirror/commands"
 import { basicSetup } from "codemirror"
 import { onBeforeUnmount, onMounted, ref, watch } from "vue"
 
+import { editorLineHeight } from "@/features/content/editorFontSize"
 import { syntaxColours } from "@/features/content/highlight"
 import { languageFor } from "@/features/content/language"
 import { lineBreakOf } from "@/features/content/lineBreaks"
@@ -39,6 +40,12 @@ const props = withDefaults(
     marks?: { from: number; to: number; severity: "warning" | "error"; message: string }[]
     /** No frame of its own: the editor is the whole of a tab, not a field in it. */
     bare?: boolean
+    /**
+     * Text size in pixels, when the caller offers buttons to change it (the
+     * file editor, D48). Absent, the mono role's token is spent, as every
+     * other editor here does.
+     */
+    fontSize?: number
   }>(),
   {
     languageHint: null,
@@ -48,6 +55,7 @@ const props = withDefaults(
     suggestions: () => [],
     marks: () => [],
     bare: false,
+    fontSize: undefined,
   }
 )
 
@@ -79,6 +87,7 @@ const wrapSlot = new Compartment()
 const completionSlot = new Compartment()
 const marksSlot = new Compartment()
 const lineBreakSlot = new Compartment()
+const fontSlot = new Compartment()
 
 function lineBreakExtension(text: string): Extension {
   const lineBreak = lineBreakOf(text)
@@ -128,6 +137,17 @@ function jsonLinesDiagnostics(editor: EditorView): Diagnostic[] {
 
 function wrapExtension(): Extension {
   return props.wrap ? EditorView.lineWrapping : []
+}
+
+/** The size of the text, and the line it stands on with it. */
+function fontExtension(): Extension {
+  const size = props.fontSize
+  return EditorView.theme({
+    "&": { fontSize: size === undefined ? "var(--dp-font-size-mono)" : `${size}px` },
+    ".cm-scroller": {
+      lineHeight: size === undefined ? "var(--dp-line-height-mono)" : `${editorLineHeight(size)}px`,
+    },
+  })
 }
 
 /**
@@ -277,6 +297,7 @@ onMounted(() => {
         completionSlot.of(completionExtension()),
         marksSlot.of(marksExtension()),
         lineBreakSlot.of(lineBreakExtension(props.modelValue)),
+        fontSlot.of(fontExtension()),
         EditorView.contentAttributes.of({
           "aria-label": t("content.editor.source_aria", { name: props.filename }),
           spellcheck: "false",
@@ -318,11 +339,9 @@ onMounted(() => {
             height: "100%",
             color: "var(--dp-text)",
             backgroundColor: "var(--dp-surface)",
-            fontSize: "var(--dp-font-size-mono)",
           },
           ".cm-scroller": {
             fontFamily: "var(--dp-font-mono)",
-            lineHeight: "var(--dp-line-height-mono)",
           },
           ".cm-gutters": {
             color: "var(--dp-text-muted)",
@@ -472,6 +491,11 @@ watch(
 watch(
   () => props.marks,
   () => view?.dispatch({ effects: marksSlot.reconfigure(marksExtension()) })
+)
+
+watch(
+  () => props.fontSize,
+  () => view?.dispatch({ effects: fontSlot.reconfigure(fontExtension()) })
 )
 
 watch([() => props.filename, () => props.languageHint], () => void loadLanguage())

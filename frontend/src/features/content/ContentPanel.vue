@@ -5,6 +5,14 @@ import { computed, onBeforeUnmount, ref, watch } from "vue"
 import type { EditorContent, EditorContentRequest } from "@/client"
 import CodeEditor from "@/features/content/CodeEditor.vue"
 import { useEditorContent, useUpdateContent } from "@/features/content/api"
+import {
+  MAX_EDITOR_FONT_SIZE,
+  MIN_EDITOR_FONT_SIZE,
+  largerEditorFontSize,
+  loadEditorFontSize,
+  saveEditorFontSize,
+  smallerEditorFontSize,
+} from "@/features/content/editorFontSize"
 import DictateButton from "@/features/speech/DictateButton.vue"
 import ReadAloudButton from "@/features/speech/ReadAloudButton.vue"
 import { useDictation } from "@/features/speech/dictation"
@@ -70,6 +78,21 @@ useClosable(props.panelId, async () => {
     danger: true,
   })
 })
+/**
+ * How large the text is drawn, chosen in the head and kept for every file
+ * opened here (D48). It is the reader's size, so a file that cannot be
+ * written offers it too: there is still text to read.
+ */
+const editorFontSize = ref(loadEditorFontSize())
+function largerText() {
+  editorFontSize.value = largerEditorFontSize(editorFontSize.value)
+  saveEditorFontSize(editorFontSize.value)
+}
+function smallerText() {
+  editorFontSize.value = smallerEditorFontSize(editorFontSize.value)
+  saveEditorFontSize(editorFontSize.value)
+}
+
 const writable = computed(() => editor.data.value?.writable === true)
 const canSave = computed(() => writable.value && loadedVersion.value !== null && dirty.value)
 const error = computed(() =>
@@ -177,6 +200,21 @@ watch(
     <div class="content-panel__head">
       <span class="content-panel__kind">{{ kindLabel }}</span>
       <div class="content-panel__actions">
+        <!-- Save first, then the sound commands, then the text size: a rule
+             between each group (D48). A file that cannot be written has no
+             Save or dictation, and no rule is left standing before Listen. -->
+        <AppButton
+          v-if="writable"
+          variant="primary"
+          size="sm"
+          :icon="appIcons.save"
+          :label="t('content.editor.save')"
+          :loading="updateContent.isPending.value"
+          :disable="!canSave"
+          data-testid="content-save"
+          @click="save"
+        />
+        <AppToolbarRule v-if="writable && editor.data.value" />
         <ReadAloudButton
           v-if="editor.data.value"
           :text="draft"
@@ -189,16 +227,22 @@ watch(
           testid="content-dictate"
           @start="code?.startSpeech()"
         />
-        <AppButton
-          v-if="writable"
-          variant="primary"
-          size="sm"
-          :icon="appIcons.save"
-          :label="t('content.editor.save')"
-          :loading="updateContent.isPending.value"
-          :disable="!canSave"
-          data-testid="content-save"
-          @click="save"
+        <AppToolbarRule v-if="editor.data.value" />
+        <AppIconButton
+          v-if="editor.data.value"
+          :icon="appIcons.remove"
+          :tooltip="t('content.editor.smaller_text')"
+          :disable="editorFontSize <= MIN_EDITOR_FONT_SIZE"
+          data-testid="content-text-smaller"
+          @click="smallerText"
+        />
+        <AppIconButton
+          v-if="editor.data.value"
+          :icon="appIcons.add"
+          :tooltip="t('content.editor.larger_text')"
+          :disable="editorFontSize >= MAX_EDITOR_FONT_SIZE"
+          data-testid="content-text-larger"
+          @click="largerText"
         />
         <!-- Other readings of the file, each opening a tab of its own: icons
              named by the source's words, as a view's are (D424). -->
@@ -275,6 +319,7 @@ watch(
         :language-hint="editor.data.value.language_hint"
         :validation="editor.data.value.validation"
         :readonly="!writable"
+        :font-size="editorFontSize"
         data-testid="content-editor"
       />
     </div>

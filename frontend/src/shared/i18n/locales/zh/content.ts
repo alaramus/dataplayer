@@ -17,6 +17,8 @@ export const content: Messages["content"] = {
     saved: "{name} 已保存",
     could_not_save: "无法保存此文件",
     listen: "朗读文件",
+    larger_text: "更大的文字",
+    smaller_text: "更小的文字",
     save: "保存",
     reload_file: "重新加载文件",
     invalid_json: "无效的 JSON 值",

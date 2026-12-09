@@ -476,6 +476,23 @@ test("opens a file as its own source and saves an edit back", async ({ page }) =
   await expect(page.getByTestId("content-view-table")).toHaveCount(0)
   // Nothing has changed yet, so there is nothing to save.
   await expect(page.getByTestId("content-save")).toBeDisabled()
+  // The row leads with Save, a rule, the sound commands, a rule, then the
+  // text size (D48).
+  const headOrder = await page
+    .locator(".content-panel__head .content-panel__actions > *")
+    .evaluateAll((nodes) =>
+      nodes
+        .map(
+          (node) =>
+            node.getAttribute("data-testid") ??
+            (node.classList.contains("app-toolbar-rule") ? "rule" : "")
+        )
+        .filter(Boolean)
+    )
+  expect(headOrder[0]).toBe("content-save")
+  expect(headOrder[1]).toBe("rule")
+  expect(headOrder.indexOf("content-text-smaller")).toBe(headOrder.indexOf("content-dictate") + 2)
+  expect(headOrder[headOrder.indexOf("content-text-smaller") + 1]).toBe("content-text-larger")
 
   await editor.locator(".cm-content").click()
   await page.keyboard.press("ControlOrMeta+a")
@@ -483,10 +500,28 @@ test("opens a file as its own source and saves an edit back", async ({ page }) =
   await page.getByTestId("content-save").click()
   await expect(toast(page, "saved")).toBeVisible()
 
+  // The head draws the text larger, and the size is the reader's: it is kept
+  // in the browser, so the reload below opens at the size chosen here.
+  const textSize = () =>
+    editor.locator(".cm-content").evaluate((node) => getComputedStyle(node).fontSize)
+  await expect.poll(textSize).toBe("13px")
+  await page.getByTestId("content-text-larger").click()
+  await expect.poll(textSize).toBe("14px")
+  await page.getByTestId("content-text-smaller").click()
+  await expect.poll(textSize).toBe("13px")
+  await page.getByTestId("content-text-larger").click()
+  await expect.poll(textSize).toBe("14px")
+
   // The bytes reached the source, not only the browser: a reload re-reads the
   // file, and the tab comes back with what was written.
   await page.reload()
   await expect(page.getByTestId("content-editor")).toContainText("VALUE = 'after'")
+  await expect.poll(() =>
+    page
+      .getByTestId("content-editor")
+      .locator(".cm-content")
+      .evaluate((node) => getComputedStyle(node).fontSize)
+  ).toBe("14px")
 
   await deleteConnector(page, name)
   await expect(connectorRow(page, name)).toHaveCount(0)
