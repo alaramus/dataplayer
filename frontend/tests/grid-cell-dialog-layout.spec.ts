@@ -6,7 +6,7 @@ import { login } from "./utils/login"
 import { deleteConnector, openConnector } from "./utils/workspace"
 
 for (const theme of ["light", "dark"] as const) {
-  test(`cell viewer and editor keep their window composition in ${theme}`, async ({ page }) => {
+  test(`JSON and scalar cell editors keep their window composition in ${theme}`, async ({ page }) => {
     const name = `e2e-cell-layout-${theme}-${Date.now()}`
     await page.emulateMedia({ colorScheme: theme })
     await login(page)
@@ -18,14 +18,18 @@ for (const theme of ["light", "dark"] as const) {
       await pickSchema(page, "demo_lab")
       await openNode(page, "audit_events")
 
+      // An editable JSON cell opens the code editor on a plain double-click
+      // (D24), in the wide-form window; the read-only viewer is what a cell
+      // that cannot be edited has instead.
       await page.getByTestId("grid-cell-0-payload").dblclick()
-      const viewer = page.getByRole("dialog").filter({ has: page.getByTestId("grid-viewer") })
-      const viewerRect = await viewer.boundingBox()
-      await expect(page.getByTestId("grid-viewer")).toContainText('"source"')
-      await expect(page.getByTestId("grid-viewer-copy")).toBeVisible()
-      expect(await viewer.boundingBox()).toEqual(viewerRect)
-      await viewer.screenshot({ path: `test-results/grid-cell-viewer-${theme}.png`, animations: "disabled" })
-      await viewer.getByRole("button", { name: "Close", exact: true }).click()
+      const codeEditor = page.getByRole("dialog").filter({ has: page.getByTestId("grid-cell-editor") })
+      const codeRect = await codeEditor.boundingBox()
+      await expect(page.getByTestId("grid-cell-editor").locator(".cm-content")).toContainText('"source"')
+      await expect(page.getByTestId("grid-edit-copy")).toBeVisible()
+      expect(await codeEditor.boundingBox()).toEqual(codeRect)
+      await codeEditor.screenshot({ path: `test-results/grid-cell-json-editor-${theme}.png`, animations: "disabled" })
+      await codeEditor.getByRole("button", { name: "Cancel", exact: true }).click()
+      await expect(page.getByTestId("grid-cell-editor")).toHaveCount(0)
 
       await openNode(page, "projects")
       await page.getByTestId("grid-cell-0-budget").dblclick()

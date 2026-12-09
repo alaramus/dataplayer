@@ -591,8 +591,9 @@ test("opens a columnar file and a workbook sheet as datasets", async ({ page }) 
   const format = page.getByTestId("structure-format")
   await expect(format).toContainText("Parquet")
   await expect(format).toContainText("Row groups")
-  // Nothing about a file dataset can be changed, and the screen says so.
-  await expect(page.getByTestId("structure-add-column")).toBeDisabled()
+  // A Parquet file can be changed by rewriting it whole (D551), so its
+  // structure offers adding a column — unlike a workbook sheet's below.
+  await expect(page.getByTestId("structure-add-column")).toBeEnabled()
 
   // A workbook opens as its first sheet rather than as a folder to walk into,
   // and the tab it opens switches between the rest along the foot (D51).
@@ -617,6 +618,8 @@ test("opens a columnar file and a workbook sheet as datasets", async ({ page }) 
   await page.getByTestId("grid-structure").click()
   await expect(page.getByTestId("structure-format")).toContainText("budget.xlsx")
   await expect(page.getByTestId("structure-format")).toContainText("2 of 3")
+  // Nothing about a worksheet can be changed, and the screen says so (D51).
+  await expect(page.getByTestId("structure-add-column")).toBeDisabled()
 
   await deleteConnector(page, name)
   await expect(connectorRow(page, name)).toHaveCount(0)

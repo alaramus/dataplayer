@@ -396,7 +396,7 @@ test("corrects a value the source refused where it was typed", async ({ page }) 
   await deleteConnector(page, name)
 })
 
-test("opens a complete JSON value", async ({ page }) => {
+test("opens a complete JSON value in the code editor", async ({ page }) => {
   const name = `e2e-grid-json-${Date.now()}`
   await login(page)
   await createPostgresConnector(page, name)
@@ -404,15 +404,18 @@ test("opens a complete JSON value", async ({ page }) => {
   await pickSchema(page, "demo_lab")
   await openNode(page, "audit_events")
 
+  // An editable complex cell opens its editor on a plain double-click (D24),
+  // the JSON laid out in the code editor rather than in the read-only viewer.
   await page.getByTestId("grid-cell-0-payload").dblclick()
-  await expect(page.getByTestId("grid-viewer")).toContainText('"source"')
-  await expect(page.getByTestId("grid-viewer")).toContainText('"success"')
+  const editor = page.getByTestId("grid-cell-editor")
+  await expect(editor.locator(".cm-content")).toContainText('"source"')
+  await expect(editor.locator(".cm-content")).toContainText('"success"')
   await expect
-    .poll(async () => (await page.getByTestId("grid-viewer").boundingBox())?.width ?? 0)
+    .poll(async () => (await editor.boundingBox())?.width ?? 0)
     .toBeGreaterThan(800)
   await page.screenshot({ path: "test-results/grid-dialog.png", fullPage: true })
-  await page.getByRole("button", { name: "Close", exact: true }).click()
-  await expect(page.getByTestId("grid-viewer")).toHaveCount(0)
+  await page.getByRole("button", { name: "Cancel", exact: true }).click()
+  await expect(page.getByTestId("grid-cell-editor")).toHaveCount(0)
 
   await deleteConnector(page, name)
 })
