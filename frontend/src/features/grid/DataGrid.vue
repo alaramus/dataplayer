@@ -97,7 +97,7 @@ import {
 import ImportDialog from "./ImportDialog.vue"
 import RowInsertRow from "./RowInsertRow.vue"
 import type { InsertGridColumn } from "./RowInsertRow.vue"
-import { toGridRows } from "./model"
+import { dateTimeKindOnPage, toGridRows } from "./model"
 import { useReferences } from "./useReferences"
 import {
   loadGridState,
@@ -278,6 +278,20 @@ const editor = ref<{
   value: string | null
   rowHandle: string
 } | null>(null)
+/**
+ * The kind this page's values in the edited text column are shaped as,
+ * for the editor's picker: a CSV's dates arrive as text, and the page in
+ * hand is the evidence. The column stays the string the source declared
+ * — filters and sorting keep reading it as one (D35).
+ */
+const editorDateTimeKind = computed(() => {
+  const current = editor.value
+  const page = result.value
+  if (current === null || page === undefined || current.column.type.category !== "string") return null
+  const index = page.columns.indexOf(current.column)
+  if (index < 0) return null
+  return dateTimeKindOnPage(page.rows.map((row) => row[index] ?? null))
+})
 const editError = ref("")
 const insertOpen = ref(false)
 const importOpen = ref(false)
@@ -1816,6 +1830,7 @@ defineExpose({
         :model-value="true"
         :column="editor.column"
         :value="editor.value"
+        :detected-date-time-kind="editorDateTimeKind"
         :saving="updateCell.isPending.value"
         :error="editError"
         @save="saveCell"

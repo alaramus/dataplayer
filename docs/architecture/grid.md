@@ -137,6 +137,11 @@ spelling the cell arrived in, its separator, seconds and zone suffix
 unchanged, so a picked day does not turn a naive timestamp into a UTC
 instant or a date into a moment. An interval, `datetime` by category in
 some sources, keeps the plain field, because it has no instant to pick.
+A text column — a CSV's dates arrive as text — gets the same button when
+every non-empty value on the page is shaped as one kind of moment, judged
+as a chart's numeric-on-this-page is (D35): the page is the evidence, a
+mixed page gets no button, and the column's category is not rewritten,
+so what the source declared still governs its filters and sorting.
 A JSON value is laid out over lines on the
 way in — indented by structure, its tokens copied verbatim, so a number's
 digits and a repeated key survive exactly as the source wrote them (D23);

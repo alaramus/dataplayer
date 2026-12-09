@@ -18,7 +18,13 @@ import {
 } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 
-import { cellEditorSurface, dateTimeColumnKind, formatJsonText, inputHint } from "./model"
+import {
+  cellEditorSurface,
+  dateTimeColumnKind,
+  formatJsonText,
+  inputHint,
+  type DateTimeColumnKind,
+} from "./model"
 
 const props = defineProps<{
   modelValue: boolean
@@ -26,6 +32,8 @@ const props = defineProps<{
   value: string | null
   saving: boolean
   error: string
+  /** The kind this page's values in a text column are shaped as, when the grid judged one (model.ts). */
+  detectedDateTimeKind?: DateTimeColumnKind | null
 }>()
 const emit = defineEmits<{
   "update:modelValue": [value: boolean]
@@ -38,7 +46,10 @@ const isNull = ref(false)
 // Decided by the value the editor opened with, not by the draft: typing a
 // value into JSON (or out of it) must not swap the surface under the caret.
 const surface = computed(() => cellEditorSurface(props.column.type, props.value))
-const dateTimeKind = computed(() => dateTimeColumnKind(props.column.type, props.value))
+// A typed column's own kind outranks the page verdict for a text one.
+const dateTimeKind = computed(
+  () => dateTimeColumnKind(props.column.type, props.value) ?? props.detectedDateTimeKind ?? null
+)
 const isCode = computed(() => surface.value === "json" || surface.value === "multiline")
 const filename = computed(() =>
   surface.value === "json" ? `${props.column.name}.json` : `${props.column.name}.txt`

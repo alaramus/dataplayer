@@ -650,6 +650,34 @@ describe("the basic data grid", () => {
     wrapper.unmount()
   })
 
+  it("gives an empty text cell the picker when the page's values are shaped as dates", async () => {
+    vi.spyOn(ConnectorsService, "fetchRows").mockResolvedValue({
+      data: {
+        columns: [
+          {
+            name: "seen_on",
+            type: { sql: "text", category: "string" },
+            editable: true,
+            nullable: true,
+          },
+        ],
+        rows: [["2026-01-15"], [null], [""]],
+        row_handles: ["row-0", "row-1", "row-2"],
+        update_supported: true,
+        has_more: false,
+      },
+    } as never)
+    const wrapper = mountGrid()
+    await flushPromises()
+
+    // The cell itself holds nothing to judge; the page around it does.
+    await wrapper.get('[data-testid="grid-cell-1-seen_on"]').trigger("dblclick")
+    await flushPromises()
+
+    expect(document.body.querySelector('[data-testid="date-time-picker"]')).not.toBeNull()
+    wrapper.unmount()
+  })
+
   it("inserts only supplied fields and leaves omitted columns to defaults", async () => {
     const insertedResult: FetchResult = {
       columns: [

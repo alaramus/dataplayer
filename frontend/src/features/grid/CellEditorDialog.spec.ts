@@ -41,12 +41,17 @@ function columnOf(overrides: Partial<FetchColumn> = {}): FetchColumn {
   }
 }
 
-function mountEditor(column: FetchColumn, value: string | null) {
+function mountEditor(
+  column: FetchColumn,
+  value: string | null,
+  detectedDateTimeKind?: "date" | "time" | "timestamp" | null
+) {
   return mount(
     withWindowHost(CellEditorDialog, {
       modelValue: true,
       column,
       value,
+      detectedDateTimeKind,
       saving: false,
       error: "",
     }),
@@ -177,6 +182,18 @@ describe("the cell editor", () => {
     expect(wrapper.findComponent(CellEditorDialog).emitted("save")).toEqual([
       ["2026-12-25T00:00:00+00:00"],
     ])
+    wrapper.unmount()
+  })
+
+  it("puts the picker beside an empty text cell the page judged a moment", async () => {
+    const wrapper = mountEditor(
+      columnOf({ name: "seen_on", type: { sql: "text", category: "string" } }),
+      null,
+      "date"
+    )
+    await flushPromises()
+
+    expect(document.body.querySelector('[data-testid="date-time-picker"]')).not.toBeNull()
     wrapper.unmount()
   })
 

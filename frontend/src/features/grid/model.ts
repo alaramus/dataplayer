@@ -121,6 +121,13 @@ export type DateTimeColumnKind = "date" | "time" | "timestamp"
  * an empty cell. An interval, datetime by category in some sources, has
  * no instant to pick; neither does a value in neither shape (`infinity`).
  */
+function dateTimeShape(value: string): DateTimeColumnKind | null {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return "date"
+  if (/^\d{2}:\d{2}/.test(value)) return "time"
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(value)) return "timestamp"
+  return null
+}
+
 export function dateTimeColumnKind(
   type: ColumnType,
   value: string | null
@@ -128,16 +135,34 @@ export function dateTimeColumnKind(
   if (type.category !== "datetime") return null
   const sql = type.sql.trim().toLowerCase()
   if (sql.includes("interval")) return null
-  if (value !== null && value !== "") {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return "date"
-    if (/^\d{2}:\d{2}/.test(value)) return "time"
-    if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(value)) return "timestamp"
-    return null
-  }
+  if (value !== null && value !== "") return dateTimeShape(value)
   if (sql === "date" || sql === "date32") return "date"
   if (sql.includes("timestamp") || sql.startsWith("datetime")) return "timestamp"
   if (sql.startsWith("time")) return "time"
   return null
+}
+
+/**
+ * The kind a text column's values are shaped as on this page: every
+ * non-empty value one shape, as numeric-on-this-page judges a chart
+ * measure (D35). A presentation fact for the editor's picker only — the
+ * column's category is not rewritten, so the source's declared type
+ * keeps governing filters and sorting, and another page may honestly
+ * judge its values differently. Mixed shapes (a date beside a moment)
+ * have no one picker to write both back in, so they get none.
+ */
+export function dateTimeKindOnPage(
+  values: readonly (string | null)[]
+): DateTimeColumnKind | null {
+  let kind: DateTimeColumnKind | null = null
+  for (const value of values) {
+    if (value === null || value === "") continue
+    const shape = dateTimeShape(value)
+    if (shape === null) return null
+    if (kind === null) kind = shape
+    else if (kind !== shape) return null
+  }
+  return kind
 }
 
 /**

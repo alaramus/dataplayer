@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest"
 
 import type { ColumnType } from "@/client"
 
-import { cellEditorSurface, dateTimeColumnKind, formatJsonText, inputHint } from "./model"
+import {
+  cellEditorSurface,
+  dateTimeColumnKind,
+  dateTimeKindOnPage,
+  formatJsonText,
+  inputHint,
+} from "./model"
 
 function typeOf(category: ColumnType["category"], sql: string = category, enum_values?: string[]): ColumnType {
   return { sql, category, ...(enum_values === undefined ? {} : { enum_values }) }
@@ -78,6 +84,23 @@ describe("what a cell of a type takes", () => {
     expect(dateTimeColumnKind(typeOf("datetime", "interval"), null)).toBeNull()
     expect(dateTimeColumnKind(typeOf("string", "text"), "2026-01-15")).toBeNull()
     expect(dateTimeColumnKind(typeOf("datetime", "timestamp with time zone"), "infinity")).toBeNull()
+  })
+
+  it("reads a text column's kind from one shape held by every value on the page", () => {
+    expect(dateTimeKindOnPage(["2026-01-15", null, "", "2026-02-20"])).toBe("date")
+    expect(dateTimeKindOnPage(["03:00:00", "04:30:15+03:00"])).toBe("time")
+    // Separator, seconds and zone are spellings of the one kind.
+    expect(dateTimeKindOnPage(["2026-01-15T03:00:00Z", "2026-01-16 04:00+03:00"])).toBe("timestamp")
+    expect(dateTimeKindOnPage(["2026-01-15"])).toBe("date")
+  })
+
+  it("gives a page no kind for mixed shapes, a stranger, or nothing to judge", () => {
+    expect(dateTimeKindOnPage(["2026-01-15", "2026-01-15T03:00:00"])).toBeNull()
+    expect(dateTimeKindOnPage(["2026-01-15", "not a date"])).toBeNull()
+    // A human date order is not a shape a picker can write back.
+    expect(dateTimeKindOnPage(["01.02.2026"])).toBeNull()
+    expect(dateTimeKindOnPage([null, "", null])).toBeNull()
+    expect(dateTimeKindOnPage([])).toBeNull()
   })
 
   it("lays a one-line JSON value out over lines", () => {

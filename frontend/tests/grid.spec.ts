@@ -496,6 +496,33 @@ test("picks a day for a timestamp and a date cell in their own spelling", async 
   await deleteConnector(page, name)
 })
 
+test("picks a day for a CSV date column the page recognises", async ({ page }) => {
+  const name = `e2e-grid-csv-date-${Date.now()}`
+  await login(page)
+  await createFileConnector(page, name)
+  await openConnector(page, name)
+  await openNode(page, "accounts.csv")
+
+  // The column is text as far as the file source is concerned; every value
+  // on this page is a date, and the editor shows the picker for that.
+  await page.getByTestId("grid-cell-0-renewal_on").dblclick()
+  await expect(page.getByTestId("date-time-picker")).toBeVisible()
+  await page.getByTestId("date-time-picker").click()
+  await page.getByRole("button", { name: "20 January 2027", exact: true }).click()
+  await expect(page.getByTestId("grid-edit-value")).toHaveValue("2027-01-20")
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Cancel", exact: true }).click()
+  await expect(page.getByTestId("grid-cell-editor")).toHaveCount(0)
+
+  // A column of slugs is not shaped as a moment, so it gets no picker.
+  await page.getByTestId("grid-cell-0-slug").dblclick()
+  await expect(page.getByTestId("grid-edit-value")).toBeVisible()
+  await expect(page.getByTestId("date-time-picker")).toHaveCount(0)
+  await page.getByRole("button", { name: "Cancel", exact: true }).click()
+
+  await deleteConnector(page, name)
+})
+
 test("inserts and deletes a PostgreSQL row", async ({ page }) => {
   const name = `e2e-grid-mutations-${Date.now()}`
   const label = `e2e-${Date.now()}`
