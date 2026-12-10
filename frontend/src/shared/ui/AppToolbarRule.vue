@@ -20,7 +20,7 @@
   flex: none;
   align-self: stretch;
   width: 1px;
-  margin: var(--dp-space-1) var(--dp-space-2);
+  margin: var(--dp-space-1) var(--dp-space-1);
   background: var(--dp-border);
 }
 </style>

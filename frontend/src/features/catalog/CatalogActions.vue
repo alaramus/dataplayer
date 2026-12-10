@@ -570,10 +570,16 @@ async function pick(name: string) {
 </template>
 
 <style scoped>
-/* As tall as the row it ends, so its line is as long as the others. */
+/* As tall as the row it ends, so its line is as long as the others. The
+   line stands on this row's gap, as the catalog's other lines stand on
+   theirs: the catalog's own override cannot reach inside this component. */
 .catalog-actions {
   display: flex;
   align-items: center;
   align-self: stretch;
+  gap: var(--dp-space-1);
+}
+.catalog-actions .app-toolbar-rule {
+  margin-inline: 0;
 }
 </style>
