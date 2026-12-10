@@ -27,6 +27,9 @@ export const kit: Messages["kit"] = {
   },
   layout: {
     user_menu: "Menú de usuario",
+    role_administrator: "Administrador",
+    role_superuser: "Superusuario",
+    role_user: "Usuario",
     preferences: "Preferencias",
     admin: "Administración",
     sign_out: "Cerrar sesión",

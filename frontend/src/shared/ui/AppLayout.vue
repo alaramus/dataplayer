@@ -7,6 +7,7 @@ import { helpCenterKey } from "@/shared/help"
 import ToastHost from "@/shared/notifications/ToastHost.vue"
 import { resetNotices } from "@/shared/notifications/notices"
 import { useCurrentUser } from "@/shared/auth/currentUser"
+import { displayNameOf, roleWordOf } from "@/shared/auth/userIdentity"
 import { t } from "@/shared/i18n"
 import { closeRealtime } from "@/shared/realtime/client"
 import { forgetContentsWords } from "@/shared/search/contentsWords"
@@ -39,6 +40,12 @@ const footer = ref<HTMLElement | null>(null)
 const footerHeight = ref(0)
 const userMenuOpen = ref(false)
 let footerObserver: ResizeObserver | null = null
+
+const userTip = computed(() => {
+  const user = me.data.value
+  if (user === undefined) return undefined
+  return { name: displayNameOf(user), email: user.email, role: roleWordOf(user) }
+})
 
 const userMenuItems = computed<MenuItem[]>(() => {
   const items: MenuItem[] = [
@@ -149,7 +156,24 @@ async function logout() {
             :loading="userMenuWork.busy.value"
             data-testid="user-menu"
           >
-            <AppTooltip>{{ t('kit.layout.user_menu') }}</AppTooltip>
+            <AppTooltip>
+              <div
+                v-if="userTip"
+                data-testid="user-menu-tooltip"
+              >
+                <div
+                  v-if="userTip.name"
+                  class="app-layout__user-name"
+                >
+                  {{ userTip.name }}
+                </div>
+                <div>{{ userTip.email }}</div>
+                <div>{{ userTip.role }}</div>
+              </div>
+              <template v-else>
+                {{ t('kit.layout.user_menu') }}
+              </template>
+            </AppTooltip>
             <AppMenu
               v-model="userMenuOpen"
               :items="userMenuItems"
@@ -253,6 +277,10 @@ async function logout() {
   justify-content: center;
   width: 36px;
   margin-inline-end: calc(-1 * var(--dp-space-2));
+}
+
+.app-layout__user-name {
+  font-weight: 500;
 }
 
 .app-layout__title {

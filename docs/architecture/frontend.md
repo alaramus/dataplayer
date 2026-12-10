@@ -276,6 +276,8 @@ panels meet the shell directly with their own rounded corners: no enclosing
 border or outer padding surrounds the collection. Ordinary pages retain a
 rounded surface and document scrolling; filling workspaces scroll internally.
 Rail width and corner radii live in `metrics.css`; the rails contain no commands.
+The user menu's tooltip names the account it belongs to: the name where one
+is set, the email and the role.
 
 **Catalog.** A list of one level: a click opens what can be read and walks into
 what cannot, a tick box picks a node without opening it, the first row goes back,

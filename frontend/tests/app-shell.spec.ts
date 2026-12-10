@@ -262,3 +262,26 @@ test("a tooltip over the bar at the foot of the screen draws no scrollbar at a z
     await expect(tip).toBeHidden()
   }
 })
+
+test("the user menu tooltip says who it belongs to: name, email and role", async ({ page }) => {
+  await login(page)
+  await page.route("**/api/v1/users/me", (route) =>
+    route.fulfill({
+      json: {
+        id: "0a1b2c3d-0000-0000-0000-000000000001",
+        email: "ada@example.com",
+        full_name: "Ada Lovelace",
+        is_active: true,
+        is_admin: true,
+        is_superuser: true,
+      },
+    })
+  )
+  await page.reload()
+  await expect(page.getByTestId("user-menu")).toBeVisible()
+  await page.getByTestId("user-menu").hover()
+  const tip = page.getByTestId("user-menu-tooltip")
+  await expect(tip).toContainText("Ada Lovelace")
+  await expect(tip).toContainText("ada@example.com")
+  await expect(tip).toContainText("Administrator")
+})

@@ -25,6 +25,9 @@ export const kit = {
   },
   layout: {
     user_menu: "User menu",
+    role_administrator: "Administrator",
+    role_superuser: "Superuser",
+    role_user: "User",
     preferences: "Preferences",
     admin: "Admin",
     sign_out: "Sign out",
