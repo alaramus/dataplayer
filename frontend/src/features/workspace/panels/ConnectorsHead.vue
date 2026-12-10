@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { appIcons } from "@/shared/ui"
-import { computed, nextTick, ref } from "vue"
+import { nextTick, ref } from "vue"
 import PanelCommands from "@/features/workspace/PanelCommands.vue"
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { t } from "@/shared/i18n"
@@ -34,15 +34,6 @@ function closeFilter() {
   workspace.connectorNameFilter.value = ""
   workspace.connectorFilterOpen.value = false
 }
-
-// The gear shows a list that is not drawn the plain way even with its strip
-// shut: a list shortened or grouped by a setting nobody can see reads as
-// connections going missing.
-const settingsApplied = computed(
-  () =>
-    workspace.connectorListSettings.value.onlyActive ||
-    workspace.connectorListSettings.value.groupByType
-)
 
 function toggleSettings() {
   workspace.connectorSettingsOpen.value = !workspace.connectorSettingsOpen.value
@@ -94,14 +85,12 @@ function toggleSettings() {
         @click="openFilter"
       />
       <!-- The list's own view, not a connection's: its strip stands above
-           the list (ConnectorsSettings), and the gear stays lit while a
-           setting in it is not the plain way. Its pointerdown is stopped
-           here, so the strip's press-outside-to-close does not undo the
-           toggle this press is about to make. -->
+           the list (ConnectorsSettings). Its pointerdown is stopped here,
+           so the strip's press-outside-to-close does not undo the toggle
+           this press is about to make. -->
       <AppIconButton
         :icon="appIcons.settings"
         :tooltip="t('workspace.connectors.settings')"
-        :active="settingsApplied"
         :aria-expanded="workspace.connectorSettingsOpen.value"
         data-testid="connectors-settings-open"
         @pointerdown.stop
