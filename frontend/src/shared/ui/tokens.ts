@@ -194,7 +194,11 @@ export function checkboxLook(form: boolean, dense: boolean) {
   return { dense: form || dense, color: "dp-control-selected" }
 }
 
-/** Switches keep the same neutral selected colour in forms and panels. */
+/**
+ * A switch that is on takes the ticked checkbox's neutral colour, in forms
+ * and panels alike (D187); theme.css paints the track with it, and this
+ * colour is what tints the thumb's halo while it is on.
+ */
 export function toggleLook() {
   return { color: "dp-control-selected" }
 }

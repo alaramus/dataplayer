@@ -270,6 +270,9 @@ describe.each(THEMES.map((theme) => [theme.name, theme] as const))("%s", (_, the
     expect(failing(["focus-border"], GROUNDS, 3)).toEqual([])
     expect(failing(["field-border"], ["field-surface"], 3)).toEqual([])
     expect(failing(["text-faint", "dropzone-border"], ["surface"], 3)).toEqual([])
+    // A switch that is on is drawn in the muted text colour (D187), already
+    // held to 4.5:1 above; its white thumb is told from the track by its
+    // shadow and by standing at the track's end, not by a further floor.
   })
 
   it("tells a chosen row from a hovered one, and a banner from the page", () => {

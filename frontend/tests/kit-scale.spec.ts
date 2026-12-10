@@ -75,12 +75,20 @@ for (const theme of ["light", "dark"] as const) {
     expect(grounds.off).not.toBe(grounds.on)
     expect(grounds.opacity).toBe("1")
 
-    // A toggle's track starts where its row starts.
+    // A toggle's track starts where its row starts, is the switch's pill
+    // (32x18, D187) and, the first switch being on, is marked in the muted
+    // text colour a ticked checkbox is marked with.
     const toggle = await page.locator(".q-toggle").first().evaluate((node) => {
       const track = node.querySelector(".q-toggle__track")
-      return track === null ? null : Math.round(track.getBoundingClientRect().x - node.getBoundingClientRect().x)
+      if (track === null) return null
+      const rect = track.getBoundingClientRect()
+      return {
+        offset: Math.round(rect.x - node.getBoundingClientRect().x),
+        size: [Math.round(rect.width), Math.round(rect.height)],
+        colour: getComputedStyle(track).backgroundColor,
+      }
     })
-    expect(toggle).toBe(0)
+    expect(toggle).toEqual({ offset: 0, size: [32, 18], colour: muted })
 
     // Code in the chrome is the application's monospace.
     const face = await page.locator("code").first().evaluate((node) => getComputedStyle(node).fontFamily)

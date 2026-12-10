@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { bannerLook, buttonLook, checkboxLook, panelStyle } from "./tokens"
+import { bannerLook, buttonLook, checkboxLook, panelStyle, toggleLook } from "./tokens"
 
 describe("panelStyle", () => {
   it("gives every size a width and a viewport ceiling", () => {
@@ -94,5 +94,13 @@ describe("checkboxLook", () => {
     expect(checkboxLook(false, false).dense).toBe(false)
     expect(checkboxLook(false, true).dense).toBe(true)
     expect(checkboxLook(true, false).dense).toBe(true)
+  })
+})
+
+describe("toggleLook", () => {
+  // A switch that is on is marked as a ticked checkbox is (D187), in a
+  // form and outside one alike.
+  it("hands out the checkbox's selected colour", () => {
+    expect(toggleLook().color).toBe("dp-control-selected")
   })
 })

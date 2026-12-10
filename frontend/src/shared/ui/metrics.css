@@ -59,6 +59,14 @@
      keeps its height and three fit its 72px column of commands. */
   --dp-control-height: 32px;
   --dp-control-height-compact: 20px;
+  /* A switch's geometry (AppToggle, D187): a pill track with the thumb
+     inset by the half step, in a system switch's proportions — the thumb
+     fills all but the inset of the track's height. The off colour and the
+     thumb's are theme.css's; when on, the track takes the muted text
+     colour, as a ticked checkbox does. */
+  --dp-toggle-width: 32px;
+  --dp-toggle-height: 18px;
+  --dp-toggle-thumb-size: 14px;
   --dp-scrollbar-size: 4px;
   --dp-form-control-height: var(--dp-control-height);
   /* The height a toolbar field takes: a control's, unless what holds it is
@@ -135,6 +143,38 @@ body {
    is 33.4px, a pixel and a half taller than the field beside it. */
 .q-btn:not(.q-btn--dense):not(.q-btn--round) {
   min-height: var(--dp-control-height);
+}
+
+/* A switch's geometry (AppToggle, D187). Trap: Quasar sizes the inner, the
+   track and the thumb in em of a 40px font on the inner, and pads the inner,
+   so a dense switch drew a 32px box holding a 14px track and a thumb flush
+   with its ends — the track never reached the thumb's height. Here the
+   inner is the track: no padding, the track the switch's full height, the
+   thumb inset a half step at either end. */
+.q-toggle--dense .q-toggle__inner {
+  width: var(--dp-toggle-width);
+  min-width: var(--dp-toggle-width);
+  height: var(--dp-toggle-height);
+  padding: 0;
+}
+.q-toggle--dense .q-toggle__track {
+  height: var(--dp-toggle-height);
+  border-radius: var(--dp-radius-pill);
+}
+.q-toggle--dense .q-toggle__thumb {
+  top: var(--dp-space-half);
+  left: var(--dp-space-half);
+  width: var(--dp-toggle-thumb-size);
+  height: var(--dp-toggle-thumb-size);
+}
+.q-toggle--dense .q-toggle__inner--truthy .q-toggle__thumb {
+  left: calc(var(--dp-toggle-width) - var(--dp-toggle-thumb-size) - var(--dp-space-half));
+}
+.q-toggle--dense .q-toggle__inner--indet .q-toggle__thumb {
+  left: calc((var(--dp-toggle-width) - var(--dp-toggle-thumb-size)) / 2);
+}
+.q-toggle--dense .q-toggle__label {
+  padding-left: var(--dp-space-2);
 }
 
 /* The part of a workspace tab that scrolls reaches back over the tab's own

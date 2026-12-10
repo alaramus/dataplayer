@@ -264,6 +264,18 @@ body.desktop .q-focusable:focus:not(:focus-visible):not(:hover) > .q-focus-helpe
   --dp-text-muted: rgba(0, 0, 0, 0.6);
   --dp-text-faint: rgba(0, 0, 0, 0.45);
 
+  /* A switch (AppToggle, D187): grey when off, a paper-white thumb in
+     either state. When on it takes the muted text colour, as a ticked
+     checkbox does (dp-control-selected), so no on token is declared here:
+     the painting below spends --dp-text-muted directly, and every named
+     theme's own muted tone is its on colour. Off is drawn again for a
+     dark ground further down; the thumb is the same in every theme,
+     declared once here and inherited, like the document paper below. The
+     light off is fainter, as a system switch draws it, and the thumb and
+     its shadow carry it on a light surface. */
+  --dp-toggle-off: #a3a3a3;
+  --dp-toggle-thumb: #fff;
+
   /* Nothing has been said yet — the dot of a connection nobody checked. */
   --dp-idle: rgba(0, 0, 0, 0.2);
   /* The ground of a filled button that cannot be pressed yet. */
@@ -398,6 +410,8 @@ body.body--dark {
 
   --dp-idle: rgba(255, 255, 255, 0.3);
   --dp-disabled-fill: rgba(255, 255, 255, 0.1);
+  /* The switch's off grey on a dark ground (declared on :root). */
+  --dp-toggle-off: #6e6e73;
 
   /* A lighter blue: #1976d2 on #121212 is a stain rather than a highlight. */
   --dp-selected: rgba(100, 181, 246, 0.18);
@@ -754,4 +768,37 @@ body.body--dark .q-dark {
 .q-field .q-field__prefix,
 .q-field .q-field__suffix {
   color: var(--dp-text);
+}
+
+/* A switch (AppToggle, D187): one painting everywhere — a full pill track,
+   grey when off and in the muted text colour when on, as a ticked checkbox
+   is marked, its colour crossing with the thumb, and the thumb
+   paper-white in both states, so on and off differ by the track alone.
+   Quasar drew the track in the inner's colour at .38 opacity (.54 when
+   on) and coloured the thumb with it when on. Its thumb shadow is kept,
+   and restored on dark grounds, where Quasar drops it: the lift is what
+   separates the white thumb from the track. */
+.q-toggle .q-toggle__track {
+  opacity: 1;
+  background: var(--dp-toggle-off);
+  transition: background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.q-toggle .q-toggle__inner--truthy .q-toggle__track {
+  opacity: 1;
+  background: var(--dp-text-muted);
+}
+.q-toggle .q-toggle__thumb:after,
+.q-toggle .q-toggle__inner--truthy .q-toggle__thumb:after {
+  background: var(--dp-toggle-thumb);
+}
+.q-toggle--dark .q-toggle__thumb:after {
+  box-shadow:
+    0 3px 1px -2px rgba(0, 0, 0, 0.2),
+    0 2px 2px 0 rgba(0, 0, 0, 0.14),
+    0 1px 5px 0 rgba(0, 0, 0, 0.12);
+}
+/* Where the keyboard is (D185): the same ring as a button's. */
+.q-toggle:focus-visible .q-toggle__inner {
+  outline: 2px solid var(--dp-focus-border);
+  outline-offset: var(--dp-space-half);
 }

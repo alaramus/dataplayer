@@ -19,7 +19,8 @@ const choice = useHeldChoice(() => props.modelValue, () => props["onUpdate:model
 <template>
   <!-- Dense (D187): the full toggle keeps 12px of hit area to the left of its
        track and stands 40px tall, so its track began a finger's width right
-       of every label and field it sat under, in a row taller than a control. -->
+       of every label and field it sat under, in a row taller than a control.
+       metrics.css sizes the dense inner as the track itself. -->
   <q-toggle
     v-bind="toggleLook()"
     dense

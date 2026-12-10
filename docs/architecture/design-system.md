@@ -290,7 +290,11 @@ none of them. Each of these is now said once, in the kit or in `theme.css`.
   chrome's.
 - **Code in the chrome is the application's monospace**, at the mono size.
 - **The label column of a form is 152px**; **a toggle is dense**, its track
-  under the label above it; **a window's subtitle** draws a line under itself
+  under the label above it, and a pill the thumb sits inside with a half
+  step to spare: grey when off, in the muted text colour when on as a
+  ticked checkbox is marked, the thumb paper-white in both — the switch
+  of a phone's settings screen, in each theme's own muted tone; **a
+  window's subtitle** draws a line under itself
   once the content is scrolled.
 - **Screens follow suit.** A value the source refused is said under its field,
   as any field's error is, not in a banner above the form; a validation message
