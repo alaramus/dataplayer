@@ -181,7 +181,9 @@ anywhere.
 
 From `Remember` on it is an ordinary document and behaves as it always has.
 Debounced autosave sends the base revision; a mismatch stops saving and offers
-keep mine, use remote or save mine as a copy. Closing a tab only removes it
+keep mine, use remote or save mine as a copy. The ordinary dirty-to-saving cycle
+of that autosave is not labelled in the bar, where it would flash on every edit;
+only a conflict and an unsynchronised text are. Closing a tab only removes it
 from the workspace. Deletion removes its body, remembered parameters and layout
 immediately after confirmation. While autosave
 cannot reach the server, one unsynchronised shadow may live in that browser
@@ -250,7 +252,10 @@ Spec: [The query editor](../decisions/2026-09-01-query-editor-design.md)
 A query document opens as a `work` panel, with the existing workspace identity
 and persistence rules. Its top bar keeps title/save state, connector, database,
 schema context, manual transaction choice, Run/Cancel, elapsed time and
-layout controls visible. The editor and result area start in a vertical 60/40
+layout controls visible. The commands at the right lead with the manual choice
+and Run, then the text size shared with the file editor (D48), reading aloud
+and dictation, formatting, wrapping and Remember, and the panel's own commands,
+a rule between each group. The editor and result area start in a vertical 60/40
 split, resizable to either side; geometry and line wrapping persist per document.
 The editor stays above the results at every panel width. Narrowing the panel
 keeps both visible and preserves the adjustable split.
@@ -266,16 +271,22 @@ selection, statement and document commands and is one undo operation; autosave
 never formats. Focus stays in the editor after execution and terminal states are
 announced without stealing it. The document is dictated into as well
 ([D138](ai.md)): words spoken land at the caret and are revised in place until
-something is typed beside them.
+something is typed beside them. It is read aloud as well, beside dictation, as
+a file is ([D138](ai.md)).
 
 The result area lists statement status and duration on one side and the selected
 statement's result tabs on the other, with a permanent chronological Messages
 view. Errors are outputs, not pseudo-table rows or generic toasts. While a new
-run is active the previous result remains readable and is labelled as previous;
-success replaces only the current unpinned result. Pin keeps a card in the
-console, while Open in workspace gives one `result_id` one independent work
+run is active the previous result remains readable; it is labelled as previous
+only when pinned, held on screen past a newer run's finish, because in flight
+the label would flash on every fast run. Success replaces only the current
+unpinned result. Pin keeps a card in the console, its button drawn active in
+the grid's pin blue (`--dp-link`, as a pinned column is) and saying how to undo
+it, while Open in workspace gives one `result_id` one independent work
 panel; both stand in the result grid's *This tab* group rather than a bar of
-their own above it. Two runs are two panels even when their SQL is equal, and existing split
+their own above it. The chart and document views of a result carry the same
+commands grouped at the right of their bar, as the table's row does. Two runs
+are two panels even when their SQL is equal, and existing split
 and drag behaviour supplies side-by-side comparison; a data-diff language does
 not.
 
@@ -337,8 +348,9 @@ separate views; History retains its own deletion and retention controls, and
 deleting one run asks first, as every delete does. The
 migration deletes documents already in Trash, removes the Trash column and
 write-unlock table, and keeps run history through its nullable document link.
-The editor keeps Remember in its toolbar as a disabled command after the query
-is in the library; deletion is available in the library row. The editor has no
+The editor keeps Remember in its toolbar as an icon-only command — its word in
+the tooltip and the button's name — disabled after the query is in the library;
+deletion is available in the library row. The editor has no
 reload command: its live text is deliberately not replaced by a server refetch,
 while the library can still re-read its list.
 

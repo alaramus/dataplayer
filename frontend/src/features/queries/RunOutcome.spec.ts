@@ -63,7 +63,7 @@ describe("keeping a result past the next run", () => {
     const pin = pinButton(wrapper)
 
     expect(pin.props("tooltip")).toBe("Keep this result when the next run finishes")
-    expect(pin.classes()).not.toContain("run-outcome__pin--active")
+    expect(wrapper.get('[data-testid="run-pin"]').classes()).not.toContain("run-outcome__pin--active")
     expect(wrapper.get('[data-testid="run-pin"]').attributes("aria-pressed")).toBe("false")
 
     await wrapper.get('[data-testid="run-pin"]').trigger("click")
@@ -76,7 +76,7 @@ describe("keeping a result past the next run", () => {
     const pin = pinButton(wrapper)
 
     expect(pin.props("tooltip")).toBe("Unpin this result and show the latest one")
-    expect(pin.classes()).toContain("run-outcome__pin--active")
+    expect(wrapper.get('[data-testid="run-pin"]').classes()).toContain("run-outcome__pin--active")
     expect(wrapper.get('[data-testid="run-pin"]').attributes("aria-pressed")).toBe("true")
     wrapper.unmount()
   })
