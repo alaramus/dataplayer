@@ -18,8 +18,9 @@ const CodeEditorStub = {
     modelValue: { type: String, required: true },
     filename: { type: String, required: true },
     readonly: { type: Boolean, default: false },
+    fontSize: { type: Number, default: undefined },
   },
-  template: `<textarea :value="modelValue" :readonly="readonly" :aria-label="filename" />`,
+  template: `<textarea :value="modelValue" :readonly="readonly" :data-font-size="fontSize" :aria-label="filename" />`,
 }
 
 const Host = defineComponent({
@@ -64,6 +65,7 @@ function mountPanel() {
 
 beforeEach(() => {
   vi.restoreAllMocks()
+  localStorage.clear()
   openRows.mockReset()
   registry = createReloadRegistry()
 })
@@ -107,6 +109,35 @@ describe("the source-issued SQL panel", () => {
     await flushPromises()
 
     expect(read).toHaveBeenCalledTimes(2)
+  })
+
+  it("sizes its read-only text from its head, at the shared editor size", async () => {
+    vi.spyOn(ConnectorsService, "readContent").mockResolvedValue({
+      data: { kind: "sql", text: "CREATE TABLE one ();", truncated: false, notice: null },
+    } as never)
+    const wrapper = mountPanel()
+    await flushPromises()
+
+    const size = () => wrapper.get('[data-testid="sql-editor"]').attributes("data-font-size")
+    expect(size()).toBe("13")
+    // After listening, before the other readings of the node.
+    const order = wrapper.findAll("[data-testid]").map((node) => node.attributes("data-testid"))
+    expect(order.indexOf("sql-text-smaller")).toBeLessThan(order.indexOf("sql-text-larger"))
+    expect(order.indexOf("sql-text-larger")).toBeLessThan(order.indexOf("sql-view-table"))
+
+    await wrapper.get('[data-testid="sql-text-larger"]').trigger("click")
+    expect(size()).toBe("14")
+    await wrapper.get('[data-testid="sql-text-smaller"]').trigger("click")
+    await wrapper.get('[data-testid="sql-text-smaller"]').trigger("click")
+    expect(size()).toBe("12")
+    wrapper.unmount()
+
+    const reopened = mountPanel()
+    await flushPromises()
+    expect(
+      reopened.get('[data-testid="sql-editor"]').attributes("data-font-size")
+    ).toBe("12")
+    reopened.unmount()
   })
 
   it("returns to the preferred table representation", async () => {

@@ -5,6 +5,8 @@ import { computed } from "vue"
 import type { ContentRequest } from "@/client"
 import CodeEditor from "@/features/content/CodeEditor.vue"
 import { useContent } from "@/features/content/api"
+import { MAX_EDITOR_FONT_SIZE, MIN_EDITOR_FONT_SIZE } from "@/features/content/editorFontSize"
+import { useEditorFontSize } from "@/features/content/useEditorFontSize"
 import ReadAloudButton from "@/features/speech/ReadAloudButton.vue"
 import SourceErrorBanner from "@/features/sshKeys/SourceErrorBanner.vue"
 import PanelCommands from "@/features/workspace/PanelCommands.vue"
@@ -32,6 +34,8 @@ const request = computed<ContentRequest>(() => ({
 const content = useContent(connectorId, request)
 const errorKind = computed(() => errorKindOf(content.error.value))
 const workspace = useWorkspaceActions()
+/** The reader's text size, every other editor's own (D48): read-only here too. */
+const { editorFontSize, largerText, smallerText } = useEditorFontSize()
 const ddl = computed(() => (content.data.value?.kind === "sql" ? content.data.value : null))
 const error = computed(() =>
   content.isError.value ? messageOf(content.error.value, t("content.sql.could_not_read")) : ""
@@ -63,6 +67,23 @@ function showTable() {
           :text="ddl.text"
           :listen-label="t('content.sql.listen')"
           testid="sql-listen"
+        />
+        <AppToolbarRule v-if="ddl" />
+        <AppIconButton
+          v-if="ddl"
+          :icon="appIcons.textDecrease"
+          :tooltip="t('content.editor.smaller_text')"
+          :disable="editorFontSize <= MIN_EDITOR_FONT_SIZE"
+          data-testid="sql-text-smaller"
+          @click="smallerText"
+        />
+        <AppIconButton
+          v-if="ddl"
+          :icon="appIcons.textIncrease"
+          :tooltip="t('content.editor.larger_text')"
+          :disable="editorFontSize >= MAX_EDITOR_FONT_SIZE"
+          data-testid="sql-text-larger"
+          @click="largerText"
         />
         <template v-if="tableTitle">
           <AppToolbarRule v-if="ddl" />
@@ -105,6 +126,7 @@ function showTable() {
       <CodeEditor
         :model-value="ddl.text"
         :filename="`${title}.sql`"
+        :font-size="editorFontSize"
         language-hint="sql"
         readonly
         bare

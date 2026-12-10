@@ -123,14 +123,16 @@ against.
   icon buttons — smaller, then larger, each named by its tooltip — which
   step the editor's text by
   a pixel between 9 and 28, greyed at the bounds, and the line it stands on
-  grows with it so larger glyphs are not clipped. One choice for every file,
+  grows with it so larger glyphs are not clipped. One choice for every editor
+  that offers it,
   kept in the browser under the server profile it was made on
   (`editorFontSize.ts`), because the size is the reader's, not the
   document's; the default is the mono size. A file that cannot be written
   offers the buttons too — there is still text to read — though dictation
-  stays withheld above. The choice is spent only here: the SQL console, the
-  documents editor and a read-only DDL keep the mono token, because their
-  heads are not a file's.
+  stays withheld above. The choice is spent in the heads that offer it — this
+  editor's, the SQL console's (see [querying.md](../querying.md)) and a
+  read-only DDL's, where it stands after the listen command; the documents
+  editor, which draws prose rather than code, keeps its own sizes.
 
 Known deviations:
 
