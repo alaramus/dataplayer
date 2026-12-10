@@ -177,8 +177,6 @@ export const queries: Messages["queries"] = {
     switch_anyway: "Cambiar de todos modos",
     open_failed: "No se pudo abrir esta consulta",
     state: {
-      dirty: "Cambios sin guardar",
-      saving: "Guardando…",
       conflict: "Cambiada en otro sitio",
       unsynchronised: "Sin sincronizar",
     },

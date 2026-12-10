@@ -175,8 +175,6 @@ export const queries = {
     switch_anyway: "Switch anyway",
     open_failed: "Could not open this query",
     state: {
-      dirty: "Unsaved changes",
-      saving: "Saving…",
       conflict: "Changed elsewhere",
       unsynchronised: "Not synchronised",
     },

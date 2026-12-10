@@ -177,8 +177,6 @@ export const queries: Messages["queries"] = {
     switch_anyway: "Trotzdem wechseln",
     open_failed: "Diese Abfrage konnte nicht geöffnet werden",
     state: {
-      dirty: "Ungespeicherte Änderungen",
-      saving: "Wird gespeichert…",
       conflict: "Woanders geändert",
       unsynchronised: "Nicht synchronisiert",
     },

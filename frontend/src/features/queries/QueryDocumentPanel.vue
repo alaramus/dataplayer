@@ -5,6 +5,8 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, 
 import type { ExplainResult, PreparedScript, QueryMetadata, StatementPublic } from "@/client"
 import { connectorNameOf, useConnectors } from "@/features/connectors/api"
 import CodeEditor from "@/features/content/CodeEditor.vue"
+import { MAX_EDITOR_FONT_SIZE, MIN_EDITOR_FONT_SIZE } from "@/features/content/editorFontSize"
+import { useEditorFontSize } from "@/features/content/useEditorFontSize"
 import {
   useCreateQueryDocument,
   useQueryDocument,
@@ -74,6 +76,7 @@ import {
 } from "@/features/queries/structure"
 import PanelCommands from "@/features/workspace/PanelCommands.vue"
 import DictateButton from "@/features/speech/DictateButton.vue"
+import ReadAloudButton from "@/features/speech/ReadAloudButton.vue"
 import { useDictation } from "@/features/speech/dictation"
 import { useClosable } from "@/features/workspace/closable"
 import { useWorkspaceActions } from "@/features/workspace/state"
@@ -87,6 +90,7 @@ import {
   AppIconButton,
   AppInput,
   AppSpinner,
+  AppToolbarRule,
   AppTooltip,
   useConfirm,
   useToast,
@@ -165,6 +169,8 @@ const frame = useTemplateRef<HTMLElement>("frame")
 /** The editor itself, which is where words spoken go (D138). */
 const code = useTemplateRef<InstanceType<typeof CodeEditor>>("code")
 const dictation = useDictation((heard) => code.value?.writeSpeech(heard))
+/** The reader's text size, the file editor's own (D48): one choice for all. */
+const { editorFontSize, largerText, smallerText } = useEditorFontSize()
 
 let pending: ReturnType<typeof setTimeout> | null = null
 let preparing: ReturnType<typeof setTimeout> | null = null
@@ -320,12 +326,16 @@ const error = computed(() =>
     ? messageOf(document.error.value, t("queries.console.open_failed"))
     : fillFailure.value
 )
-/** Only states needing attention appear beside the editor commands. */
+/**
+ * Only states needing attention appear beside the editor commands: dirty
+ * and saving are the ordinary autosave cycle, and saying them would flash
+ * on every edit.
+ */
 const STATE_LABELS: Record<SaveState, MessageKey | null> = {
   unremembered: null,
   saved: null,
-  dirty: "queries.console.state.dirty",
-  saving: "queries.console.state.saving",
+  dirty: null,
+  saving: null,
   conflict: "queries.console.state.conflict",
   unsynchronised: "queries.console.state.unsynchronised",
 }
@@ -1100,6 +1110,10 @@ onBeforeUnmount(() => {
            a row that gave it room out of the buttons wrapped their labels onto
            two lines for as long as it was there. -->
       <div class="query-panel__actions">
+        <!-- The run commands lead the row, a rule between each group after
+             them: the text size is the reader's (D48), the same one the
+             file editor keeps, and reading and dictation stand together
+             as they do there (D138). -->
         <AppButton
           v-if="canUseTransaction || transactionId !== null"
           :variant="manualTransaction ? 'current' : 'quiet'"
@@ -1157,7 +1171,35 @@ onBeforeUnmount(() => {
             @click="runScriptFromKeys"
           />
         </template>
+        <AppToolbarRule />
+        <AppIconButton
+          :icon="appIcons.textDecrease"
+          :tooltip="t('content.editor.smaller_text')"
+          :disable="editorFontSize <= MIN_EDITOR_FONT_SIZE"
+          data-testid="query-text-smaller"
+          @click="smallerText"
+        />
+        <AppIconButton
+          :icon="appIcons.textIncrease"
+          :tooltip="t('content.editor.larger_text')"
+          :disable="editorFontSize >= MAX_EDITOR_FONT_SIZE"
+          data-testid="query-text-larger"
+          @click="largerText"
+        />
+        <AppToolbarRule />
+        <ReadAloudButton
+          :text="draft.body"
+          :listen-label="t('content.sql.listen')"
+          testid="query-listen"
+        />
+        <DictateButton
+          :dictation="dictation"
+          :disable="going"
+          testid="query-dictate"
+          @start="code?.startSpeech()"
+        />
 
+        <AppToolbarRule />
         <AppIconButton
           v-if="profile.data.value?.supports_formatting === true"
           :icon="appIcons.formatAlignLeft"
@@ -1170,12 +1212,6 @@ onBeforeUnmount(() => {
           data-testid="query-format"
           @click="format(selection.to > selection.from ? 'selection' : 'document')"
         />
-        <DictateButton
-          :dictation="dictation"
-          :disable="going"
-          testid="query-dictate"
-          @start="code?.startSpeech()"
-        />
         <AppIconButton
           :icon="appIcons.wrapText"
           :tooltip="t('queries.console.wrap')"
@@ -1185,18 +1221,24 @@ onBeforeUnmount(() => {
         />
         <!-- The one command that puts this console into the library. Until it
              is pressed the text is in this tab and nowhere else, which is why
-             the button says what it does rather than "Save". -->
+             it is called Remember rather than "Save". Icon alone: the word
+             stays the button's name and its tooltip, undrawn. -->
         <AppButton
           variant="quiet"
           layout="toolbar"
           size="sm"
+          icon-only
           :icon="appIcons.bookmarkAdd"
           :label="remembered ? t('queries.console.remembered') : t('queries.console.remember')"
           :disable="remembered || connectorId === null || create.isPending.value"
-          class="query-panel__remember-button"
           data-testid="query-remember"
           @click="remember"
-        />
+        >
+          <AppTooltip>
+            {{ remembered ? t("queries.console.remembered") : t("queries.console.remember") }}
+          </AppTooltip>
+        </AppButton>
+        <AppToolbarRule />
         <PanelCommands :panel-id="panelId" />
       </div>
     </div>
@@ -1319,6 +1361,7 @@ onBeforeUnmount(() => {
           :filename="editorLanguage === 'javascript' ? 'query.js' : 'query.sql'"
           :language-hint="editorLanguage"
           :wrap="draft.wrap"
+          :font-size="editorFontSize"
           :suggestions="offered"
           :marks="editorMarks"
           bare
@@ -1390,16 +1433,10 @@ onBeforeUnmount(() => {
   /* The same gap the bar sets, so the join is invisible. */
   gap: var(--dp-space-2);
 }
-.query-panel__manual-button,
-.query-panel__remember-button {
+.query-panel__manual-button {
   flex: none;
   height: var(--dp-form-control-height);
-}
-.query-panel__manual-button {
   width: 7.5rem;
-}
-.query-panel__remember-button {
-  width: 8rem;
 }
 .query-panel__title {
   flex: 0 1 200px;

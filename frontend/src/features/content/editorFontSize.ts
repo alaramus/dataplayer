@@ -3,8 +3,8 @@ import { z } from "zod"
 import { serverStorageKey } from "@/shared/servers/context"
 
 /**
- * The file editor's text size, chosen from its head with two buttons and
- * kept for every file: eyesight is the reader's, not the document's, so one
+ * The editors' text size, chosen from a head with two buttons and kept for
+ * every editor: eyesight is the reader's, not the document's, so one
  * choice serves all of them, as the documents page size does (D459). The
  * default is the mono role's size (`--dp-font-size-mono`); a size outside
  * the chrome's scale is the reader's own call, bounded so it stays readable

@@ -5,14 +5,8 @@ import { computed, onBeforeUnmount, ref, watch } from "vue"
 import type { EditorContent, EditorContentRequest } from "@/client"
 import CodeEditor from "@/features/content/CodeEditor.vue"
 import { useEditorContent, useUpdateContent } from "@/features/content/api"
-import {
-  MAX_EDITOR_FONT_SIZE,
-  MIN_EDITOR_FONT_SIZE,
-  largerEditorFontSize,
-  loadEditorFontSize,
-  saveEditorFontSize,
-  smallerEditorFontSize,
-} from "@/features/content/editorFontSize"
+import { MAX_EDITOR_FONT_SIZE, MIN_EDITOR_FONT_SIZE } from "@/features/content/editorFontSize"
+import { useEditorFontSize } from "@/features/content/useEditorFontSize"
 import DictateButton from "@/features/speech/DictateButton.vue"
 import ReadAloudButton from "@/features/speech/ReadAloudButton.vue"
 import { useDictation } from "@/features/speech/dictation"
@@ -79,19 +73,11 @@ useClosable(props.panelId, async () => {
   })
 })
 /**
- * How large the text is drawn, chosen in the head and kept for every file
- * opened here (D48). It is the reader's size, so a file that cannot be
- * written offers it too: there is still text to read.
+ * How large the text is drawn, chosen in the head and kept for every editor
+ * (D48). It is the reader's size, so a file that cannot be written offers
+ * it too: there is still text to read.
  */
-const editorFontSize = ref(loadEditorFontSize())
-function largerText() {
-  editorFontSize.value = largerEditorFontSize(editorFontSize.value)
-  saveEditorFontSize(editorFontSize.value)
-}
-function smallerText() {
-  editorFontSize.value = smallerEditorFontSize(editorFontSize.value)
-  saveEditorFontSize(editorFontSize.value)
-}
+const { editorFontSize, largerText, smallerText } = useEditorFontSize()
 
 const writable = computed(() => editor.data.value?.writable === true)
 const canSave = computed(() => writable.value && loadedVersion.value !== null && dirty.value)

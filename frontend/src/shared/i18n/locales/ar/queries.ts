@@ -179,8 +179,6 @@ export const queries: Messages["queries"] = {
     switch_anyway: "التبديل على أي حال",
     open_failed: "تعذّر فتح هذا الاستعلام",
     state: {
-      dirty: "تغييرات غير محفوظة",
-      saving: "جارٍ الحفظ…",
       conflict: "تغيّر في مكان آخر",
       unsynchronised: "غير متزامن",
     },

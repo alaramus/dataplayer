@@ -178,8 +178,6 @@ export const queries: Messages["queries"] = {
     switch_anyway: "Всё равно переключить",
     open_failed: "Не удалось открыть запрос",
     state: {
-      dirty: "Есть несохранённые изменения",
-      saving: "Сохранение…",
       conflict: "Изменён в другом месте",
       unsynchronised: "Не синхронизирован",
     },

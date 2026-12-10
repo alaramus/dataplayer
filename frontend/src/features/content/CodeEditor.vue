@@ -41,9 +41,9 @@ const props = withDefaults(
     /** No frame of its own: the editor is the whole of a tab, not a field in it. */
     bare?: boolean
     /**
-     * Text size in pixels, when the caller offers buttons to change it (the
-     * file editor, D48). Absent, the mono role's token is spent, as every
-     * other editor here does.
+     * Text size in pixels, when the caller offers buttons to change it
+     * (D48). Absent, the mono role's token is spent, as every other editor
+     * here does.
      */
     fontSize?: number
   }>(),

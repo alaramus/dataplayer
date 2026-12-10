@@ -175,8 +175,6 @@ export const queries: Messages["queries"] = {
     switch_anyway: "仍然切换",
     open_failed: "无法打开此查询",
     state: {
-      dirty: "未保存的更改",
-      saving: "正在保存……",
       conflict: "已在别处更改",
       unsynchronised: "未同步",
     },

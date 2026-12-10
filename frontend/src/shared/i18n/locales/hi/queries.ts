@@ -175,8 +175,6 @@ export const queries: Messages["queries"] = {
     switch_anyway: "फिर भी बदलें",
     open_failed: "यह क्वेरी खोली नहीं जा सकी",
     state: {
-      dirty: "असहेजे बदलाव",
-      saving: "सहेजा जा रहा है…",
       conflict: "कहीं और बदला गया",
       unsynchronised: "समन्विकृत नहीं",
     },

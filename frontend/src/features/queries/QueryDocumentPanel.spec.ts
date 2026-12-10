@@ -29,11 +29,15 @@ const workspace = {
  * conflict offers and what a tab keeps when the server cannot be reached.
  */
 const CodeEditorStub = defineComponent({
-  props: { modelValue: { type: String, required: true } },
+  props: {
+    modelValue: { type: String, required: true },
+    fontSize: { type: Number, default: undefined },
+  },
   emits: ["update:modelValue"],
   template: `
     <textarea
       data-testid="query-editor"
+      :data-font-size="fontSize"
       :value="modelValue"
       @input="$emit('update:modelValue', $event.target.value)"
     />
@@ -113,6 +117,7 @@ beforeEach(() => {
   vi.spyOn(QueriesService, "prepareText").mockRejectedValue(offline)
   vi.useFakeTimers()
   sessionStorage.clear()
+  localStorage.clear()
   workspace.openQueryDocument.mockReset()
   workspace.renameQueryDocument.mockReset()
   workspace.closeQueryDocument.mockReset()
@@ -126,7 +131,9 @@ describe("one console", () => {
     await flushPromises()
 
     const remember = wrapper.get('[data-testid="query-remember"]')
-    expect(remember.text()).toContain("Remembered")
+    // Icon alone: the word is not drawn, but it is still the button's name.
+    expect(remember.text()).not.toContain("Remembered")
+    expect(remember.attributes("aria-label")).toBe("Remembered")
     expect(remember.attributes("disabled")).toBeDefined()
     expect(wrapper.find('[data-testid="query-delete"]').exists()).toBe(false)
     await remember.trigger("click")
@@ -155,6 +162,61 @@ describe("one console", () => {
     await flushPromises()
     expect(toggle.text()).toContain("Manual: On")
     expect(toggle.attributes("aria-pressed")).toBe("true")
+  })
+
+  it("leads with the run commands and sizes its text after them", async () => {
+    vi.spyOn(QueriesService, "readDocument").mockResolvedValue({ data: document() } as never)
+    vi.spyOn(QueriesService, "readProfile").mockResolvedValue({
+      data: { statement_modes: ["read", "auto_commit", "manual"] },
+    } as never)
+    vi.spyOn(ConnectorsService, "readConnectors").mockResolvedValue({
+      data: {
+        data: [{ id: "c1", name: "local pg", access: "own", execution_policy: "allow_writes" }],
+        count: 1,
+      },
+    } as never)
+    const wrapper = mountPanel()
+    await flushPromises()
+
+    // Manual and Run lead the row, then the text size, then dictation.
+    const order = wrapper.findAll("[data-testid]").map((node) => node.attributes("data-testid"))
+    expect(order.indexOf("query-manual-transaction")).toBeLessThan(order.indexOf("query-run"))
+    expect(order.indexOf("query-run")).toBeLessThan(order.indexOf("query-text-smaller"))
+    expect(order.indexOf("query-text-smaller")).toBeLessThan(order.indexOf("query-text-larger"))
+    expect(order.indexOf("query-text-larger")).toBeLessThan(order.indexOf("query-dictate"))
+
+    const size = () => wrapper.get('[data-testid="query-editor"]').attributes("data-font-size")
+    expect(size()).toBe("13")
+    await wrapper.get('[data-testid="query-text-larger"]').trigger("click")
+    expect(size()).toBe("14")
+    await wrapper.get('[data-testid="query-text-smaller"]').trigger("click")
+    await wrapper.get('[data-testid="query-text-smaller"]').trigger("click")
+    expect(size()).toBe("12")
+  })
+
+  it("reads the query aloud beside dictation, as a file is read", async () => {
+    vi.stubGlobal("speechSynthesis", {
+      getVoices: () => [],
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      speak: vi.fn(),
+      cancel: vi.fn(),
+    })
+    try {
+      vi.spyOn(QueriesService, "readDocument").mockResolvedValue({ data: document() } as never)
+      const wrapper = mountPanel()
+      await flushPromises()
+
+      const listen = wrapper.get('[data-testid="query-listen"]')
+      expect(listen.attributes("aria-label")).toBe("Listen to SQL")
+      // Reading stands with dictation, before it, as in the file editor.
+      const order = wrapper.findAll("[data-testid]").map((node) => node.attributes("data-testid"))
+      expect(order.indexOf("query-listen")).toBeLessThan(order.indexOf("query-dictate"))
+      expect(order.indexOf("query-text-larger")).toBeLessThan(order.indexOf("query-listen"))
+      wrapper.unmount()
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it("saves what changed once typing stops, on the revision it started from", async () => {
