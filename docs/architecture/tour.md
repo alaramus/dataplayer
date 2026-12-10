@@ -80,8 +80,9 @@ Four tours of four to six chapters, each a row of Preferences → Tours:
   seen in Data — are done by hand on a SQLite file the tour makes before its
   first chapter (`setup`) and deletes, file and all, when it ends however it
   ends (`cleanup`). The pipeline's folder connection is made only where the
-  person has none; it and the pipeline's CSV stay. The pipeline goes with the
-  database its card reads.
+  person has no switched-on one — a switched-off folder's row opens nothing in
+  the rail, so the chapter would ring a control that does nothing; it and the
+  pipeline's CSV stay. The pipeline goes with the database its card reads.
 - **Dashboards** and **the agent** only show where things are: the store or
   New dashboard, an agent's registration and the connections' switch; the key
   beside the default model, a chat's model, what is attached. Nothing is

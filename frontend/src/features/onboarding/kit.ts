@@ -42,10 +42,13 @@ export function tourKit(queryClient: QueryClient): TourKit {
 
     async ensureFolder() {
       const listed = (await ConnectorsService.readConnectors()).data
+      // Switched on matters: a switched-off folder's row opens nothing in the
+      // pipelines rail, so the tour would ring a control that does nothing.
       const own = listed.data.find(
         (connector) =>
           connector.adapter_type === "file" &&
           connector.access === "own" &&
+          connector.enabled &&
           (connector.config.path === "/" || connector.config.path === "")
       )
       if (own !== undefined) return { id: own.id, name: own.name }

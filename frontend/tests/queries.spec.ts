@@ -77,7 +77,8 @@ test("writes a query document, names it, and finds it again after a reload", asy
     height: button.getBoundingClientRect().height,
   }))
   await page.getByTestId("query-remember").click()
-  await expect(page.getByTestId("query-remember")).toContainText("Remembered")
+  // Icon alone (D160): the word is the button's name, not drawn text.
+  await expect(page.getByTestId("query-remember")).toHaveAttribute("aria-label", "Remembered")
   await expect(page.getByTestId("query-remember")).toBeDisabled()
   expect(await page.getByTestId("query-remember").evaluate((button) => ({
     width: button.getBoundingClientRect().width,
@@ -120,7 +121,8 @@ test("a query outlives the connection it was written against", async ({ page }) 
   await page.getByTestId("new-query").click()
   await typeQuery(page, "select 'kept'")
   await page.getByTestId("query-remember").click()
-  await expect(page.getByTestId("query-remember")).toContainText("Remembered")
+  // Icon alone (D160): the word is the button's name, not drawn text.
+  await expect(page.getByTestId("query-remember")).toHaveAttribute("aria-label", "Remembered")
   await expect(page.getByTestId("query-remember")).toBeDisabled()
   await expect(page.getByTestId("query-state")).toHaveCount(0)
 
@@ -277,7 +279,8 @@ test("asks for the values a query needs, and keeps the ones it is told to", asyn
   // this. Being kept is a rename of the tab and not a new one: the answer
   // already typed into it is still there afterwards.
   await page.getByTestId("query-remember").click()
-  await expect(page.getByTestId("query-remember")).toContainText("Remembered")
+  // Icon alone (D160): the word is the button's name, not drawn text.
+  await expect(page.getByTestId("query-remember")).toHaveAttribute("aria-label", "Remembered")
   await expect(page.getByTestId("query-remember")).toBeDisabled()
   await expect(page.getByTestId("query-state")).toHaveCount(0)
   await expect(page.getByTestId("parameter-value-from_here")).toHaveValue("7")

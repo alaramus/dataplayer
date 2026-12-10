@@ -16,13 +16,7 @@ import { login } from "./utils/login"
 import { toast } from "./utils/notices"
 import { signedApi } from "./utils/search"
 import { requireE2EService } from "./utils/services"
-import {
-  connectorRow,
-  connectionsHead,
-  deleteConnector,
-  editConnector,
-  openConnector,
-} from "./utils/workspace"
+import { connectorRow, deleteConnector, editConnector, openConnector } from "./utils/workspace"
 
 test("browses a database as a list filtered by schema", async ({ page }) => {
   const name = `e2e-catalog-${Date.now()}`
@@ -248,8 +242,10 @@ test("keeps filter history per connector and remembers deletions after reload", 
   await filter.fill("pg_class")
   await filter.press("Enter")
   await filter.fill("connector")
-  // Leaving the field remembers ordinary filtering too, without Enter.
-  await connectionsHead(page).click()
+  // Leaving the field remembers ordinary filtering too, without Enter. The
+  // click lands on the connections head's title: its centre is a command
+  // button there now, and Tab never leaves the field's own controls to blur.
+  await page.getByText("Connections", { exact: true }).click()
   await filter.click()
   await expect(history).toBeVisible()
   await expect(filter).toBeFocused()
@@ -274,7 +270,7 @@ test("keeps filter history per connector and remembers deletions after reload", 
   await expect(history).toHaveCount(0)
   await filter.click()
   await expect(history).toBeVisible()
-  await connectionsHead(page).click()
+  await page.getByText("Connections", { exact: true }).click()
   await expect(history).toHaveCount(0)
 
   await openConnector(page, second)
