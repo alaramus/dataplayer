@@ -97,6 +97,7 @@ export const queries: Messages["queries"] = {
     messages: "Messages",
     nothing_said: "Rien n'a été dit",
     pin: "Garder ce résultat à la fin de la prochaine exécution",
+    unpin: "Détacher ce résultat et afficher le dernier",
     promote: "Ouvrir ce résultat dans l'espace de travail",
     not_run: "Cette instruction n'a pas été exécutée",
     no_rows: "Cette instruction n'a renvoyé aucune ligne",

@@ -20,10 +20,12 @@ import { AppBanner, AppEmptyState, AppIconButton } from "@/shared/ui"
 const props = withDefaults(
   defineProps<{
     run: RunPublic
-    /** This is the run before the one now going, and says so.  */
+    /** A result held on screen past a newer run, and says so.  */
     stale?: boolean
+    /** Whether this result is kept on screen when the next run finishes. */
+    pinned?: boolean
   }>(),
-  { stale: false }
+  { stale: false, pinned: false }
 )
 
 const emit = defineEmits<{
@@ -194,7 +196,9 @@ function duration(statement: StatementPublic): string {
             <template #commands-end>
               <AppIconButton
                 :icon="appIcons.pushPin"
-                :tooltip="t('queries.outcome.pin')"
+                :tooltip="pinned ? t('queries.outcome.unpin') : t('queries.outcome.pin')"
+                :class="{ 'run-outcome__pin--active': pinned }"
+                :aria-pressed="pinned"
                 data-testid="run-pin"
                 @click="emit('toggle-pin')"
               />
@@ -311,5 +315,11 @@ function duration(statement: StatementPublic): string {
    does: in the muted grey of a notice, "MISSING_OBJECT" read as one (D187). */
 .run-outcome__message--failed .run-outcome__severity {
   color: var(--dp-content-error);
+}
+/* Pinned is the grid's blue, as a pinned column's pin is drawn there
+   (TabularGrid's pin--active), not the kit's active green. */
+:deep(.q-btn.run-outcome__pin--active),
+.run-outcome__pin--active {
+  color: var(--dp-link);
 }
 </style>

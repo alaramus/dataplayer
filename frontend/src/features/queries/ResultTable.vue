@@ -260,7 +260,9 @@ async function save(
         class="result-table__stale"
         data-testid="result-previous"
       >{{ t("queries.result.previous") }}</span>
-      <slot name="commands-end" />
+      <span class="result-table__chart-actions">
+        <slot name="commands-end" />
+      </span>
     </div>
     <div class="result-table__tree">
       <JsonTreeNode
@@ -284,13 +286,15 @@ async function save(
           })
         }}
       </span>
-      <AppIconButton
-        :icon="appIcons.tableRows"
-        :tooltip="t('queries.result.back_to_rows')"
-        data-testid="result-chart-close"
-        @click="charting = false"
-      />
-      <slot name="commands-end" />
+      <span class="result-table__chart-actions">
+        <AppIconButton
+          :icon="appIcons.tableRows"
+          :tooltip="t('queries.result.back_to_rows')"
+          data-testid="result-chart-close"
+          @click="charting = false"
+        />
+        <slot name="commands-end" />
+      </span>
     </div>
     <ChartView
       :view-key="`result:${resultId}`"
@@ -425,10 +429,17 @@ async function save(
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--dp-space-2);
   padding: var(--dp-space-half) var(--dp-space-1);
   border-bottom: 1px solid var(--dp-border-faint);
+}
+/* The commands as one group at the right edge, as the grid's own row holds
+   them: spread between the note and the edge, each button stood alone. */
+.result-table__chart-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--dp-space-half);
+  margin-inline-start: auto;
 }
 .result-table__chart-body {
   flex: 1;

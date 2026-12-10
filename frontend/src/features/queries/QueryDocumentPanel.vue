@@ -359,8 +359,9 @@ const canRun = computed(
 /**
  * What the result area shows.
  *
- * While a run is going the one before it stays readable and says it is the
- * previous one; a pinned result stays whatever happens next (D65).
+ * While a run is going the one before it stays readable; a pinned result
+ * stays whatever happens next (D65). Only the pinned one is labelled
+ * previous: in flight, the label would flash on every fast run.
  */
 const shown = computed(() => {
   if (pinned.value && kept.data.value !== undefined) return kept.data.value
@@ -924,6 +925,15 @@ async function stop() {
   }
 }
 
+/**
+ * Pinning snapshots the run on screen: keptRunId is otherwise only set as a
+ * run starts, so after the first run there is no kept result to pin yet.
+ */
+function togglePin() {
+  if (!pinned.value && shown.value !== undefined) keptRunId.value = shown.value.id
+  pinned.value = !pinned.value
+}
+
 function promote(statement: StatementPublic) {
   if (statement.result_id === null || statement.result_id === undefined) return
   workspace.openQueryResult({
@@ -1392,9 +1402,10 @@ onBeforeUnmount(() => {
         <RunOutcome
           v-else-if="shown !== undefined"
           :run="shown"
-          :stale="showingPrevious"
+          :stale="pinned && showingPrevious"
+          :pinned="pinned"
           @promote="promote"
-          @toggle-pin="pinned = !pinned"
+          @toggle-pin="togglePin"
         />
         <div
           v-else

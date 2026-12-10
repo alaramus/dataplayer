@@ -97,6 +97,7 @@ export const queries: Messages["queries"] = {
     messages: "消息",
     nothing_said: "没有任何输出",
     pin: "下次运行结束后保留此结果",
+    unpin: "取消固定此结果并显示最新结果",
     promote: "在工作区中打开此结果",
     not_run: "此语句未运行",
     no_rows: "此语句没有返回任何行",
