@@ -86,6 +86,9 @@ export const workspace: Messages["workspace"] = {
     filter_by_name: "Filtrer les connexions par nom",
     close_filter: "Fermer le filtre de connexions",
     no_matching: "Aucune connexion correspondante",
+    settings: "Paramètres de la liste des connexions",
+    only_active: "Connexions actives uniquement",
+    group_by_type: "Grouper par type",
   },
   scene: {
     intro: "Connectez-vous à une base de données ou à vos propres fichiers, parcourez leur contenu et lisez-le ici.",

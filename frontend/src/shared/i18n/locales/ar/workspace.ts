@@ -87,6 +87,9 @@ export const workspace: Messages["workspace"] = {
     filter_by_name: "تصفية الاتصالات بالاسم",
     close_filter: "إغلاق مرشح الاتصالات",
     no_matching: "لا اتصالات مطابقة",
+    settings: "إعدادات قائمة الاتصالات",
+    only_active: "الاتصالات النشطة فقط",
+    group_by_type: "التجميع حسب النوع",
   },
   scene: {
     intro: "اتصل بقاعدة بيانات أو بملفاتك الخاصة، وتجوّل في ما تحتويه، واقرأه هنا.",

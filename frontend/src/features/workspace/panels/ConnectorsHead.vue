@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { appIcons } from "@/shared/ui"
-import { nextTick, ref } from "vue"
+import { computed, nextTick, ref } from "vue"
 import PanelCommands from "@/features/workspace/PanelCommands.vue"
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { t } from "@/shared/i18n"
@@ -18,6 +18,8 @@ import { AppIconButton, AppInput } from "@/shared/ui"
  *
  * Pipelines stands on the same list and draws this same head over it, filter
  * included, so switching between the two spaces changes nothing on that card.
+ * The gear is the one command about the list itself rather than a connection:
+ * it slides the list's own settings out above the rows.
  */
 const workspace = useWorkspaceActions()
 const head = ref<HTMLElement | null>(null)
@@ -31,6 +33,19 @@ async function openFilter() {
 function closeFilter() {
   workspace.connectorNameFilter.value = ""
   workspace.connectorFilterOpen.value = false
+}
+
+// The gear shows a list that is not drawn the plain way even with its strip
+// shut: a list shortened or grouped by a setting nobody can see reads as
+// connections going missing.
+const settingsApplied = computed(
+  () =>
+    workspace.connectorListSettings.value.onlyActive ||
+    workspace.connectorListSettings.value.groupByType
+)
+
+function toggleSettings() {
+  workspace.connectorSettingsOpen.value = !workspace.connectorSettingsOpen.value
 }
 </script>
 
@@ -77,6 +92,20 @@ function closeFilter() {
         :tooltip="t('workspace.connectors.filter_by_name')"
         data-testid="connectors-filter-open"
         @click="openFilter"
+      />
+      <!-- The list's own view, not a connection's: its strip stands above
+           the list (ConnectorsSettings), and the gear stays lit while a
+           setting in it is not the plain way. Its pointerdown is stopped
+           here, so the strip's press-outside-to-close does not undo the
+           toggle this press is about to make. -->
+      <AppIconButton
+        :icon="appIcons.settings"
+        :tooltip="t('workspace.connectors.settings')"
+        :active="settingsApplied"
+        :aria-expanded="workspace.connectorSettingsOpen.value"
+        data-testid="connectors-settings-open"
+        @pointerdown.stop
+        @click="toggleSettings"
       />
       <span class="connectors-head__commands">
         <PanelCommands panel-id="connectors" />

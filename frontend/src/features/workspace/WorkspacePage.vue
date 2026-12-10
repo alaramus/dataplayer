@@ -22,6 +22,11 @@ import MakeHereDialog from "@/features/connectors/MakeHereDialog.vue"
 import ServerSwitcher from "@/features/servers/ServerSwitcher.vue"
 import { connectorIcon } from "@/features/connectors/adapters"
 import { connectorWindow, connectorWindowId, draftWindowId } from "@/features/connectors/windows"
+import type { ConnectorListSettings } from "@/features/connectors/connectorListSettings"
+import {
+  rememberConnectorListSettings,
+  rememberedConnectorListSettings,
+} from "@/features/connectors/connectorListMemory"
 import {
   connectorsKey,
   useAdapterTypes,
@@ -159,6 +164,15 @@ const connectors = useConnectors()
 const adapterTypes = useAdapterTypes()
 const connectorNameFilter = ref("")
 const connectorFilterOpen = ref(false)
+const connectorSettingsOpen = ref(false)
+const connectorListSettings = ref<ConnectorListSettings>(
+  rememberedConnectorListSettings() ?? { onlyActive: false, groupByType: false }
+)
+watch(
+  connectorListSettings,
+  (settings) => rememberConnectorListSettings(settings),
+  { deep: true }
+)
 const connectorColors = computed(() => new Map(
   (connectors.data.value?.data ?? []).map((connector) => [connector.id, connector.tab_color])
 ))
@@ -1100,6 +1114,8 @@ const actions: WorkspaceActions = {
   reloadNodes,
   connectorNameFilter,
   connectorFilterOpen,
+  connectorSettingsOpen,
+  connectorListSettings,
   activeConnectorId,
   openConnectorIds: openConnectors,
   openCatalog,

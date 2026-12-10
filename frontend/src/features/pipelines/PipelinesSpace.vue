@@ -3,8 +3,8 @@ import { computed, ref, useTemplateRef, watch } from "vue"
 
 import type { ConnectorPublic } from "@/client"
 import ConnectorIcon from "@/features/connectors/ConnectorIcon.vue"
-import ConnectorList from "@/features/connectors/ConnectorList.vue"
 import { useConnectors } from "@/features/connectors/api"
+import ConnectorsColumn from "@/features/workspace/panels/ConnectorsColumn.vue"
 import ConnectorsHead from "@/features/workspace/panels/ConnectorsHead.vue"
 import { useReloadable } from "@/features/workspace/reloadable"
 import { useWorkspaceActions } from "@/features/workspace/state"
@@ -100,12 +100,8 @@ async function createPipeline() {
 }
 
 const rows = computed(() => connectors.data.value?.data ?? [])
-// The list of connections is the one Data shows, head, filter and all, so
+// The column of connections is the one Data shows (ConnectorsColumn), so
 // switching between the two spaces leaves that card as it was.
-const shownRows = computed(() => {
-  const query = workspace.connectorNameFilter.value.trim().toLocaleLowerCase()
-  return query ? rows.value.filter((one) => one.name.toLocaleLowerCase().includes(query)) : rows.value
-})
 
 // The same re-read the column of connections registers. Here too, because a
 // session opened on this space has not drawn that column yet.
@@ -193,16 +189,16 @@ defineExpose({
         <AppCardHead>
           <ConnectorsHead class="pipelines__head" />
         </AppCardHead>
-        <div class="pipelines__connections">
-          <ConnectorList
-            :rows="shownRows"
-            :loading="connectors.isLoading.value"
-            :empty-text="workspace.connectorNameFilter.value.trim() ? t('pipelines.space.no_matching') : undefined"
-            :drag-type="CONNECTION_DRAG"
-            @open="place"
-            @edit="workspace.editConnector($event.id)"
-          />
-        </div>
+        <!-- Data's column of connections (ConnectorsColumn), head filter
+             and settings strip included; opening one puts it on the canvas
+             instead of opening its catalog. -->
+        <ConnectorsColumn
+          :rows="rows"
+          :loading="connectors.isLoading.value"
+          :no-matching-text="t('pipelines.space.no_matching')"
+          :drag-type="CONNECTION_DRAG"
+          @open="place"
+        />
       </template>
     </AppCardFrame>
 
@@ -288,12 +284,6 @@ defineExpose({
   justify-content: center;
   margin-bottom: var(--dp-space-1);
   padding: 0;
-}
-.pipelines__connections {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding-top: var(--dp-space-1);
 }
 .pipelines__icons {
   display: flex;

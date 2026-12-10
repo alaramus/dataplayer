@@ -83,6 +83,9 @@ export const workspace = {
     filter_by_name: "Filter connections by name",
     close_filter: "Close connection filter",
     no_matching: "No matching connections",
+    settings: "Connection list settings",
+    only_active: "Only active connections",
+    group_by_type: "Group by type",
   },
   scene: {
     intro: "Connect to a database or to your own files, walk through what is in it, and read it here.",

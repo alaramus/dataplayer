@@ -3,6 +3,7 @@ import { computed } from "vue"
 
 import type { ConnectorPublic } from "@/client"
 import ConnectorIcon from "@/features/connectors/ConnectorIcon.vue"
+import { groupConnectorsByType } from "@/features/connectors/connectorListSettings"
 import { t } from "@/shared/i18n"
 import { AppEmptyState, AppSpinner } from "@/shared/ui"
 import { panelColorStyle } from "@/shared/ui/panelColor"
@@ -34,6 +35,13 @@ const props = defineProps<{
    * the pipelines' list is dragged onto a canvas (D175), Data's is not.
    */
   dragType?: string
+  /**
+   * Connections under their type's heading, every type in one subcategory.
+   * Off, the rows stand as the server sent them.
+   */
+  groupByType?: boolean
+  /** How a type is called, by its `adapter_type`; absent, the type stands under its own name. */
+  typeTitles?: ReadonlyMap<string, string>
 }>()
 
 const emit = defineEmits<{
@@ -43,6 +51,18 @@ const emit = defineEmits<{
 
 const selected = computed(() => props.selectedId ?? null)
 const open = computed(() => props.openIds ?? new Set<string>())
+
+// One group holding every row while grouping is off, so a row is drawn the
+// same way either way and only the headings come and go.
+const displayed = computed(() =>
+  props.groupByType === true
+    ? groupConnectorsByType(props.rows, (type) => props.typeTitles?.get(type)).map((group) => ({
+        key: group.adapterType,
+        title: group.title as string | null,
+        connectors: group.connectors,
+      }))
+    : [{ key: "all", title: null, connectors: props.rows }]
+)
 
 function startDrag(event: DragEvent, connector: ConnectorPublic) {
   if (props.dragType === undefined || event.dataTransfer === null) return
@@ -69,42 +89,54 @@ function startDrag(event: DragEvent, connector: ConnectorPublic) {
     <!-- A div and not a button: the row carries the icon button that opens the
          window, and a button inside a button is markup no browser agrees
          about. -->
-    <div
-      v-for="connector in rows"
-      :key="connector.id"
-      role="button"
-      tabindex="0"
-      class="connector-list__row"
-      :class="{
-        'connector-list__row--open': open.has(connector.id),
-        'connector-list__row--selected': connector.id === selected,
-      }"
-      :style="panelColorStyle(connector.tab_color)"
-      :data-testid="`connector-${connector.name}`"
-      :draggable="dragType === undefined ? undefined : 'true'"
-      @dragstart="startDrag($event, connector)"
-      @click="emit('open', connector)"
-      @keydown.enter="emit('open', connector)"
-      @keydown.space.prevent="emit('open', connector)"
+    <template
+      v-for="group in displayed"
+      :key="group.key"
     >
-      <!-- The icon carries the state dot, exactly as it does in the strip a
+      <div
+        v-if="group.title !== null"
+        class="connector-list__group dp-overline"
+        :data-testid="`connector-group-${group.key}`"
+      >
+        {{ group.title }}
+      </div>
+      <div
+        v-for="connector in group.connectors"
+        :key="connector.id"
+        role="button"
+        tabindex="0"
+        class="connector-list__row"
+        :class="{
+          'connector-list__row--open': open.has(connector.id),
+          'connector-list__row--selected': connector.id === selected,
+        }"
+        :style="panelColorStyle(connector.tab_color)"
+        :data-testid="`connector-${connector.name}`"
+        :draggable="dragType === undefined ? undefined : 'true'"
+        @dragstart="startDrag($event, connector)"
+        @click="emit('open', connector)"
+        @keydown.enter="emit('open', connector)"
+        @keydown.space.prevent="emit('open', connector)"
+      >
+        <!-- The icon carries the state dot, exactly as it does in the strip a
            collapsed column leaves behind: what a press means differs, what is
            drawn does not. -->
-      <span @click.stop>
-        <ConnectorIcon
-          :connector-id="connector.id"
-          :name="connector.name"
-          :adapter-type="connector.adapter_type"
-          :face="connector.face"
-          :enabled="connector.enabled"
-          :tooltip="t('connectors.list.edit')"
-          :testid="`connector-edit-${connector.name}`"
-          @click="emit('edit', connector)"
-        />
-      </span>
+        <span @click.stop>
+          <ConnectorIcon
+            :connector-id="connector.id"
+            :name="connector.name"
+            :adapter-type="connector.adapter_type"
+            :face="connector.face"
+            :enabled="connector.enabled"
+            :tooltip="t('connectors.list.edit')"
+            :testid="`connector-edit-${connector.name}`"
+            @click="emit('edit', connector)"
+          />
+        </span>
 
-      <span class="connector-list__name">{{ connector.name }}</span>
-    </div>
+        <span class="connector-list__name">{{ connector.name }}</span>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -117,6 +149,11 @@ function startDrag(event: DragEvent, connector: ConnectorPublic) {
    no margin for a line of text. */
 .connector-list__empty {
   padding: var(--dp-space-1) var(--dp-space-2);
+}
+/* A type's heading over its subcategory: the overline role every other
+   section heading carries, inset like a row's name lands. */
+.connector-list__group {
+  padding: var(--dp-space-2) var(--dp-space-2) var(--dp-space-half);
 }
 .connector-list__row {
   display: flex;

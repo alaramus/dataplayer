@@ -85,6 +85,9 @@ export const workspace: Messages["workspace"] = {
     filter_by_name: "按名称筛选连接",
     close_filter: "关闭连接筛选器",
     no_matching: "没有匹配的连接",
+    settings: "连接列表设置",
+    only_active: "仅显示活动连接",
+    group_by_type: "按类型分组",
   },
   scene: {
     intro: "连接到数据库或你自己的文件，浏览其中的内容，并在此处阅读。",

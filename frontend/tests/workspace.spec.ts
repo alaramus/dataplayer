@@ -468,6 +468,60 @@ test("the connections head becomes a name filter and restores its commands", asy
   await deleteConnector(page, name)
 })
 
+test("the connections gear slides out settings that filter and group the list", async ({ page }) => {
+  const name = `e2e-connection-settings-${Date.now()}`
+  await login(page)
+  await createFileConnector(page, name)
+  await freshLayout(page)
+
+  // Switched off, the connection is still listed and still editable.
+  await editConnector(page, name)
+  await page.getByTestId("connector-enabled").click()
+  await page.getByTestId("save-connector").click()
+  await expect(connectorRow(page, name)).toBeVisible()
+  const rowBefore = await connectorRow(page, name).boundingBox()
+  if (rowBefore === null) throw new Error("the connection row has no box")
+
+  await page.getByTestId("connectors-settings-open").click()
+  const settings = page.getByTestId("connectors-settings")
+  await expect(settings).toBeVisible()
+
+  // The strip lays over the rows; it does not push them down.
+  expect(await connectorRow(page, name).boundingBox()).toMatchObject({
+    x: rowBefore.x,
+    y: rowBefore.y,
+  })
+
+  // Only enabled connections: the switched-off one leaves the list, and
+  // putting it back brings it back.
+  await page.getByTestId("connectors-only-active").click()
+  await expect(connectorRow(page, name)).toHaveCount(0)
+  await page.getByTestId("connectors-only-active").click()
+  await expect(connectorRow(page, name)).toBeVisible()
+
+  // Grouped by type: the file connections stand under their type's heading.
+  await page.getByTestId("connectors-group-by-type").click()
+  await expect(page.getByTestId("connector-group-file")).toBeVisible()
+  await expect(connectorRow(page, name)).toBeVisible()
+
+  await page.getByTestId("connectors-settings-open").click()
+  await expect(settings).toBeHidden()
+
+  // Reloaded, the choices are remembered; the strip itself starts shut.
+  await page.reload()
+  await page.getByTestId("connectors-settings-open").click()
+  await expect(settings).toBeVisible()
+  await expect(page.getByTestId("connectors-group-by-type")).toBeChecked()
+  await expect(page.getByTestId("connectors-only-active")).toHaveAttribute("aria-checked", "false")
+  await page.getByTestId("connectors-settings-open").click()
+  await expect(settings).toBeHidden()
+
+  await editConnector(page, name)
+  await page.getByTestId("connector-enabled").click()
+  await page.getByTestId("save-connector").click()
+  await deleteConnector(page, name)
+})
+
 test("a catalog copy opens beside its source and keeps an independent filter", async ({ page }) => {
   const name = `e2e-catalog-copy-${Date.now()}`
   await login(page)

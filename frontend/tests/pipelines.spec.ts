@@ -552,9 +552,9 @@ test("keeps the head of the connections in place from Data to Pipelines, both at
 
   // The same card at the same width, and every button of its head where it
   // was. The column in Data carried an empty box of commands, whose gap alone
-  // moved the three buttons two pixels to the left.
+  // moved the buttons two pixels to the left.
   expect(Math.abs(((await rail.boundingBox())?.width ?? 0) - dataWidth)).toBeLessThan(0.5)
-  expect(inData).toHaveLength(3)
+  expect(inData).toHaveLength(4)
   expect(inPipelines).toHaveLength(inData.length)
   inData.forEach((place, index) => {
     const other = inPipelines[index]
@@ -563,5 +563,37 @@ test("keeps the head of the connections in place from Data to Pipelines, both at
   })
 
   await page.getByTestId("space-data").click()
+  await deleteConnector(page, name)
+})
+
+test("the connections settings answer in Pipelines after Data, and in Data again", async ({ page }) => {
+  const name = `e2e-pipe-settings-${Date.now()}`
+  await login(page)
+  await createFileConnector(page, name)
+
+  // Data first: the strip opens, and presses inside it do not close it.
+  await page.getByTestId("connectors-settings-open").click()
+  await expect(page.getByTestId("connectors-settings")).toBeVisible()
+  await page.getByTestId("connectors-group-by-type").click()
+  await expect(page.getByTestId("connectors-settings")).toBeVisible()
+
+  // Pipelines: both columns are mounted by now, and the Data copy of the
+  // strip must not read a press inside this one as a press outside it.
+  await page.getByTestId("space-pipelines").click()
+  await expect(page.getByTestId("pipelines-rail")).toBeVisible()
+  await page.getByTestId("connectors-settings-open").click()
+  await expect(page.getByTestId("connectors-settings")).toBeVisible()
+  await page.getByTestId("connectors-only-active").click()
+  await expect(page.getByTestId("connectors-settings")).toBeVisible()
+
+  // And back in Data, where the Pipelines copy is the dormant one.
+  await page.getByTestId("space-data").click()
+  await page.getByTestId("connectors-settings-open").click()
+  await expect(page.getByTestId("connectors-settings")).toBeVisible()
+  await page.getByTestId("connectors-only-active").click()
+  await expect(page.getByTestId("connectors-settings")).toBeVisible()
+  await page.getByTestId("connectors-settings-open").click()
+  await expect(page.getByTestId("connectors-settings")).toBeHidden()
+
   await deleteConnector(page, name)
 })

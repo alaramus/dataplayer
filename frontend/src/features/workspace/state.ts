@@ -12,6 +12,7 @@ import type {
   RowsView,
 } from "@/client"
 import type { CatalogPlace } from "@/features/catalog/place"
+import type { ConnectorListSettings } from "@/features/connectors/connectorListSettings"
 import type { Filter } from "@/features/grid/types"
 import type { RangeSeconds, RefreshSeconds, Widget } from "@/features/dashboards/dashboardModel"
 import type { DiagramNodeRef } from "@/features/relationships/model"
@@ -28,6 +29,12 @@ export interface WorkspaceActions {
   /** The first panel's temporary name filter, shared by its head and list. */
   connectorNameFilter: Ref<string>
   connectorFilterOpen: Ref<boolean>
+  /**
+   * The list of connections' own view settings and whether their strip is
+   * out, shared by the head's gear and every list that stands on it.
+   */
+  connectorSettingsOpen: Ref<boolean>
+  connectorListSettings: Ref<ConnectorListSettings>
   /** The connection whose catalog is being looked at, of those that are open. */
   activeConnectorId: Readonly<Ref<string | null>>
   /** Every connection that has a catalog open somewhere. */

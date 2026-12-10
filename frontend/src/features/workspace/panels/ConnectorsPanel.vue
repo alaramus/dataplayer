@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue"
 
-import ConnectorList from "@/features/connectors/ConnectorList.vue"
 import { useConnectors } from "@/features/connectors/api"
+import ConnectorsColumn from "@/features/workspace/panels/ConnectorsColumn.vue"
 import { useReloadable } from "@/features/workspace/reloadable"
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { t } from "@/shared/i18n"
@@ -17,12 +17,6 @@ useReloadable("connectors", async () => {
 })
 
 const rows = computed(() => connectors.data.value?.data ?? [])
-const filteredRows = computed(() => {
-  const query = workspace.connectorNameFilter.value.trim().toLocaleLowerCase()
-  return query
-    ? rows.value.filter((connector) => connector.name.toLocaleLowerCase().includes(query))
-    : rows.value
-})
 </script>
 
 <template>
@@ -31,22 +25,17 @@ const filteredRows = computed(() => {
     data-testid="connectors-panel"
   >
     <!-- Making a connection and re-reading the list stand in the head of the
-         column, in place of its tab (ConnectorsHead). -->
-    <div class="connectors-panel__body">
-      <!-- Services used to stand above this list. They are a person's rather
-           than a connection's, and this column is where every connection
-           goes, so they moved into the panel at the foot of the screen
-           (D143). -->
-      <ConnectorList
-        :rows="filteredRows"
-        :empty-text="workspace.connectorNameFilter.value.trim() ? t('workspace.connectors.no_matching') : undefined"
-        :loading="connectors.isLoading.value"
-        :selected-id="workspace.activeConnectorId.value"
-        :open-ids="workspace.openConnectorIds.value"
-        @open="workspace.openCatalog"
-        @edit="workspace.editConnector($event.id)"
-      />
-    </div>
+         column, in place of its tab (ConnectorsHead). The column itself is
+         the one Pipelines stands on (ConnectorsColumn); here opening a
+         connection opens its catalog. Services used to stand above this
+         list; they are a person's rather than a connection's, so they
+         moved into the panel at the foot of the screen (D143). -->
+    <ConnectorsColumn
+      :rows="rows"
+      :loading="connectors.isLoading.value"
+      :no-matching-text="t('workspace.connectors.no_matching')"
+      @open="workspace.openCatalog"
+    />
   </div>
 </template>
 
@@ -56,13 +45,5 @@ const filteredRows = computed(() => {
   flex-direction: column;
   height: 100%;
   min-height: 0;
-}
-/* The same four pixels under the head the rail of a collapsed column leaves,
-   so the first icon does not move when the column is pushed aside. */
-.connectors-panel__body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding-top: var(--dp-space-1);
 }
 </style>
