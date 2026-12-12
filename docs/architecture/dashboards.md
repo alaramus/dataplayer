@@ -23,8 +23,9 @@ without changing the open dashboard. The head also holds Sources and, for a
 superuser, the metrics store. The dashboards run to the foot of the rail, where
 the sources that report are folded under one line; opened, they take its lower
 half, and the rail remembers which. The Sources window opens on its Agents
-view, which registers an agent, shows its key and the Compose file that starts
-`dataplayer-monitor-agent` with it right under the agents, and lists the hosts
+view, which registers an agent, shows its key and a downloadable Compose file
+that starts `dataplayer-monitor-agent` with it right under the agents — its
+text shown only on request — and lists the hosts
 the person's agents report: the system, processors and memory, the agent's
 version, how long each has been up and when it was last heard. Connections are
 its second view.

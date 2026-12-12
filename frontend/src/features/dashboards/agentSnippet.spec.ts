@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest"
 
-import { composeSnippet, lastHeardWording } from "./agentSnippet"
+import { AGENT_COMPOSE_FILENAME, composeSnippet, lastHeardWording } from "./agentSnippet"
 
 describe("the Compose file of an agent", () => {
   const request = { key: "k3y-_x", port: 9999, serverHost: "dataplayer.example", hostname: "" }
+
+  it("is downloaded as the file docker compose finds on its own", () => {
+    expect(AGENT_COMPOSE_FILENAME).toBe("compose.yml")
+  })
 
   it("runs the agent against the host it reports, signing with the key", () => {
     const snippet = composeSnippet(request)

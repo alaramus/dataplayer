@@ -6,6 +6,7 @@ import type { AgentHost, AgentKey, AgentPublic, ConnectorReporting } from "@/cli
 import { connectorIcon } from "@/features/connectors/adapters"
 import { messageOf } from "@/shared/api/errors"
 import { copyText } from "@/shared/clipboard"
+import { saveBrowserDownload } from "@/shared/download"
 import { t } from "@/shared/i18n"
 import { serverUrl } from "@/shared/servers/context"
 import {
@@ -27,7 +28,7 @@ import { WindowDialog } from "@/shared/windows"
 
 import { hardwareWording, hostDetailWording, systemWording, upWording } from "./hostFacts"
 
-import { composeSnippet, lastHeardWording } from "./agentSnippet"
+import { AGENT_COMPOSE_FILENAME, composeSnippet, lastHeardWording } from "./agentSnippet"
 import {
   readAgentKey,
   useAgents,
@@ -137,11 +138,15 @@ async function purgeConnector(row: ConnectorReporting) {
 const newName = ref("")
 const shown = ref<AgentKey | null>(null)
 const hostname = ref("")
+/** The Compose text is the fallback: the file is downloaded ready-made. */
+const composeTextShown = ref(false)
 const now = ref(Date.now())
 
 watch(open, (isOpen) => {
-  if (!isOpen) shown.value = null
-  else view.value = "agents"
+  if (!isOpen) {
+    shown.value = null
+    composeTextShown.value = false
+  } else view.value = "agents"
   now.value = Date.now()
 })
 
@@ -163,17 +168,35 @@ const snippet = computed(() => {
   })
 })
 
-const snippetBlock = useTemplateRef<HTMLElement>("snippetBlock")
+const composeBlock = useTemplateRef<HTMLElement>("composeBlock")
 
 /**
  * The key and how to start the agent, brought into view: it is the answer.
- * Scrolled to by its last part, so the whole panel comes up with it.
+ * Scrolled to by the download, so the whole panel comes up with it.
  */
 async function show(answer: AgentKey) {
   shown.value = answer
   hostname.value = ""
+  composeTextShown.value = false
   await nextTick()
-  snippetBlock.value?.scrollIntoView({ block: "nearest" })
+  composeBlock.value?.scrollIntoView({ block: "nearest" })
+}
+
+function downloadCompose() {
+  saveBrowserDownload(
+    new Blob([snippet.value], { type: "text/yaml;charset=utf-8" }),
+    AGENT_COMPOSE_FILENAME,
+  )
+}
+
+/**
+ * Synchronous on purpose: a local answer leaves the button free at once
+ * (D537), and the text opens right under the button the press is on —
+ * scrolling the window to a block taller than it moved the button itself,
+ * which read as a blink on every opening and closing.
+ */
+function toggleComposeText() {
+  composeTextShown.value = !composeTextShown.value
 }
 
 async function register() {
@@ -234,7 +257,10 @@ async function remove(agent: AgentPublic) {
   if (!sure) return
   try {
     await deleting.mutateAsync(agent.id)
-    if (shown.value?.agent.id === agent.id) shown.value = null
+    if (shown.value?.agent.id === agent.id) {
+      shown.value = null
+      composeTextShown.value = false
+    }
   } catch (cause) {
     toast.error(messageOf(cause, t("dashboards.agents.remove_failed")))
   }
@@ -380,11 +406,31 @@ async function copy(text: string, what: string) {
             compact
           />
         </AppForm>
-        <div class="agents__snippet">
-          <pre
-            ref="snippetBlock"
-            data-testid="agent-snippet"
-          >{{ snippet }}</pre>
+        <div
+          ref="composeBlock"
+          class="agents__compose"
+        >
+          <AppButton
+            variant="primary"
+            :icon="appIcons.download"
+            :label="t('dashboards.agents.download_compose', { name: AGENT_COMPOSE_FILENAME })"
+            data-testid="agent-compose-download"
+            @click="downloadCompose"
+          />
+          <AppButton
+            variant="quiet"
+            :icon="composeTextShown ? appIcons.visibilityOff : appIcons.visibility"
+            :label="composeTextShown ? t('dashboards.agents.hide_compose_text') : t('dashboards.agents.show_compose_text')"
+            :aria-expanded="composeTextShown"
+            data-testid="agent-compose-toggle"
+            @click="toggleComposeText"
+          />
+        </div>
+        <div
+          v-if="composeTextShown"
+          class="agents__snippet"
+        >
+          <pre data-testid="agent-snippet">{{ snippet }}</pre>
           <AppCopyButton
             :tooltip="t('dashboards.agents.copy_compose')"
             @click="copy(snippet, t('dashboards.agents.the_compose'))"
@@ -541,6 +587,13 @@ async function copy(text: string, what: string) {
 
 .agents__key code {
   overflow-wrap: anywhere;
+}
+
+.agents__compose {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--dp-space-2);
 }
 
 .agents__snippet {

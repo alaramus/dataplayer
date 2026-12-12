@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomUUID } from "node:crypto"
 import dgram from "node:dgram"
+import { readFile } from "node:fs/promises"
 
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
@@ -358,6 +359,18 @@ test("an agent's datagrams describe its host and become a dashboard of widgets",
   await page.getByTestId("agent-register").click()
   const key = (await page.getByTestId("agent-key").innerText()).trim()
   expect(key.length).toBeGreaterThanOrEqual(32)
+  // The ready file downloads without its text being shown; the text is on request.
+  await expect(page.getByTestId("agent-snippet")).toHaveCount(0)
+  const started = page.waitForEvent("download")
+  await page.getByTestId("agent-compose-download").click()
+  const file = await started
+  expect(file.suggestedFilename()).toBe("compose.yml")
+  const savedCompose = test.info().outputPath("agent-compose.yml")
+  await file.saveAs(savedCompose)
+  const downloadedCompose = await readFile(savedCompose, "utf8")
+  expect(downloadedCompose).toContain(`DPM_KEY: "${key}"`)
+  expect(downloadedCompose).toContain("image: alaramus/dataplayer-monitor-agent:latest")
+  await page.getByTestId("agent-compose-toggle").click()
   await expect(page.getByTestId("agent-snippet")).toContainText(`DPM_KEY: "${key}"`)
   await expect(page.getByTestId("agent-snippet")).toContainText("image: alaramus/dataplayer-monitor-agent:latest")
 

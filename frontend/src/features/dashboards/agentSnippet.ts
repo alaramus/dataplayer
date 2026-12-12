@@ -10,6 +10,9 @@ import { t } from "@/shared/i18n"
 
 export const AGENT_IMAGE = "alaramus/dataplayer-monitor-agent:latest"
 
+/** Named so `docker compose up -d` in its folder finds it without `-f`. */
+export const AGENT_COMPOSE_FILENAME = "compose.yml"
+
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"])
 
 export interface SnippetRequest {

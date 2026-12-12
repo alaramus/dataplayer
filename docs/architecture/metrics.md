@@ -168,10 +168,13 @@ them after the connection.
   for checking signatures and showing to the owner, and rotatable. It signs every
   datagram and never travels; a datagram names it by the first sixteen characters
   of its hash.
-- The Sources window gives a Compose file for `alaramus/dataplayer-monitor-agent`
-  with the server's address and the key, the host's `/proc`, `/sys` and `/`
-  mounted read-only, its process and network namespaces and the Docker socket
-  read-only. The host name is the host's own unless one is typed.
+- The Sources window gives a downloadable Compose file for
+  `alaramus/dataplayer-monitor-agent` — `compose.yml`, so `docker compose up
+  -d` in the folder it was saved to starts it — with the server's address and
+  the key, the host's `/proc`, `/sys` and `/` mounted read-only, its process
+  and network namespaces and the Docker socket read-only. Its text is shown
+  only on request. The host name is the host's own unless one is typed, and
+  goes into the file either way it is taken.
 
 Known deviations:
 

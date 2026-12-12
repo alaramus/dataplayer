@@ -177,9 +177,13 @@ for (const theme of ["light", "dark"] as const) {
     await page.getByTestId("agent-key-watcher").click()
     releaseKey()
     await expect(page.getByTestId("agent-key-panel")).toBeVisible()
-    await expect(page.getByTestId("agent-snippet")).toContainText('DPM_KEY: "')
+    // The ready file is how to start the agent; its text is shown only on request.
+    await expect(page.getByTestId("agent-snippet")).toHaveCount(0)
     // How to start the agent comes up where it can be seen, not under a list
     // of connections nobody scrolls past.
+    await expect(page.getByTestId("agent-compose-download")).toBeInViewport()
+    await page.getByTestId("agent-compose-toggle").click()
+    await expect(page.getByTestId("agent-snippet")).toContainText('DPM_KEY: "')
     await expect(page.getByTestId("agent-snippet")).toBeInViewport()
     await expect(dialog.getByTestId("reporting-table")).toHaveCount(0)
     // The other view starts at its top, with the way back in sight.
