@@ -5,7 +5,7 @@ import type { MaybeRefOrGetter } from "vue"
 import { SharesService } from "@/client"
 import type { Grant } from "@/features/connectors/access"
 import { waitingKey } from "@/features/shares/attention"
-import type { ShareCreate } from "@/client"
+import type { ShareCreate, SnapshotCreate } from "@/client"
 
 /**
  * The links made to one connection, and the making and taking back of them.
@@ -36,6 +36,18 @@ export function useCreateShare(connectorId: MaybeRefOrGetter<string | null>) {
   return useMutation({
     mutationFn: async (body: ShareCreate) =>
       (await SharesService.createShare({ body })).data,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: sharesKey(id.value ?? "none") }),
+  })
+}
+
+/** Capture the sender's current page. Explicit, unlike a live link: it reads the source (D552). */
+export function useCreateSnapshotShare(connectorId: MaybeRefOrGetter<string | null>) {
+  const queryClient = useQueryClient()
+  const id = computed(() => toValue(connectorId))
+  return useMutation({
+    mutationFn: async (body: SnapshotCreate) =>
+      (await SharesService.createSnapshotShare({ body })).data,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: sharesKey(id.value ?? "none") }),
   })

@@ -828,6 +828,9 @@ import type {
   sharesCreateShareData,
   sharesCreateShareErrors,
   sharesCreateShareResponses,
+  sharesCreateSnapshotShareData,
+  sharesCreateSnapshotShareErrors,
+  sharesCreateSnapshotShareResponses,
   sharesDeclineRequestData,
   sharesDeclineRequestErrors,
   sharesDeclineRequestResponses,
@@ -5583,6 +5586,36 @@ export class SharesService {
   }
 
   /**
+   * Create Snapshot Share
+   *
+   * Capture what the caller is looking at, and make an address for the copy.
+   *
+   * D552: unlike a live link, this one carries its rows, so creating it
+   * reads the source under the caller's standing (`read`, as creating a
+   * link does) and hands over exactly the captured page. It is made only
+   * when asked — never as a side effect of opening the dialog — because it
+   * reads, and a source may charge for the read.
+   */
+  public static createSnapshotShare<ThrowOnError extends boolean = true>(
+    options: Options<sharesCreateSnapshotShareData, ThrowOnError>
+  ) {
+    return (options.client ?? client).post<
+      sharesCreateSnapshotShareResponses,
+      sharesCreateSnapshotShareErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/shares/snapshot",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+
+  /**
    * List Requests
    *
    * Who is waiting: on one connection, or on every connection of mine.
@@ -5732,10 +5765,12 @@ export class SharesService {
    *
    * Take an address back.
    *
-   * Tidying, not defence: what closes access is revoking the grant, and the
-   * dialog says so where somebody is about to press this. The author may remove
-   * their own link even after losing access to the connection; anybody else
-   * needs to own it.
+   * For a live link, tidying, not defence: what closes access is revoking
+   * the grant, and the dialog says so where somebody is about to press
+   * this. For a snapshot link it is defence (D552): the rows go with the
+   * row, and the dialog says that instead. The author may remove their own
+   * link either way, even after losing access to the connection; anybody
+   * else needs to own it.
    */
   public static deleteShare<ThrowOnError extends boolean = true>(
     options: Options<sharesDeleteShareData, ThrowOnError>

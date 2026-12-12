@@ -14,17 +14,23 @@ thing on both screens.
 
 import hashlib
 import uuid
+from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.adapters.fetch import MAX_LIMIT, Filter, Sort
+from app.adapters.relation import ColumnType
 
 # A relation with more columns than this is not something a grid layout
 # describes usefully, and the ceiling is here because the body arrives from a
 # client and is stored.
 MAX_COLUMNS = 500
 MAX_NAME = 255
+# One captured grid page, as D552 bounds it. The row ceiling is the fetch
+# ceiling the page was read under; the byte ceiling is what keeps a page of
+# long texts from becoming an unbounded stored copy.
+MAX_SNAPSHOT_BYTES = 16 * 1024 * 1024
 
 
 def _named_within(values: dict[str, object]) -> None:
@@ -76,6 +82,42 @@ class RowsView(BaseModel):
             if not 0 < width <= 10_000:
                 raise ValueError("a column width is a positive number of pixels")
         return value
+
+
+class SnapshotColumn(BaseModel):
+    """One column of a captured page: its name and the type the grid draws it by.
+
+    Nothing else of the source's column travels: no editability, no filter
+    operators, no reference. A snapshot is read-only by construction (D552),
+    and what is not stored cannot be offered.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=MAX_NAME)
+    type: ColumnType
+
+
+class SnapshotData(BaseModel):
+    """The page a snapshot link carries: the columns the sender saw, and their rows.
+
+    D552: only the sender's current page, and only the columns drawn on it.
+    `rows` has the rows ceiling of one fetch page, because that is what a
+    grid page is; a snapshot is never a whole-result capture.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    columns: list[SnapshotColumn] = Field(min_length=1, max_length=MAX_COLUMNS)
+    rows: list[list[str | None]] = Field(default_factory=list, max_length=MAX_LIMIT)
+    captured_at: datetime
+
+    @model_validator(mode="after")
+    def _rows_match_columns(self) -> SnapshotData:
+        width = len(self.columns)
+        if any(len(row) != width for row in self.rows):
+            raise ValueError("every snapshot row has one value per column")
+        return self
 
 
 # One variant so far, so this is the variant itself. A second kind of tab makes

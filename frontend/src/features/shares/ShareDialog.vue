@@ -13,12 +13,17 @@ import {
   useWriteGrant,
 } from "@/features/connectors/grants"
 import GrantList from "@/features/shares/GrantList.vue"
-import { useCreateShare, useDeleteShare, useShares } from "@/features/shares/api"
+import {
+  useCreateShare,
+  useCreateSnapshotShare,
+  useDeleteShare,
+  useShares,
+} from "@/features/shares/api"
 import AccessRequests from "@/features/shares/AccessRequests.vue"
 import { linkFor } from "@/features/shares/sharedView"
 import { emptyRecipientsMessage } from "./recipients"
 import { serverContext } from "@/shared/servers/context"
-import { messageOf } from "@/shared/api/errors"
+import { costQuestionOf, messageOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
 import { copyText } from "@/shared/clipboard"
 import {
@@ -28,19 +33,24 @@ import {
   AppIconButton,
   AppInput,
   AppForm,
+  AppRadioGroup,
   AppSelect,
   AppSpinner,
+  useConfirm,
   useToast,
 } from "@/shared/ui"
+import type { RadioOption } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 
 /**
  * One dialog for both halves of sharing: the address, and who may follow it.
  *
- * The link carries no rights (D58), so everybody who can reach the connection
+ * A live link carries no rights (D58), so everybody who can reach the connection
  * sees it; grants are the owner's business (D33), so the rest appears for them
- * alone. Opened from a tab with a view to share and from the connection's own
- * window without one — the link section is what differs.
+ * alone, and only in live mode — a snapshot (D552) carries its rows itself, so
+ * its mode shows only the capture and its link. Opened from a tab with a view
+ * to share and from the connection's own window without one — the link section
+ * is what differs.
  */
 const props = defineProps<{
   modelValue: boolean
@@ -49,6 +59,12 @@ const props = defineProps<{
   nodeId?: string
   nodeLabel?: string
   view?: RowsView
+  /** The grid's page now, for a snapshot of the page on screen (D552). */
+  currentPage?: number
+  /** The columns drawn now, in drawn order. */
+  visibleColumns?: string[]
+  /** What this read may bill that the sender already accepted, if anything. */
+  spendBytes?: number | null
 }>()
 
 const emit = defineEmits<{ "update:modelValue": [value: boolean] }>()
@@ -67,11 +83,6 @@ const title = computed(() => {
   const name = props.nodeLabel ?? connectorName.value
   return t("shares.dialog.title", { name: name === null ? t("shares.this_connection") : named(name) })
 })
-const linkNote = computed(() =>
-  t("shares.dialog.link_note", {
-    connector: connectorName.value === null ? t("shares.to_this_connection") : named(connectorName.value),
-  })
-)
 const wholeConnection = computed(() => {
   const node = props.nodeLabel === undefined ? t("shares.to_this_node") : named(props.nodeLabel)
   return connectorName.value === null
@@ -80,17 +91,34 @@ const wholeConnection = computed(() => {
 })
 const isOwner = computed(() => connector.value?.access === "own")
 
-const grants = useGrants(computed(() => (isOwner.value ? connectorId.value : null)))
-const directory = useDirectory(computed(() => open.value && isOwner.value))
+type ShareMode = "live" | "snapshot"
+/**
+ * Which link this dialog is making. The halves are kept apart on screen:
+ * a live link shows the link with the users and rights that decide who may
+ * follow it; a snapshot shows only its capture and the link to the copy,
+ * so nobody has to work out which fields belong to which link.
+ */
+const mode = ref<ShareMode>("live")
+
+const grants = useGrants(
+  computed(() => (isOwner.value && mode.value === "live" ? connectorId.value : null)),
+)
+const directory = useDirectory(
+  computed(() => open.value && isOwner.value && mode.value === "live"),
+)
 const writeGrant = useWriteGrant(connectorId)
 
 const shares = useShares(connectorId)
 const createShare = useCreateShare(connectorId)
+const createSnapshot = useCreateSnapshotShare(connectorId)
 const deleteShare = useDeleteShare(connectorId)
+const confirm = useConfirm()
 
 const pickedUser = ref<string | null>(null)
 const pickedLevel = ref<Grant>("read")
 const token = ref<string | null>(null)
+const snapshotToken = ref<string | null>(null)
+const snapshotError = ref("")
 const linkError = ref("")
 
 // A closed dialog keeps nothing: reopening it on another connection with a
@@ -99,10 +127,39 @@ watch(open, (isOpen) => {
   if (!isOpen) {
     pickedUser.value = null
     pickedLevel.value = "read"
+    mode.value = "live"
     token.value = null
+    snapshotToken.value = null
+    snapshotError.value = ""
     linkError.value = ""
   }
 })
+
+const snapshotAvailable = computed(
+  () =>
+    props.currentPage !== undefined &&
+    props.visibleColumns !== undefined &&
+    props.visibleColumns.length > 0,
+)
+const modeOptions = computed<RadioOption[]>(() => [
+  {
+    label: t("shares.dialog.mode_live"),
+    value: "live",
+    description: `${t("shares.dialog.mode_live_description")} ${wholeConnection.value}`,
+  },
+  {
+    label: t("shares.dialog.mode_snapshot"),
+    value: "snapshot",
+    description: snapshotAvailable.value
+      ? t("shares.dialog.mode_snapshot_description")
+      : t("shares.dialog.mode_snapshot_unavailable"),
+    disable: !snapshotAvailable.value,
+  },
+])
+
+function chooseMode(value: string) {
+  if (value === "live" || value === "snapshot") mode.value = value
+}
 
 /**
  * The address for this view, made when the dialog opens.
@@ -112,9 +169,9 @@ watch(open, (isOpen) => {
  * confirm and nothing to press twice.
  */
 watch(
-  [open, () => props.nodeId, () => props.view],
-  async ([isOpen, nodeId, view]) => {
-    if (!isOpen || nodeId === undefined || view === undefined) return
+  [open, () => props.nodeId, () => props.view, mode],
+  async ([isOpen, nodeId, view, chosen]) => {
+    if (!isOpen || chosen !== "live" || nodeId === undefined || view === undefined) return
     if (token.value !== null || createShare.isPending.value) return
     try {
       const made = await createShare.mutateAsync({
@@ -133,6 +190,11 @@ watch(
 
 const link = computed(() =>
   token.value === null ? "" : linkFor(token.value, window.location.origin, serverContext().active.url)
+)
+const snapshotLink = computed(() =>
+  snapshotToken.value === null
+    ? ""
+    : linkFor(snapshotToken.value, window.location.origin, serverContext().active.url)
 )
 
 const held = computed(() => grants.data.value?.data ?? [])
@@ -155,13 +217,18 @@ async function retryRecipients() {
   await Promise.all([directory.refetch(), grants.refetch()])
 }
 
-/** Every other link to this connection: the one just made has its own place. */
+/** Every other link to this connection: the ones just made have their own place. */
 const otherLinks = computed(() =>
-  (shares.data.value?.data ?? []).filter((share) => share.token !== token.value)
+  (shares.data.value?.data ?? []).filter(
+    (share) => share.token !== token.value && share.token !== snapshotToken.value,
+  )
 )
 
+/** A snapshot waits for nothing here: the rights it does not show are not loaded for it. */
 const loading = computed(
-  () => grants.isLoading.value || directory.isLoading.value || shares.isLoading.value
+  () =>
+    mode.value === "live" &&
+    (grants.isLoading.value || directory.isLoading.value || shares.isLoading.value),
 )
 
 function openersOf(openers: { email: string; opens: number }[]): string {
@@ -169,9 +236,63 @@ function openersOf(openers: { email: string; opens: number }[]): string {
   return t("shares.dialog.opened_by", { people: openers.map((opener) => opener.email).join(", ") })
 }
 
-async function copyLink() {
+/**
+ * Capture the page on screen now. Explicit, unlike the live link above:
+ * this reads the source, and a source may charge for the read, so when it
+ * asks about money first the sender confirms and it is sent again (D490).
+ */
+async function captureSnapshot() {
+  if (
+    props.nodeId === undefined ||
+    props.view === undefined ||
+    props.currentPage === undefined ||
+    props.visibleColumns === undefined ||
+    props.visibleColumns.length === 0
+  ) {
+    return
+  }
+  snapshotError.value = ""
+  const base = {
+    connector_id: props.connectorId,
+    node_id: props.nodeId,
+    node_label: props.nodeLabel ?? props.nodeId,
+    view: props.view,
+    page: props.currentPage,
+    columns: [...props.visibleColumns],
+  }
   try {
-    await copyText(link.value, { from: "link" })
+    const made = await createSnapshot.mutateAsync({
+      ...base,
+      ...(props.spendBytes == null ? {} : { spend_bytes: props.spendBytes }),
+    })
+    snapshotToken.value = made.token
+  } catch (error) {
+    const asked = costQuestionOf(error)
+    if (asked === null) {
+      snapshotError.value = messageOf(error, t("shares.dialog.snapshot_failed"))
+      return
+    }
+    const accepted = await confirm({
+      title: t("grid.download.cost_title"),
+      message: asked.message,
+      confirmLabel: t("grid.download.run"),
+    })
+    if (!accepted) return
+    try {
+      const made = await createSnapshot.mutateAsync({
+        ...base,
+        spend_bytes: asked.bytes,
+      })
+      snapshotToken.value = made.token
+    } catch (retryError) {
+      snapshotError.value = messageOf(retryError, t("shares.dialog.snapshot_failed"))
+    }
+  }
+}
+
+async function copyLink(value: string = link.value) {
+  try {
+    await copyText(value, { from: "link" })
     toast.success(t("shares.dialog.link_copied"))
   } catch {
     toast.error(t("shares.dialog.copy_refused"))
@@ -195,6 +316,12 @@ async function forget(shareId: string) {
     await deleteShare.mutateAsync(shareId)
     if (shares.data.value?.data.find((one) => one.id === shareId)?.token === token.value) {
       token.value = null
+    }
+    if (
+      shares.data.value?.data.find((one) => one.id === shareId)?.token ===
+      snapshotToken.value
+    ) {
+      snapshotToken.value = null
     }
   } catch (error) {
     toast.error(messageOf(error, t("shares.dialog.delete_failed")))
@@ -224,36 +351,88 @@ async function forget(shareId: string) {
           v-if="nodeId !== undefined"
           class="share__link"
         >
-          <AppSpinner v-if="createShare.isPending.value" />
-          <p
-            v-else-if="linkError"
-            class="share__error"
-            data-testid="share-link-error"
-          >
-            {{ linkError }}
-          </p>
+          <AppRadioGroup
+            :model-value="mode"
+            :aria-label="t('shares.dialog.mode_label')"
+            :options="modeOptions"
+            data-testid="share-mode"
+            @update:model-value="chooseMode"
+          />
+
+          <q-separator />
+
+          <template v-if="mode === 'live'">
+            <AppSpinner v-if="createShare.isPending.value" />
+            <p
+              v-else-if="linkError"
+              class="share__error"
+              data-testid="share-link-error"
+            >
+              {{ linkError }}
+            </p>
+            <template v-else>
+              <AppInput
+                :model-value="link"
+                :label="t('shares.dialog.link_label')"
+                readonly
+                data-testid="share-link"
+              >
+                <template #after>
+                  <AppCopyButton
+                    :tooltip="t('shares.dialog.copy_link')"
+                    data-testid="share-copy"
+                    @click="copyLink(link)"
+                  />
+                </template>
+              </AppInput>
+            </template>
+          </template>
+
           <template v-else>
+            <p
+              v-if="snapshotError"
+              class="share__error"
+              data-testid="share-snapshot-error"
+            >
+              {{ snapshotError }}
+            </p>
             <AppInput
-              :model-value="link"
-              :label="t('shares.dialog.link_label')"
+              :model-value="snapshotLink"
+              :label="t('shares.dialog.snapshot_link_label')"
+              :placeholder="
+                snapshotToken === null
+                  ? t('shares.dialog.snapshot_link_placeholder')
+                  : undefined
+              "
               readonly
-              data-testid="share-link"
+              data-testid="share-snapshot-link"
             >
               <template #after>
                 <AppCopyButton
                   :tooltip="t('shares.dialog.copy_link')"
-                  data-testid="share-copy"
-                  @click="copyLink"
+                  :disable="snapshotToken === null"
+                  data-testid="share-snapshot-copy"
+                  @click="copyLink(snapshotLink)"
                 />
               </template>
             </AppInput>
-            <p class="share__note">
-              {{ linkNote }}
-            </p>
+            <AppButton
+              :label="
+                snapshotToken === null
+                  ? t('shares.dialog.capture_snapshot')
+                  : t('shares.dialog.capture_again')
+              "
+              :loading="createSnapshot.isPending.value"
+              :disable="!snapshotAvailable"
+              data-testid="share-snapshot-create"
+              @click="captureSnapshot"
+            />
           </template>
         </AppForm>
 
-        <template v-if="isOwner">
+        <!-- Users and rights decide who may follow a live link; a snapshot
+             carries its rows itself, so this half is shown only there. -->
+        <template v-if="isOwner && mode === 'live'">
           <AppForm class="share__add">
             <AppBanner
               v-if="recipientsFailed"
@@ -299,10 +478,6 @@ async function forget(shareId: string) {
                 />
               </template>
             </AppSelect>
-
-            <p class="share__note">
-              {{ wholeConnection }}
-            </p>
           </AppForm>
 
           <!-- Only where there is no page already showing it: opened from
@@ -318,12 +493,12 @@ async function forget(shareId: string) {
              the only place the owner has, and from the connection's own
              window they are on the page behind it (D61). -->
         <AccessRequests
-          v-if="isOwner && nodeId !== undefined"
+          v-if="isOwner && nodeId !== undefined && mode === 'live'"
           :connector-id="connectorId"
         />
 
         <section
-          v-if="otherLinks.length > 0"
+          v-if="mode === 'live' && otherLinks.length > 0"
           class="share__links"
         >
           <h3 class="share__heading dp-overline">
@@ -340,7 +515,12 @@ async function forget(shareId: string) {
               :data-testid="`share-link-${other.id}`"
             >
               <span class="share__who">
-                <span class="share__name">{{ other.node_label }}</span>
+                <span class="share__name">
+                  {{ other.node_label }}
+                  <template v-if="other.snapshot">
+                    — {{ t("shares.dialog.mode_snapshot") }}
+                  </template>
+                </span>
                 <span class="share__email">
                   {{ other.shared_by }} — {{ openersOf(other.openers ?? []) }}
                 </span>
@@ -349,7 +529,11 @@ async function forget(shareId: string) {
                 v-if="other.can_delete"
                 :icon="appIcons.close"
                 variant="danger-quiet"
-                :tooltip="t('shares.dialog.delete_link')"
+                :tooltip="
+                  other.snapshot
+                    ? t('shares.dialog.delete_snapshot_link')
+                    : t('shares.dialog.delete_link')
+                "
                 :data-testid="`share-forget-${other.id}`"
                 @click="forget(other.id)"
               />

@@ -13,8 +13,14 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.connectors.models import Connector
 from app.core.schemas import get_datetime_utc
-from app.shares.models import TOKEN_BYTES, AccessRequest, Share, ShareOpen
-from app.shares.view import SharedView, fingerprint_of
+from app.shares.models import (
+    TOKEN_BYTES,
+    AccessRequest,
+    Share,
+    ShareOpen,
+    ShareSnapshot,
+)
+from app.shares.view import SharedView, SnapshotData, fingerprint_of
 from app.users.models import User
 
 
@@ -81,6 +87,66 @@ async def create(
         return raced
     await session.refresh(share)
     return share
+
+
+async def create_snapshot(
+    session: AsyncSession,
+    *,
+    author_id: uuid.UUID,
+    connector_id: uuid.UUID,
+    connector_label: str,
+    node_id: str,
+    node_label: str,
+    view: SharedView,
+    snapshot: SnapshotData,
+) -> Share:
+    """A snapshot link and its captured page, made in one commit (D552).
+
+    Never deduplicated: pressing the button again later is a new capture of
+    a page that may have moved, and returning the old address would hand
+    over rows the sender is no longer looking at. The fingerprint column
+    therefore carries a random value here, not the view's digest — nothing
+    looks a snapshot up by it.
+    """
+    share = Share(
+        token=secrets.token_urlsafe(TOKEN_BYTES),
+        author_id=author_id,
+        connector_id=connector_id,
+        connector_label=connector_label,
+        node_id=node_id,
+        node_label=node_label,
+        view=view.model_dump(mode="json"),
+        fingerprint=secrets.token_hex(32),
+    )
+    session.add(share)
+    session.add(
+        ShareSnapshot(
+            share_id=share.id,
+            snapshot_columns=[
+                column.model_dump(mode="json") for column in snapshot.columns
+            ],
+            snapshot_rows=snapshot.rows,
+            captured_at=snapshot.captured_at,
+        )
+    )
+    await session.commit()
+    await session.refresh(share)
+    return share
+
+
+async def snapshot_of(
+    session: AsyncSession, *, share_id: uuid.UUID
+) -> ShareSnapshot | None:
+    return await session.get(ShareSnapshot, share_id)
+
+
+async def snapshots_of(
+    session: AsyncSession, *, share_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, ShareSnapshot]:
+    if not share_ids:
+        return {}
+    statement = select(ShareSnapshot).where(col(ShareSnapshot.share_id).in_(share_ids))
+    return {row.share_id: row for row in (await session.exec(statement)).all()}
 
 
 async def list_for_connector(

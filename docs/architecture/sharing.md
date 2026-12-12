@@ -10,7 +10,7 @@ address, D129 in [dashboards.md](dashboards.md). The tab whose address is shared
 [workspace.md](workspace.md), and the grid state that travels in the link is
 D24 in [grid.md](grid.md).
 
-Decisions here: D58, D59, D60, D61.
+Decisions here: D58, D59, D60, D61, D552.
 
 ## What exists today
 
@@ -20,7 +20,10 @@ together. Everybody who can reach the connection sees the link to this view and
 who has opened it; its owner also sees who holds a grant, who is waiting for one,
 and every link made to that connection. A connection's own window answers the
 same questions on its Permissions page, and the dialog opens from there with the
-adding half alone, so the two are never on screen at once.
+adding half alone, so the two are never on screen at once. A link made
+from a grid tab is one of two kinds, chosen in that dialog: a live link to
+the view (D58), or a snapshot carrying the page on screen (D552); the list
+of a connection's links marks which is which.
 
 An empty recipient picker distinguishes no other active accounts from all
 available accounts already holding grants. The first points to an administrator
@@ -207,6 +210,52 @@ and the request are one feature.
 
 Spec: [Sharing a view](../decisions/2026-09-01-shared-view-links-design.md)
 
+## D552. A snapshot link carries the page it was made from
+
+Beside the live link, the Share dialog on a grid tab can capture a
+snapshot: a copy of the page on screen, sent instead of an address to the
+live view. It is the one exception to D58 — the only link that carries
+data — and it changes nothing about the live link, its request flow (D61)
+or what a grant means (D33). The dialog keeps the halves apart: users,
+rights, waiting requests and other links are shown only for the live
+link; the snapshot mode shows only its note, its link and the button that
+captures (and recaptures) the page.
+
+- **Only what the sender sees.** The server re-reads the sender's current
+  page under the sender's own `read` standing — its filters, sort and
+  page size at the sender's page — and keeps only the columns drawn in
+  the grid, in drawn order, with the type the grid draws them by. A
+  hidden column's values never enter the copy. The page number is used
+  for the capture and still not stored in the view (D59).
+- **Bounded as one fetch page.** At most `page_size` rows under the fetch
+  ceiling, and a byte ceiling over the serialised capture. A page over
+  the byte ceiling is refused, not truncated: a snapshot that dropped
+  rows would stop being what the sender saw.
+- **Made only when asked.** Creating a snapshot reads the source — a
+  source that charges by the byte is asked first, and the sender's
+  accepted `spend_bytes` honoured (D490) — so unlike a live link it is
+  never created by opening the dialog. It is also never deduplicated:
+  capturing again is a new copy of a page that may have moved.
+- **Opening it needs an account, not a grant.** Resolving answers a third
+  state beside D60's two, carrying the captured columns and rows, when
+  they were taken, and the sender's view for its layout — and no
+  connector or node id: there is nothing to ask the source with. The
+  reader sees a read-only page of the capture, with no catalog and no
+  tab. Opens are recorded as for a live link (D59).
+- **Deleting the link closes it.** The one place where taking a link back
+  is defence rather than tidying: the rows go with the record, cascaded
+  with the connection and the author's account. Renaming or dropping the
+  node, switching the connection off, or the author losing their grant
+  close nothing — the copy is already made — but the author can still
+  take their own link back and the owner any link to the connection.
+- **No expiry yet, and no reader without an account.** The copy lives
+  until the link is deleted. Letting a token with no signed-in reader
+  behind it open a snapshot is a separate task with its own decision;
+  until then the route and the screen keep requiring an account, as
+  every link does today.
+
+Spec: [Sharing a snapshot of a view](../decisions/2026-12-12-shared-view-snapshot-design.md)
+
 ## What the dialog has to say out loud
 
 Two sentences are load-bearing and are not left to the reader to infer:
@@ -214,6 +263,9 @@ Two sentences are load-bearing and are not left to the reader to infer:
 - when a level is given from this dialog, that it covers the whole connection,
   named, and not only the table the link points at;
 - when a link is deleted, that this does not take anybody's access away, and
-  what does.
+  what does;
+- for a snapshot, the opposite: that the link carries the rows, that anyone
+  signed in who receives it can open them, and that deleting the link is
+  what closes it (D552).
 
 Both restate decisions above, in the place where somebody is about to act.

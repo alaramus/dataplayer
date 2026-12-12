@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from pydantic import Field as PydanticField
 from sqlalchemy import Column, DateTime, Index, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB
@@ -17,7 +17,7 @@ from sqlmodel import Field, SQLModel
 
 from app.core.access import Grant
 from app.core.schemas import get_datetime_utc
-from app.shares.view import SharedView
+from app.shares.view import MAX_COLUMNS, SharedView, SnapshotData
 
 # 128 bits in base64url is 22 characters. The column is wider so that a longer
 # token can be issued later without a migration.
@@ -59,6 +59,27 @@ class Share(SQLModel, table=True):
     view: dict[str, Any] = Field(sa_column=Column(JSONB, nullable=False))
     fingerprint: str = Field(max_length=64)
     created_at: datetime | None = Field(
+        default_factory=get_datetime_utc,
+        sa_type=DateTime(timezone=True),
+    )
+
+
+class ShareSnapshot(SQLModel, table=True):
+    """The captured page a snapshot link carries, and when it was taken (D552).
+
+    Present only on a snapshot link: a live link has no row here and reads
+    the source instead. The columns and rows are storage; the boundary is
+    `SnapshotData`, validated on the way in and out like `Share.view`.
+    """
+
+    __tablename__ = "share_snapshot"
+
+    share_id: uuid.UUID = Field(
+        foreign_key="share.id", primary_key=True, ondelete="CASCADE"
+    )
+    snapshot_columns: list[dict[str, Any]] = Field(sa_column=Column(JSONB, nullable=False))
+    snapshot_rows: list[Any] = Field(sa_column=Column(JSONB, nullable=False))
+    captured_at: datetime | None = Field(
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),
     )
@@ -186,6 +207,29 @@ class ShareCreate(BaseModel):
     view: SharedView
 
 
+class SnapshotCreate(ShareCreate):
+    """Capture the page at `page` as the sender's grid draws it now (D552).
+
+    `columns` are the columns drawn in the grid, in drawn order: the server
+    re-reads the page and keeps only these, so a hidden column's values never
+    enter the stored copy. `spend_bytes` is what the sender already accepted
+    for this read, when a source charges by the byte.
+    """
+
+    page: int = PydanticField(ge=0, le=100_000)
+    columns: list[str] = PydanticField(min_length=1, max_length=MAX_COLUMNS)
+    spend_bytes: int | None = PydanticField(default=None, ge=0)
+
+    @field_validator("columns")
+    @classmethod
+    def _columns_are_unique(cls, value: list[str]) -> list[str]:
+        if len(value) != len(set(value)):
+            raise ValueError("snapshot columns must be unique")
+        if any(len(name) > MAX_LABEL or not name for name in value):
+            raise ValueError("snapshot column names are bounded")
+        return value
+
+
 class ShareOpener(BaseModel):
     """One person who opened a link, and how often."""
 
@@ -218,6 +262,8 @@ class SharePublic(BaseModel):
     created_at: datetime | None = None
     shared_by: str
     can_delete: bool
+    snapshot: bool = False
+    captured_at: datetime | None = None
     openers: list[ShareOpener] = PydanticField(default_factory=list)
 
 
@@ -235,6 +281,24 @@ class ShareTarget(BaseModel):
     node_id: str
     node_label: str
     view: SharedView
+    shared_by: str
+
+
+class ShareSnapshotTarget(BaseModel):
+    """A resolved snapshot link: the captured page, and nothing to fetch it with.
+
+    D552: the exception to D58. A snapshot carries its rows, so following the
+    link needs no standing on the connection — only a signed-in account
+    holding the token. No connector or node id is sent: there is nothing a
+    reader could ask the source with them.
+    """
+
+    state: Literal["snapshot"] = "snapshot"
+    share_id: uuid.UUID
+    connector_label: str
+    node_label: str
+    view: SharedView
+    snapshot: SnapshotData
     shared_by: str
 
 
@@ -257,6 +321,6 @@ class ShareBarred(BaseModel):
 
 
 ShareResolved = Annotated[
-    ShareTarget | ShareBarred,
+    ShareTarget | ShareSnapshotTarget | ShareBarred,
     PydanticField(discriminator="state"),
 ]

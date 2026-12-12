@@ -59,6 +59,20 @@ export const shares: Messages["shares"] = {
     opened_by: "由 {people} 打开",
     delete_link: "删除此链接。它不会移除任何人的访问权限。",
     delete_failed: "无法删除该链接",
+    mode_label: "要分享什么",
+    mode_live: "实时链接",
+    mode_live_description: "使用这些筛选器打开当前行。",
+    mode_snapshot: "此页面的快照",
+    mode_snapshot_description: "仅发送当前屏幕上的行和可见列。阅读者需要登录，但不需要访问该连接。",
+    mode_snapshot_unavailable: "可见列尚未知。",
+    snapshot_note: "快照包含当前行的确切内容，之后不会改变。任何收到您链接的已登录用户都可以打开它，因此请将链接视为数据本身：删除链接即关闭快照。",
+    snapshot_failed: "无法捕获此页面",
+    snapshot_link_label: "此快照的链接",
+    snapshot_link_placeholder: "点击下方按钮捕获此页面以获取链接。",
+
+    capture_snapshot: "捕获此页面",
+    capture_again: "再次捕获",
+    delete_snapshot_link: "删除此快照链接。捕获的行将随之消失。",
   },
   landing: {
     title: "分享的视图",
@@ -72,5 +86,10 @@ export const shares: Messages["shares"] = {
     request_failed: "无法发送该请求",
     request_access: "请求访问权限",
     to_workspace: "前往工作区",
+  },
+  snapshot: {
+    from: "由 {person} 分享",
+    captured: "捕获于 {when}",
+    note: "从发送者网格捕获的副本。源发生变化时它不会改变。",
   },
 }

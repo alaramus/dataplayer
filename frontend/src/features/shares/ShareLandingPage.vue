@@ -3,10 +3,12 @@ import { onMounted, ref } from "vue"
 import { useRoute, useRouter } from "vue-router"
 
 import { ConnectorsService, SharesService } from "@/client"
+import type { ShareSnapshotTarget } from "@/client"
 import { useNodePathLoader } from "@/features/catalog/api"
 import { useRequestAccess } from "@/features/shares/api"
 import { emphasized, strong } from "@/features/shares/emphasis"
 import { setShareIntent } from "@/features/shares/intent"
+import SnapshotView from "@/features/shares/SnapshotView.vue"
 import { useAccessRequestEvents, wordingOf } from "@/features/shares/requests"
 import { messageOf, statusOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
@@ -42,6 +44,8 @@ const toast = useToast()
 const loadPath = useNodePathLoader()
 const requestAccess = useRequestAccess()
 const landing = ref<Landing>({ kind: "loading" })
+/** A snapshot link resolves to its page here; there is no workspace to hand it to (D552). */
+const snapshot = ref<ShareSnapshotTarget | null>(null)
 
 function toWorkspace() {
   void router.push({ name: "workspace" })
@@ -86,6 +90,11 @@ async function resolve() {
         : status === 409
           ? { kind: "old" }
           : { kind: "failed" }
+    return
+  }
+
+  if (resolved.state === "snapshot") {
+    snapshot.value = resolved
     return
   }
 
@@ -163,7 +172,14 @@ useAccessRequestEvents({
 </script>
 
 <template>
-  <div class="share-landing-page">
+  <SnapshotView
+    v-if="snapshot !== null"
+    :resolved="snapshot"
+  />
+  <div
+    v-else
+    class="share-landing-page"
+  >
     <AppCard
       size="sm"
       :title="t('shares.landing.title')"

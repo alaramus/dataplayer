@@ -123,6 +123,77 @@ test("a link shows nothing to a stranger and the sender's view to a colleague", 
 })
 
 /**
+ * A snapshot link, end to end.
+ *
+ * Beside the live link: the copy carries the sender's current page — the
+ * rows on screen and the columns drawn on it, a hidden one left out — and
+ * a signed-in reader without any grant opens exactly that, with no
+ * catalog and no tab. See D552.
+ */
+test("a snapshot shows the sender's page to somebody with no access at all", async ({
+  page,
+  browser,
+}) => {
+  const email = colleagueEmail()
+  const name = `e2e-snapshot-${Date.now()}`
+
+  await login(page)
+  await createColleague(page, email)
+  await createPostgresConnector(page, name)
+  await openProjects(page, name)
+
+  // --- the sender hides a column and captures the page as drawn -------------
+  await page.getByTestId("grid-columns").click()
+  await page.getByRole("checkbox", { name: "status", exact: true }).click()
+  await page.getByTestId("grid-columns").click()
+  const firstName = await page.getByTestId("grid-cell-0-name").innerText()
+
+  await page.getByTestId("grid-share").click()
+  await page.getByTestId("share-mode-snapshot").click()
+  // The snapshot mode is only the capture: the users-and-rights half of the
+  // dialog belongs to the live link, and is there when that is chosen.
+  await expect(page.getByTestId("share-user")).toHaveCount(0)
+  await expect(page.getByTestId("share-links")).toHaveCount(0)
+  await page.getByTestId("share-mode-live").click()
+  await expect(page.getByTestId("share-user")).toBeVisible()
+  await page.getByTestId("share-mode-snapshot").click()
+  await expect(page.getByTestId("share-user")).toHaveCount(0)
+  await page.getByTestId("share-snapshot-create").click()
+  const link = page.getByTestId("share-snapshot-link")
+  await expect(link).toHaveValue(/\/s\//)
+  const href = await link.inputValue()
+  await page.getByTestId("share-close").click()
+
+  const origin = new URL(href).origin
+  const path = new URL(href).pathname
+  const theirs = await browser.newContext({ baseURL: origin })
+  const colleague = await theirs.newPage()
+
+  try {
+    await signInAs(colleague, email, COLLEAGUE_PASSWORD)
+    // No grant was given: the connection itself is not theirs to see.
+    await expect(connectorRow(colleague, name)).toHaveCount(0)
+
+    await colleague.goto(path)
+    await expect(colleague.getByTestId("snapshot-title")).toContainText("projects")
+    await expect(colleague.getByTestId("snapshot-captured-at")).toBeVisible()
+    await colleague.screenshot({ path: "test-results/share-snapshot.png" })
+    // The captured page, and only it: the same first row, no hidden column,
+    // and no tab opened in a workspace the reader has no share of.
+    await expect(colleague.getByTestId("grid-cell-0-name")).toHaveText(firstName)
+    await expect(colleague.getByTestId("grid-column-status")).toHaveCount(0)
+    await expect(rowsTabs(colleague)).toHaveCount(0)
+    expect(colleague.url()).toContain(path)
+  } finally {
+    await theirs.close()
+  }
+
+  await deleteConnector(page, name)
+  await expect(connectorRow(page, name)).toHaveCount(0)
+  await removeColleague(page, email)
+})
+
+/**
  * Asking for access, and being given it, end to end.
  *
  * The half of the feature that has two people in it at once: the owner hears

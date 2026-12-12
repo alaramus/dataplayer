@@ -154,7 +154,7 @@ file; `D247–D262` is every number between, all in that file.
 | [sources/content](docs/architecture/sources/content.md) | D47, D48, D52, D57, D295, D459, D462 |
 | [sources/datasets](docs/architecture/sources/datasets.md) | D51, D53, D71, D551 |
 | [sources/downloads](docs/architecture/sources/downloads.md) | D49, D55, D73, D547 |
-| [sharing](docs/architecture/sharing.md) | D58–D61 |
+| [sharing](docs/architecture/sharing.md) | D58–D61, D552 |
 | [querying](docs/architecture/querying.md) | D62, D63, D65, D160 |
 | [query-runs](docs/architecture/query-runs.md) | D64, D66, D206, D383 |
 | [sources/catalog](docs/architecture/sources/catalog.md) | D75, D76, D91, D265, D536 |

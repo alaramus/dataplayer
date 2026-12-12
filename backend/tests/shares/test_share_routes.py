@@ -5,6 +5,9 @@ import pytest
 from httpx import AsyncClient
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from app.adapters.fetch import FetchColumn, FetchRequest, FetchResult, PageCost
+from app.adapters.relation import ColumnType
+from app.connectors.access import ResolvedSource
 from app.core.config import settings
 from app.users import crud
 from app.users.models import User
@@ -101,6 +104,83 @@ async def _share(
     assert response.status_code == 200, response.text
     body: dict[str, Any] = response.json()
     return body
+
+
+class _FakeFetch:
+    """One relation behind `SupportsFetch`, paging the rows it was given."""
+
+    def __init__(
+        self,
+        columns: list[FetchColumn],
+        rows: list[list[str | None]],
+        calls: list[FetchRequest],
+        *,
+        asks_cost: bool = False,
+    ) -> None:
+        self._columns = columns
+        self._rows = rows
+        self._calls = calls
+        self._asks_cost = asks_cost
+
+    async def fetch(self, request: FetchRequest) -> FetchResult:
+        self._calls.append(request)
+        if self._asks_cost and request.spend_bytes is None:
+            return FetchResult(
+                columns=self._columns,
+                rows=[],
+                has_more=False,
+                cost=PageCost(bytes=123, question="Reading this page would cost 123 bytes."),
+            )
+        page = self._rows[request.offset : request.offset + request.limit]
+        return FetchResult(
+            columns=self._columns,
+            rows=page,
+            has_more=request.offset + request.limit < len(self._rows),
+        )
+
+
+def _install_fetch(
+    monkeypatch: pytest.MonkeyPatch,
+    rows: list[list[str | None]],
+    *,
+    asks_cost: bool = False,
+) -> list[FetchRequest]:
+    """Stand in for the live source at the one door every read goes through."""
+    text = ColumnType(sql="text", category="string")
+    columns = [
+        FetchColumn(name=name, type=text, sortable=True, filter_operators=["contains"])
+        for name in ("name", "size", "secret")
+    ]
+    calls: list[FetchRequest] = []
+    adapter = _FakeFetch(columns, rows, calls, asks_cost=asks_cost)
+
+    async def resolve_source_fake(*_args: Any, **_kwargs: Any) -> ResolvedSource:
+        return ResolvedSource(adapter=adapter, access="read", cache_ttl_seconds=None)  # type: ignore[arg-type]
+
+    monkeypatch.setattr("app.shares.routes.resolve_source", resolve_source_fake)
+    return calls
+
+
+async def _snapshot(
+    client: AsyncClient,
+    headers: dict[str, str],
+    connector_id: str,
+    *,
+    page: int = 1,
+    columns: list[str] | None = None,
+    spend_bytes: int | None = None,
+) -> Any:
+    body: dict[str, Any] = {
+        "connector_id": connector_id,
+        "node_id": "reports",
+        "node_label": "reports",
+        "view": {**VIEW, "page_size": 2},
+        "page": page,
+        "columns": ["size", "name"] if columns is None else columns,
+    }
+    if spend_bytes is not None:
+        body["spend_bytes"] = spend_bytes
+    return await client.post(f"{BASE}/snapshot", headers=headers, json=body)
 
 
 async def test_a_link_leads_back_to_the_view_it_was_made_from(
@@ -394,3 +474,113 @@ async def test_a_body_that_is_not_a_view_is_refused(
     )
 
     assert response.status_code == 422
+
+
+async def test_a_snapshot_captures_only_the_page_and_columns_on_screen(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """D552: the sender's current page, its visible columns, re-read server-side."""
+    connector_id = await _connector(client, normal_user_token_headers)
+    calls = _install_fetch(
+        monkeypatch,
+        [["a", "1", "x"], ["b", "2", "y"], ["c", "3", "z"], ["d", "4", "w"]],
+    )
+
+    made = await _snapshot(client, normal_user_token_headers, connector_id)
+
+    assert made.status_code == 200, made.text
+    link = made.json()
+    assert link["snapshot"] is True
+    assert link["captured_at"]
+    assert len(calls) == 1
+    assert calls[0].offset == 2
+    assert calls[0].limit == 2
+    assert calls[0].filters[0].column == "name"
+    assert calls[0].sort[0].column == "name"
+
+    resolved = await client.get(
+        f"{BASE}/{link['token']}", headers=normal_user_token_headers
+    )
+    assert resolved.status_code == 200
+    body = resolved.json()
+    assert body["state"] == "snapshot"
+    assert [column["name"] for column in body["snapshot"]["columns"]] == ["size", "name"]
+    assert body["snapshot"]["rows"] == [["3", "c"], ["4", "d"]]
+    assert "connector_id" not in body
+    assert "node_id" not in body
+
+
+async def test_a_snapshot_opens_without_a_grant_and_delete_closes_it(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    stranger: tuple[User, dict[str, str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """D552: the capture travels with the link; deleting the link takes it away."""
+    connector_id = await _connector(client, normal_user_token_headers)
+    _install_fetch(monkeypatch, [["a", "1", "x"]])
+    made = await _snapshot(
+        client, normal_user_token_headers, connector_id, page=0, columns=["name"]
+    )
+    assert made.status_code == 200, made.text
+    link = made.json()
+    _, headers = stranger
+
+    opened = await client.get(f"{BASE}/{link['token']}", headers=headers)
+    assert opened.json()["state"] == "snapshot"
+    assert opened.json()["snapshot"]["rows"] == [["a"]]
+
+    # The opener is in the log, as for a live link.
+    listed = await client.get(
+        f"{BASE}/", headers=normal_user_token_headers, params={"connector_id": connector_id}
+    )
+    assert listed.json()["data"][0]["openers"][0]["opens"] == 1
+
+    deleted = await client.delete(
+        f"{BASE}/{link['id']}", headers=normal_user_token_headers
+    )
+    assert deleted.status_code == 200
+    gone = await client.get(f"{BASE}/{link['token']}", headers=headers)
+    assert gone.status_code == 404
+
+
+async def test_a_snapshot_needs_read_to_make_and_a_known_column_to_capture(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    stranger: tuple[User, dict[str, str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    connector_id = await _connector(client, normal_user_token_headers)
+    _install_fetch(monkeypatch, [["a", "1", "x"]])
+    _, headers = stranger
+
+    refused = await _snapshot(client, headers, connector_id)
+    assert refused.status_code == 404
+
+    unknown = await _snapshot(
+        client, normal_user_token_headers, connector_id, columns=["name", "nope"]
+    )
+    assert unknown.status_code == 422
+
+
+async def test_a_snapshot_asks_about_the_price_before_reading(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A source that charges by the byte is asked first, as a download is (D490)."""
+    connector_id = await _connector(client, normal_user_token_headers)
+    calls = _install_fetch(monkeypatch, [["a", "1", "x"]], asks_cost=True)
+
+    asked = await _snapshot(client, normal_user_token_headers, connector_id, page=0)
+    assert asked.status_code == 409
+    assert asked.json()["detail"]["error_kind"] == "cost"
+    assert asked.json()["detail"]["spend_bytes"] == 123
+
+    accepted = await _snapshot(
+        client, normal_user_token_headers, connector_id, page=0, spend_bytes=123
+    )
+    assert accepted.status_code == 200, accepted.text
+    assert [call.spend_bytes for call in calls] == [None, 123]

@@ -1,23 +1,30 @@
 """Making an address, following one, and taking one back.
 
-D58: nothing here grants anything. Creating a link asks for `read` on the
+D58: a live link grants nothing. Creating one asks for `read` on the
 connection because a link names something the caller can already see; following
 one asks for nothing, and answers what the follower's own standing allows.
+The one exception is a snapshot (D552), whose captured page travels with the
+link itself, so following it asks for no standing at all.
 """
 
+import json
 import uuid
+from datetime import datetime
 from typing import Any, cast
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import ValidationError
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from app.adapters.fetch import FetchRequest
+from app.adapters.protocol import AdapterError, NodeNotFound, SupportsFetch
+from app.adapters.resources import ResourcesDep
 from app.connectors import crud as connector_crud
-from app.connectors.access import get_or_404, resolve
+from app.connectors.access import get_or_404, resolve, resolve_source
 from app.connectors.models import Connector
 from app.core.db import SessionDep
 from app.core.problems import Problem
-from app.core.schemas import Message
+from app.core.schemas import Message, get_datetime_utc
 from app.core.translation import say
 from app.realtime.topics import TopicsDep
 from app.shares import crud, topic
@@ -33,10 +40,13 @@ from app.shares.models import (
     ShareOpener,
     SharePublic,
     ShareResolved,
+    ShareSnapshot,
+    ShareSnapshotTarget,
     SharesPublic,
     ShareTarget,
+    SnapshotCreate,
 )
-from app.shares.view import SharedView
+from app.shares.view import MAX_SNAPSHOT_BYTES, SharedView, SnapshotColumn, SnapshotData
 from app.users.deps import CurrentUser
 from app.users.models import User
 
@@ -54,6 +64,44 @@ def _body_of(share: Share) -> SharedView:
         return SharedView.model_validate(share.view)
     except ValidationError:
         raise Problem(409, "shares.link_outdated") from None
+
+
+def _snapshot_of(row: ShareSnapshot) -> SnapshotData:
+    """The stored capture, or the same refusal a stale view gets (D59, D552)."""
+    try:
+        return SnapshotData.model_validate(
+            {
+                "columns": row.snapshot_columns,
+                "rows": row.snapshot_rows,
+                "captured_at": row.captured_at,
+            }
+        )
+    except ValidationError:
+        raise Problem(409, "shares.link_outdated") from None
+
+
+def _public(
+    share: Share,
+    *,
+    shared_by: str,
+    can_delete: bool,
+    openers: list[ShareOpener],
+    captured_at: datetime | None = None,
+) -> SharePublic:
+    return SharePublic(
+        id=share.id,
+        token=share.token,
+        connector_id=share.connector_id,
+        connector_label=share.connector_label,
+        node_id=share.node_id,
+        node_label=share.node_label,
+        created_at=share.created_at,
+        shared_by=shared_by,
+        can_delete=can_delete,
+        snapshot=captured_at is not None,
+        captured_at=captured_at,
+        openers=openers,
+    )
 
 
 async def _named(
@@ -96,17 +144,144 @@ async def create_share(
         node_label=body.node_label,
         view=body.view,
     )
-    return SharePublic(
-        id=share.id,
-        token=share.token,
-        connector_id=share.connector_id,
-        connector_label=share.connector_label,
-        node_id=share.node_id,
-        node_label=share.node_label,
-        created_at=share.created_at,
+    return _public(
+        share,
         shared_by=_display(current_user),
         can_delete=True,
         openers=await _openers_of(session, share),
+    )
+
+
+async def _capture_page(adapter: object, body: SnapshotCreate) -> SnapshotData:
+    """Read the sender's current page again, and keep only what it drew (D552).
+
+    The rows come from the source here, under the sender's own standing —
+    never from the client, which could hand over a page it never saw. The
+    fetch is the grid's own request (its filters, sort and page size, at the
+    sender's page), so the capture is the page on screen, re-read at the
+    moment of sharing rather than copied out of the browser.
+    """
+    if not isinstance(adapter, SupportsFetch):
+        raise Problem(501, "connectors.no_reading_rows", error_kind="config")
+    request = FetchRequest(
+        node_id=body.node_id,
+        limit=body.view.page_size,
+        offset=body.page * body.view.page_size,
+        filters=body.view.filters,
+        sort=body.view.sort,
+        spend_bytes=body.spend_bytes,
+    )
+    try:
+        page = await adapter.fetch(request)
+    except NodeNotFound as exc:
+        raise HTTPException(status_code=404, detail={"message": str(exc)}) from None
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=[{"loc": ["body"], "msg": str(exc), "type": "value_error"}],
+        ) from None
+    except AdapterError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail={"message": exc.message, "error_kind": exc.error_kind},
+        ) from None
+    if page.cost is not None and page.cost.question is not None:
+        # Nothing was read: the sender confirms the price and sends again
+        # with `spend_bytes`, as a download does (D490).
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": page.cost.question,
+                "error_kind": "cost",
+                "spend_bytes": page.cost.bytes,
+            },
+        )
+    names = [column.name for column in page.columns]
+    unknown = [name for name in body.columns if name not in names]
+    if unknown:
+        raise HTTPException(
+            status_code=422,
+            detail=[
+                {
+                    "loc": ["body", "columns"],
+                    "msg": say("Unknown snapshot column: {column}", column=unknown[0]),
+                    "type": "value_error",
+                }
+            ],
+        )
+    indexes = [names.index(name) for name in body.columns]
+    by_name = {column.name: column for column in page.columns}
+    try:
+        snapshot = SnapshotData(
+            columns=[
+                SnapshotColumn(name=name, type=by_name[name].type)
+                for name in body.columns
+            ],
+            rows=[[row[index] for index in indexes] for row in page.rows],
+            captured_at=get_datetime_utc(),
+        )
+    except (IndexError, ValidationError):
+        raise HTTPException(
+            status_code=502,
+            detail={
+                "message": say("The source returned a page that could not be captured"),
+                "error_kind": "config",
+            },
+        ) from None
+    if len(json.dumps(snapshot.model_dump(mode="json"), ensure_ascii=False).encode()) > (
+        MAX_SNAPSHOT_BYTES
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=[
+                {
+                    "loc": ["body"],
+                    "msg": say("This page is too large to capture as a snapshot"),
+                    "type": "value_error",
+                }
+            ],
+        )
+    return snapshot
+
+
+@router.post("/snapshot", response_model=SharePublic)
+async def create_snapshot_share(
+    session: SessionDep,
+    current_user: CurrentUser,
+    resources: ResourcesDep,
+    body: SnapshotCreate,
+) -> Any:
+    """Capture what the caller is looking at, and make an address for the copy.
+
+    D552: unlike a live link, this one carries its rows, so creating it
+    reads the source under the caller's standing (`read`, as creating a
+    link does) and hands over exactly the captured page. It is made only
+    when asked — never as a side effect of opening the dialog — because it
+    reads, and a source may charge for the read.
+    """
+    connector = await get_or_404(
+        session, body.connector_id, current_user, requires="read"
+    )
+    source = await resolve_source(
+        session, connector.id, current_user, resources, requires="read"
+    )
+    snapshot = await _capture_page(source.adapter, body)
+    share = await crud.create_snapshot(
+        session,
+        author_id=current_user.id,
+        connector_id=connector.id,
+        connector_label=connector.name,
+        node_id=body.node_id,
+        node_label=body.node_label,
+        view=body.view,
+        snapshot=snapshot,
+    )
+    return _public(
+        share,
+        shared_by=_display(current_user),
+        can_delete=True,
+        openers=[],
+        captured_at=snapshot.captured_at,
     )
 
 
@@ -147,18 +322,18 @@ async def list_shares(
     )
     openers = await crud.openers_of(session, share_ids=[share.id for share in shares])
     authors = await _named(session, {share.author_id for share in shares})
+    snapshots = await crud.snapshots_of(
+        session, share_ids=[share.id for share in shares]
+    )
     return SharesPublic(
         data=[
-            SharePublic(
-                id=share.id,
-                token=share.token,
-                connector_id=share.connector_id,
-                connector_label=share.connector_label,
-                node_id=share.node_id,
-                node_label=share.node_label,
-                created_at=share.created_at,
+            _public(
+                share,
                 shared_by=_display(authors.get(share.author_id)),
                 can_delete=access == "own" or share.author_id == current_user.id,
+                captured_at=(
+                    snapshots[share.id].captured_at if share.id in snapshots else None
+                ),
                 openers=[
                     ShareOpener(
                         user_id=user.id,
@@ -409,6 +584,22 @@ async def resolve_share(
     if share is None:
         raise Problem(404, "shares.link_not_found")
     author = await session.get(User, share.author_id)
+    snapshot_row = await crud.snapshot_of(session, share_id=share.id)
+    if snapshot_row is not None:
+        # D552: the capture travels with the link, so no standing on the
+        # connection is asked for — and none is needed, because nothing is
+        # read from the source. Deleting the link is what closes this one.
+        snapshot = _snapshot_of(snapshot_row)
+        body = _body_of(share)
+        await crud.record_open(session, share=share, user_id=current_user.id)
+        return ShareSnapshotTarget(
+            share_id=share.id,
+            connector_label=share.connector_label,
+            node_label=share.node_label,
+            view=body,
+            snapshot=snapshot,
+            shared_by=_display(author),
+        )
     found = await connector_crud.get_with_access(
         session, connector_id=share.connector_id, user=current_user
     )
@@ -444,10 +635,12 @@ async def delete_share(
 ) -> Message:
     """Take an address back.
 
-    Tidying, not defence: what closes access is revoking the grant, and the
-    dialog says so where somebody is about to press this. The author may remove
-    their own link even after losing access to the connection; anybody else
-    needs to own it.
+    For a live link, tidying, not defence: what closes access is revoking
+    the grant, and the dialog says so where somebody is about to press
+    this. For a snapshot link it is defence (D552): the rows go with the
+    row, and the dialog says that instead. The author may remove their own
+    link either way, even after losing access to the connection; anybody
+    else needs to own it.
     """
     share = await crud.by_id(session, share_id=share_id)
     if share is None:

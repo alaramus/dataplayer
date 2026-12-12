@@ -300,6 +300,8 @@ const downloadOpen = ref(false)
 const shareOpen = ref(false)
 /** What this tab is showing, in the shape a link carries. */
 const sharedViewOfThisGrid = computed(() => viewOfGrid(queryState.value, layout.value))
+/** The columns drawn now, for a snapshot of this page (D552). */
+const drawnColumnIds = computed(() => visibleGridColumns.value.map((column) => column.id))
 const importError = ref("")
 const createTableError = ref("")
 const insertError = ref("")
@@ -1791,6 +1793,9 @@ defineExpose({
         :node-id="nodeId"
         :node-label="title"
         :view="sharedViewOfThisGrid"
+        :current-page="queryState.page"
+        :visible-columns="drawnColumnIds"
+        :spend-bytes="spendBytes"
       />
       <DownloadDialog
         v-if="downloadOpen && result !== undefined"

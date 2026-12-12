@@ -16354,9 +16354,52 @@ export type SharePublic = {
    */
   can_delete: boolean
   /**
+   * Snapshot
+   */
+  snapshot?: boolean
+  /**
+   * Captured At
+   */
+  captured_at?: string | null
+  /**
    * Openers
    */
   openers?: Array<ShareOpener>
+}
+
+/**
+ * ShareSnapshotTarget
+ *
+ * A resolved snapshot link: the captured page, and nothing to fetch it with.
+ *
+ * D552: the exception to D58. A snapshot carries its rows, so following the
+ * link needs no standing on the connection — only a signed-in account
+ * holding the token. No connector or node id is sent: there is nothing a
+ * reader could ask the source with them.
+ */
+export type ShareSnapshotTarget = {
+  /**
+   * State
+   */
+  state?: "snapshot"
+  /**
+   * Share Id
+   */
+  share_id: string
+  /**
+   * Connector Label
+   */
+  connector_label: string
+  /**
+   * Node Label
+   */
+  node_label: string
+  view: RowsView
+  snapshot: SnapshotData
+  /**
+   * Shared By
+   */
+  shared_by: string
 }
 
 /**
@@ -16404,6 +16447,85 @@ export type SharesPublic = {
    * Data
    */
   data: Array<SharePublic>
+}
+
+/**
+ * SnapshotColumn
+ *
+ * One column of a captured page: its name and the type the grid draws it by.
+ *
+ * Nothing else of the source's column travels: no editability, no filter
+ * operators, no reference. A snapshot is read-only by construction (D552),
+ * and what is not stored cannot be offered.
+ */
+export type SnapshotColumn = {
+  /**
+   * Name
+   */
+  name: string
+  type: ColumnType
+}
+
+/**
+ * SnapshotCreate
+ *
+ * Capture the page at `page` as the sender's grid draws it now (D552).
+ *
+ * `columns` are the columns drawn in the grid, in drawn order: the server
+ * re-reads the page and keeps only these, so a hidden column's values never
+ * enter the stored copy. `spend_bytes` is what the sender already accepted
+ * for this read, when a source charges by the byte.
+ */
+export type SnapshotCreate = {
+  /**
+   * Connector Id
+   */
+  connector_id: string
+  /**
+   * Node Id
+   */
+  node_id: string
+  /**
+   * Node Label
+   */
+  node_label: string
+  view: RowsView
+  /**
+   * Page
+   */
+  page: number
+  /**
+   * Columns
+   */
+  columns: Array<string>
+  /**
+   * Spend Bytes
+   */
+  spend_bytes?: number | null
+}
+
+/**
+ * SnapshotData
+ *
+ * The page a snapshot link carries: the columns the sender saw, and their rows.
+ *
+ * D552: only the sender's current page, and only the columns drawn on it.
+ * `rows` has the rows ceiling of one fetch page, because that is what a
+ * grid page is; a snapshot is never a whole-result capture.
+ */
+export type SnapshotData = {
+  /**
+   * Columns
+   */
+  columns: Array<SnapshotColumn>
+  /**
+   * Rows
+   */
+  rows?: Array<Array<string | null>>
+  /**
+   * Captured At
+   */
+  captured_at: string
 }
 
 /**
@@ -25708,6 +25830,33 @@ export type sharesCreateShareResponses = {
 
 export type sharesCreateShareResponse = sharesCreateShareResponses[keyof sharesCreateShareResponses]
 
+export type sharesCreateSnapshotShareData = {
+  body: SnapshotCreate
+  path?: never
+  query?: never
+  url: "/api/v1/shares/snapshot"
+}
+
+export type sharesCreateSnapshotShareErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type sharesCreateSnapshotShareError =
+  sharesCreateSnapshotShareErrors[keyof sharesCreateSnapshotShareErrors]
+
+export type sharesCreateSnapshotShareResponses = {
+  /**
+   * Successful Response
+   */
+  200: SharePublic
+}
+
+export type sharesCreateSnapshotShareResponse =
+  sharesCreateSnapshotShareResponses[keyof sharesCreateSnapshotShareResponses]
+
 export type sharesListRequestsData = {
   body?: never
   path?: never
@@ -25894,6 +26043,9 @@ export type sharesResolveShareResponses = {
     | ({
         state: "open"
       } & ShareTarget)
+    | ({
+        state: "snapshot"
+      } & ShareSnapshotTarget)
     | ({
         state: "no_access"
       } & ShareBarred)
