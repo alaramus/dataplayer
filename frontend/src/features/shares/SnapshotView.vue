@@ -82,12 +82,21 @@ function toWorkspace() {
           <span class="snapshot-page__connector">{{ resolved.connector_label }}</span>
         </h1>
       </div>
-      <AppButton
-        variant="quiet"
-        :label="t('shares.landing.to_workspace')"
-        data-testid="snapshot-to-workspace"
-        @click="toWorkspace"
-      />
+      <div class="snapshot-page__actions">
+        <AppButton
+          v-if="showChart"
+          variant="quiet"
+          :label="t('shares.snapshot.back_to_table')"
+          data-testid="snapshot-back-to-table"
+          @click="showChart = false"
+        />
+        <AppButton
+          variant="quiet"
+          :label="t('shares.landing.to_workspace')"
+          data-testid="snapshot-to-workspace"
+          @click="toWorkspace"
+        />
+      </div>
     </header>
 
     <div class="snapshot-page__grid">
@@ -95,15 +104,6 @@ function toWorkspace() {
         v-if="showChart"
         class="snapshot-page__chart"
       >
-        <div class="snapshot-page__chart-bar">
-          <AppButton
-            variant="quiet"
-            size="sm"
-            :label="t('shares.snapshot.back_to_table')"
-            data-testid="snapshot-back-to-table"
-            @click="showChart = false"
-          />
-        </div>
         <ChartView
           :view-key="chartViewKey"
           :columns="chartColumns"
@@ -214,11 +214,10 @@ function toWorkspace() {
   height: 100%;
   min-height: 0;
 }
-.snapshot-page__chart-bar {
+.snapshot-page__actions {
   display: flex;
   flex: none;
-  align-items: center;
-  padding: var(--dp-space-1) var(--dp-space-2);
-  border-bottom: 1px solid var(--dp-border);
+  align-items: flex-start;
+  gap: var(--dp-space-2);
 }
 </style>
