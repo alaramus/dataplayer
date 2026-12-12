@@ -87,6 +87,8 @@ export const shares: Messages["shares"] = {
     to_workspace: "Aller à l'espace de travail",
   },
   snapshot: {
+    unavailable: "un instantané : lecture seule",
+    back_to_table: "Retour au tableau",
     from: "Partagé par {person}",
     captured: "Capturé le {when}",
     note: "Une copie capturée depuis la grille de l'expéditeur. Elle ne change pas lorsque la source change.",

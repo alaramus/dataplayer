@@ -90,6 +90,8 @@ export const shares: Messages["shares"] = {
     to_workspace: "الانتقال إلى مساحة العمل",
   },
   snapshot: {
+    unavailable: "لقطة: للعرض فقط",
+    back_to_table: "عودة إلى الجدول",
     from: "شاركه {person}",
     captured: "التُقط في {when}",
     note: "نسخة التُقطت من شبكة المرسل. ولا تتغيّر عندما يتغيّر المصدر.",

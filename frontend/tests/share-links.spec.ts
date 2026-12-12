@@ -176,13 +176,19 @@ test("a snapshot shows the sender's page to somebody with no access at all", asy
 
     await colleague.goto(path)
     await expect(colleague.getByTestId("snapshot-title")).toContainText("projects")
-    await expect(colleague.getByTestId("snapshot-captured-at")).toBeVisible()
+    await expect(colleague.getByTestId("snapshot-captured-at")).toHaveCount(0)
     await colleague.screenshot({ path: "test-results/share-snapshot.png" })
     // The captured page, and only it: the same first row, no hidden column,
     // and no tab opened in a workspace the reader has no share of.
     await expect(colleague.getByTestId("grid-cell-0-name")).toHaveText(firstName)
     await expect(colleague.getByTestId("grid-column-status")).toHaveCount(0)
     await expect(rowsTabs(colleague)).toHaveCount(0)
+    // The chart is drawn from the capture itself, so it stays live; the way
+    // back is the table again, still the same first row.
+    await colleague.getByTestId("snapshot-chart").click()
+    await expect(colleague.getByTestId("chart-measure")).toBeVisible()
+    await colleague.getByTestId("snapshot-back-to-table").click()
+    await expect(colleague.getByTestId("grid-cell-0-name")).toHaveText(firstName)
     expect(colleague.url()).toContain(path)
   } finally {
     await theirs.close()

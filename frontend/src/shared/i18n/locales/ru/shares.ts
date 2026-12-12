@@ -86,6 +86,8 @@ export const shares: Messages["shares"] = {
     to_workspace: "Перейти в рабочую область",
   },
   snapshot: {
+    unavailable: "это снимок: только просмотр",
+    back_to_table: "Назад к таблице",
     from: "Автор снимка: {person}",
     captured: "Захвачено: {when}",
     note: "Копия, захваченная из грида отправителя. При изменениях в источнике не меняется.",

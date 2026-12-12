@@ -85,6 +85,8 @@ export const shares = {
     to_workspace: "Go to the workspace",
   },
   snapshot: {
+    unavailable: "a snapshot: viewing only",
+    back_to_table: "Back to the table",
     from: "Shared by {person}",
     captured: "Captured {when}",
     note: "A copy captured from the sender's grid. It does not change when the source does.",

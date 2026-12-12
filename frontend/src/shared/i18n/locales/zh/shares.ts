@@ -88,6 +88,8 @@ export const shares: Messages["shares"] = {
     to_workspace: "前往工作区",
   },
   snapshot: {
+    unavailable: "快照：仅供查看",
+    back_to_table: "返回表格",
     from: "由 {person} 分享",
     captured: "捕获于 {when}",
     note: "从发送者网格捕获的副本。源发生变化时它不会改变。",

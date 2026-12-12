@@ -87,6 +87,8 @@ export const shares: Messages["shares"] = {
     to_workspace: "वर्कस्पेस पर जाएँ",
   },
   snapshot: {
+    unavailable: "स्नैपशॉट: केवल देखना",
+    back_to_table: "तालिका पर वापस",
     from: "{person} द्वारा साझा किया गया",
     captured: "कैप्चर किया गया {when}",
     note: "भेजने वाले के ग्रिड से कैप्चर की गई प्रति। स्रोत बदलने पर यह नहीं बदलती।",
