@@ -161,6 +161,8 @@ for (const theme of ["light", "dark"] as const) {
     await page.getByTestId("agents-open").click()
     const dialog = page.getByTestId("agents-dialog")
     const frame = page.getByRole("dialog").filter({ has: dialog })
+    // The name is given here; registering opens the agent's own window with
+    // its key and the way to start it.
     const registerRow = dialog.getByTestId("agent-register-row")
     const registerAlignment = async () => registerRow.evaluate((row) => {
       const parts = [":scope > span", ".q-field__control", '[data-testid="agent-register"]']
@@ -170,7 +172,6 @@ for (const theme of ["light", "dark"] as const) {
       return Math.max(...centers) - Math.min(...centers) < 3
     })
     expect(await registerAlignment()).toBe(true)
-    await expect(registerRow.locator(".q-field")).toHaveClass(/q-field--outlined/)
     await expect(page.getByTestId("agents-table").getByText("watcher")).toBeVisible()
     const before = await frame.boundingBox()
 
@@ -185,6 +186,15 @@ for (const theme of ["light", "dark"] as const) {
     await page.getByTestId("agent-compose-toggle").click()
     await expect(page.getByTestId("agent-snippet")).toContainText('DPM_KEY: "')
     await expect(page.getByTestId("agent-snippet")).toBeInViewport()
+    // One way to start the agent at a time, chosen above its downloads; the
+    // binary's three steps stand open together.
+    await expect(page.getByTestId("agent-binary-amd64")).toHaveCount(0)
+    await page.getByTestId("agent-method-binary").click()
+    await expect(page.getByTestId("agent-compose-download")).toHaveCount(0)
+    await expect(page.getByTestId("agent-binary-amd64")).toBeVisible()
+    await expect(page.getByTestId("agent-env-download")).toBeVisible()
+    await expect(page.getByTestId("agent-install-instructions")).toContainText("systemctl enable --now dpm-agent")
+    await page.getByTestId("agent-setup-close").click()
     await expect(dialog.getByTestId("reporting-table")).toHaveCount(0)
     // The other view starts at its top, with the way back in sight.
     await dialog.getByTestId("agents-view-connections").click()

@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest"
 
-import { AGENT_COMPOSE_FILENAME, composeSnippet, lastHeardWording } from "./agentSnippet"
+import {
+  AGENT_BINARY_AMD64_FILENAME,
+  AGENT_BINARY_AMD64_URL,
+  AGENT_COMPOSE_FILENAME,
+  AGENT_ENV_FILENAME,
+  AGENT_SERVICE_FILENAME,
+  AGENT_SYSTEMD_UNIT,
+  agentEnv,
+  composeSnippet,
+  installInstructions,
+  lastHeardWording,
+} from "./agentSnippet"
 
 describe("the Compose file of an agent", () => {
   const request = { key: "k3y-_x", port: 9999, serverHost: "dataplayer.example", hostname: "" }
@@ -26,6 +37,37 @@ describe("the Compose file of an agent", () => {
 
     expect(snippet).toContain('DPM_SERVER: "127.0.0.1:9999"')
     expect(snippet).toContain('DPM_HOSTNAME: "web-01"')
+  })
+})
+
+describe("the local binary and its env file", () => {
+  const request = { key: "k3y-_x", port: 9999, serverHost: "dataplayer.example", hostname: "" }
+
+  it("is downloaded from the agent's latest release, named for its architecture", () => {
+    expect(AGENT_BINARY_AMD64_FILENAME).toBe("dpm-agent-linux-amd64")
+    expect(AGENT_BINARY_AMD64_URL).toContain("/releases/latest/download/dpm-agent-linux-amd64")
+    expect(AGENT_ENV_FILENAME).toBe("dpm-agent.env")
+  })
+
+  it("carries the same server and key as the Compose file, quoting a typed host name", () => {
+    expect(agentEnv(request)).toBe('DPM_SERVER="dataplayer.example:9999"\nDPM_KEY="k3y-_x"\n')
+    expect(agentEnv({ ...request, serverHost: "localhost", hostname: " web-01 " })).toContain(
+      'DPM_HOSTNAME="web-01"'
+    )
+    expect(agentEnv({ ...request, serverHost: "localhost" })).toContain('DPM_SERVER="127.0.0.1:9999"')
+  })
+
+  it("installs the chosen binary and env where the service expects them, and enables it", () => {
+    const instructions = installInstructions(AGENT_BINARY_AMD64_FILENAME)
+    expect(instructions).toContain("install -m 0755 dpm-agent-linux-amd64 /usr/local/bin/dpm-agent")
+    expect(instructions).toContain("install -m 0600 dpm-agent.env /etc/dpm-agent.env")
+    expect(instructions).toContain("systemctl enable --now dpm-agent")
+    expect(installInstructions("dpm-agent-linux-arm64")).toContain(
+      "install -m 0755 dpm-agent-linux-arm64 /usr/local/bin/dpm-agent"
+    )
+    expect(AGENT_SERVICE_FILENAME).toBe("dpm-agent.service")
+    expect(AGENT_SYSTEMD_UNIT).toContain("ExecStart=/usr/local/bin/dpm-agent")
+    expect(AGENT_SYSTEMD_UNIT).toContain("EnvironmentFile=/etc/dpm-agent.env")
   })
 })
 

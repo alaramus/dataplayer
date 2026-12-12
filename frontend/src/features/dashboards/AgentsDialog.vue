@@ -28,7 +28,19 @@ import { WindowDialog } from "@/shared/windows"
 
 import { hardwareWording, hostDetailWording, systemWording, upWording } from "./hostFacts"
 
-import { AGENT_COMPOSE_FILENAME, composeSnippet, lastHeardWording } from "./agentSnippet"
+import {
+  AGENT_BINARY_AMD64_FILENAME,
+  AGENT_BINARY_ARM64_FILENAME,
+  AGENT_COMPOSE_FILENAME,
+  AGENT_ENV_FILENAME,
+  AGENT_SERVICE_FILENAME,
+  AGENT_SYSTEMD_UNIT,
+  agentEnv,
+  composeSnippet,
+  installInstructions,
+  lastHeardWording,
+} from "./agentSnippet"
+import type { SnippetRequest } from "./agentSnippet"
 import {
   readAgentKey,
   useAgents,
@@ -43,11 +55,13 @@ import {
 } from "./api"
 
 /**
- * What reports metrics: the agents of the person looking — registering one
- * hands out the key it signs under, and the Compose file to start it with —,
- * the hosts those agents report and what each is (D130), and the connections
- * they may see whose type reports about itself, switched on by their owners
- * (D128).
+ * What reports metrics: the agents of the person looking, the hosts those
+ * agents report and what each is (D130), and the connections they may see
+ * whose type reports about itself, switched on by their owners (D128).
+ *
+ * Naming a new agent and starting any of them — the key it signs under and
+ * the file to start it with — happen in the setup window below, which the
+ * register and key buttons open; this window only shows what already exists.
  *
  * Agents and connections are two views rather than one column: stacked, the
  * Compose file a new agent is started with came up under every connection,
@@ -136,16 +150,34 @@ async function purgeConnector(row: ConnectorReporting) {
 }
 
 const newName = ref("")
+const registerOpen = ref(false)
 const shown = ref<AgentKey | null>(null)
 const hostname = ref("")
+/** How the agent is started: in Docker, or as a local Linux binary. */
+const installMethod = ref<"docker" | "binary">("docker")
 /** The Compose text is the fallback: the file is downloaded ready-made. */
 const composeTextShown = ref(false)
+/**
+ * The binary way as three open steps; choosing a binary names it in the
+ * commands, and a downloaded file checks its button.
+ */
+const chosenBinary = ref<string | null>(null)
+const envDownloaded = ref(false)
+const serviceDownloaded = ref(false)
 const now = ref(Date.now())
+
+function resetBinarySteps() {
+  chosenBinary.value = null
+  envDownloaded.value = false
+  serviceDownloaded.value = false
+}
 
 watch(open, (isOpen) => {
   if (!isOpen) {
     shown.value = null
     composeTextShown.value = false
+    resetBinarySteps()
+    registerOpen.value = false
   } else view.value = "agents"
   now.value = Date.now()
 })
@@ -158,15 +190,24 @@ const columns = computed<TableColumns>(() => [
 
 const rows = computed(() => agents.data.value ?? [])
 
-const snippet = computed(() => {
-  if (shown.value === null) return ""
-  return composeSnippet({
+const snippetRequest = computed<SnippetRequest | null>(() => {
+  if (shown.value === null) return null
+  return {
     key: shown.value.key,
     port: shown.value.udp_port,
     serverHost: new URL(serverUrl("/")).hostname,
     hostname: hostname.value,
-  })
+  }
 })
+
+const snippet = computed(() => (snippetRequest.value === null ? "" : composeSnippet(snippetRequest.value)))
+const envText = computed(() => (snippetRequest.value === null ? "" : agentEnv(snippetRequest.value)))
+const installText = computed(() => installInstructions(chosenBinary.value ?? AGENT_BINARY_AMD64_FILENAME))
+
+/** The setup window is headed by the naming, then by the agent it keys. */
+const setupTitle = computed(() =>
+  shown.value === null ? t("dashboards.agents.register_new") : shown.value.agent.name,
+)
 
 const composeBlock = useTemplateRef<HTMLElement>("composeBlock")
 
@@ -177,7 +218,10 @@ const composeBlock = useTemplateRef<HTMLElement>("composeBlock")
 async function show(answer: AgentKey) {
   shown.value = answer
   hostname.value = ""
+  installMethod.value = "docker"
   composeTextShown.value = false
+  resetBinarySteps()
+  registerOpen.value = true
   await nextTick()
   composeBlock.value?.scrollIntoView({ block: "nearest" })
 }
@@ -197,6 +241,28 @@ function downloadCompose() {
  */
 function toggleComposeText() {
   composeTextShown.value = !composeTextShown.value
+}
+
+function downloadEnv() {
+  saveBrowserDownload(new Blob([envText.value], { type: "text/plain;charset=utf-8" }), AGENT_ENV_FILENAME)
+  envDownloaded.value = true
+}
+
+function downloadService() {
+  saveBrowserDownload(new Blob([AGENT_SYSTEMD_UNIT], { type: "text/plain;charset=utf-8" }), AGENT_SERVICE_FILENAME)
+  serviceDownloaded.value = true
+}
+
+/** Synchronous, for the same reason as the Compose toggle above. */
+function chooseBinary(filename: string) {
+  chosenBinary.value = filename
+}
+
+/** One way to start the agent at a time, each starting clean. */
+function chooseMethod(next: "docker" | "binary") {
+  installMethod.value = next
+  composeTextShown.value = false
+  resetBinarySteps()
 }
 
 async function register() {
@@ -260,6 +326,8 @@ async function remove(agent: AgentPublic) {
     if (shown.value?.agent.id === agent.id) {
       shown.value = null
       composeTextShown.value = false
+      resetBinarySteps()
+      registerOpen.value = false
     }
   } catch (cause) {
     toast.error(messageOf(cause, t("dashboards.agents.remove_failed")))
@@ -308,8 +376,8 @@ async function copy(text: string, what: string) {
       </div>
     </AppSection>
 
-    <!-- The key panel stands right under the agents it belongs to: it is what
-         Register and the key button answer with. -->
+    <!-- What exists stays here; naming a new agent and starting any of them
+         happen in the setup window below, which their buttons open. -->
     <template v-if="view === 'agents'">
       <AppSection
         divided
@@ -324,6 +392,7 @@ async function copy(text: string, what: string) {
             <AppInput
               v-model="newName"
               :aria-label="t('dashboards.agents.agent_name')"
+              :placeholder="t('dashboards.agents.agent_name_placeholder')"
               compact
               data-testid="agent-name"
               @keydown.enter="register"
@@ -382,60 +451,6 @@ async function copy(text: string, what: string) {
             </q-td>
           </template>
         </AppTable>
-      </AppSection>
-
-      <AppSection
-        v-if="shown"
-        divided
-        gutter
-        data-testid="agent-key-panel"
-      >
-        <div class="agents__key">
-          <span>{{ t('dashboards.agents.key_of', { name: shown.agent.name }) }}</span>
-          <code data-testid="agent-key">{{ shown.key }}</code>
-          <AppCopyButton
-            :tooltip="t('dashboards.agents.copy_key')"
-            @click="copy(shown.key, t('dashboards.agents.the_key'))"
-          />
-        </div>
-        <AppForm layout="section">
-          <AppInput
-            v-model="hostname"
-            :label="t('dashboards.agents.reported_host')"
-            :hint="t('dashboards.agents.reported_host_hint')"
-            compact
-          />
-        </AppForm>
-        <div
-          ref="composeBlock"
-          class="agents__compose"
-        >
-          <AppButton
-            variant="primary"
-            :icon="appIcons.download"
-            :label="t('dashboards.agents.download_compose', { name: AGENT_COMPOSE_FILENAME })"
-            data-testid="agent-compose-download"
-            @click="downloadCompose"
-          />
-          <AppButton
-            variant="quiet"
-            :icon="composeTextShown ? appIcons.visibilityOff : appIcons.visibility"
-            :label="composeTextShown ? t('dashboards.agents.hide_compose_text') : t('dashboards.agents.show_compose_text')"
-            :aria-expanded="composeTextShown"
-            data-testid="agent-compose-toggle"
-            @click="toggleComposeText"
-          />
-        </div>
-        <div
-          v-if="composeTextShown"
-          class="agents__snippet"
-        >
-          <pre data-testid="agent-snippet">{{ snippet }}</pre>
-          <AppCopyButton
-            :tooltip="t('dashboards.agents.copy_compose')"
-            @click="copy(snippet, t('dashboards.agents.the_compose'))"
-          />
-        </div>
       </AppSection>
 
       <AppSection
@@ -552,6 +567,153 @@ async function copy(text: string, what: string) {
       />
     </template>
   </WindowDialog>
+  <WindowDialog
+    v-model="registerOpen"
+    :title="setupTitle"
+    size="wide-form"
+    sizing="stable"
+    data-testid="agent-setup-dialog"
+  >
+    <AppSection
+      v-if="shown !== null"
+      gutter
+      data-testid="agent-key-panel"
+    >
+      <div class="agents__key">
+        <span>{{ t('dashboards.agents.key_of', { name: shown.agent.name }) }}</span>
+        <code data-testid="agent-key">{{ shown.key }}</code>
+        <AppCopyButton
+          :tooltip="t('dashboards.agents.copy_key')"
+          @click="copy(shown.key, t('dashboards.agents.the_key'))"
+        />
+      </div>
+      <AppForm>
+        <AppInput
+          v-model="hostname"
+          :label="t('dashboards.agents.reported_host')"
+          :hint="t('dashboards.agents.reported_host_hint')"
+          compact
+        />
+      </AppForm>
+      <div
+        ref="composeBlock"
+        class="agents__compose"
+        role="tablist"
+        :aria-label="t('dashboards.agents.install_method')"
+        data-testid="agent-install-method"
+      >
+        <AppButton
+          :variant="installMethod === 'docker' ? 'current' : 'quiet'"
+          role="tab"
+          :aria-selected="installMethod === 'docker'"
+          size="sm"
+          :label="t('dashboards.agents.docker')"
+          data-testid="agent-method-docker"
+          @click="chooseMethod('docker')"
+        />
+        <AppButton
+          :variant="installMethod === 'binary' ? 'current' : 'quiet'"
+          role="tab"
+          :aria-selected="installMethod === 'binary'"
+          size="sm"
+          :label="t('dashboards.agents.binary_method')"
+          data-testid="agent-method-binary"
+          @click="chooseMethod('binary')"
+        />
+      </div>
+      <template v-if="installMethod === 'docker'">
+        <div class="agents__compose">
+          <AppButton
+            variant="primary"
+            :icon="appIcons.download"
+            :label="t('dashboards.agents.download_compose', { name: AGENT_COMPOSE_FILENAME })"
+            :disable="shown === null"
+            data-testid="agent-compose-download"
+            @click="downloadCompose"
+          />
+          <AppButton
+            variant="quiet"
+            :icon="composeTextShown ? appIcons.visibilityOff : appIcons.visibility"
+            :label="composeTextShown ? t('dashboards.agents.hide_compose_text') : t('dashboards.agents.show_compose_text')"
+            :aria-expanded="composeTextShown"
+            :disable="shown === null"
+            data-testid="agent-compose-toggle"
+            @click="toggleComposeText"
+          />
+        </div>
+        <div
+          v-if="composeTextShown"
+          class="agents__snippet"
+        >
+          <pre data-testid="agent-snippet">{{ snippet }}</pre>
+          <AppCopyButton
+            :tooltip="t('dashboards.agents.copy_compose')"
+            @click="copy(snippet, t('dashboards.agents.the_compose'))"
+          />
+        </div>
+      </template>
+      <div
+        v-else
+        class="agents__binary"
+      >
+        <div class="agents__binary-block">
+          <span>{{ t('dashboards.agents.step_binary') }}</span>
+          <div class="agents__compose">
+            <AppButton
+              variant="primary"
+              :icon="chosenBinary === AGENT_BINARY_AMD64_FILENAME ? appIcons.check : appIcons.download"
+              :label="t('dashboards.agents.download_file', { name: AGENT_BINARY_AMD64_FILENAME })"
+              data-testid="agent-binary-amd64"
+              @click="chooseBinary(AGENT_BINARY_AMD64_FILENAME)"
+            />
+            <AppButton
+              variant="primary"
+              :icon="chosenBinary === AGENT_BINARY_ARM64_FILENAME ? appIcons.check : appIcons.download"
+              :label="t('dashboards.agents.download_file', { name: AGENT_BINARY_ARM64_FILENAME })"
+              data-testid="agent-binary-arm64"
+              @click="chooseBinary(AGENT_BINARY_ARM64_FILENAME)"
+            />
+          </div>
+        </div>
+        <div class="agents__binary-block">
+          <span>{{ t('dashboards.agents.step_files') }}</span>
+          <div class="agents__compose">
+            <AppButton
+              variant="primary"
+              :icon="envDownloaded ? appIcons.check : appIcons.download"
+              :label="t('dashboards.agents.download_file', { name: AGENT_ENV_FILENAME })"
+              :disable="shown === null"
+              data-testid="agent-env-download"
+              @click="downloadEnv"
+            />
+            <AppButton
+              variant="primary"
+              :icon="serviceDownloaded ? appIcons.check : appIcons.download"
+              :label="t('dashboards.agents.download_file', { name: AGENT_SERVICE_FILENAME })"
+              :disable="shown === null"
+              data-testid="agent-service-download"
+              @click="downloadService"
+            />
+          </div>
+        </div>
+        <div class="agents__binary-block">
+          <span>{{ t('dashboards.agents.step_install') }}</span>
+          <div class="agents__snippet">
+            <pre data-testid="agent-install-instructions">{{ installText }}</pre>
+            <AppCopyButton @click="copy(installText, t('dashboards.agents.install_commands'))" />
+          </div>
+        </div>
+      </div>
+    </AppSection>
+    <template #actions>
+      <AppButton
+        variant="quiet"
+        :label="t('dashboards.common.close')"
+        data-testid="agent-setup-close"
+        @click="registerOpen = false"
+      />
+    </template>
+  </WindowDialog>
 </template>
 
 <style scoped>
@@ -570,9 +732,6 @@ async function copy(text: string, what: string) {
   display: flex;
   align-items: center;
   gap: var(--dp-space-2);
-}
-.agents__register {
-  padding: var(--dp-space-4);
 }
 .agents__register-field {
   flex: 1;
@@ -593,6 +752,13 @@ async function copy(text: string, what: string) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  gap: var(--dp-space-2);
+}
+
+.agents__binary,
+.agents__binary-block {
+  display: flex;
+  flex-direction: column;
   gap: var(--dp-space-2);
 }
 

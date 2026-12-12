@@ -227,6 +227,7 @@ test("a host's ready-made layout shows its processes, takes live points and open
   await page.getByTestId("agent-name").fill(agentName)
   await page.getByTestId("agent-register").click()
   const key = (await page.getByTestId("agent-key").innerText()).trim()
+  await page.getByTestId("agent-setup-close").click()
   await page.getByTestId("agents-dialog").getByRole("button", { name: "Close", exact: true }).click()
   await page.waitForTimeout(1500)
 
@@ -374,6 +375,32 @@ test("an agent's datagrams describe its host and become a dashboard of widgets",
   await expect(page.getByTestId("agent-snippet")).toContainText(`DPM_KEY: "${key}"`)
   await expect(page.getByTestId("agent-snippet")).toContainText("image: alaramus/dataplayer-monitor-agent:latest")
 
+  // The binary's three steps stand open together. The env and service files
+  // are built here, the env with the same key and server as the Compose file.
+  await expect(page.getByTestId("agent-binary-amd64")).toHaveCount(0)
+  await page.getByTestId("agent-method-binary").click()
+  await page.getByTestId("agent-binary-amd64").click()
+  await expect(page.getByTestId("agent-env-download")).toBeVisible()
+  const envStarted = page.waitForEvent("download")
+  await page.getByTestId("agent-env-download").click()
+  const envFile = await envStarted
+  expect(envFile.suggestedFilename()).toBe("dpm-agent.env")
+  const savedEnv = test.info().outputPath("dpm-agent.env")
+  await envFile.saveAs(savedEnv)
+  const downloadedEnv = await readFile(savedEnv, "utf8")
+  expect(downloadedEnv).toContain("DPM_SERVER=")
+  expect(downloadedEnv).toContain(`DPM_KEY="${key}"`)
+  const serviceStarted = page.waitForEvent("download")
+  await page.getByTestId("agent-service-download").click()
+  const serviceFile = await serviceStarted
+  expect(serviceFile.suggestedFilename()).toBe("dpm-agent.service")
+  const savedService = test.info().outputPath("dpm-agent.service")
+  await serviceFile.saveAs(savedService)
+  expect(await readFile(savedService, "utf8")).toContain("ExecStart=/usr/local/bin/dpm-agent")
+  await expect(page.getByTestId("agent-install-instructions")).toContainText(
+    "install -m 0755 dpm-agent-linux-amd64 /usr/local/bin/dpm-agent"
+  )
+
   // The metrics process reads keys again on an unknown id at most once a
   // second; a datagram later than that is accepted whenever the keys were read.
   await page.waitForTimeout(1500)
@@ -389,7 +416,8 @@ test("an agent's datagrams describe its host and become a dashboard of widgets",
     },
   })
 
-  // What the host is, in the same window, once the datagram is written.
+  // What the host is, in the Sources window, once the datagram is written.
+  await page.getByTestId("agent-setup-close").click()
   const hosts = page.getByTestId("hosts-table")
   await expect(async () => {
     await page.getByTestId("agents-dialog").getByRole("button", { name: "Close", exact: true }).click()
@@ -479,6 +507,7 @@ test("a host whose agent keeps starting again needs its owner", async ({ page })
   await page.getByTestId("agent-name").fill(agentName)
   await page.getByTestId("agent-register").click()
   const key = (await page.getByTestId("agent-key").innerText()).trim()
+  await page.getByTestId("agent-setup-close").click()
   await page.getByTestId("agents-dialog").getByRole("button", { name: "Close", exact: true }).click()
   await page.waitForTimeout(1500)
 
@@ -866,6 +895,7 @@ test("a dashboard shared with a colleague opens from its link, is edited once al
   await page.getByTestId("agent-name").fill(agentName)
   await page.getByTestId("agent-register").click()
   const key = (await page.getByTestId("agent-key").innerText()).trim()
+  await page.getByTestId("agent-setup-close").click()
   await page.getByTestId("agents-dialog").getByRole("button", { name: "Close", exact: true }).click()
   await page.waitForTimeout(1500)
   const run = agentRun(key, host)
