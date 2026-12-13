@@ -6,6 +6,7 @@ import type { AgentHost, AgentKey, AgentPublic, ConnectorReporting } from "@/cli
 import { connectorIcon } from "@/features/connectors/adapters"
 import { messageOf } from "@/shared/api/errors"
 import { copyText } from "@/shared/clipboard"
+import type { CopyOrigin } from "@/shared/clipboard"
 import { saveBrowserDownload } from "@/shared/download"
 import { t } from "@/shared/i18n"
 import { serverUrl } from "@/shared/servers/context"
@@ -336,10 +337,14 @@ async function remove(agent: AgentPublic) {
   }
 }
 
-async function copy(text: string, what: string) {
+/**
+ * The key and the Compose file that carries it are secrets (D460) and never
+ * reach the copy history; the install commands carry none, so they are kept
+ * like any other copy, named for the agent they install.
+ */
+async function copy(text: string, what: string, origin: CopyOrigin) {
   try {
-    // The key, and the compose file that carries it.
-    await copyText(text, { secret: true })
+    await copyText(text, origin)
     toast.success(t("dashboards.agents.copied", { what }))
   } catch {
     toast.error(t("dashboards.agents.copy_failed", { what }))
@@ -586,7 +591,7 @@ async function copy(text: string, what: string) {
         <code data-testid="agent-key">{{ shown.key }}</code>
         <AppCopyButton
           :tooltip="t('dashboards.agents.copy_key')"
-          @click="copy(shown.key, t('dashboards.agents.the_key'))"
+          @click="copy(shown.key, t('dashboards.agents.the_key'), { secret: true })"
         />
       </div>
       <AppForm>
@@ -650,7 +655,7 @@ async function copy(text: string, what: string) {
           <pre data-testid="agent-snippet">{{ snippet }}</pre>
           <AppCopyButton
             :tooltip="t('dashboards.agents.copy_compose')"
-            @click="copy(snippet, t('dashboards.agents.the_compose'))"
+            @click="copy(snippet, t('dashboards.agents.the_compose'), { secret: true })"
           />
         </div>
       </template>
@@ -704,7 +709,10 @@ async function copy(text: string, what: string) {
           <span>{{ t('dashboards.agents.step_install') }}</span>
           <div class="agents__snippet">
             <pre data-testid="agent-install-instructions">{{ installText }}</pre>
-            <AppCopyButton @click="copy(installText, t('dashboards.agents.install_commands'))" />
+            <AppCopyButton
+              data-testid="agent-install-copy"
+              @click="copy(installText, t('dashboards.agents.install_commands'), { from: 'code', detail: shown.agent.name })"
+            />
           </div>
         </div>
       </div>

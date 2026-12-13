@@ -406,6 +406,22 @@ test("an agent's datagrams describe its host and become a dashboard of widgets",
   await expect(page.getByTestId("agent-install-instructions")).toContainText(
     "install -m 0755 dpm-agent-linux-amd64 /usr/local/bin/dpm-agent"
   )
+  // The install commands carry no secret, so copying them is kept in the copy
+  // history (D460) — unlike the key and the Compose file that carries it.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+  const recorded = page.waitForRequest(
+    (request) => request.url().includes("/copies") && request.method() === "POST",
+    { timeout: 10_000 }
+  )
+  await page.getByTestId("agent-install-copy").click()
+  const recordedBody = JSON.parse((await recorded).postData() ?? "{}") as {
+    source?: string
+    detail?: string | null
+    text?: string
+  }
+  expect(recordedBody.source).toBe("code")
+  expect(recordedBody.detail).toBe(agentName)
+  expect(recordedBody.text).toContain("install -m 0755 dpm-agent-linux-amd64 /usr/local/bin/dpm-agent")
 
   // The metrics process reads keys again on an unknown id at most once a
   // second; a datagram later than that is accepted whenever the keys were read.
