@@ -37,11 +37,13 @@ import {
   AGENT_INIT_FILENAME,
   AGENT_LINUX_BINARIES,
   AGENT_OPENWRT_INIT,
+  AGENT_PROTOCOL_URL,
   AGENT_ROUTER_BINARIES,
   AGENT_SERVICE_FILENAME,
   AGENT_SYSTEMD_UNIT,
   agentEnv,
   composeSnippet,
+  externalAgentText,
   installInstructions,
   lastHeardWording,
   openwrtInstallInstructions,
@@ -159,8 +161,8 @@ const newName = ref("")
 const registerOpen = ref(false)
 const shown = ref<AgentKey | null>(null)
 const hostname = ref("")
-/** How the agent is started: in Docker, as a local Linux binary, or on an OpenWrt router. */
-const installMethod = ref<"docker" | "binary" | "openwrt">("docker")
+/** How the agent is started: in Docker, as a local Linux binary, on an OpenWrt router, or by an agent of someone else's making. */
+const installMethod = ref<"docker" | "binary" | "openwrt" | "external">("docker")
 /** The Compose text is the fallback: the file is downloaded ready-made. */
 const composeTextShown = ref(false)
 /**
@@ -219,6 +221,7 @@ const installText = computed(() => {
 const binaries = computed(() =>
   installMethod.value === "openwrt" ? AGENT_ROUTER_BINARIES : AGENT_LINUX_BINARIES,
 )
+const externalText = computed(() => (snippetRequest.value === null ? "" : externalAgentText(snippetRequest.value)))
 
 /** The setup window is headed by the naming, then by the agent it keys. */
 const setupTitle = computed(() =>
@@ -280,7 +283,7 @@ function chooseBinary(filename: string) {
 }
 
 /** One way to start the agent at a time, each starting clean. */
-function chooseMethod(next: "docker" | "binary" | "openwrt") {
+function chooseMethod(next: "docker" | "binary" | "openwrt" | "external") {
   installMethod.value = next
   composeTextShown.value = false
   resetBinarySteps()
@@ -662,6 +665,15 @@ async function copy(text: string, what: string, origin: CopyOrigin) {
           data-testid="agent-method-openwrt"
           @click="chooseMethod('openwrt')"
         />
+        <AppButton
+          :variant="installMethod === 'external' ? 'current' : 'quiet'"
+          role="tab"
+          :aria-selected="installMethod === 'external'"
+          size="sm"
+          :label="t('dashboards.agents.external_method')"
+          data-testid="agent-method-external"
+          @click="chooseMethod('external')"
+        />
       </div>
       <div
         v-if="installMethod === 'docker'"
@@ -706,6 +718,31 @@ async function copy(text: string, what: string, origin: CopyOrigin) {
             <AppCopyButton
               data-testid="agent-compose-start-copy"
               @click="copy(AGENT_COMPOSE_START, t('dashboards.agents.start_command'), { from: 'code', detail: shown.agent.name })"
+            />
+          </div>
+        </div>
+      </div>
+      <div
+        v-else-if="installMethod === 'external'"
+        class="agents__binary"
+      >
+        <div class="agents__binary-block">
+          <span>{{ t('dashboards.agents.external_parameters') }}</span>
+          <div class="agents__snippet">
+            <pre data-testid="agent-external-text">{{ externalText }}</pre>
+            <AppCopyButton
+              data-testid="agent-external-copy"
+              @click="copy(externalText, t('dashboards.agents.external_parameters'), { from: 'code', detail: shown.agent.name })"
+            />
+          </div>
+          <div>
+            <AppButton
+              variant="quiet"
+              :icon-right="appIcons.openInNew"
+              :label="t('dashboards.agents.external_protocol')"
+              :href="AGENT_PROTOCOL_URL"
+              target="_blank"
+              data-testid="agent-external-protocol"
             />
           </div>
         </div>

@@ -218,6 +218,30 @@ export function agentEnv(request: SnippetRequest): string {
   ].join("\n")
 }
 
+/** The DPMA/1 contract an external agent sends by, in the agent repository. */
+export const AGENT_PROTOCOL_URL = "https://github.com/alaramus/dataplayer-monitor-agent/blob/main/PROTOCOL.md"
+
+/**
+ * What an agent of someone else's making needs to be received: where to
+ * send, how its datagrams are signed and what a body holds. The key itself
+ * is the one shown above the install ways; this text carries none.
+ */
+export function externalAgentText(request: SnippetRequest): string {
+  return [
+    `Send to: ${serverAddress(request)} (UDP)`,
+    "kid: the first 16 hex characters of SHA-256 of the agent key above",
+    "signature: base64url without padding of HMAC-SHA256 with that key over the body's bytes",
+    "Datagram: DPMA/1 <kid> <signature>\\n<body>",
+    'Body header: {"v":1,"agent":{"version":"1.0.0","instance":"<a random id per process>","started":<unix seconds>},' +
+      '"host":{"name":"<the host reported>","boot":"<its boot id>"},"seq":<from 1, increasing>,"time":<unix seconds>}',
+    'Metrics: {"kind":"metrics","samples":[["cpu","utilization","total","%",12.5]]}',
+    'Host description: {"kind":"host","info":{"os":"…","kernel":"…","arch":"…","cpus":8,"cpu_model":"…","memory":0,"boot_time":0}}',
+    "Samples are [metric, field, label, unit, value]; a unit is %, B, B/s, /s, s or empty.",
+    "A body is refused whole when its time is over ten minutes old or over two minutes ahead, or its seq was already accepted.",
+    "",
+  ].join("\n")
+}
+
 /** When an agent was last heard from, as a person reads it. */
 export function lastHeardWording(lastHeardAt: string | null | undefined, nowMs: number): string {
   if (lastHeardAt === null || lastHeardAt === undefined) return t("dashboards.heard.never")
