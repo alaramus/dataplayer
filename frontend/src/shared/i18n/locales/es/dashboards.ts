@@ -177,7 +177,6 @@ export const dashboards: Messages["dashboards"] = {
   },
   agents: {
     title: "Fuentes",
-    subtitle: "Agentes que registran un host y conexiones que registran datos sobre sí mismas",
     views: "Qué registra",
     agents: "Agentes",
     connections: "Conexiones",
@@ -235,6 +234,9 @@ export const dashboards: Messages["dashboards"] = {
     step_files: "Paso 2. Descarga el archivo de configuración y el archivo de servicio:",
     step_install: "Paso 3. Ejecuta estos comandos en la carpeta con los archivos descargados:",
     install_commands: "Los comandos de instalación",
+    step_compose_file: "Paso 1. Descarga el archivo Compose:",
+    step_compose_start: "Paso 2. Inícialo en la carpeta con el archivo descargado:",
+    start_command: "El comando de inicio",
     hosts: "Hosts",
     no_hosts: "Ningún agente ha registrado un host todavía",
     no_connections: "Ninguna conexión que puedas ver registra métricas",

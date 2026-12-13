@@ -35,6 +35,7 @@ import {
   AGENT_BINARY_ARM64_FILENAME,
   AGENT_BINARY_ARM64_URL,
   AGENT_COMPOSE_FILENAME,
+  AGENT_COMPOSE_START,
   AGENT_ENV_FILENAME,
   AGENT_SERVICE_FILENAME,
   AGENT_SYSTEMD_UNIT,
@@ -356,7 +357,6 @@ async function copy(text: string, what: string, origin: CopyOrigin) {
   <WindowDialog
     v-model="open"
     :title="t('dashboards.agents.title')"
-    :subtitle="t('dashboards.agents.subtitle')"
     size="wide-form"
     sizing="stable"
     data-testid="agents-dialog"
@@ -464,7 +464,7 @@ async function copy(text: string, what: string, origin: CopyOrigin) {
         divided
         gutter
       >
-        <span>{{ t('dashboards.agents.hosts') }}</span>
+        <span class="agents__hosts-title">{{ t('dashboards.agents.hosts') }}</span>
         <AppTable
           :rows="hostRows"
           :columns="hostColumns"
@@ -586,22 +586,31 @@ async function copy(text: string, what: string, origin: CopyOrigin) {
       gutter
       data-testid="agent-key-panel"
     >
-      <div class="agents__key">
-        <span>{{ t('dashboards.agents.key_of', { name: shown.agent.name }) }}</span>
-        <code data-testid="agent-key">{{ shown.key }}</code>
-        <AppCopyButton
-          :tooltip="t('dashboards.agents.copy_key')"
-          @click="copy(shown.key, t('dashboards.agents.the_key'), { secret: true })"
-        />
+      <div class="agents__identity">
+        <div class="agents__key-row">
+          <span>{{ t('dashboards.agents.key_of', { name: shown.agent.name }) }}</span>
+          <code data-testid="agent-key">{{ shown.key }}</code>
+          <AppCopyButton
+            :tooltip="t('dashboards.agents.copy_key')"
+            @click="copy(shown.key, t('dashboards.agents.the_key'), { secret: true })"
+          />
+        </div>
+        <AppForm class="agents__identity-host">
+          <AppInput
+            v-model="hostname"
+            :label="t('dashboards.agents.reported_host')"
+            :placeholder="t('dashboards.agents.reported_host_hint')"
+            compact
+          />
+        </AppForm>
       </div>
-      <AppForm>
-        <AppInput
-          v-model="hostname"
-          :label="t('dashboards.agents.reported_host')"
-          :hint="t('dashboards.agents.reported_host_hint')"
-          compact
-        />
-      </AppForm>
+    </AppSection>
+    <AppSection
+      v-if="shown !== null"
+      divided
+      gutter
+      data-testid="agent-install-panel"
+    >
       <div
         ref="composeBlock"
         class="agents__compose"
@@ -628,37 +637,53 @@ async function copy(text: string, what: string, origin: CopyOrigin) {
           @click="chooseMethod('binary')"
         />
       </div>
-      <template v-if="installMethod === 'docker'">
-        <div class="agents__compose">
-          <AppButton
-            variant="primary"
-            :icon="appIcons.download"
-            :label="t('dashboards.agents.download_compose', { name: AGENT_COMPOSE_FILENAME })"
-            :disable="shown === null"
-            data-testid="agent-compose-download"
-            @click="downloadCompose"
-          />
-          <AppButton
-            variant="quiet"
-            :icon="composeTextShown ? appIcons.visibilityOff : appIcons.visibility"
-            :label="composeTextShown ? t('dashboards.agents.hide_compose_text') : t('dashboards.agents.show_compose_text')"
-            :aria-expanded="composeTextShown"
-            :disable="shown === null"
-            data-testid="agent-compose-toggle"
-            @click="toggleComposeText"
-          />
+      <div
+        v-if="installMethod === 'docker'"
+        class="agents__binary"
+      >
+        <div class="agents__binary-block">
+          <span>{{ t('dashboards.agents.step_compose_file') }}</span>
+          <div class="agents__compose">
+            <AppButton
+              variant="primary"
+              :icon="appIcons.download"
+              :label="t('dashboards.agents.download_compose', { name: AGENT_COMPOSE_FILENAME })"
+              :disable="shown === null"
+              data-testid="agent-compose-download"
+              @click="downloadCompose"
+            />
+            <AppButton
+              variant="quiet"
+              :icon="composeTextShown ? appIcons.visibilityOff : appIcons.visibility"
+              :label="composeTextShown ? t('dashboards.agents.hide_compose_text') : t('dashboards.agents.show_compose_text')"
+              :aria-expanded="composeTextShown"
+              :disable="shown === null"
+              data-testid="agent-compose-toggle"
+              @click="toggleComposeText"
+            />
+          </div>
+          <div
+            v-if="composeTextShown"
+            class="agents__snippet"
+          >
+            <pre data-testid="agent-snippet">{{ snippet }}</pre>
+            <AppCopyButton
+              :tooltip="t('dashboards.agents.copy_compose')"
+              @click="copy(snippet, t('dashboards.agents.the_compose'), { secret: true })"
+            />
+          </div>
         </div>
-        <div
-          v-if="composeTextShown"
-          class="agents__snippet"
-        >
-          <pre data-testid="agent-snippet">{{ snippet }}</pre>
-          <AppCopyButton
-            :tooltip="t('dashboards.agents.copy_compose')"
-            @click="copy(snippet, t('dashboards.agents.the_compose'), { secret: true })"
-          />
+        <div class="agents__binary-block">
+          <span>{{ t('dashboards.agents.step_compose_start') }}</span>
+          <div class="agents__snippet">
+            <pre data-testid="agent-compose-start">{{ AGENT_COMPOSE_START }}</pre>
+            <AppCopyButton
+              data-testid="agent-compose-start-copy"
+              @click="copy(AGENT_COMPOSE_START, t('dashboards.agents.start_command'), { from: 'code', detail: shown.agent.name })"
+            />
+          </div>
         </div>
-      </template>
+      </div>
       <div
         v-else
         class="agents__binary"
@@ -739,8 +764,15 @@ async function copy(text: string, what: string, origin: CopyOrigin) {
   padding-top: var(--dp-space-2);
 }
 
-.agents__register,
-.agents__key {
+/* A bare heading as a section's first child sits against its rule; the
+   register row's label only looks further down because it centres on the
+   tall input row. */
+.agents__hosts-title {
+  display: block;
+  padding-top: var(--dp-space-2);
+}
+
+.agents__register {
   display: flex;
   align-items: center;
   gap: var(--dp-space-2);
@@ -756,8 +788,36 @@ async function copy(text: string, what: string, origin: CopyOrigin) {
   white-space: nowrap;
 }
 
-.agents__key code {
+/**
+ * The key row and the reported-host field share one grid, so their boxes start
+ * and end on the same lines: the first column is the form's label column
+ * (less the gap, compensated), the host field spans label and box, and the
+ * copy button owns the third column the host field leaves empty.
+ */
+.agents__identity {
+  display: grid;
+  grid-template-columns: calc(var(--dp-form-label-width) - var(--dp-space-2)) minmax(0, 1fr) auto;
+  column-gap: var(--dp-space-2);
+  row-gap: var(--dp-space-2);
+  align-items: center;
+}
+
+.agents__key-row {
+  display: contents;
+}
+
+.agents__identity-host {
+  grid-column: 1 / 3;
+}
+
+.agents__key-row code {
+  min-width: 0;
+  padding: var(--dp-space-2);
   overflow-wrap: anywhere;
+  font-family: var(--dp-font-mono);
+  font-size: var(--dp-font-size-mono);
+  border: 1px solid var(--dp-border-faint);
+  border-radius: var(--dp-radius-control);
 }
 
 .agents__compose {

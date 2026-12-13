@@ -179,8 +179,6 @@ export const dashboards: Messages["dashboards"] = {
   },
   agents: {
     title: "स्रोत",
-    subtitle:
-      "वे एजेंट जो किसी होस्ट की रिपोर्ट करते हैं, और वे कनेक्शन जो अपने बारे में रिपोर्ट करते हैं",
     views: "क्या रिपोर्ट करता है",
     agents: "एजेंट",
     connections: "कनेक्शन",
@@ -241,6 +239,9 @@ export const dashboards: Messages["dashboards"] = {
     step_files: "चरण 2. सेटिंग्स फ़ाइल और सेवा फ़ाइल डाउनलोड करें:",
     step_install: "चरण 3. डाउनलोड की गई फ़ाइलों वाले फ़ोल्डर में ये कमांड चलाएँ:",
     install_commands: "इंस्टॉल कमांड",
+    step_compose_file: "चरण 1. Compose फ़ाइल डाउनलोड करें:",
+    step_compose_start: "चरण 2. डाउनलोड की गई फ़ाइल वाले फ़ोल्डर में उसे शुरू करें:",
+    start_command: "शुरू करने का आदेश",
     hosts: "होस्ट",
     no_hosts: "अभी किसी एजेंट ने कोई होस्ट रिपोर्ट नहीं किया",
     no_connections: "आपका दिखने वाला कोई कनेक्शन मीट्रिक रिपोर्ट नहीं करता",

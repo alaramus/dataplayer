@@ -179,7 +179,6 @@ export const dashboards: Messages["dashboards"] = {
   },
   agents: {
     title: "المصادر",
-    subtitle: "وكلاء يبلّغون عن مضيف، واتصالات تبلّغ عن نفسها",
     views: "ما يبلّغ",
     agents: "الوكلاء",
     connections: "الاتصالات",
@@ -238,6 +237,9 @@ export const dashboards: Messages["dashboards"] = {
     step_files: "الخطوة 2. نزّل ملف الإعدادات وملف الخدمة:",
     step_install: "الخطوة 3. شغّل هذه الأوامر في مجلد الملفات المنزلة:",
     install_commands: "أوامر التثبيت",
+    step_compose_file: "الخطوة 1. نزّل ملف Compose:",
+    step_compose_start: "الخطوة 2. شغّله في مجلد الملف الذي تم تنزيله:",
+    start_command: "أمر التشغيل",
     hosts: "المضيفات",
     no_hosts: "لم يبلّغ أي وكيل عن مضيف بعد",
     no_connections: "لا اتصال تراه يبلّغ عن مقاييس",

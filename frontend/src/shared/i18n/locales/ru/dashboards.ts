@@ -178,7 +178,6 @@ export const dashboards: Messages["dashboards"] = {
   },
   agents: {
     title: "Источники",
-    subtitle: "Агенты, присылающие данные о хостах, и подключения, присылающие данные о себе",
     views: "Кто присылает данные",
     agents: "Агенты",
     connections: "Подключения",
@@ -237,6 +236,9 @@ export const dashboards: Messages["dashboards"] = {
     step_files: "Шаг 2. Скачайте файлы настроек и службы:",
     step_install: "Шаг 3. Выполните эти команды в папке со скачанными файлами:",
     install_commands: "Команды установки",
+    step_compose_file: "Шаг 1. Скачайте Compose-файл:",
+    step_compose_start: "Шаг 2. Запустите его в папке со скачанным файлом:",
+    start_command: "Команда запуска",
     hosts: "Хосты",
     no_hosts: "Ни один агент пока не прислал данных о хосте",
     no_connections: "Ни одно из видимых вам подключений не присылает метрики",

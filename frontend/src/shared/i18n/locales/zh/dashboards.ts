@@ -175,7 +175,6 @@ export const dashboards: Messages["dashboards"] = {
   },
   agents: {
     title: "数据源",
-    subtitle: "上报主机的智能体，以及上报自身信息的连接",
     views: "上报来源",
     agents: "智能体",
     connections: "连接",
@@ -233,6 +232,9 @@ export const dashboards: Messages["dashboards"] = {
     step_files: "第 2 步。下载设置文件和服务文件：",
     step_install: "第 3 步。在已下载文件的文件夹中运行这些命令：",
     install_commands: "安装命令",
+    step_compose_file: "第 1 步。下载 Compose 文件：",
+    step_compose_start: "第 2 步。在已下载文件的文件夹中启动它：",
+    start_command: "启动命令",
     hosts: "主机",
     no_hosts: "尚无智能体上报主机",
     no_connections: "你可查看的连接都没有上报指标",

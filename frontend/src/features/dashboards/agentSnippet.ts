@@ -29,6 +29,13 @@ const RELEASE_DOWNLOAD = "https://github.com/alaramus/dataplayer-monitor-agent/r
 export const AGENT_BINARY_AMD64_URL = `${RELEASE_DOWNLOAD}/${AGENT_BINARY_AMD64_FILENAME}`
 export const AGENT_BINARY_ARM64_URL = `${RELEASE_DOWNLOAD}/${AGENT_BINARY_ARM64_FILENAME}`
 
+/** Run where compose.yml was downloaded to: the name is why no `-f` is needed. */
+export const AGENT_COMPOSE_START = [
+  `# In the folder the downloaded ${AGENT_COMPOSE_FILENAME} is in.`,
+  "docker compose up -d",
+  "",
+].join("\n")
+
 /** Put the downloaded files where the service expects them, and start it. */
 export function installInstructions(binaryFilename: string): string {
   return [

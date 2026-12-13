@@ -374,6 +374,7 @@ test("an agent's datagrams describe its host and become a dashboard of widgets",
   await page.getByTestId("agent-compose-toggle").click()
   await expect(page.getByTestId("agent-snippet")).toContainText(`DPM_KEY: "${key}"`)
   await expect(page.getByTestId("agent-snippet")).toContainText("image: alaramus/dataplayer-monitor-agent:latest")
+  await expect(page.getByTestId("agent-compose-start")).toContainText("docker compose up -d")
 
   // The binary's three steps stand open together. The env and service files
   // are built here, the env with the same key and server as the Compose file.

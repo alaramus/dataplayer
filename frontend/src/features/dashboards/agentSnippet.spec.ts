@@ -4,6 +4,7 @@ import {
   AGENT_BINARY_AMD64_FILENAME,
   AGENT_BINARY_AMD64_URL,
   AGENT_COMPOSE_FILENAME,
+  AGENT_COMPOSE_START,
   AGENT_ENV_FILENAME,
   AGENT_SERVICE_FILENAME,
   AGENT_SYSTEMD_UNIT,
@@ -18,6 +19,11 @@ describe("the Compose file of an agent", () => {
 
   it("is downloaded as the file docker compose finds on its own", () => {
     expect(AGENT_COMPOSE_FILENAME).toBe("compose.yml")
+  })
+
+  it("is started by the command the window gives for the folder it was saved to", () => {
+    expect(AGENT_COMPOSE_START).toContain("docker compose up -d")
+    expect(AGENT_COMPOSE_START).toContain(AGENT_COMPOSE_FILENAME)
   })
 
   it("runs the agent against the host it reports, signing with the key", () => {

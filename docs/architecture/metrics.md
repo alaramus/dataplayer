@@ -178,7 +178,8 @@ them after the connection.
     up -d` in the folder it was saved to starts it — with the host's
     `/proc`, `/sys` and `/` mounted read-only, its process and network
     namespaces and the Docker socket read-only. Its text is shown only on
-    request.
+    request. The window gives it in two steps: the file, then the
+    `docker compose up -d` to run in the folder it was saved to.
   - **A local Linux binary:** `dpm-agent-linux-amd64` or
     `dpm-agent-linux-arm64`, downloaded from the agent repository's latest
     release. Its three steps stand open together: choose an architecture,

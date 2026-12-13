@@ -175,7 +175,6 @@ export const dashboards = {
   },
   agents: {
     title: "Sources",
-    subtitle: "Agents that report a host, and connections that report about themselves",
     views: "What reports",
     agents: "Agents",
     connections: "Connections",
@@ -233,6 +232,9 @@ export const dashboards = {
     step_files: "Step 2. Download the settings file and the service file:",
     step_install: "Step 3. Run these commands in the folder with the downloaded files:",
     install_commands: "The install commands",
+    step_compose_file: "Step 1. Download the Compose file:",
+    step_compose_start: "Step 2. Start it in the folder with the downloaded file:",
+    start_command: "The start command",
     hosts: "Hosts",
     no_hosts: "No agent has reported a host yet",
     no_connections: "No connection you can see reports metrics",
