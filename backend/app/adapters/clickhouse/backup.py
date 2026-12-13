@@ -25,7 +25,7 @@ from app.adapters.tls import with_program_files
 from app.adapters.tunnels import backup_through
 from app.core.translation import say
 
-IMAGE = "python:3.14-slim"
+IMAGE = "python:3.15-slim"
 
 HEADING = b"-- DataPlayer ClickHouse backup 1\n"
 

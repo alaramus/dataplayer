@@ -15,7 +15,7 @@ Decisions here: D544, D545, D546.
   `metrics`, `search-keeper` and `pipeline-runner` with their own commands.
   Pushing a tag `v1.2.3` publishes `1.2.3` and `latest` for amd64 and arm64
   (`.github/workflows/release.yml`).
-- **The image is `python:3.14-slim` with only `/app` built elsewhere.** A
+- **The image is `python:3.15-slim` with only `/app` built elsewhere.** A
   stage on the same tag runs `uv sync --no-dev` and the final stage copies
   `.venv` and `backend/`: no compiler, no uv, no dev group (the tests and
   linters run from a checkout). Every dependency installs from a wheel for

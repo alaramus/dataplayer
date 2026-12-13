@@ -67,7 +67,7 @@ To see where the CPU goes, profile the running backend from a sidecar while a
 step runs:
 
 ```powershell
-docker run --rm --pid=container:dataplayer-backend-1 --cap-add SYS_PTRACE -v "${PWD}/loadtest/results:/out" python:3.14-slim sh -c "pip install -q py-spy && py-spy record -p 1 -d 25 -r 250 -f speedscope -o /out/profile.json"
+docker run --rm --pid=container:dataplayer-backend-1 --cap-add SYS_PTRACE -v "${PWD}/loadtest/results:/out" python:3.15-slim sh -c "pip install -q py-spy && py-spy record -p 1 -d 25 -r 250 -f speedscope -o /out/profile.json"
 ```
 
 Open the file at [speedscope.app](https://www.speedscope.app/).

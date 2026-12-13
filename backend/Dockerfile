@@ -19,7 +19,7 @@ RUN bun run build
 # The environment is built here and only /app is carried over. Every dependency
 # installs from a wheel, so no compiler is installed: a dependency that ever
 # needs one fails this stage rather than growing the image.
-FROM python:3.14-slim AS backend-build
+FROM python:3.15-slim AS backend-build
 
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/
 ENV UV_COMPILE_BYTECODE=1 \
@@ -55,8 +55,8 @@ RUN --mount=from=ghcr.io/astral-sh/uv:0.11.17,source=/uv,target=/bin/uv \
 
 
 # The same tag as the stage above: the environment's interpreter is
-# /usr/local/bin/python3.14 and has to be the same one.
-FROM python:3.14-slim
+# /usr/local/bin/python3.15 and has to be the same one.
+FROM python:3.15-slim
 
 ENV PYTHONUNBUFFERED=1
 

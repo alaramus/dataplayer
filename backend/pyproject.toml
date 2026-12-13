@@ -3,7 +3,7 @@ name = "app"
 version = "0.1.0"
 description = ""
 license = "Apache-2.0"
-requires-python = ">=3.14,<4.0"
+requires-python = ">=3.15,<4.0"
 dependencies = [
     "fastapi[standard]>=0.162.7,<1.0.0",
     "python-multipart<1.0.0,>=0.0.27",
@@ -138,7 +138,7 @@ module = ["confluent_kafka.*", "confluent_kafka"]
 implicit_reexport = true
 
 [tool.ruff]
-target-version = "py314"
+target-version = "py315"
 exclude = ["alembic"]
 
 [tool.ruff.lint]
@@ -229,7 +229,7 @@ asyncio_default_fixture_loop_scope = "session"
 # process; a loop per test would make a pool built in one test unusable in the
 # next, which is a property of the test harness rather than of the code.
 asyncio_default_test_loop_scope = "session"
-# google-genai's own types module, on Python 3.14, about a typing alias it
+# google-genai's own types module, since Python 3.14, about a typing alias it
 # imports; nothing of ours, and nothing we can change but the library. Only
 # this message from only that module, so a warning of ours still shows.
 filterwarnings = [

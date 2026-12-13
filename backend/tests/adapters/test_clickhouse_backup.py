@@ -89,7 +89,7 @@ async def test_the_password_travels_in_the_environment_only() -> None:
         await source.restore_program(from_file="/x.backup"),
         await source.restore_inventory_program(from_file="/x.backup"),
     ):
-        assert program.image == "python:3.14-slim"
+        assert program.image == "python:3.15-slim"
         assert program.environment == {"CLICKHOUSE_PASSWORD": password}
         assert not any(password in argument for argument in program.argv)
         assert program.argv[-2:] == (DATABASE, "/x.backup")

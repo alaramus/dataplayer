@@ -394,7 +394,7 @@ Spec: [ClickHouse copies, backups and metrics](../../decisions/2026-10-25-clickh
 
 ## D278. A backup is a script over the HTTP interface, writing one text file
 
-Backup and restore (D87) run a short script in `python:3.14-slim`, the image
+Backup and restore (D87) run a short script in `python:3.15-slim`, the image
 SQLite's backup runs in, talking to the HTTP interface the connection uses.
 `clickhouse-client` speaks the native protocol, on a port the connection does
 not know and a server need not publish, and `BACKUP` writes where the server
