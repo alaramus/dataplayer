@@ -30,19 +30,21 @@ import { WindowDialog } from "@/shared/windows"
 import { hardwareWording, hostDetailWording, systemWording, upWording } from "./hostFacts"
 
 import {
-  AGENT_BINARY_AMD64_FILENAME,
-  AGENT_BINARY_AMD64_URL,
-  AGENT_BINARY_ARM64_FILENAME,
-  AGENT_BINARY_ARM64_URL,
   AGENT_COMPOSE_FILENAME,
   AGENT_COMPOSE_START,
+  AGENT_DEFAULT_BINARY_FILENAME,
   AGENT_ENV_FILENAME,
+  AGENT_INIT_FILENAME,
+  AGENT_LINUX_BINARIES,
+  AGENT_OPENWRT_INIT,
+  AGENT_ROUTER_BINARIES,
   AGENT_SERVICE_FILENAME,
   AGENT_SYSTEMD_UNIT,
   agentEnv,
   composeSnippet,
   installInstructions,
   lastHeardWording,
+  openwrtInstallInstructions,
 } from "./agentSnippet"
 import type { SnippetRequest } from "./agentSnippet"
 import {
@@ -157,8 +159,8 @@ const newName = ref("")
 const registerOpen = ref(false)
 const shown = ref<AgentKey | null>(null)
 const hostname = ref("")
-/** How the agent is started: in Docker, or as a local Linux binary. */
-const installMethod = ref<"docker" | "binary">("docker")
+/** How the agent is started: in Docker, as a local Linux binary, or on an OpenWrt router. */
+const installMethod = ref<"docker" | "binary" | "openwrt">("docker")
 /** The Compose text is the fallback: the file is downloaded ready-made. */
 const composeTextShown = ref(false)
 /**
@@ -168,12 +170,14 @@ const composeTextShown = ref(false)
 const chosenBinary = ref<string | null>(null)
 const envDownloaded = ref(false)
 const serviceDownloaded = ref(false)
+const initDownloaded = ref(false)
 const now = ref(Date.now())
 
 function resetBinarySteps() {
   chosenBinary.value = null
   envDownloaded.value = false
   serviceDownloaded.value = false
+  initDownloaded.value = false
 }
 
 watch(open, (isOpen) => {
@@ -206,7 +210,15 @@ const snippetRequest = computed<SnippetRequest | null>(() => {
 
 const snippet = computed(() => (snippetRequest.value === null ? "" : composeSnippet(snippetRequest.value)))
 const envText = computed(() => (snippetRequest.value === null ? "" : agentEnv(snippetRequest.value)))
-const installText = computed(() => installInstructions(chosenBinary.value ?? AGENT_BINARY_AMD64_FILENAME))
+const installText = computed(() => {
+  const filename = chosenBinary.value ?? AGENT_DEFAULT_BINARY_FILENAME
+  return installMethod.value === "openwrt" ? openwrtInstallInstructions(filename) : installInstructions(filename)
+})
+
+/** Each way downloads only the binaries its machines run. */
+const binaries = computed(() =>
+  installMethod.value === "openwrt" ? AGENT_ROUTER_BINARIES : AGENT_LINUX_BINARIES,
+)
 
 /** The setup window is headed by the naming, then by the agent it keys. */
 const setupTitle = computed(() =>
@@ -257,13 +269,18 @@ function downloadService() {
   serviceDownloaded.value = true
 }
 
+function downloadInit() {
+  saveBrowserDownload(new Blob([AGENT_OPENWRT_INIT], { type: "text/plain;charset=utf-8" }), AGENT_INIT_FILENAME)
+  initDownloaded.value = true
+}
+
 /** Synchronous, for the same reason as the Compose toggle above. */
 function chooseBinary(filename: string) {
   chosenBinary.value = filename
 }
 
 /** One way to start the agent at a time, each starting clean. */
-function chooseMethod(next: "docker" | "binary") {
+function chooseMethod(next: "docker" | "binary" | "openwrt") {
   installMethod.value = next
   composeTextShown.value = false
   resetBinarySteps()
@@ -636,6 +653,15 @@ async function copy(text: string, what: string, origin: CopyOrigin) {
           data-testid="agent-method-binary"
           @click="chooseMethod('binary')"
         />
+        <AppButton
+          :variant="installMethod === 'openwrt' ? 'current' : 'quiet'"
+          role="tab"
+          :aria-selected="installMethod === 'openwrt'"
+          size="sm"
+          :label="t('dashboards.agents.openwrt_method')"
+          data-testid="agent-method-openwrt"
+          @click="chooseMethod('openwrt')"
+        />
       </div>
       <div
         v-if="installMethod === 'docker'"
@@ -647,7 +673,7 @@ async function copy(text: string, what: string, origin: CopyOrigin) {
             <AppButton
               variant="primary"
               :icon="appIcons.download"
-              :label="t('dashboards.agents.download_compose', { name: AGENT_COMPOSE_FILENAME })"
+              :label="AGENT_COMPOSE_FILENAME"
               :disable="shown === null"
               data-testid="agent-compose-download"
               @click="downloadCompose"
@@ -689,49 +715,61 @@ async function copy(text: string, what: string, origin: CopyOrigin) {
         class="agents__binary"
       >
         <div class="agents__binary-block">
-          <span>{{ t('dashboards.agents.step_binary') }}</span>
+          <span>{{
+            installMethod === 'openwrt' ? t('dashboards.agents.step_router_binary') : t('dashboards.agents.step_binary')
+          }}</span>
           <div class="agents__compose">
             <AppButton
+              v-for="binary in binaries"
+              :key="binary.arch"
               variant="primary"
-              :icon="chosenBinary === AGENT_BINARY_AMD64_FILENAME ? appIcons.check : appIcons.download"
-              :label="t('dashboards.agents.download_file', { name: AGENT_BINARY_AMD64_FILENAME })"
-              :href="AGENT_BINARY_AMD64_URL"
-              data-testid="agent-binary-amd64"
-              @click="chooseBinary(AGENT_BINARY_AMD64_FILENAME)"
-            />
-            <AppButton
-              variant="primary"
-              :icon="chosenBinary === AGENT_BINARY_ARM64_FILENAME ? appIcons.check : appIcons.download"
-              :label="t('dashboards.agents.download_file', { name: AGENT_BINARY_ARM64_FILENAME })"
-              :href="AGENT_BINARY_ARM64_URL"
-              data-testid="agent-binary-arm64"
-              @click="chooseBinary(AGENT_BINARY_ARM64_FILENAME)"
+              :icon="chosenBinary === binary.filename ? appIcons.check : appIcons.download"
+              :label="binary.filename"
+              :href="binary.url"
+              :data-testid="`agent-binary-${binary.arch}`"
+              @click="chooseBinary(binary.filename)"
             />
           </div>
         </div>
         <div class="agents__binary-block">
-          <span>{{ t('dashboards.agents.step_files') }}</span>
+          <span>{{
+            installMethod === 'openwrt' ? t('dashboards.agents.step_router_files') : t('dashboards.agents.step_files')
+          }}</span>
           <div class="agents__compose">
             <AppButton
               variant="primary"
               :icon="envDownloaded ? appIcons.check : appIcons.download"
-              :label="t('dashboards.agents.download_file', { name: AGENT_ENV_FILENAME })"
+              :label="AGENT_ENV_FILENAME"
               :disable="shown === null"
               data-testid="agent-env-download"
               @click="downloadEnv"
             />
             <AppButton
+              v-if="installMethod === 'binary'"
               variant="primary"
               :icon="serviceDownloaded ? appIcons.check : appIcons.download"
-              :label="t('dashboards.agents.download_file', { name: AGENT_SERVICE_FILENAME })"
+              :label="AGENT_SERVICE_FILENAME"
               :disable="shown === null"
               data-testid="agent-service-download"
               @click="downloadService"
             />
+            <AppButton
+              v-else
+              variant="primary"
+              :icon="initDownloaded ? appIcons.check : appIcons.download"
+              :label="AGENT_INIT_FILENAME"
+              :disable="shown === null"
+              data-testid="agent-init-download"
+              @click="downloadInit"
+            />
           </div>
         </div>
         <div class="agents__binary-block">
-          <span>{{ t('dashboards.agents.step_install') }}</span>
+          <span>{{
+            installMethod === 'openwrt'
+              ? t('dashboards.agents.step_router_install')
+              : t('dashboards.agents.step_install')
+          }}</span>
           <div class="agents__snippet">
             <pre data-testid="agent-install-instructions">{{ installText }}</pre>
             <AppCopyButton

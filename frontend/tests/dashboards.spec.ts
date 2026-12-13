@@ -384,6 +384,7 @@ test("an agent's datagrams describe its host and become a dashboard of widgets",
     "href",
     /github\.com\/alaramus\/dataplayer-monitor-agent\/releases\/latest\/download\/dpm-agent-linux-amd64$/
   )
+  await expect(page.getByTestId("agent-binary-mipsle")).toHaveCount(0)
   const binaryStarted = page.waitForEvent("download")
   await page.getByTestId("agent-binary-amd64").click()
   expect((await binaryStarted).suggestedFilename()).toBe("dpm-agent-linux-amd64")
@@ -423,6 +424,36 @@ test("an agent's datagrams describe its host and become a dashboard of widgets",
   expect(recordedBody.source).toBe("code")
   expect(recordedBody.detail).toBe(agentName)
   expect(recordedBody.text).toContain("install -m 0755 dpm-agent-linux-amd64 /usr/local/bin/dpm-agent")
+
+  // The router's way: a binary for its architecture, the procd init script in
+  // place of the systemd service, and commands that copy the files over.
+  await page.getByTestId("agent-method-openwrt").click()
+  await expect(page.getByTestId("agent-binary-amd64")).toHaveCount(0)
+  await expect(page.getByText("Choose the binary for your router's architecture")).toBeVisible()
+  await expect(page.getByText("Choose the binary for your server's architecture")).toHaveCount(0)
+  await expect(page.getByTestId("agent-binary-mipsle")).toHaveAttribute(
+    "href",
+    /github\.com\/alaramus\/dataplayer-monitor-agent\/releases\/latest\/download\/dpm-agent-linux-mipsle$/
+  )
+  const mipsleStarted = page.waitForEvent("download")
+  await page.getByTestId("agent-binary-mipsle").click()
+  expect((await mipsleStarted).suggestedFilename()).toBe("dpm-agent-linux-mipsle")
+  const initStarted = page.waitForEvent("download")
+  await page.getByTestId("agent-init-download").click()
+  const initFile = await initStarted
+  expect(initFile.suggestedFilename()).toBe("dpm-agent.init")
+  const savedInit = test.info().outputPath("dpm-agent.init")
+  await initFile.saveAs(savedInit)
+  const downloadedInit = await readFile(savedInit, "utf8")
+  expect(downloadedInit).toContain("USE_PROCD=1")
+  expect(downloadedInit).toContain("ENV_FILE=/etc/dpm-agent.env")
+  await expect(page.getByTestId("agent-install-instructions")).toContainText(
+    "scp dpm-agent-linux-mipsle dpm-agent.env dpm-agent.init root@192.168.1.1:/tmp/"
+  )
+  await expect(page.getByTestId("agent-install-instructions")).toContainText(
+    "cp /tmp/dpm-agent-linux-mipsle /usr/bin/dpm-agent"
+  )
+  await expect(page.getByTestId("agent-install-instructions")).toContainText("/etc/init.d/dpm-agent enable")
 
   // The metrics process reads keys again on an unknown id at most once a
   // second; a datagram later than that is accepted whenever the keys were read.

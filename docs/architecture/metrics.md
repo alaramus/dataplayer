@@ -171,7 +171,7 @@ them after the connection.
 - The Sources window only names a new agent and lists what exists;
   registering it, showing its key and rotating it open a setup window of
   their own, headed by the key. A host name typed there — empty for the
-  host's own — goes into either way of starting the agent that window
+  host's own — goes into any way of starting the agent that window
   offers, with the server's address and the key:
   - **Docker:** a downloadable Compose file for
     `alaramus/dataplayer-monitor-agent` — `compose.yml`, so `docker compose
@@ -182,7 +182,8 @@ them after the connection.
     `docker compose up -d` to run in the folder it was saved to.
   - **A local Linux binary:** `dpm-agent-linux-amd64` or
     `dpm-agent-linux-arm64`, downloaded from the agent repository's latest
-    release. Its three steps stand open together: choose an architecture,
+    release — the two server architectures, and the only ones this way
+    offers. Its three steps stand open together: choose an architecture,
     download `dpm-agent.env` and `dpm-agent.service` built for this key —
     the env carries the same `DPM_SERVER`, `DPM_KEY` and, when typed,
     `DPM_HOSTNAME` as the Compose file — and install commands naming the
@@ -193,6 +194,23 @@ them after the connection.
     is the agent repository's `deploy/dpm-agent.service`: the binary under
     a dynamic user, reading other users' process tables by ambient
     `CAP_SYS_PTRACE` and `CAP_DAC_READ_SEARCH` rather than as root.
+  - **An OpenWrt router:** `dpm-agent-linux-<arch>` for arm64, arm, mips
+    and mipsle — the aarch64 routers, the ARMv7 ones and the two MIPS
+    flavours their systems-on-chip come in; amd64, which no router chip
+    has, is not offered here — under procd, which is what OpenWrt starts
+    services with. The window
+    hands out the same `dpm-agent.env` and the agent repository's
+    `deploy/openwrt/dpm-agent.init` as `dpm-agent.init`. Its three steps
+    are the binary's: choose by the router's `uname -m`, download the env
+    file and the init script, and commands that `scp` the three files to
+    the router's `/tmp` and install them there with `cp` and `chmod` — a
+    router has no `install` command — the binary to `/usr/bin/dpm-agent`
+    (0755), the env to `/etc/dpm-agent.env` (0600) and the script to
+    `/etc/init.d/dpm-agent` (0755), then enable and start it. The script
+    parses the env file line by line into procd parameters and never
+    sources it, so a quoted value is data a shell must not evaluate. No
+    Docker socket there means the containers collector reports why once
+    and the others go on, as everywhere.
 
 Known deviations:
 

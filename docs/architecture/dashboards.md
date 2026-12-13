@@ -32,7 +32,10 @@ two steps, a downloadable Compose file whose text is shown only on request
 and then the command that starts it, or a local
 Linux binary in three steps standing open together, choosing amd64 or arm64,
 downloading `dpm-agent.env` and `dpm-agent.service` built for that key, and
-the install commands naming the chosen binary (D128). Connections are its
+the install commands naming the chosen binary — or the same three steps for
+an OpenWrt router, choosing the binary for its chip (arm64, arm, mips or
+mipsle), with the procd init script in the service's place and commands
+that copy the files to the router by `scp` (D128). Connections are its
 second view.
 
 Points an agent sends appear on open charts and tiles within a couple of
