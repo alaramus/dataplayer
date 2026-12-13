@@ -30,7 +30,9 @@ import { hardwareWording, hostDetailWording, systemWording, upWording } from "./
 
 import {
   AGENT_BINARY_AMD64_FILENAME,
+  AGENT_BINARY_AMD64_URL,
   AGENT_BINARY_ARM64_FILENAME,
+  AGENT_BINARY_ARM64_URL,
   AGENT_COMPOSE_FILENAME,
   AGENT_ENV_FILENAME,
   AGENT_SERVICE_FILENAME,
@@ -663,6 +665,7 @@ async function copy(text: string, what: string) {
               variant="primary"
               :icon="chosenBinary === AGENT_BINARY_AMD64_FILENAME ? appIcons.check : appIcons.download"
               :label="t('dashboards.agents.download_file', { name: AGENT_BINARY_AMD64_FILENAME })"
+              :href="AGENT_BINARY_AMD64_URL"
               data-testid="agent-binary-amd64"
               @click="chooseBinary(AGENT_BINARY_AMD64_FILENAME)"
             />
@@ -670,6 +673,7 @@ async function copy(text: string, what: string) {
               variant="primary"
               :icon="chosenBinary === AGENT_BINARY_ARM64_FILENAME ? appIcons.check : appIcons.download"
               :label="t('dashboards.agents.download_file', { name: AGENT_BINARY_ARM64_FILENAME })"
+              :href="AGENT_BINARY_ARM64_URL"
               data-testid="agent-binary-arm64"
               @click="chooseBinary(AGENT_BINARY_ARM64_FILENAME)"
             />

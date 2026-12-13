@@ -20,6 +20,20 @@ describe("AppButton", () => {
     expect(wrapper.get("button").attributes("data-testid")).toBe("the-button")
   })
 
+  // A file handed over by a link outside this app (the agent binary of a
+  // release) is downloaded by the browser itself; the button is its link.
+  it("is a link to its href, keeping the look of its variant", () => {
+    const wrapper = mount(AppButton, {
+      global: { plugins: [Quasar] },
+      props: { variant: "primary", label: "Download it", href: "https://example.test/file.bin" },
+    })
+
+    const link = wrapper.get("a")
+    expect(link.attributes("href")).toBe("https://example.test/file.bin")
+    expect(link.classes()).toContain("bg-dp-action-primary")
+    expect(wrapper.find("button").exists()).toBe(false)
+  })
+
   it("fills the main action and leaves the quiet one unfilled", () => {
     const primary = mountButton("primary").get("button").classes()
     expect(primary).toContain("bg-dp-action-primary")

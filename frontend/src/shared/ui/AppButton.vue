@@ -44,6 +44,12 @@ const props = withDefaults(
     disable?: boolean
     type?: "button" | "submit"
     /**
+     * A button that is a link: the file or page it points at is the action,
+     * so the browser goes there itself and the click still names the binary
+     * that was picked. Declared rather than left to fall through, as onClick.
+     */
+    href?: string
+    /**
      * Declared rather than left to fall through, so the button sees the
      * promise the handler returns (D537).
      */
@@ -60,6 +66,7 @@ const props = withDefaults(
     loading: false,
     disable: false,
     type: "button",
+    href: undefined,
     onClick: undefined,
   }
 )
@@ -109,6 +116,7 @@ function nameIfCut(event: PointerEvent) {
     :flat="look.flat"
     :dense="size === 'sm'"
     :label="shownLabel"
+    :href="href"
     :icon="icon"
     :icon-right="iconRight"
     :loading="spinning"

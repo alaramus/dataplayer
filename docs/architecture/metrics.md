@@ -168,13 +168,30 @@ them after the connection.
   for checking signatures and showing to the owner, and rotatable. It signs every
   datagram and never travels; a datagram names it by the first sixteen characters
   of its hash.
-- The Sources window gives a downloadable Compose file for
-  `alaramus/dataplayer-monitor-agent` — `compose.yml`, so `docker compose up
-  -d` in the folder it was saved to starts it — with the server's address and
-  the key, the host's `/proc`, `/sys` and `/` mounted read-only, its process
-  and network namespaces and the Docker socket read-only. Its text is shown
-  only on request. The host name is the host's own unless one is typed, and
-  goes into the file either way it is taken.
+- The Sources window only names a new agent and lists what exists;
+  registering it, showing its key and rotating it open a setup window of
+  their own, headed by the key. A host name typed there — empty for the
+  host's own — goes into either way of starting the agent that window
+  offers, with the server's address and the key:
+  - **Docker:** a downloadable Compose file for
+    `alaramus/dataplayer-monitor-agent` — `compose.yml`, so `docker compose
+    up -d` in the folder it was saved to starts it — with the host's
+    `/proc`, `/sys` and `/` mounted read-only, its process and network
+    namespaces and the Docker socket read-only. Its text is shown only on
+    request.
+  - **A local Linux binary:** `dpm-agent-linux-amd64` or
+    `dpm-agent-linux-arm64`, downloaded from the agent repository's latest
+    release. Its three steps stand open together: choose an architecture,
+    download `dpm-agent.env` and `dpm-agent.service` built for this key —
+    the env carries the same `DPM_SERVER`, `DPM_KEY` and, when typed,
+    `DPM_HOSTNAME` as the Compose file — and install commands naming the
+    chosen binary: it to `/usr/local/bin/dpm-agent` (0755), the env to
+    `/etc/dpm-agent.env` (0600) and the unit to
+    `/etc/systemd/system/dpm-agent.service` (0644), then a daemon reload
+    and `systemctl enable --now dpm-agent`. The unit the screen hands out
+    is the agent repository's `deploy/dpm-agent.service`: the binary under
+    a dynamic user, reading other users' process tables by ambient
+    `CAP_SYS_PTRACE` and `CAP_DAC_READ_SEARCH` rather than as root.
 
 Known deviations:
 

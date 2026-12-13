@@ -379,7 +379,13 @@ test("an agent's datagrams describe its host and become a dashboard of widgets",
   // are built here, the env with the same key and server as the Compose file.
   await expect(page.getByTestId("agent-binary-amd64")).toHaveCount(0)
   await page.getByTestId("agent-method-binary").click()
+  await expect(page.getByTestId("agent-binary-amd64")).toHaveAttribute(
+    "href",
+    /github\.com\/alaramus\/dataplayer-monitor-agent\/releases\/latest\/download\/dpm-agent-linux-amd64$/
+  )
+  const binaryStarted = page.waitForEvent("download")
   await page.getByTestId("agent-binary-amd64").click()
+  expect((await binaryStarted).suggestedFilename()).toBe("dpm-agent-linux-amd64")
   await expect(page.getByTestId("agent-env-download")).toBeVisible()
   const envStarted = page.waitForEvent("download")
   await page.getByTestId("agent-env-download").click()

@@ -23,12 +23,16 @@ without changing the open dashboard. The head also holds Sources and, for a
 superuser, the metrics store. The dashboards run to the foot of the rail, where
 the sources that report are folded under one line; opened, they take its lower
 half, and the rail remembers which. The Sources window opens on its Agents
-view, which registers an agent, shows its key and a downloadable Compose file
-that starts `dataplayer-monitor-agent` with it right under the agents — its
-text shown only on request — and lists the hosts
-the person's agents report: the system, processors and memory, the agent's
-version, how long each has been up and when it was last heard. Connections are
-its second view.
+view, which names a new agent to register, lists the person's agents and the
+hosts they report — the system, processors and memory, the agent's version,
+how long each has been up and when it was last heard. Registering one, an
+agent's key button and rotating a key open a setup window of its own: the
+key, the host name to report under, and the way to start the agent — Docker,
+a downloadable Compose file whose text is shown only on request, or a local
+Linux binary in three steps standing open together, choosing amd64 or arm64,
+downloading `dpm-agent.env` and `dpm-agent.service` built for that key, and
+the install commands naming the chosen binary (D128). Connections are its
+second view.
 
 Points an agent sends appear on open charts and tiles within a couple of
 seconds, without the dashboard re-reading anything. A host that sends its process
