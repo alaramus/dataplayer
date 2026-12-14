@@ -38,14 +38,13 @@ class Upload:
         self._buffer += data
         while len(self._buffer) >= self._part_bytes():
             size = self._part_bytes()
-            self._send(bytes(self._buffer[:size]))
-            del self._buffer[:size]
+            self._send(self._buffer.take_bytes(size))
 
     def finish(self, conditions: Mapping[str, Any]) -> None:
         """Put it in place, under the conditions given: `If-None-Match` to
         claim the name, `If-Match` to replace one version."""
         if self._upload_id is None:
-            body = bytes(self._buffer)
+            body = self._buffer.take_bytes()
             self._asked(
                 lambda client: client.put_object(
                     Bucket=self._bucket, Key=self._key, Body=body, **conditions
@@ -53,8 +52,7 @@ class Upload:
             )
             return
         if self._buffer:
-            self._send(bytes(self._buffer))
-            self._buffer.clear()
+            self._send(self._buffer.take_bytes())
         upload_id, parts = self._upload_id, list(self._parts)
         self._asked(
             lambda client: client.complete_multipart_upload(

@@ -206,9 +206,7 @@ class _Sink(io.RawIOBase):
         return self._position
 
     def drain(self) -> bytes:
-        drained = bytes(self._held)
-        self._held.clear()
-        return drained
+        return self._held.take_bytes()
 
 
 class ParquetRows:

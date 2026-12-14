@@ -63,11 +63,15 @@ median jumps to seconds. k6 on the same machine competes for CPU, so the
 numbers compare one build with another rather than promise a production
 figure.
 
-To see where the CPU goes, profile the running backend from a sidecar while a
-step runs:
+To see where the CPU goes, profile the running backend while a step runs. The
+profiler is Tachyon, the standard library's sampling profiler (Python 3.15),
+run inside the backend container, where it finds the target's runtime:
 
 ```powershell
-docker run --rm --pid=container:dataplayer-backend-1 --cap-add SYS_PTRACE -v "${PWD}/loadtest/results:/out" python:3.15-slim sh -c "pip install -q py-spy && py-spy record -p 1 -d 25 -r 250 -f speedscope -o /out/profile.json"
+$serverPid = docker compose exec -T backend python -c "import os; print(min(int(p) for p in os.listdir('/proc') if p.isdigit() and b'spawn_main' in open(f'/proc/{p}/cmdline','rb').read()))"
+docker compose exec backend python -m profiling.sampling attach --flamegraph -d 25 -o /tmp/profile.html $serverPid
+docker compose cp backend:/tmp/profile.html loadtest/results/profile.html
 ```
 
-Open the file at [speedscope.app](https://www.speedscope.app/).
+The PID found is the worker `fastapi dev` spawns; its PID 1 is the reloader.
+Open the flame graph in a browser.
