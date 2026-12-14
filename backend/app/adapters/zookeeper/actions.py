@@ -11,10 +11,10 @@ offered there; those acting on a znode are switched on by the selection.
 from collections.abc import Mapping, Sequence
 from typing import Any, ClassVar
 
-from kazoo.client import KazooClient
-from kazoo.exceptions import NoAuthError, NodeExistsError, NotEmptyError
-from kazoo.security import ACL, Id
 from pydantic import BaseModel, Field, field_validator
+lazy from kazoo.client import KazooClient
+lazy from kazoo.exceptions import NoAuthError, NodeExistsError, NotEmptyError
+lazy from kazoo.security import ACL, Id
 
 from app.adapters.actions import (
     Action,

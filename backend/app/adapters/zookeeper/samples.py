@@ -9,8 +9,8 @@ written out rather than generated, so two demonstrations look the same.
 
 import json
 
-from kazoo.client import KazooClient
-from kazoo.security import make_digest_acl
+lazy from kazoo.client import KazooClient
+lazy from kazoo.security import make_digest_acl
 
 from app.adapters.zookeeper.session import ZookeeperSession
 from app.core.translation import say

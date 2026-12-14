@@ -26,7 +26,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, Literal, cast
 
-from redis.exceptions import ResponseError
+lazy from redis.exceptions import ResponseError
 
 from app.adapters.catalog import (
     CatalogNode,

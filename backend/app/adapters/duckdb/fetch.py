@@ -7,7 +7,7 @@ columns, and only through `Identifier`; values go through placeholders.
 from dataclasses import dataclass
 from typing import Any, assert_never
 
-import duckdb
+lazy import duckdb
 
 from app.adapters.duckdb.inspection import RelationFacts
 from app.adapters.duckdb.relation import DuckdbRelation

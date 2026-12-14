@@ -8,7 +8,7 @@ the connection and with it the statement.
 from collections.abc import AsyncIterator
 from typing import Any
 
-import duckdb
+lazy import duckdb
 
 from app.adapters.duckdb.fetch import DuckdbFetch
 from app.adapters.duckdb.session import DuckdbSession, classify

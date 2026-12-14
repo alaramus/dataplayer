@@ -10,18 +10,22 @@ default or comment is mistaken for a keyword.
 """
 
 from dataclasses import dataclass
+from functools import cache
 
-from sqlglot.dialects.mysql import MySQL
-from sqlglot.errors import TokenError
+lazy from sqlglot.dialects.mysql import MySQL
+lazy from sqlglot.errors import TokenError
 
 # sqlglot re-exports these without naming them in __all__.
-from sqlglot.tokens import Token, TokenType  # type: ignore[attr-defined]
+lazy from sqlglot.tokens import Token, Tokenizer, TokenType  # type: ignore[attr-defined]
 
 from app.adapters.mysql.session import MysqlSession, quoted_name
 from app.adapters.mysql.sql import SQL, Identifier
 from app.core.translation import say
 
-_tokenizer = MySQL().tokenizer_class()
+
+@cache
+def _tokenizer() -> Tokenizer:
+    return MySQL().tokenizer_class()
 
 # The words that end a column's type and begin its attributes. A character set
 # and a collation belong to the type: MySQL takes them before NOT NULL.
@@ -48,7 +52,9 @@ _ATTRIBUTES = frozenset(
     }
 )
 _CHARSET = frozenset({"CHARACTER", "CHARSET", "COLLATE"})
-_LITERAL = frozenset({TokenType.STRING, TokenType.IDENTIFIER, TokenType.NATIONAL_STRING})
+@cache
+def _literal() -> frozenset[TokenType]:
+    return frozenset({TokenType.STRING, TokenType.IDENTIFIER, TokenType.NATIONAL_STRING})
 
 
 @dataclass(frozen=True)
@@ -83,13 +89,13 @@ class Definition:
 
 def _tokens(text: str) -> list[Token]:
     try:
-        return list(_tokenizer.tokenize(text))
+        return list(_tokenizer().tokenize(text))
     except TokenError:
         raise ValueError(say("The column's definition could not be read")) from None
 
 
 def _word(token: Token) -> str:
-    return "" if token.token_type in _LITERAL else token.text.upper()
+    return "" if token.token_type in _literal() else token.text.upper()
 
 
 def parse(text: str) -> Definition:
@@ -158,7 +164,7 @@ def stands_alone(text: str) -> bool:
     a statement fragment the server runs.
     """
     try:
-        tokens = list(_tokenizer.tokenize(text))
+        tokens = list(_tokenizer().tokenize(text))
     except TokenError:
         return False
     depth = 0

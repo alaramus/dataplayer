@@ -10,8 +10,8 @@ from datetime import datetime
 from functools import partial
 from typing import Any
 
-from kazoo.client import KazooClient
-from kazoo.exceptions import NoAuthError, NoNodeError
+lazy from kazoo.client import KazooClient
+lazy from kazoo.exceptions import NoAuthError, NoNodeError
 
 from app.adapters.export import EXPORT_BATCH_SIZE, ExportBatch, ExportRequest
 from app.adapters.fetch import FetchColumn, FetchRequest, FetchResult

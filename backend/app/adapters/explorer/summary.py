@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import BinaryIO
 
 from anyio import to_thread
-from PIL import Image, UnidentifiedImageError
+lazy from PIL import Image, UnidentifiedImageError
 
 from app.adapters.dataset import WorksheetDataset
 from app.adapters.delimited import delimiter_name, delimiter_of, usable_names

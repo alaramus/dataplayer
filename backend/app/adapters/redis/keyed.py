@@ -6,7 +6,7 @@ happens to match is left alone rather than destroyed. The scripts of a block
 go in one pipeline, which is round trips saved, not a transaction across keys.
 """
 
-from redis.asyncio.client import Pipeline
+lazy from redis.asyncio.client import Pipeline
 
 from app.adapters.keyed import KeyedRow, KeyedWriteRequest, KeyedWritten
 from app.adapters.protocol import NodeNotFound

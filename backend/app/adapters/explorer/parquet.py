@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-import pyarrow.parquet as pq
+lazy import pyarrow.parquet as pq
 
 from app.adapters.dataset import ParquetDataset
 from app.adapters.explorer.arrow import column_type, editable_type, encoder

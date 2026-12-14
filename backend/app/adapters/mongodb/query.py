@@ -23,10 +23,10 @@ from collections.abc import AsyncIterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-import pymongo
-from bson.errors import BSONError
-from pymongo import IndexModel, ReturnDocument
-from pymongo.errors import (
+lazy import pymongo
+lazy from bson.errors import BSONError
+lazy from pymongo import IndexModel, ReturnDocument
+lazy from pymongo.errors import (
     BulkWriteError,
     ConnectionFailure,
     OperationFailure,

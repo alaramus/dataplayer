@@ -6,7 +6,7 @@ dropping a column an index depends on, retyping an indexed one — is said in
 its own sentence.
 """
 
-import duckdb
+lazy import duckdb
 
 from app.adapters.column_changes import (
     AddColumnRequest,

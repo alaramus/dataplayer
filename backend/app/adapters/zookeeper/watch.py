@@ -14,10 +14,10 @@ import logging
 from collections.abc import Sequence
 from threading import Lock
 
-from kazoo.client import KazooClient
-from kazoo.exceptions import KazooException
-from kazoo.recipe.watchers import ChildrenWatch, DataWatch
 from starlette.concurrency import run_in_threadpool
+lazy from kazoo.client import KazooClient
+lazy from kazoo.exceptions import KazooException
+lazy from kazoo.recipe.watchers import ChildrenWatch, DataWatch
 
 from app.adapters.changes import Changed, ChangeSink
 from app.adapters.zookeeper.session import ZookeeperSession, release_files

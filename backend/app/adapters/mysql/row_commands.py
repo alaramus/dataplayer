@@ -7,7 +7,7 @@ else of the request reaches a statement.
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-import pymysql
+lazy import pymysql
 
 from app.adapters.mysql.reports import PROCESSES_REPORT_ID
 from app.adapters.mysql.session import MysqlSession

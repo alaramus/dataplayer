@@ -9,7 +9,7 @@ a failed report, since every other report may still be allowed.
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 
-from kazoo.client import KazooClient
+lazy from kazoo.client import KazooClient
 
 from app.adapters.catalog import ReportNode
 from app.adapters.content import NodeRepresentation

@@ -4,7 +4,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
 
-from redis.exceptions import ResponseError
+lazy from redis.exceptions import ResponseError
 
 from app.adapters.catalog import ReportNode
 from app.adapters.content import NodeRepresentation

@@ -9,8 +9,8 @@ is rehearsed — carried out and rolled back — and its preview is what that di
 from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from typing import Any, ClassVar, Protocol
 
-import duckdb
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+lazy import duckdb
 
 from app.adapters import database_ids as ids
 from app.adapters.actions import (

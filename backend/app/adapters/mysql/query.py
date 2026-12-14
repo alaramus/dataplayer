@@ -18,9 +18,9 @@ from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack
 from typing import Any
 
-import aiomysql
-import pymysql
-from sqlglot import exp
+lazy import aiomysql
+lazy import pymysql
+lazy from sqlglot import exp
 
 from app.adapters.mysql import ids
 from app.adapters.mysql.session import MysqlSession, classify
@@ -48,6 +48,7 @@ from app.adapters.query import (
 )
 from app.adapters.relation import ColumnType
 from app.core.translation import N_, say
+lazy from app.adapters.mysql.cursors import CollectingCursor
 
 DEFAULT_TIMEOUT_SECONDS = 30
 MAX_TIMEOUT_SECONDS = 300
@@ -132,20 +133,6 @@ def diagnostic_of(exc: pymysql.err.MySQLError, *, cancelled: bool) -> QueryDiagn
         category=category,  # type: ignore[arg-type]  # the table above holds the union's members
         message=message,
     )
-
-
-class _Cursor(aiomysql.Cursor):  # type: ignore[misc]  # aiomysql is untyped
-    """A cursor that keeps the server's warnings instead of raising Python's.
-
-    aiomysql reads SHOW WARNINGS after a statement that left any and hands each
-    to `warnings.warn`, where nobody reading the run would see it.
-    """
-
-    notes: list[tuple[Any, ...]] = []
-
-    async def _show_warnings(self, conn: Any) -> None:
-        rows = await conn.show_warnings()
-        self.notes = list(rows or [])
 
 
 class ResultTooLarge(Exception):
@@ -334,7 +321,7 @@ class _Statements:
         began = time.monotonic()
         notices: list[QueryNotice] = []
         try:
-            async with connection.cursor(_Cursor) as cursor:
+            async with connection.cursor(CollectingCursor) as cursor:
                 values = _values(self._request, statement)
                 text = statement.text if values is None else bind(statement.text)
                 killed = await self._bounded(connection, cursor.execute(text, values), limits)

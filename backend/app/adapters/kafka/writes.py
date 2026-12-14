@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
-from confluent_kafka import KafkaError, KafkaException
+lazy from confluent_kafka import KafkaError, KafkaException
 
 from app.adapters import jsontext
 from app.adapters.kafka.catalog import partitions_of, topic_of

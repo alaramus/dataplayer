@@ -12,14 +12,17 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time
 from decimal import Decimal, InvalidOperation
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
-import pyarrow as pa
-import pyarrow.parquet as pq
+lazy import pyarrow as pa
+lazy import pyarrow.parquet as pq
 
 from app.adapters.relation import ColumnType
 from app.adapters.table_files import FileColumn, register_parquet_writer
 from app.core.translation import say
+
+if TYPE_CHECKING:
+    from pyarrow import DataType
 
 ROW_GROUP_ROWS: Final = 65_536
 ROW_GROUP_TEXT_BYTES: Final = 64 * 1024 * 1024
@@ -52,7 +55,9 @@ Reader = Callable[[str], Any]
 @dataclass
 class _Column:
     name: str
-    arrow: pa.DataType
+    # Quoted, type-checking only: dataclasses resolve annotations when the
+    # class is made, which would load the driver with the type.
+    arrow: DataType
     read: Reader
     # A timestamp's zone is decided by its first value (D547).
     moment: bool = False

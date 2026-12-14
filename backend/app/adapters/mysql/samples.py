@@ -16,9 +16,10 @@ from pathlib import Path
 
 from anyio import to_thread
 
-from app.adapters.mysql.session import MysqlSession, QuietCursor
+from app.adapters.mysql.session import MysqlSession
 from app.adapters.sample_scripts import statements_of
 from app.core.translation import say
+lazy from app.adapters.mysql.cursors import QuietCursor
 
 SAMPLE_DATABASE = "demo_lab"
 SCRIPT = Path(__file__).parent / "sample_data" / "mysql_lab.sql"

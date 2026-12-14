@@ -27,8 +27,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from websockets.asyncio.client import ClientConnection
-from websockets.exceptions import ConnectionClosed
+lazy from websockets.asyncio.client import ClientConnection
+lazy from websockets.exceptions import ConnectionClosed
 
 from app.adapters.cloud import CloudAccess
 from app.adapters.kubernetes.endpoint import endpoint_of

@@ -17,13 +17,15 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable
 from datetime import UTC, datetime
+from functools import cache
 from typing import TYPE_CHECKING
 
-import boto3
-import botocore.session
-from botocore.config import Config
-from botocore.credentials import DeferredRefreshableCredentials
-from botocore.exceptions import (
+from pydantic import SecretStr
+lazy import boto3
+lazy import botocore.session
+lazy from botocore.config import Config
+lazy from botocore.credentials import DeferredRefreshableCredentials
+lazy from botocore.exceptions import (
     BotoCoreError,
     ClientError,
     ConnectTimeoutError,
@@ -31,7 +33,6 @@ from botocore.exceptions import (
     ReadTimeoutError,
     SSLError,
 )
-from pydantic import SecretStr
 
 from app.adapters.cloud import IssuedSecret
 from app.adapters.errors import ErrorKind
@@ -136,7 +137,7 @@ def _session(options: S3Options, keys: Keys | None) -> boto3.session.Session:
 
     # Asked at the first request, which runs in a worker thread, and again
     # before the keys expire: a role's session lasts an hour, the client longer.
-    credentials = _AccountKeys(refresh_using=refresh, method="dataplayer-account")
+    credentials = _account_keys()(refresh_using=refresh, method="dataplayer-account")
     core = botocore.session.get_session()
     # boto3 takes credentials only as values; refreshing ones go on the core
     # session, which is where botocore's own providers put theirs.
@@ -144,12 +145,16 @@ def _session(options: S3Options, keys: Keys | None) -> boto3.session.Session:
     return boto3.session.Session(botocore_session=core, region_name=options.region_name)
 
 
-class _AccountKeys(DeferredRefreshableCredentials):
-    """Asked again just before they expire rather than ten minutes before:
-    the issued secrets' cache keeps them until a minute before (D449)."""
+@cache
+def _account_keys() -> type[DeferredRefreshableCredentials]:
+    class AccountKeys(DeferredRefreshableCredentials):
+        """Asked again just before they expire rather than ten minutes before:
+        the issued secrets' cache keeps them until a minute before (D449)."""
 
-    _advisory_refresh_timeout = _RENEW_SECONDS
-    _mandatory_refresh_timeout = _RENEW_SECONDS
+        _advisory_refresh_timeout = _RENEW_SECONDS
+        _mandatory_refresh_timeout = _RENEW_SECONDS
+
+    return AccountKeys
 
 
 def error_code(failure: ClientError) -> str:

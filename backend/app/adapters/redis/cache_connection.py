@@ -3,8 +3,8 @@
 from collections.abc import AsyncIterator, Awaitable
 from typing import Any, NamedTuple, Protocol, cast
 
-import redis.asyncio as redis
-from redis.exceptions import RedisError
+lazy import redis.asyncio as redis
+lazy from redis.exceptions import RedisError
 
 
 class CacheConnectionError(RuntimeError):

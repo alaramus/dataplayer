@@ -23,7 +23,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
 from typing import Any, ClassVar
 
-import redis.asyncio as redis
+lazy import redis.asyncio as redis
 
 from app.adapters.protocol import NodeNotFound
 from app.adapters.redis.keyspace import (

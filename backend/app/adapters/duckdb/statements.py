@@ -10,9 +10,9 @@ named below is `unknown` and is not run.
 import logging
 from dataclasses import dataclass
 
-import duckdb
-from sqlglot import exp, parse_one
-from sqlglot.errors import ParseError, TokenError
+lazy import duckdb
+lazy from sqlglot import exp, parse_one
+lazy from sqlglot.errors import ParseError, TokenError
 
 from app.adapters import database_ids as ids
 from app.adapters.query import (

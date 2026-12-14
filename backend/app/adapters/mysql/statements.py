@@ -12,13 +12,14 @@ of D66's closed families is refused by its leading words first.
 
 import logging
 import re
+from functools import cache
 
-from sqlglot import exp, parse_one
-from sqlglot.dialects.mysql import MySQL
-from sqlglot.errors import ParseError, TokenError
+lazy from sqlglot import exp, parse_one
+lazy from sqlglot.dialects.mysql import MySQL
+lazy from sqlglot.errors import ParseError, TokenError
 
 # sqlglot re-exports these without naming them in __all__.
-from sqlglot.tokens import Token, TokenType  # type: ignore[attr-defined]
+lazy from sqlglot.tokens import Token, Tokenizer, TokenType  # type: ignore[attr-defined]
 
 from app.adapters.families import refusal_by_words
 from app.adapters.query import PreparedScript, PreparedStatement, StatementClass
@@ -29,12 +30,22 @@ from app.core.translation import N_, say_if
 logging.getLogger("sqlglot").setLevel(logging.CRITICAL)
 logging.getLogger("sqlglot").propagate = False
 
-_tokenizer = MySQL().tokenizer_class()
+@cache
+def _tokenizer() -> Tokenizer:
+    return MySQL().tokenizer_class()
+
 
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
-_READS = (exp.Select, exp.Union, exp.Intersect, exp.Except, exp.Show, exp.Values)
-_WRITES = (exp.Insert, exp.Update, exp.Delete, exp.Merge)
+
+@cache
+def _reads() -> tuple[type[exp.Expression], ...]:
+    return (exp.Select, exp.Union, exp.Intersect, exp.Except, exp.Show, exp.Values)
+
+
+@cache
+def _writes() -> tuple[type[exp.Expression], ...]:
+    return (exp.Insert, exp.Update, exp.Delete, exp.Merge)
 
 # The commands sqlglot keeps as a keyword and the rest of the text, by that
 # keyword. Only these: the parser's own word for a statement it read as far as
@@ -112,7 +123,7 @@ _FAMILIES: dict[tuple[str, ...], str] = {
 
 def _tokens(text: str) -> list[Token]:
     try:
-        return list(_tokenizer.tokenize(text))
+        return list(_tokenizer().tokenize(text))
     except TokenError:
         return []
 
@@ -220,14 +231,14 @@ def classify(node: exp.Expr | None) -> StatementClass:
     if isinstance(node, exp.Select) and node.args.get("into") is not None:
         # `SELECT ... INTO @v` sets a session variable.
         return "session"
-    if isinstance(node, _READS):
-        return "dml" if node.find(*_WRITES) is not None else "read"
+    if isinstance(node, _reads()):
+        return "dml" if node.find(*_writes()) is not None else "read"
     if isinstance(node, exp.Describe):
         # `EXPLAIN` and `DESCRIBE` are one statement in MySQL: about a query it
         # is a plan, which is a command of its own (D65); about a table it is
         # a read of its columns.
         return "read" if isinstance(node.this, exp.Table) else "explain"
-    if isinstance(node, _WRITES):
+    if isinstance(node, _writes()):
         return "dml"
     if isinstance(node, (exp.Create, exp.Drop, exp.Alter, exp.TruncateTable)):
         return "ddl"

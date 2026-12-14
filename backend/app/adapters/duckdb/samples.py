@@ -11,7 +11,7 @@ source's lock is for files a person brings, and this one is written here.
 import os
 from pathlib import Path
 
-import duckdb
+lazy import duckdb
 
 SAMPLE_FILE = "lab.duckdb"
 SCRIPT = Path(__file__).parent / "sample_data" / "duckdb_lab.sql"

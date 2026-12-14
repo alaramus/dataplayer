@@ -14,7 +14,7 @@ refused cells are named.
 from collections.abc import Callable
 from typing import Any
 
-import duckdb
+lazy import duckdb
 
 from app.adapters.duckdb.fetch import shape_of
 from app.adapters.duckdb.inspection import RelationFacts

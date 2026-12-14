@@ -22,7 +22,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-import asyncssh
+lazy import asyncssh
 
 from app.adapters.credentials import SigningKey
 from app.adapters.protocol import AdapterError

@@ -11,7 +11,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from typing import Any
 
-import aiomysql
+lazy import aiomysql
 
 from app.adapters.resources import Pooling
 from app.core.config import settings

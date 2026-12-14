@@ -10,7 +10,7 @@ a connection to the file.
 import threading
 from pathlib import Path
 
-import duckdb
+lazy import duckdb
 
 from app.adapters.content import DatabaseContent, DatabaseRelation
 from app.adapters.duckdb.inspection import list_relations

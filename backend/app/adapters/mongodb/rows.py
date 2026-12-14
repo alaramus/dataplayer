@@ -9,11 +9,12 @@ nothing is written to it.
 
 import hashlib
 from collections.abc import Mapping
+from functools import cache
 from typing import Any
 
-from bson import json_util
-from bson.binary import UuidRepresentation
-from bson.json_util import JSONMode, JSONOptions
+lazy from bson import json_util
+lazy from bson.binary import UuidRepresentation
+lazy from bson.json_util import JSONMode, JSONOptions
 
 from app.adapters.fetch import FetchColumn
 from app.adapters.mongodb.inspection import CollectionFacts
@@ -22,17 +23,20 @@ from app.adapters.mongodb.values import Tag, addressable, parsed_value
 from app.adapters.row_handles import decode_handle, encode_handle
 from app.core.translation import say
 
-_CANONICAL = JSONOptions(
-    json_mode=JSONMode.CANONICAL, tz_aware=True, uuid_representation=UuidRepresentation.STANDARD
-)
+
+@cache
+def _canonical() -> JSONOptions:
+    return JSONOptions(
+        json_mode=JSONMode.CANONICAL, tz_aware=True, uuid_representation=UuidRepresentation.STANDARD
+    )
 
 
 def canonical(value: Any) -> str:
-    return json_util.dumps(value, json_options=_CANONICAL, separators=(",", ":"), sort_keys=False)
+    return json_util.dumps(value, json_options=_canonical(), separators=(",", ":"), sort_keys=False)
 
 
 def from_canonical(text: str) -> Any:
-    return json_util.loads(text, json_options=_CANONICAL)
+    return json_util.loads(text, json_options=_canonical())
 
 
 def digest(document: Mapping[str, Any]) -> str:

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from kazoo.client import KazooClient
+lazy from kazoo.client import KazooClient
 
 from app.adapters.summary import (
     NodeSummary,

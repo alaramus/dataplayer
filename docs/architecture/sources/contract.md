@@ -29,6 +29,18 @@ options with no typing and gathers them into one ever-growing file.
   drivers of connections they touch, which took each from about 340 MB to 140–160 MB.
   Tests hold that each package registers the type it is named for and that
   those three processes import no driver at their start.
+- The SDK itself loads later than the type: a driver's imports of its SDK are
+  `lazy import` (PEP 810), so even `all_types` at the backend's start registers
+  types without holding SDKs; the SDK arrives when a session is first made or
+  a name is first used inside a method. A name used at class creation — a base
+  class, a module-level table of the driver's classes, a dataclass field's
+  type — would load it with the type, so those are built on first use, moved
+  to a module imported only then (`cassandra/policies`, `mysql/cursors`), or
+  imported under `TYPE_CHECKING` with a quoted annotation. `httpx` and
+  `psycopg` are the exception: the application itself uses them in every
+  process. Measured in the backend container, importing `app.main` went from
+  about 5.3 s and 372 MB peak to 2.1 s and 243 MB, and a running backend from
+  422 MiB to 330 MiB.
 
 Spec: [The connector registry and the adapter contract](../../decisions/2026-08-15-connector-registry-design.md)
 

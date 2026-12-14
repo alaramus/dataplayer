@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-import duckdb
+lazy import duckdb
 
 from app.adapters import made_here
 from app.adapters.duckdb.samples import write_sample_database

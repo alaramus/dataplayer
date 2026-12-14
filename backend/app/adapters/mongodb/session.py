@@ -14,8 +14,8 @@ from contextlib import asynccontextmanager, contextmanager
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from pymongo import AsyncMongoClient
-from pymongo.errors import (
+lazy from pymongo import AsyncMongoClient
+lazy from pymongo.errors import (
     BulkWriteError,
     ConfigurationError,
     ConnectionFailure,

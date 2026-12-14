@@ -39,6 +39,14 @@ optional keyspace where the catalog opens, and a consistency level from a
 closed list (`LOCAL_ONE` unless chosen). `cassandra://`, `scylla://` and
 `cql://` addresses are parsed. Cassandra 4.0 and ScyllaDB 5.4 are the floor.
 
+The driver is imported lazily (PEP 810): registering the type and parsing an
+address load none of it, and it arrives when a cluster is first made. The
+backend registers every type at its start, so an eagerly imported driver
+would be held by every process that serves no Cassandra. The address
+translator and the load-balancing policy subclass driver bases, so they live
+in their own module (`policies`), which `session` imports only when a cluster
+is made. A test holds this boundary.
+
 Known deviations:
 
 - A read goes to the node named, not to a replica of its partition.

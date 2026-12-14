@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-import yaml
+lazy import yaml
 
 from app.adapters.kubernetes.options import (
     EKS_CLUSTER,

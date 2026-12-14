@@ -7,9 +7,9 @@ name is Kafka's own set of characters, so the prefix cannot be part of one.
 import re
 from typing import Any
 
-from confluent_kafka import ConsumerGroupState as KafkaGroupState
-from confluent_kafka import TopicPartition
-from confluent_kafka.admin import OffsetSpec
+lazy from confluent_kafka import ConsumerGroupState as KafkaGroupState
+lazy from confluent_kafka import TopicPartition
+lazy from confluent_kafka.admin import OffsetSpec
 
 from app.adapters.catalog import (
     CatalogNode,

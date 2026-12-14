@@ -14,16 +14,22 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
+from functools import cache
 from typing import Any, Literal
 
-from bson import Decimal128, Int64, ObjectId, json_util
-from bson.binary import Binary, UuidRepresentation
-from bson.json_util import JSONMode, JSONOptions
+lazy from bson import Decimal128, Int64, ObjectId, json_util
+lazy from bson.binary import Binary, UuidRepresentation
+lazy from bson.json_util import JSONMode, JSONOptions
 
 from app.adapters.fetch import FilterOp
 from app.adapters.relation import ColumnType, TypeCategory
 
-_RELAXED = JSONOptions(json_mode=JSONMode.RELAXED, tz_aware=True, uuid_representation=UuidRepresentation.STANDARD)
+
+@cache
+def _relaxed() -> JSONOptions:
+    return JSONOptions(
+        json_mode=JSONMode.RELAXED, tz_aware=True, uuid_representation=UuidRepresentation.STANDARD
+    )
 
 # The BSON types a field is told apart by, as `$type` names them; `mixed` is a
 # field whose documents disagree, `number` one whose numbers do.
@@ -139,7 +145,7 @@ def tag_from_type(type_: ColumnType) -> Tag:
 
 def relaxed_json(value: Any) -> str:
     return json_util.dumps(
-        value, json_options=_RELAXED, ensure_ascii=False, separators=(",", ":")
+        value, json_options=_relaxed(), ensure_ascii=False, separators=(",", ":")
     )
 
 

@@ -12,8 +12,8 @@ can show it where it lies (D91).
 from collections import deque
 from collections.abc import AsyncIterator, Iterable
 
-from kazoo.client import KazooClient
-from kazoo.exceptions import NoAuthError, NoNodeError
+lazy from kazoo.client import KazooClient
+lazy from kazoo.exceptions import NoAuthError, NoNodeError
 
 from app.adapters.protocol import NodeNotFound
 from app.adapters.search import (

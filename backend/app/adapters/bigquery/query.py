@@ -25,7 +25,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
 
-from sqlglot import exp
+lazy from sqlglot import exp
 
 from app.adapters.bigquery.cost import RUN_QUESTION, billed, cost_text, judge
 from app.adapters.bigquery.ids import dataset_id, project_id, table_id

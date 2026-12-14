@@ -5,7 +5,7 @@ as text and edited as text; anything else is shown as a hex dump and is not
 offered for editing, since saving the text of a dump would write the dump.
 """
 
-from kazoo.client import KazooClient
+lazy from kazoo.client import KazooClient
 
 from app.adapters import jsontext
 from app.adapters.content import (

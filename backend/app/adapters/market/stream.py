@@ -16,8 +16,8 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
-from websockets.asyncio.client import ClientConnection, connect
-from websockets.exceptions import InvalidStatus, WebSocketException
+lazy from websockets.asyncio.client import ClientConnection, connect
+lazy from websockets.exceptions import InvalidStatus, WebSocketException
 
 from app.adapters.protocol import AdapterError
 

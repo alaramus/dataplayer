@@ -12,8 +12,8 @@ named below is `unknown` and is not run.
 import logging
 import sqlite3
 
-from sqlglot import exp, parse_one
-from sqlglot.errors import ParseError, TokenError
+lazy from sqlglot import exp, parse_one
+lazy from sqlglot.errors import ParseError, TokenError
 
 from app.adapters.query import (
     PreparedScript,

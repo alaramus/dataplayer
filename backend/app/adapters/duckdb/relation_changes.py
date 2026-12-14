@@ -6,7 +6,7 @@ is never left behind. A value is bound as text and DuckDB converts it by the
 column's type (D395).
 """
 
-import duckdb
+lazy import duckdb
 
 from app.adapters import database_ids as ids
 from app.adapters.catalog import CatalogNode, SchemaNode

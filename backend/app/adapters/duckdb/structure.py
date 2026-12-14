@@ -8,8 +8,9 @@ that bound before and does not after refuses the change by name.
 """
 
 from collections.abc import Callable
+from functools import cache
 
-import duckdb
+lazy import duckdb
 
 from app.adapters.duckdb.inspection import RelationFacts
 from app.adapters.duckdb.query import redacted
@@ -29,16 +30,18 @@ WHERE database_name = current_database() AND NOT internal AND NOT temporary
 
 # What DuckDB refuses about a structure change: said in its own sentence,
 # which names the index, the view or the column in the way.
-_REFUSED = (
-    duckdb.CatalogException,
-    duckdb.DependencyException,
-    duckdb.NotImplementedException,
-    duckdb.ConstraintException,
-    duckdb.ConversionException,
-    duckdb.BinderException,
-    duckdb.InvalidInputException,
-    duckdb.ParserException,
-)
+@cache
+def _refused_types() -> tuple[type[BaseException], ...]:
+    return (
+        duckdb.CatalogException,
+        duckdb.DependencyException,
+        duckdb.NotImplementedException,
+        duckdb.ConstraintException,
+        duckdb.ConversionException,
+        duckdb.BinderException,
+        duckdb.InvalidInputException,
+        duckdb.ParserException,
+    )
 
 
 class _BrokenView(Exception):
@@ -177,7 +180,7 @@ async def _carried[T](
         raise ValueError(
             say('View "{name}" reads what this change takes away', name=broken.name)
         ) from None
-    except _REFUSED as exc:
+    except _refused_types() as exc:
         raise ValueError(redacted(sentence(str(exc)), session.home)) from None
     except duckdb.Error as exc:
         error_kind, message = classify(exc, fallback_message=N_("The structure could not be changed"))

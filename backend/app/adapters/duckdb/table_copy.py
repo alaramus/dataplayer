@@ -19,9 +19,10 @@ import re
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from functools import cache
 from typing import Literal
 
-import duckdb
+lazy import duckdb
 
 from app.adapters import database_ids as ids
 from app.adapters.duckdb.design import NAME_LIMIT
@@ -77,16 +78,18 @@ UNION SELECT lower(sequence_name) FROM duckdb_sequences() WHERE database_name = 
 
 # What DuckDB refuses about the rows or the statements of a copy: said in its
 # own sentence, which names the key, the column or the value.
-_REFUSED = (
-    duckdb.ConstraintException,
-    duckdb.ConversionException,
-    duckdb.CatalogException,
-    duckdb.BinderException,
-    duckdb.ParserException,
-    duckdb.DependencyException,
-    duckdb.NotImplementedException,
-    duckdb.InvalidInputException,
-)
+@cache
+def _refused_types() -> tuple[type[BaseException], ...]:
+    return (
+        duckdb.ConstraintException,
+        duckdb.ConversionException,
+        duckdb.CatalogException,
+        duckdb.BinderException,
+        duckdb.ParserException,
+        duckdb.DependencyException,
+        duckdb.NotImplementedException,
+        duckdb.InvalidInputException,
+    )
 
 
 def _index_body(text: str | None) -> str | None:
@@ -221,7 +224,7 @@ def _constraints(facts: RelationFacts) -> list[CopiedConstraint]:
 
 def _refused(failure: duckdb.Error, home_of: Callable[[str], str]) -> str:
     """What DuckDB refused, in its own sentence, as D394 says it."""
-    if isinstance(failure, _REFUSED):
+    if isinstance(failure, _refused_types()):
         said = home_of(sentence(str(failure)))
         return said[:1].lower() + said[1:]
     error_kind, message = classify(failure, fallback_message=N_("The copy failed"))
