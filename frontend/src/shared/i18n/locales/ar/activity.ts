@@ -55,6 +55,7 @@ export const activity: Messages["activity"] = {
     pipeline_run: "تشغيل خط أنابيب",
     search_contents: "البحث داخل الملفات",
     pipeline_follow: "متابعة خط المعالجة",
+    installation_update: "تحديث DataPlayer",
   },
   status: {
     queued: "في قائمة الانتظار",

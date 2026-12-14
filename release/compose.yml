@@ -11,7 +11,12 @@
 # The setup on the website writes your answers into this file. They can also
 # be kept in a `.env` beside it, which an updated file leaves alone:
 #
-#   DATAPLAYER_VERSION=1.0.0                   which image
+#   DATAPLAYER_VERSION=1.0.0                   which image (the updater moves
+#                                              this pin when it updates)
+#   DATAPLAYER_PLACE=local                     where it runs: `local` (own
+#                                              computer, company network) may
+#                                              update from Administration;
+#                                              `internet` has no updater
 #   DATAPLAYER_HOST=https://data.example.com   the address people open
 #   APP_PORT=8000                              the port on this machine
 #   METRICS_PORT=9999                          UDP port for metrics agents
@@ -65,6 +70,25 @@ x-backend-environment: &backend-environment
   SERVICES_ENABLED: ${SERVICES_ENABLED:-false}
   SERVICE_NETWORK: dataplayer_default
   SERVICE_STORAGE_VOLUME: dataplayer_user-storage
+  # Where this installation runs, and the one repository an update may pull
+  # (D553). The website's setup writes `internet` here for a server on the
+  # internet, and cuts the updater service below out of its file.
+  DEPLOYMENT_PLACE: ${DATAPLAYER_PLACE:-local}
+  SELF_UPDATE_IMAGE: ${DATAPLAYER_IMAGE:-alaramus/dataplayer}
+
+# The updater's own environment (D553): what its process needs to reach the
+# database and the daemon, and nothing about mail or the agent. Its keys
+# still come from the keys volume, like every service of the image.
+x-updater-environment: &updater-environment
+  PROJECT_NAME: DataPlayer
+  KEYS_DIR: /keys
+  DATABASE_URL: postgresql://postgres@db:5432/app
+  DEPLOYMENT_PLACE: ${DATAPLAYER_PLACE:-local}
+  SELF_UPDATE_IMAGE: ${DATAPLAYER_IMAGE:-alaramus/dataplayer}
+  COMPOSE_PROJECT_NAME: dataplayer
+  SELF_UPDATE_DEPLOYMENT_DIR: /deployment
+  DOCKER_SOCKET: /var/run/docker.sock
+  LOG_DIR: /app/logs
 
 x-logging: &default-logging
   driver: json-file
@@ -218,6 +242,28 @@ services:
       - user-storage:/data/users
       - app-logs:/app/logs
     stop_grace_period: 20s
+    logging: *default-logging
+
+  # Updates the application when the administrator presses the button in
+  # Administration (D553): a long-lived worker that recreates this stack
+  # from the daemon. It alone holds the Docker socket and this folder —
+  # socket and folder together are the host, so the website's setup cuts
+  # this service out of the file it writes for a server on the internet,
+  # where the administrator updates by hand instead.
+  updater:
+    image: *image
+    restart: unless-stopped
+    depends_on:
+      prestart:
+        condition: service_completed_successfully
+    command: ["python", "-m", "app.updater"]
+    env_file: *backend-env-file
+    environment: *updater-environment
+    volumes:
+      - keys:/keys:ro
+      - app-logs:/app/logs
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/deployment
     logging: *default-logging
 
   # Search by meaning: COMPOSE_PROFILES=meaning and

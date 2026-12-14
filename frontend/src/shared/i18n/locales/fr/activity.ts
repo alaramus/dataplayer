@@ -55,6 +55,7 @@ export const activity: Messages["activity"] = {
     pipeline_run: "Exécution du pipeline",
     search_contents: "Rechercher dans les fichiers",
     pipeline_follow: "Suivi du pipeline",
+    installation_update: "Mise à jour de DataPlayer",
   },
   status: {
     queued: "En file d'attente",

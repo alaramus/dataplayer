@@ -241,6 +241,24 @@ class Settings(BaseSettings):
     # model for that is the last item of the phase that introduced this.
     SERVICES_ENABLED: bool = False
     DOCKER_SOCKET: str = "/var/run/docker.sock"
+    # Where this installation runs, written by the compose file from the
+    # setup's answer (D553): one's own computer or a company network is
+    # `local`, a server on the internet is `internet`, a checkout being
+    # worked on is `checkout`. It decides one thing — whether the
+    # administrator may update from the interface — and nothing about
+    # managed services above, which keep their own switch.
+    DEPLOYMENT_PLACE: Literal["local", "internet", "checkout"] = "checkout"
+    # The version this process was built as, baked into the image from the
+    # release tag (D553). `dev` outside a release build.
+    DATAPLAYER_IMAGE_VERSION: str = "dev"
+    # The repository the updater pulls a new version from, and the only
+    # one it will: the release's own, or its GHCR copy (D553).
+    SELF_UPDATE_IMAGE: str = "alaramus/dataplayer"
+    # The compose project the updater recreates, and the folder holding
+    # the compose file it may move a version pin in (D553). Both are the
+    # release file's own names, written there.
+    COMPOSE_PROJECT_NAME: str = "dataplayer"
+    SELF_UPDATE_DEPLOYMENT_DIR: Path = Path("/deployment")
     # The container network a service joins, which is how this server reaches
     # it: a connector made from a service names the container, and a name is
     # resolvable only on a network they share. Without one a service could be

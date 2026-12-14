@@ -135,7 +135,7 @@ file; `D247–D262` is every number between, all in that file.
 | [access](docs/architecture/access.md) | D33, D34, D549 |
 | [installation-settings](docs/architecture/installation-settings.md) | D548 |
 | [log-shipping](docs/architecture/log-shipping.md) | D184, D539 |
-| [release](docs/architecture/release.md) | D544–D546 |
+| [release](docs/architecture/release.md) | D544–D546, D553 |
 | [frontend](docs/architecture/frontend.md) | D6, D7, D50, D99, D131 |
 | [sources/actions](docs/architecture/sources/actions.md) | D9, D46, D56, D68, D79, D118, D209, D210 |
 | [sources/connecting](docs/architecture/sources/connecting.md) | D10, D15–D17, D31, D100–D105, D550 |

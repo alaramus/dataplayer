@@ -250,4 +250,8 @@ export const problems: Record<ProblemCode, string> = {
   "installation.no_such_setting": "Il n'existe pas de paramètre {name}",
   "installation.not_editable": "{name} se modifie dans .env, pas ici",
   "installation.value_refused": "{name} n'accepte pas cette valeur : {reason}",
+  "update.blocked": "La mise à jour depuis l'interface n'est pas disponible ici ({place})",
+  "update.check_unavailable": "Impossible de vérifier une nouvelle version",
+  "update.not_available": "Cette installation est déjà sur la version la plus récente",
+  "update.already_running": "Une mise à jour est déjà en cours",
 }

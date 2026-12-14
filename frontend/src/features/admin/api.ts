@@ -97,6 +97,30 @@ export function useChangeSettings() {
   })
 }
 
+/** What updating may be offered here (D553), the administrator's alone. */
+export const updateKey = ["installation", "update"] as const
+
+export function useUpdateState() {
+  return useQuery({
+    queryKey: updateKey,
+    queryFn: async () => (await InstallationService.readUpdate()).data,
+  })
+}
+
+/** Ask the release whether a newer version is there. Asked, not polled. */
+export function useCheckUpdate() {
+  return useMutation({
+    mutationFn: async () => (await InstallationService.checkUpdate()).data,
+  })
+}
+
+/** Write the update job down. The updater carries it out (D553). */
+export function useStartUpdate() {
+  return useMutation({
+    mutationFn: async () => (await InstallationService.startUpdate()).data,
+  })
+}
+
 export function useResetSetting() {
   const queryClient = useQueryClient()
   return useMutation({

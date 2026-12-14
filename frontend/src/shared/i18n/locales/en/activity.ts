@@ -53,6 +53,7 @@ export const activity = {
     pipeline_run: "Pipeline run",
     search_contents: "Search inside files",
     pipeline_follow: "Pipeline following",
+    installation_update: "Updating DataPlayer",
   },
   status: {
     queued: "Queued",

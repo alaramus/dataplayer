@@ -250,4 +250,8 @@ export const problems: Record<ProblemCode, string> = {
   "installation.no_such_setting": "Настройки {name} нет",
   "installation.not_editable": "{name} меняется в .env, а не здесь",
   "installation.value_refused": "{name} не принимает такое значение: {reason}",
+  "update.blocked": "Обновление из интерфейса здесь недоступно ({place})",
+  "update.check_unavailable": "Не удалось проверить новую версию",
+  "update.not_available": "На этой установке уже новейшая версия",
+  "update.already_running": "Обновление уже выполняется",
 }

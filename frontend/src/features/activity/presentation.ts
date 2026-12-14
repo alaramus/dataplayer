@@ -56,6 +56,7 @@ const JOB_LABELS: Record<JobPublic["kind"], MessageKey> = {
   "pipeline.run": "activity.jobs.pipeline_run",
   "pipeline.follow": "activity.jobs.pipeline_follow",
   "search.contents": "activity.jobs.search_contents",
+  "installation.update": "activity.jobs.installation_update",
 }
 
 /** What a kind of job is called. */

@@ -444,12 +444,21 @@ import type {
   installationChangeSettingsData,
   installationChangeSettingsErrors,
   installationChangeSettingsResponses,
+  installationCheckUpdateData,
+  installationCheckUpdateErrors,
+  installationCheckUpdateResponses,
   installationReadSettingsData,
   installationReadSettingsErrors,
   installationReadSettingsResponses,
+  installationReadUpdateData,
+  installationReadUpdateErrors,
+  installationReadUpdateResponses,
   installationResetSettingData,
   installationResetSettingErrors,
   installationResetSettingResponses,
+  installationStartUpdateData,
+  installationStartUpdateErrors,
+  installationStartUpdateResponses,
   jobsCancelJobData,
   jobsCancelJobErrors,
   jobsCancelJobResponses,
@@ -1772,6 +1781,66 @@ export class InstallationService {
       responseType: "json",
       security: [{ scheme: "bearer", type: "http" }],
       url: "/api/v1/installation/settings/{name}",
+      ...options,
+    })
+  }
+
+  /**
+   * Read Update
+   *
+   * The current version and whether this installation may update here.
+   */
+  public static readUpdate<ThrowOnError extends boolean = true>(
+    options?: Options<installationReadUpdateData, ThrowOnError>
+  ) {
+    return (options?.client ?? client).get<
+      installationReadUpdateResponses,
+      installationReadUpdateErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/installation/update",
+      ...options,
+    })
+  }
+
+  /**
+   * Start Update
+   *
+   * Write the update job down. The updater carries it out (D553).
+   */
+  public static startUpdate<ThrowOnError extends boolean = true>(
+    options?: Options<installationStartUpdateData, ThrowOnError>
+  ) {
+    return (options?.client ?? client).post<
+      installationStartUpdateResponses,
+      installationStartUpdateErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/installation/update",
+      ...options,
+    })
+  }
+
+  /**
+   * Check Update
+   *
+   * Ask the release whether a newer version is there. Asked, not polled.
+   */
+  public static checkUpdate<ThrowOnError extends boolean = true>(
+    options?: Options<installationCheckUpdateData, ThrowOnError>
+  ) {
+    return (options?.client ?? client).post<
+      installationCheckUpdateResponses,
+      installationCheckUpdateErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/installation/update/check",
       ...options,
     })
   }

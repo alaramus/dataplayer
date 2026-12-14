@@ -17,7 +17,10 @@ targets, whose typed payload in `parameters` holds each target's outcome. The
 fourth is a transfer between connections (D168, `app/transfers/`), the same
 arrangement for files and bytes, and the one kind bounded per person. The
 sixth is a search inside files (`search.contents`, [S7](search.md#d200-a-cell-states-its-cost-and-a-mode-spends-only-what-it-may)),
-whose words and matches are held in memory and never in its row.
+whose words and matches are held in memory and never in its row. The seventh
+is the installation's own update (`installation.update`, D553), carried by
+the `updater` process — the one job whose carrying-out replaces the backend
+that accepted it, which is why another process carries it.
 
 ```
 backend/app/jobs/

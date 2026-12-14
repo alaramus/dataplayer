@@ -250,4 +250,8 @@ export const problems: Record<ProblemCode, string> = {
   "installation.no_such_setting": "没有名为 {name} 的设置",
   "installation.not_editable": "{name} 在 .env 中修改，而不是在这里",
   "installation.value_refused": "{name} 不接受该值：{reason}",
+  "update.blocked": "此处无法通过界面更新（{place}）",
+  "update.check_unavailable": "无法检查新版本",
+  "update.not_available": "此安装已是最新版本",
+  "update.already_running": "更新已在运行",
 }

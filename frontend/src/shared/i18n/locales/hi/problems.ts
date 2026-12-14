@@ -250,4 +250,8 @@ export const problems: Record<ProblemCode, string> = {
   "installation.no_such_setting": "{name} नाम की कोई सेटिंग नहीं है",
   "installation.not_editable": "{name} को .env में बदला जाता है, यहाँ नहीं",
   "installation.value_refused": "{name} यह मान स्वीकार नहीं करता: {reason}",
+  "update.blocked": "यहाँ इंटरफ़ेस से अपडेट उपलब्ध नहीं है ({place})",
+  "update.check_unavailable": "नए संस्करण की जाँच नहीं हो सकी",
+  "update.not_available": "यह स्थापना पहले से नवीनतम संस्करण पर है",
+  "update.already_running": "एक अपडेट पहले से चल रहा है",
 }

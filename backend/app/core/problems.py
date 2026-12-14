@@ -265,6 +265,10 @@ ProblemCode = Literal[
     "installation.no_such_setting",
     "installation.not_editable",
     "installation.value_refused",
+    "update.blocked",
+    "update.check_unavailable",
+    "update.not_available",
+    "update.already_running",
 ]
 
 # The English for each code. `{name}` takes a parameter by name, the syntax
@@ -518,6 +522,10 @@ MESSAGES: dict[ProblemCode, str] = {
     "installation.no_such_setting": "There is no setting {name}",
     "installation.not_editable": "{name} is changed in .env, not here",
     "installation.value_refused": "{name} does not take that value: {reason}",
+    "update.blocked": "Updating from the interface is not available here ({place})",
+    "update.check_unavailable": "Could not check for a new version",
+    "update.not_available": "This installation is already on the newest version",
+    "update.already_running": "An update is already running",
 }
 
 PROBLEM_CODES: tuple[ProblemCode, ...] = get_args(ProblemCode)
