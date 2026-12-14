@@ -44,7 +44,10 @@ class Upload:
         """Put it in place, under the conditions given: `If-None-Match` to
         claim the name, `If-Match` to replace one version."""
         if self._upload_id is None:
-            body = self._buffer.take_bytes()
+            # A copy, not take_bytes: the storage asks again with no conditions
+            # when this attempt is refused as unsupported, and the buffer must
+            # still hold the object for that second finish.
+            body = bytes(self._buffer)
             self._asked(
                 lambda client: client.put_object(
                     Bucket=self._bucket, Key=self._key, Body=body, **conditions
