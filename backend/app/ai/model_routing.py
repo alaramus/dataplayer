@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from pydantic import JsonValue
+lazy import langchain_typesafe
 
 from app.ai.catalog import ChatProvider, ModelCatalog, ModelInfo
 from app.core.translation import N_, say
@@ -50,11 +51,9 @@ async def choose(
         )
         for model in candidates
     }
-    from langchain_typesafe import Choice, TypeSafeClassifier
-
     try:
         async with asyncio.timeout(10):
-            result = await TypeSafeClassifier(api_key=jev_key).ainvoke(
+            result = await langchain_typesafe.TypeSafeClassifier(api_key=jev_key).ainvoke(
                 {
                     "state": {
                         "latest_user_request": text[:16000] or "[image-only request]",
@@ -62,7 +61,7 @@ async def choose(
                         "contains_images": needs_images,
                     },
                     "questions": {
-                        "model": Choice(
+                        "model": langchain_typesafe.Choice(
                             instructions=(
                                 "Choose the model best suited to answer this request. "
                                 "Use the listed capabilities and context windows. "
