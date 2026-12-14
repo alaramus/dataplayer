@@ -30,6 +30,13 @@ describe("what administering this installation is made of", () => {
   it("opens the section an address names", () => {
     expect(sectionOf(ADMIN_SECTIONS, "users").id).toBe("users")
     expect(sectionOf(ADMIN_SECTIONS, "settings").id).toBe("settings")
+    expect(sectionOf(ADMIN_SECTIONS, "update").id).toBe("update")
+  })
+
+  it("puts the update beside the settings, at the same level", () => {
+    const ids = ADMIN_SECTIONS.map((section) => section.id)
+
+    expect(ids).toEqual(["users", "settings", "update"])
   })
 
   it("splits settings into a screen per group and opens the first for an address that names none", () => {
@@ -38,6 +45,8 @@ describe("what administering this installation is made of", () => {
 
     expect(parts[0]).toBe("accounts")
     expect(parts.at(-1)).toBe("fixed")
+    // The update is its own section (D553), not a screen among the settings.
+    expect(parts).not.toContain("update")
     expect(partOf(settings, undefined)).toBe("accounts")
     expect(partOf(settings, "mail")).toBe("mail")
     expect(partOf(settings, "nothing-of-ours")).toBe("accounts")

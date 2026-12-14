@@ -58,7 +58,13 @@ RUN --mount=from=ghcr.io/astral-sh/uv:0.11.17,source=/uv,target=/bin/uv \
 # /usr/local/bin/python3.15 and has to be the same one.
 FROM python:3.15-slim
 
-ENV PYTHONUNBUFFERED=1
+# The version this image is, from the release tag (D553): baked so a running
+# installation can say which version it is and whether a newer one exists.
+# A build without the argument — a checkout's — is `dev`.
+ARG DATAPLAYER_IMAGE_VERSION=dev
+
+ENV PYTHONUNBUFFERED=1 \
+    DATAPLAYER_IMAGE_VERSION=$DATAPLAYER_IMAGE_VERSION
 
 # curl because every compose file's health check calls it, including the
 # release files already downloaded, which pull this image as `latest`.

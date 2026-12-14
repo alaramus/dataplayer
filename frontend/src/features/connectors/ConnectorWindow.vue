@@ -71,6 +71,7 @@ import {
   AppTabs,
   AppToggle,
   AppTooltip,
+  appIcons,
   useConfirm,
   useToast,
 } from "@/shared/ui"
@@ -1023,17 +1024,27 @@ async function parseTyped(text: string) {
 
           <!-- Shown to a grantee too, unlike the policy above: whether what
                they read here may be sent to an outside service is something
-               they act on, and learning it from a refusal is too late. -->
+               they act on, and learning it from a refusal is too late. What
+               the switch does stands behind the info mark beside it, as a
+               schema toggle's description does, rather than under it. -->
           <div class="connector-window__policy">
-            <AppToggle
-              v-model="thirdPartyTransfer"
-              :label="t('connectors.window.third_party')"
-              data-testid="connector-third-party"
-              :disable="readOnly"
-            />
-            <span class="dp-helper">
-              {{ t('connectors.window.third_party_hint') }}
-            </span>
+            <div class="connector-window__toggle">
+              <AppToggle
+                v-model="thirdPartyTransfer"
+                :label="t('connectors.window.third_party')"
+                data-testid="connector-third-party"
+                :disable="readOnly"
+              />
+              <q-icon
+                :name="appIcons.info"
+                class="connector-window__tip"
+                tabindex="0"
+                :aria-label="t('connectors.window.third_party_hint')"
+                data-testid="connector-third-party-tip"
+              >
+                <AppTooltip>{{ t('connectors.window.third_party_hint') }}</AppTooltip>
+              </q-icon>
+            </div>
           </div>
 
           <!-- Only once there is a connection to give away, and only for whom
@@ -1251,8 +1262,22 @@ async function parseTyped(text: string) {
 .connector-window__name {
   flex: 1;
 }
+/* Centred on the name box beside it, not on its top edge: the box is a
+   control-height tall and the text in it stands in its middle, so a switch
+   at the top edge sat above that text. The height is the box's rather than
+   the heading's — an error under the name makes the field taller without
+   moving the box. */
 .connector-window__enabled {
   display: inline-flex;
+  align-items: center;
+  height: var(--dp-form-control-height);
+}
+/* Narrow, the name's label stands above its box (AppForm's breakpoint):
+   the switch then stands beside that label, on its line. */
+@container app-form (max-width: 480px) {
+  .connector-window__enabled {
+    height: auto;
+  }
 }
 /* A statement about the window, not a field in it: quieter than the form and
    above it. */
@@ -1294,6 +1319,17 @@ async function parseTyped(text: string) {
   display: flex;
   flex-direction: column;
   gap: var(--dp-space-1);
+}
+.connector-window__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--dp-space-1);
+}
+/* The usual info mark (SchemaFields): its words on hover, muted, asking. */
+.connector-window__tip {
+  font-size: var(--dp-icon-sm);
+  color: var(--dp-text-muted);
+  cursor: help;
 }
 .connector-window__body {
   flex: 1;

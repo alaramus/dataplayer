@@ -55,6 +55,7 @@ export const activity: Messages["activity"] = {
     pipeline_run: "运行流水线",
     search_contents: "在文件内搜索",
     pipeline_follow: "管道跟随",
+    installation_update: "更新 DataPlayer",
   },
   status: {
     queued: "排队中",

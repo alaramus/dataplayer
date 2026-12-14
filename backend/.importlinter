@@ -11,6 +11,7 @@ type = layers
 layers =
     app.api
     app.system
+    app.updates
     app.ai
     app.metrics
     app.shares
@@ -50,6 +51,7 @@ forbidden_modules =
     app.jobs
     app.shares
     app.system
+    app.updates
     app.metrics
     app.ai
     app.terminals

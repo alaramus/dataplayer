@@ -6,7 +6,7 @@ with no account gets its administrator. Running from a checkout, with the
 setup writing `.env`, is [backend.md](backend.md) and
 [deployment.md](../deployment.md).
 
-Decisions here: D544, D545, D546.
+Decisions here: D544, D545, D546, D553.
 
 ## D544. A release is one image and one compose file that needs nothing else
 
@@ -55,7 +55,8 @@ Decisions here: D544, D545, D546.
   its copy of the template (`npm run sync-guide` copies it) by replacing
   fixed pieces — the address default, the published port, the three `profiles:`
   lines, the embedder's address and model, the cache's backend, the socket line,
-  `SERVICES_ENABLED` — and the site's build fails when the template has lost
+  `SERVICES_ENABLED`, `DEPLOYMENT_PLACE` with the `updater` service cut out for
+  the internet — and the site's build fails when the template has lost
   one. Nothing typed leaves the page.
 - **A `.env` beside the file still works** for whoever edits by hand: every
   piece the setup fills is also a variable (`DATAPLAYER_HOST`, `APP_PORT`,
@@ -142,3 +143,69 @@ Spec: [DataPlayer from Docker Hub](../decisions/2026-12-05-docker-hub-release-de
   environment's — is set in the interface afterwards.
 
 Spec: [DataPlayer from Docker Hub](../decisions/2026-12-05-docker-hub-release-design.md)
+
+## D553. A local installation updates itself from Administration; an internet one is told to update by hand
+
+- **An `updater` service, always in the local file.** The same image runs
+  `python -m app.updater`, a long-lived worker in the manner of D538's
+  pipeline runner — not a one-shot like `prestart`. It alone holds the
+  Docker socket and a read-write mount of the folder the compose file sits
+  in; the backend holds neither for this. It is independent of
+  `SERVICES_ENABLED` (D82): that switch gates the backend's engine for
+  managed services, this one gates nothing in the backend at all, and a
+  local installation that never starts a service still updates.
+- **The offer is the one administrator's** (D549), in Administration's own
+  Update section beside Users and Server settings: the current version, a
+  check, and one button. The version is baked into the image at build
+  (`DATAPLAYER_IMAGE_VERSION`,
+  from the release tag), because before this nothing running could say
+  which version it was. The administrator is the person who claimed the
+  installation from the machine (D546) — the same proof its recovery asks
+  for (D549) — so the button and the host belong to the same hands.
+- **Where the installation runs decides, and the setup already asks.**
+  `DEPLOYMENT_PLACE` — `local`, `internet` or `checkout`, a *shown* setting
+  (D548) the compose file writes — is filled from the setup's existing
+  question, so nobody answers anything new to get updates. The template
+  defaults to `local`, being the localhost file. For the internet the
+  generated file has no `updater` service at all, like the log shipper cut
+  when logs stay local, and the screen shows why instead of hiding: it
+  says updating from the interface is off because the server is reachable
+  from the internet, and gives the command to run on the host. A checkout
+  gets its own sentence: there is no image to pull.
+- **Pressing the button writes a job, the updater carries it.** The route
+  re-resolves the newest release (asked of the GitHub release D544 already
+  publishes to — never a version a client named), refuses a place that is
+  not local with the same reason the screen shows, and writes an
+  `installation.update` job, `process = "updater"`, one at a time. Progress
+  is the job's named steps (D81, D95); the row survives the backend's own
+  replacement, which is the point of another process carrying it.
+- **The updater recreates the stack from inspect, in dependency order:**
+  pull and digest-pin the new image, move a `DATAPLAYER_VERSION` pin in
+  the folder's `.env` so a later manual `compose up` does not reinstall
+  the old version, run `keys` and `prestart` to completion (a failed
+  migration stops there, the old version still serving), recreate the
+  backend and wait for its health check, recreate `metrics`,
+  `search-keeper` and `pipeline-runner`, then start its own replacement
+  from the new image and remove its old container — the job already
+  settled by then. An unhealthy new backend rolls the same steps back to
+  the image references recorded before the pull.
+- **No image is ever named by a client, and no signature is checked** —
+  the deviation D86 already carries, now also here: the repository is the
+  one release repository (or its GHCR copy), the version is the newest
+  release's, and the digest is pinned at the pull.
+
+Known deviations:
+
+- Checking asks GitHub, so an installation running a differently named
+  image is told the check is unavailable rather than offered an update it
+  could not pull.
+- An update does not apply a new compose *file*: recreation preserves the
+  running configuration, including answers the setup baked in, so a
+  release that changes the file reaches an installation when its
+  administrator re-downloads it. The `.env` pin still moves.
+- Rollback restores code, not data: a migration that ran is not undone,
+  says the confirmation before the button is pressed.
+- Stop is honoured before anything was replaced and ignored after: a
+  half-recreated stack is worse than a finished update.
+
+Spec: [Updating the application from the interface](../decisions/2026-12-14-self-update-design.md)

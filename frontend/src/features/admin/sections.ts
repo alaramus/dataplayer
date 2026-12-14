@@ -22,6 +22,15 @@ export const ADMIN_SECTIONS = [
       return SETTING_PARTS.map((id) => ({ id, title: t(`admin.settings.groups.${id}`) }))
     },
   },
+  {
+    // Beside the settings rather than inside them (D553): what a section of
+    // its own is for is found at a glance, where a screen among forty
+    // settings was not.
+    id: "update",
+    get title() { return t("admin.sections.update") },
+    get summary() { return t("admin.sections.update_summary") },
+    icon: appIcons.refresh,
+  },
 ] as const satisfies readonly [PageSection, ...PageSection[]]
 
 export type AdminSectionId = (typeof ADMIN_SECTIONS)[number]["id"]

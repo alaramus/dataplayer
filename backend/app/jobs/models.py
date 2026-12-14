@@ -48,6 +48,9 @@ JobKind = Literal[
     # Words looked for inside the files of chosen connections (S7). Its words
     # and matches are held in memory and never written here.
     "search.contents",
+    # The installation updated from Administration (D553): carried by the
+    # updater process, because carrying it out replaces this backend.
+    "installation.update",
 ]
 
 # The lifecycle, and no state outside it.
@@ -69,9 +72,9 @@ TERMINAL: frozenset[str] = frozenset(
 )
 
 # The process that carries a job out. The backend sweeps only its own at start;
-# the pipeline runner's are settled by the runner, or by a heartbeat gone stale
-# (D538).
-JobProcess = Literal["backend", "pipeline-runner"]
+# the pipeline runner's and the updater's are settled by their own process, or
+# by a heartbeat gone stale (D538, D553).
+JobProcess = Literal["backend", "pipeline-runner", "updater"]
 
 
 class Job(SQLModel, table=True):

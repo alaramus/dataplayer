@@ -54,6 +54,7 @@ export const activity: Messages["activity"] = {
     pipeline_run: "Запуск конвейера",
     search_contents: "Поиск в файлах",
     pipeline_follow: "Наблюдение конвейера",
+    installation_update: "Обновление DataPlayer",
   },
   status: {
     queued: "В очереди",

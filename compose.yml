@@ -30,6 +30,9 @@ x-backend-environment: &backend-environment
   DATABASE_POOL_TIMEOUT_SECONDS: ${DATABASE_POOL_TIMEOUT_SECONDS:-30}
   USER_STORAGE_ROOT: /data/users
   SERVICES_ENABLED: ${SERVICES_ENABLED:-false}
+  # A checkout, not a release (D553): the update screen says so rather
+  # than offering an image this stack never pulls.
+  DEPLOYMENT_PLACE: checkout
   DOCKER_SOCKET: ${DOCKER_SOCKET:-/var/run/docker.sock}
   SERVICE_NETWORK: ${SERVICE_NETWORK:-}
   SERVICE_MEMORY_MB: ${SERVICE_MEMORY_MB:-1024}

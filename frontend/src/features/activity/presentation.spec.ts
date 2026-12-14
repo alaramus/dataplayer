@@ -11,6 +11,11 @@ const job: JobPublic = {
 }
 
 describe("process presentation", () => {
+  it("calls an installation update by its own name", () => {
+    expect(serverRow({ ...job, kind: "installation.update" }, undefined).label)
+      .toContain("Updating DataPlayer")
+  })
+
   it("never turns Docker steps into a percentage or offers a fictitious pause", () => {
     const row = serverRow(job, "Development PostgreSQL")
     expect(row.label).toContain("Development PostgreSQL")

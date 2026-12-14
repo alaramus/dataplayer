@@ -8496,6 +8496,7 @@ export type JobPublic = {
     | "pipeline.run"
     | "pipeline.follow"
     | "search.contents"
+    | "installation.update"
   /**
    * Subject Id
    */
@@ -12911,6 +12912,10 @@ export type ProblemDetail = {
     | "installation.no_such_setting"
     | "installation.not_editable"
     | "installation.value_refused"
+    | "update.blocked"
+    | "update.check_unavailable"
+    | "update.not_available"
+    | "update.already_running"
   /**
    * Params
    */
@@ -18528,6 +18533,42 @@ export type UpdatePassword = {
 }
 
 /**
+ * UpdateState
+ *
+ * What the update screen can say before anybody asks for more.
+ */
+export type UpdateState = {
+  /**
+   * Current Version
+   */
+  current_version: string
+  /**
+   * Place
+   */
+  place: "local" | "internet" | "checkout"
+  /**
+   * Can Update
+   */
+  can_update: boolean
+  /**
+   * Blocked Reason
+   */
+  blocked_reason: "internet" | "checkout" | null
+  /**
+   * Latest Version
+   */
+  latest_version?: string | null
+  /**
+   * Update Available
+   */
+  update_available?: boolean | null
+  /**
+   * Check Unavailable
+   */
+  check_unavailable?: boolean
+}
+
+/**
  * UpdatedRow
  */
 export type UpdatedRow = {
@@ -20676,6 +20717,87 @@ export type installationResetSettingResponses = {
 
 export type installationResetSettingResponse =
   installationResetSettingResponses[keyof installationResetSettingResponses]
+
+export type installationReadUpdateData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/v1/installation/update"
+}
+
+export type installationReadUpdateErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type installationReadUpdateError =
+  installationReadUpdateErrors[keyof installationReadUpdateErrors]
+
+export type installationReadUpdateResponses = {
+  /**
+   * Successful Response
+   */
+  200: UpdateState
+}
+
+export type installationReadUpdateResponse =
+  installationReadUpdateResponses[keyof installationReadUpdateResponses]
+
+export type installationStartUpdateData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/v1/installation/update"
+}
+
+export type installationStartUpdateErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type installationStartUpdateError =
+  installationStartUpdateErrors[keyof installationStartUpdateErrors]
+
+export type installationStartUpdateResponses = {
+  /**
+   * Successful Response
+   */
+  202: JobPublic
+}
+
+export type installationStartUpdateResponse =
+  installationStartUpdateResponses[keyof installationStartUpdateResponses]
+
+export type installationCheckUpdateData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/v1/installation/update/check"
+}
+
+export type installationCheckUpdateErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type installationCheckUpdateError =
+  installationCheckUpdateErrors[keyof installationCheckUpdateErrors]
+
+export type installationCheckUpdateResponses = {
+  /**
+   * Successful Response
+   */
+  200: UpdateState
+}
+
+export type installationCheckUpdateResponse =
+  installationCheckUpdateResponses[keyof installationCheckUpdateResponses]
 
 export type connectorsDownloadFinishedExportData = {
   body?: never

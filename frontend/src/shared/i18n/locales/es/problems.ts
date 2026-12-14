@@ -250,4 +250,8 @@ export const problems: Record<ProblemCode, string> = {
   "installation.no_such_setting": "No existe el ajuste {name}",
   "installation.not_editable": "{name} se cambia en .env, no aquí",
   "installation.value_refused": "{name} no admite ese valor: {reason}",
+  "update.blocked": "La actualización desde la interfaz no está disponible aquí ({place})",
+  "update.check_unavailable": "No se pudo comprobar si hay una versión nueva",
+  "update.not_available": "Esta instalación ya está en la versión más reciente",
+  "update.already_running": "Ya hay una actualización en curso",
 }

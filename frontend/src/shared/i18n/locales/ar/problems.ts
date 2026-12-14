@@ -250,4 +250,8 @@ export const problems: Record<ProblemDetail["code"], string> = {
   "installation.no_such_setting": "لا يوجد إعداد باسم {name}",
   "installation.not_editable": "يُغيَّر {name} في ملف \u200e.env وليس هنا",
   "installation.value_refused": "لا يقبل {name} هذه القيمة: {reason}",
+  "update.blocked": "التحديث من الواجهة غير متاح هنا ({place})",
+  "update.check_unavailable": "تعذّر التحقق من إصدار جديد",
+  "update.not_available": "هذا التثبيت على أحدث إصدار بالفعل",
+  "update.already_running": "يوجد تحديث قيد التشغيل بالفعل",
 }
