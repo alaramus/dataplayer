@@ -193,9 +193,12 @@ Consequences:
   line, and when they do not fit, tabs give up their names one at a time and are
   drawn as their icon, the name in the hover text (with the connection, where the
   look names one). The tab brought forward longest ago goes first, the active tab
-  never does, and only when every other tab is an icon do they wrap. Wrapping at
-  once left each tab on a line of its own; turning every tab into an icon at once
-  left half the strip empty. The order is the section's `recent`, written by
+  never does, and only when every other tab is an icon do they wrap. Once
+  wrapped, names come back in the reverse order while a name coming back adds
+  no line beyond those the icons needed, so a line the wrap left short is spent
+  on names rather than standing empty. Wrapping at once left each tab on a line
+  of its own; turning every tab into an icon at once left half the strip empty.
+  The order is the section's `recent`, written by
   `activatePanel` and `addPanel` and stored with the layout, so it survives a
   reload. The connections column, which holds one tab, is left alone.
 - **A strip of tabs says that it is one.** The engine draws a `tablist` whose tabs

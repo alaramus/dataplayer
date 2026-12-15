@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { iconOnlyHover, namesGiveWay } from "./tabFit"
+import { iconOnlyHover, namesComingBack, namesGiveWay } from "./tabFit"
 
 describe("which tabs give up their names first", () => {
   it("takes the tab brought forward longest ago first and never the active one", () => {
@@ -13,6 +13,16 @@ describe("which tabs give up their names first", () => {
 
   it("passes over a kept tab the strip no longer shows", () => {
     expect(namesGiveWay(["a", "b"], ["gone", "b", "a"], "a")).toEqual(["b"])
+  })
+})
+
+describe("which tabs get their names back first", () => {
+  it("restores in the reverse of the order names gave way, never the active one", () => {
+    expect(namesComingBack(["a", "b", "c", "d"], ["c", "a", "b", "d"], "d")).toEqual(["b", "a", "c"])
+  })
+
+  it("restores a tab never brought forward after the kept ones", () => {
+    expect(namesComingBack(["a", "b", "c", "d"], ["d", "a"], "a")).toEqual(["d", "c", "b"])
   })
 })
 

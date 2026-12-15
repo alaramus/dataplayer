@@ -13,7 +13,7 @@ import type { WorkspaceContext } from "./context"
 import { dropShape, dropZoneFor, insertionAt } from "./dropZone"
 import type { SectionRects } from "./dropZone"
 import type { DropZone, LeafNode, PanelId } from "./model"
-import { iconOnlyHover, namesGiveWay } from "./tabFit"
+import { iconOnlyHover, namesComingBack, namesGiveWay } from "./tabFit"
 import WorkspacePanelTarget from "./WorkspacePanelTarget.vue"
 
 const props = defineProps<{ leaf: LeafNode; collapsible: boolean }>()
@@ -91,8 +91,9 @@ function walkTabs(event: KeyboardEvent) {
  * A column keeps its tabs on one line. When they do not fit, names give way
  * one tab at a time, the tab opened longest ago first, and the name moves into
  * the hover text; the active tab keeps its name. Only when every other tab is
- * an icon and the line still does not fit do the tabs wrap. The connections
- * column has a single tab and is left as it was.
+ * an icon and the line still does not fit do the tabs wrap, and then names
+ * come back while doing so adds no line the icons did not already need. The
+ * connections column has a single tab and is left as it was.
  */
 const fits = computed(() => props.leaf.accepts !== "sources")
 const tabsElement = ref<HTMLElement | null>(null)
@@ -104,6 +105,9 @@ let fitAgain = false
 let fittedWidth = -1
 
 const overflows = (strip: HTMLElement) => strip.scrollWidth > strip.clientWidth + 1
+
+/** The lines the tabs stand on, counted from where the browser put them. */
+const lineCount = () => new Set(tabElements.value.map((tab) => tab.offsetTop)).size
 
 /**
  * Names are taken away one at a time and the strip measured after each, since
@@ -129,6 +133,27 @@ async function fitTabs() {
     }
     wraps.value = overflows(strip)
     await nextTick()
+    if (wraps.value) {
+      // The lines are paid for either way, so spend them on names again: the
+      // tab spared longest first, while no name adds a line beyond the count
+      // the icons needed. A line left short by a wide tab wrapping off it
+      // then stands full of names rather than empty.
+      const lines = lineCount()
+      for (const panelId of namesComingBack(
+        shownTabs.value,
+        props.leaf.recent ?? [],
+        active.value
+      )) {
+        const restored = new Set(iconOnly.value)
+        restored.delete(panelId)
+        iconOnly.value = restored
+        await nextTick()
+        if (lineCount() > lines) {
+          iconOnly.value = new Set([...iconOnly.value, panelId])
+          await nextTick()
+        }
+      }
+    }
     fittedWidth = strip.clientWidth
   } finally {
     fitting = false

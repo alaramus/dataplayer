@@ -19,6 +19,19 @@ export function namesGiveWay(
 }
 
 /**
+ * The tabs that get their names back once the strip wraps, in the order they
+ * get them back: the reverse of the order they gave them up, so the tab that
+ * was spared longest is restored first.
+ */
+export function namesComingBack(
+  shown: readonly PanelId[],
+  recent: readonly PanelId[],
+  active: PanelId | null
+): PanelId[] {
+  return namesGiveWay(shown, recent, active).reverse()
+}
+
+/**
  * The hover text of a tab drawn as its icon alone: the name it no longer shows,
  * and whose it is when the look says so, since two `users` tables from two
  * databases are otherwise the same icon.
