@@ -1,8 +1,8 @@
-"""Setting the store up on first entry, by a superuser, one of two ways (D126),
-and taking it away."""
+"""Setting the store up on first entry, by the administrator, one of two ways
+(D126, D554), taking it away, and hearing an ask for it from anybody else."""
 
 import uuid
-from typing import Any
+from typing import Any, cast
 
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -20,7 +20,15 @@ from app.jobs.runner import JobRunner
 from app.metrics import crud
 from app.metrics.history import TIERS
 from app.metrics.holder import StoreHolder, options_of
-from app.metrics.models import StartOffer, StoreStatus, StoreUsage, TierInfo
+from app.metrics.models import (
+    MetricsStoreRequest,
+    StartOffer,
+    StoreRequestPublic,
+    StoreRequestState,
+    StoreStatus,
+    StoreUsage,
+    TierInfo,
+)
 from app.metrics.store import MetricsStore, StoreUnavailable, store_url
 from app.realtime.topics import TopicSet
 from app.services import crud as service_crud
@@ -48,7 +56,9 @@ class SetupRefused(Exception):
 async def status(
     session: AsyncSession, holder: StoreHolder, user: User, engine: ServiceEngine
 ) -> StoreStatus:
-    may_set_up = user.is_superuser
+    # Only the administrator sets the store up (D549, D554); everybody else may
+    # ask for it, which is what `may_request` says below.
+    may_set_up = user.is_admin
     start: StartOffer | None = None
     if may_set_up:
         offer = await service_offer(engine)
@@ -65,17 +75,99 @@ async def status(
             start=start,
             message=None if answering else say(NOT_ANSWERING),
         )
+
+    async def asked() -> tuple[bool, bool]:
+        """Whether this caller may ask, and whether they already have."""
+        if may_set_up:
+            return False, False
+        pending = await crud.pending_store_request(session, requester_id=user.id)
+        return True, pending is not None
+
     service = await service_crud.metrics_store_service(session)
     if service is None or service.state not in {"creating", "failed"}:
-        return StoreStatus(state="not_configured", may_set_up=may_set_up, start=start)
+        may_request, requested = await asked()
+        return StoreStatus(
+            state="not_configured",
+            may_set_up=may_set_up,
+            may_request=may_request,
+            requested=requested,
+            start=start,
+        )
     jobs = await job_crud.for_subject(session, service.id, limit=1)
     job = job_public(jobs[0]) if jobs else None
+    if service.state == "creating":
+        # Somebody is already setting it up; there is nothing to ask for.
+        return StoreStatus(
+            state="starting", may_set_up=may_set_up, start=start, job=job
+        )
+    may_request, requested = await asked()
     return StoreStatus(
-        state="starting" if service.state == "creating" else "failed",
+        state="failed",
         may_set_up=may_set_up,
+        may_request=may_request,
+        requested=requested,
         start=start,
         job=job,
-        message=job.message if job is not None and service.state == "failed" else None,
+        message=job.message if job is not None else None,
+    )
+
+
+async def ask(
+    session: AsyncSession, user: User
+) -> tuple[MetricsStoreRequest, bool]:
+    """Ask the administrator to set the store up. A second ask is the first."""
+    if user.is_admin:
+        raise SetupRefused(409, say("You are the administrator: set the store up here"))
+    if await crud.store_setting(session) is not None:
+        raise SetupRefused(409, say("Dashboards are already set up"))
+    service = await service_crud.metrics_store_service(session)
+    if service is not None and service.state == "creating":
+        raise SetupRefused(409, say("The metrics store is already being started"))
+    return await crud.open_store_request(session, requester_id=user.id)
+
+
+async def cancel_ask(session: AsyncSession, user: User) -> MetricsStoreRequest:
+    """Take back the caller's own open ask, and nobody else's."""
+    asked = await crud.pending_store_request(session, requester_id=user.id)
+    if asked is None:
+        raise SetupRefused(404, say("You have no request waiting"))
+    return await crud.close_store_request(session, asked, state="cancelled")
+
+
+async def waiting(session: AsyncSession, user: User) -> list[StoreRequestPublic]:
+    """Who is waiting for the store. The administrator's list, and empty for
+    anybody else: nobody is waiting on a person who cannot set it up."""
+    if not user.is_admin:
+        return []
+    return [
+        request_public(asked, requester)
+        for asked, requester in await crud.pending_store_requests(session)
+    ]
+
+
+async def decline(
+    session: AsyncSession, request_id: uuid.UUID
+) -> tuple[MetricsStoreRequest, User]:
+    """Say no to an open ask, without a reason (D61's reasoning)."""
+    asked = await crud.store_request_by_id(session, request_id=request_id)
+    if asked is None or asked.state != "pending":
+        raise SetupRefused(404, say("No such request"))
+    requester = await session.get(User, asked.requester_id)
+    if requester is None:
+        raise SetupRefused(404, say("No such request"))
+    answered = await crud.close_store_request(session, asked, state="declined")
+    return answered, requester
+
+
+def request_public(asked: MetricsStoreRequest, requester: User) -> StoreRequestPublic:
+    return StoreRequestPublic(
+        id=asked.id,
+        requester_id=requester.id,
+        requester_email=requester.email,
+        requester_name=requester.full_name,
+        state=cast(StoreRequestState, asked.state),
+        created_at=asked.created_at,
+        answered_at=asked.answered_at,
     )
 
 

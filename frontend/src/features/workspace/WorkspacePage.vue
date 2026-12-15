@@ -46,6 +46,7 @@ import { moveChartSpec } from "@/features/charts/persist"
 import { takeShareIntent } from "@/features/shares/intent"
 import { waitingKey } from "@/features/shares/attention"
 import { useAccessRequestEvents, wordingOf } from "@/features/shares/requests"
+import { useStoreRequestEvents, wordingOf as storeRequestWordingOf } from "@/features/dashboards/storeRequestEvents"
 import { PERMISSIONS_PAGE } from "@/features/connectors/windowPages"
 import { chartViewKey } from "@/features/charts/view"
 import { relationshipPanelId } from "@/features/relationships/model"
@@ -508,6 +509,16 @@ useAccessRequestEvents({
     // tab appearing under their hands is not a courtesy.
     if (event.outcome === "approved") toast.success(wordingOf(event))
     else toast.info(wordingOf(event))
+  },
+})
+
+useStoreRequestEvents({
+  // As above: the ask is one entry in Needs you, and its card is that entry
+  // arriving, so nothing is said here (D181, D554). The answer is said,
+  // because the person who asked is otherwise left asking into silence.
+  onAsked: () => undefined,
+  onAnswered: (event) => {
+    toast.info(storeRequestWordingOf(event))
   },
 })
 

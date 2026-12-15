@@ -4,7 +4,7 @@ import type { ComputedRef, Ref } from "vue"
 import type { JobPublic } from "@/client"
 import { useAiAttention } from "@/features/ai/attention"
 import { useHealthAttention } from "@/features/connectors/attention"
-import { useRestartAttention } from "@/features/dashboards/attention"
+import { useRestartAttention, useStoreSetupAttention } from "@/features/dashboards/attention"
 import { useAccessAttention } from "@/features/shares/attention"
 import { ranked } from "@/shared/notifications"
 import type { AttentionItem } from "@/shared/notifications"
@@ -42,6 +42,7 @@ export function useAttention(
     followingAttention(jobs),
     useHealthAttention(handlers.openConnection),
     useRestartAttention(),
+    useStoreSetupAttention(),
     useAiAttention(),
   ]
   return computed(() => ranked(sources.flatMap((source) => source.value)))

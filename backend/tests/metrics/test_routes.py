@@ -16,7 +16,7 @@ from app.core.db import async_session_maker
 from app.main import app
 from app.metrics import crud
 from app.metrics.dashboards import Dashboard
-from app.metrics.models import MetricsAgent, MetricsStoreSetting
+from app.metrics.models import MetricsAgent, MetricsStoreRequest, MetricsStoreSetting
 from app.metrics.protocol import HostDescription
 from app.metrics.store import (
     AgentRunRow,
@@ -29,11 +29,15 @@ from app.metrics.store import (
     Source,
 )
 from app.users import crud as user_crud
+from app.users.models import User, UserCreate
 from tests.metrics.conftest import refresh_rollups
 from tests.utils.database import working_postgres_options
 from tests.utils.service_engine import FakeEngine, engine_of
-from tests.utils.user import authentication_token_from_email
-from tests.utils.utils import random_email
+from tests.utils.user import (
+    authentication_token_from_email,
+    user_authentication_headers,
+)
+from tests.utils.utils import random_email, random_lower_string
 
 BASE = f"{settings.API_V1_STR}/metrics"
 # Days ago rather than a fixed moment: which table history reads depends on
@@ -47,12 +51,32 @@ async def clean() -> AsyncIterator[None]:
     async with async_session_maker() as session:
         await session.exec(delete(MetricsStoreSetting))
         await session.exec(delete(MetricsAgent))
+        await session.exec(delete(MetricsStoreRequest))
         await session.commit()
 
 
 @pytest.fixture
 async def stranger_headers(client: AsyncClient, db: Any) -> dict[str, str]:
     return await authentication_token_from_email(client=client, email=random_email(), db=db)
+
+
+@pytest.fixture
+async def other_superuser(
+    client: AsyncClient, db: Any
+) -> AsyncIterator[tuple[User, dict[str, str]]]:
+    """A superuser who is not the administrator, made for one test (D549)."""
+    password = random_lower_string()
+    user = await user_crud.create_user(
+        session=db,
+        user_create=UserCreate(
+            email=random_email(), password=password, is_superuser=True
+        ),
+    )
+    headers = await user_authentication_headers(
+        client=client, email=user.email, password=password
+    )
+    yield user, headers
+    await user_crud.delete_user(session=db, user=user)
 
 
 async def _agent(client: AsyncClient, headers: dict[str, str], name: str = "web") -> dict[str, Any]:
@@ -142,12 +166,14 @@ async def test_before_setup_an_ordinary_user_is_told_and_offered_nothing(
 
     assert status.json()["state"] == "not_configured"
     assert status.json()["may_set_up"] is False
+    assert status.json()["may_request"] is True
+    assert status.json()["requested"] is False
     assert status.json()["start"] is None
     catalog = await client.get(f"{BASE}/catalog", headers=normal_user_token_headers)
     assert catalog.status_code == 409
 
 
-async def test_before_setup_a_superuser_is_told_whether_starting_is_possible(
+async def test_before_setup_the_administrator_is_told_whether_starting_is_possible(
     client: AsyncClient, superuser_token_headers: dict[str, str]
 ) -> None:
     with engine_of(app, FakeEngine(available=False)):
@@ -159,7 +185,7 @@ async def test_before_setup_a_superuser_is_told_whether_starting_is_possible(
     assert status.json()["start"]["reason"]
 
 
-async def test_only_a_superuser_sets_the_store_up(
+async def test_only_the_administrator_sets_the_store_up(
     client: AsyncClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     started = await client.post(f"{BASE}/store/start", headers=normal_user_token_headers)
@@ -168,7 +194,139 @@ async def test_only_a_superuser_sets_the_store_up(
     )
 
     assert started.status_code == 403
+    assert started.json()["detail"]["code"] == "auth.not_administrator"
     assert connected.status_code == 403
+    assert connected.json()["detail"]["code"] == "auth.not_administrator"
+
+
+async def test_a_superuser_who_is_not_the_administrator_may_ask_but_not_set_up(
+    client: AsyncClient,
+    superuser_token_headers: dict[str, str],
+    other_superuser: tuple[User, dict[str, str]],
+) -> None:
+    user, headers = other_superuser
+
+    status = await client.get(f"{BASE}/store", headers=headers)
+    assert status.json()["may_set_up"] is False
+    assert status.json()["may_request"] is True
+    assert status.json()["start"] is None
+
+    # Everything about the store itself is the administrator's (D554), usage
+    # and removal included.
+    for method, path in (
+        ("POST", "store/start"),
+        ("GET", "store/usage"),
+        ("DELETE", "store"),
+    ):
+        refused = await client.request(method, f"{BASE}/{path}", headers=headers)
+        assert refused.status_code == 403, path
+        assert refused.json()["detail"]["code"] == "auth.not_administrator", path
+    connected = await client.post(
+        f"{BASE}/store/connect", headers=headers, json={"options": {}}
+    )
+    assert connected.status_code == 403
+
+    # The list of who is waiting is the administrator's, and empty for them.
+    assert (await client.get(f"{BASE}/store/requests", headers=headers)).json() == []
+
+    asked = await client.post(f"{BASE}/store/request", headers=headers)
+    assert asked.status_code == 200, asked.text
+    assert asked.json()["requester_id"] == str(user.id)
+    assert asked.json()["state"] == "pending"
+
+    status = await client.get(f"{BASE}/store", headers=headers)
+    assert status.json()["requested"] is True
+
+    waiting = await client.get(f"{BASE}/store/requests", headers=superuser_token_headers)
+    assert [one["requester_id"] for one in waiting.json()] == [str(user.id)]
+
+
+async def test_asking_twice_is_one_ask_that_can_be_taken_back_or_declined(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    superuser_token_headers: dict[str, str],
+) -> None:
+    asked = await client.post(f"{BASE}/store/request", headers=normal_user_token_headers)
+    assert asked.status_code == 200, asked.text
+    again = await client.post(f"{BASE}/store/request", headers=normal_user_token_headers)
+    assert again.json()["id"] == asked.json()["id"]
+
+    waiting = await client.get(f"{BASE}/store/requests", headers=superuser_token_headers)
+    assert len(waiting.json()) == 1
+
+    cancelled = await client.delete(
+        f"{BASE}/store/request", headers=normal_user_token_headers
+    )
+    assert cancelled.status_code == 200
+    status = await client.get(f"{BASE}/store", headers=normal_user_token_headers)
+    assert status.json()["requested"] is False
+    assert (
+        await client.delete(f"{BASE}/store/request", headers=normal_user_token_headers)
+    ).status_code == 404
+
+    # A declined ask does not block asking again (D61's reasoning).
+    asked = await client.post(f"{BASE}/store/request", headers=normal_user_token_headers)
+    request_id = asked.json()["id"]
+
+    # Declining is the administrator's alone.
+    refused = await client.post(
+        f"{BASE}/store/requests/{request_id}/decline", headers=normal_user_token_headers
+    )
+    assert refused.status_code == 403
+
+    declined = await client.post(
+        f"{BASE}/store/requests/{request_id}/decline", headers=superuser_token_headers
+    )
+    assert declined.status_code == 200, declined.text
+    assert declined.json()["state"] == "declined"
+    assert declined.json()["answered_at"] is not None
+
+    status = await client.get(f"{BASE}/store", headers=normal_user_token_headers)
+    assert status.json()["requested"] is False
+    gone = await client.post(
+        f"{BASE}/store/requests/{request_id}/decline", headers=superuser_token_headers
+    )
+    assert gone.status_code == 404
+    assert (
+        await client.get(f"{BASE}/store/requests", headers=superuser_token_headers)
+    ).json() == []
+
+
+async def test_the_administrator_has_no_ask_to_make(
+    client: AsyncClient, superuser_token_headers: dict[str, str]
+) -> None:
+    refused = await client.post(f"{BASE}/store/request", headers=superuser_token_headers)
+
+    assert refused.status_code == 409
+
+
+async def test_setting_the_store_up_fulfils_the_asks_and_closes_asking(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    superuser_token_headers: dict[str, str],
+    store_options: dict[str, Any],
+) -> None:
+    asked = await client.post(f"{BASE}/store/request", headers=normal_user_token_headers)
+    assert asked.status_code == 200, asked.text
+
+    await _connect(client, superuser_token_headers, store_options)
+
+    async with async_session_maker() as session:
+        row = await session.get(MetricsStoreRequest, uuid.UUID(asked.json()["id"]))
+        assert row is not None
+        assert row.state == "fulfilled"
+        assert row.answered_at is not None
+
+    status = await client.get(f"{BASE}/store", headers=normal_user_token_headers)
+    assert status.json()["state"] == "ready"
+    assert status.json()["may_request"] is False
+    assert status.json()["requested"] is False
+
+    refused = await client.post(f"{BASE}/store/request", headers=normal_user_token_headers)
+    assert refused.status_code == 409
+    assert (
+        await client.get(f"{BASE}/store/requests", headers=superuser_token_headers)
+    ).json() == []
 
 
 async def test_options_that_are_not_the_adapter_s_are_refused(

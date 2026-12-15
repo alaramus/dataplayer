@@ -4,7 +4,7 @@ The store metrics are kept in, the process that collects them, who a series
 belongs to, and what an agent sends. The screen that draws them is
 [dashboards.md](dashboards.md); the agent is `dataplayer-monitor-agent`.
 
-Decisions here: D126, D127, D128, D130.
+Decisions here: D126, D127, D128, D130, D554.
 
 ## D126. The metrics store is a TimescaleDB that belongs to the installation
 
@@ -16,12 +16,12 @@ Chunking, retention, compression and continuous aggregates are the extension's.
   or list of connections reaches it. A store owned as a superuser's connector
   would give that superuser every person's metrics (D34) and would break every
   dashboard when that connector or account went.
-- **Set up on first entry by a superuser**, one of two ways: start the
+- **Set up on first entry by the administrator**, one of two ways: start the
   `timescaledb` template, whose create job writes the store setting instead of a
   connector, publishes no port and does not count against D86's ceiling; or
   connect an existing database, accepted when the check succeeds and the
   extension is installed or installable (D120). Anybody else is told an
-  administrator has not set Dashboards up.
+  administrator has not set Dashboards up, and may ask them to (D554).
 - **Its schema is not Alembic's.** Numbered migrations in the metrics module, a
   version table in the store, applied on connect and on start of the metrics
   process under an advisory lock. Continuous aggregates are created outside a
@@ -41,7 +41,7 @@ Chunking, retention, compression and continuous aggregates are the extension's.
 - **A refresh reaching back past raw retention deletes the rollup of that time.**
   Policy windows are hours to three days, under raw retention, and raw retention
   is shortened by a migration of its own, after the backfill.
-- **Removing the store** is a superuser's command with a warning that every
+- **Removing the store** is the administrator's command with a warning that every
   person's samples go. A store started here is removed with its volume by the job
   that removes any service; a store somebody connected keeps its database, and
   the tables the migrations made in it are dropped. The setting goes first, so
@@ -56,7 +56,7 @@ Known deviations:
 - D83 does not hold for this one service. `ManagedService.purpose` says so, and
   every person-scoped query of the services module reads connections only.
 - There is one store per installation.
-- **The store's service row belongs to the superuser who started it.** Deleting
+- **The store's service row belongs to the administrator who started it.** Deleting
   that account deletes the row; the container keeps running and serving, but shows
   among the containers no row claims, where an administrator could remove it. Such
   a store is described and removed as a connected one: its tables are dropped and
@@ -80,6 +80,49 @@ Known deviations:
   the store's migration cannot reach the application database.
 
 Spec: [Dashboards](../decisions/2026-09-13-dashboards-design.md)
+
+## D554. Setting the store up is the administrator's, and anybody may ask
+
+D549's line, applied to the store: a superuser manages accounts, the one
+administrator manages the installation, and this store is the installation's.
+Starting a service on the host, pointing every person's samples at a chosen
+database, and removing the store with every sample in it are that
+administrator's and nobody else's — start, connect, the usage window and
+removal all answer `auth.not_administrator` to a superuser who is not the
+administrator, and the status says `may_set_up` only for them.
+
+Whoever else opens Dashboards with no store can ask instead. An ask is a
+durable row — requester, state, when made and answered — on D61's shape, and
+for its reasons: the administrator is told wherever they are working, through
+a topic of this module per account (D18), and the ask is still there when
+they sign in. The rest of the state machine follows D61 closely:
+
+- One open ask per person (a partial unique index); asking again hands back
+  the same row and tells nobody twice.
+- Anybody but the administrator may ask, while there is no store or a start
+  has failed. While a start runs there is nothing to ask for, and a store
+  that exists but does not answer needs hands, not a first setup. The status
+  states `may_request` and whether the caller already has an ask open, so no
+  screen derives who may ask.
+- There is no approve. Setting the store up is the answer, and writing the
+  setting closes every open ask as `fulfilled` in the same transaction — on
+  both ways up, because both write it through `save_store_setting`. The
+  other answer is declining, from the setup screen beside the list of who is
+  waiting, told to the asker without a reason (D61): their screen goes back
+  to offering the ask, so they are not left asking into silence.
+- The asker may withdraw their own ask while it waits. A closed ask never
+  blocks asking again: the store can be taken away, and circumstances change.
+- The list of who is waiting is the administrator's and empty for anybody
+  else, as the list of access requests is empty for a non-owner (D61): the
+  activity sheet reads it on every screen, and each ask is one entry in
+  *Needs you* leading back to the setup screen where it is answered (D113),
+  not a second answering form in the sheet.
+
+Rejected: an ephemeral notification, lost whenever the administrator was
+offline; and an approve button apart from setting the store up, which would
+approve nothing and split one decision into two presses in two places.
+
+Spec: [Setting the metrics store up is the administrator's, and anybody may ask](../decisions/2026-12-15-metrics-store-administrator-request-design.md)
 
 ## D127. Metrics are collected by one process of their own
 

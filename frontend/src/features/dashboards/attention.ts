@@ -1,12 +1,12 @@
 import { computed } from "vue"
 import type { ComputedRef } from "vue"
 
-import type { HostRestarts } from "@/client"
+import type { HostRestarts, StoreRequestPublic } from "@/client"
 import { t } from "@/shared/i18n"
 import type { AttentionItem } from "@/shared/notifications"
 import { useSpaceStore } from "@/stores/space"
 
-import { useRestarts } from "./api"
+import { useRestarts, useStoreRequests } from "./api"
 
 /**
  * A host of one's agents that keeps restarting (D115, D130).
@@ -34,6 +34,39 @@ export function restartItem(
     action: { label: t("dashboards.restarts.open"), run: openDashboards },
     dismiss: null,
   }
+}
+
+/**
+ * Somebody waiting for the metrics store to be set up (D554). The
+ * administrator's item, and empty for everybody else — the server's list is
+ * already empty for them. Not dismissible: it is an ask, and it ends only by
+ * the store being set up or declined where it is answered (D115).
+ */
+export function storeRequestItem(
+  asked: StoreRequestPublic,
+  openDashboards: () => void
+): AttentionItem {
+  const who = asked.requester_name ?? asked.requester_email
+  return {
+    id: `store-request:${asked.id}`,
+    tone: "info",
+    title: t("dashboards.setup.asked_title", { person: who }),
+    detail: t("dashboards.setup.asked_detail"),
+    at: Date.parse(asked.created_at) || Date.now(),
+    // Answered beside the setting up itself, not here (D113, D554).
+    action: { label: t("dashboards.restarts.open"), run: openDashboards },
+    dismiss: null,
+  }
+}
+
+export function useStoreSetupAttention(): ComputedRef<AttentionItem[]> {
+  const waiting = useStoreRequests()
+  const space = useSpaceStore()
+  return computed(() =>
+    (waiting.data.value ?? []).map((asked) =>
+      storeRequestItem(asked, () => { space.show("dashboards") })
+    )
+  )
 }
 
 export function useRestartAttention(): ComputedRef<AttentionItem[]> {

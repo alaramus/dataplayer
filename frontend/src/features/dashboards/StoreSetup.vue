@@ -17,12 +17,14 @@ import { WindowDialog } from "@/shared/windows"
 
 import { useConnectStore, useStartStore } from "./api"
 import { setupStage } from "./setupStage"
+import StoreAsk from "./StoreAsk.vue"
 import StoreDialog from "./StoreDialog.vue"
+import StoreRequests from "./StoreRequests.vue"
 
 /**
- * What the dashboards say before there is a store to draw from (D126): a
- * superuser is offered the two ways to set one up, anybody else is told who
- * sets it up.
+ * What the dashboards say before there is a store to draw from (D126): the
+ * administrator is offered the two ways to set one up, and anybody else is
+ * told who sets it up — and may ask them to (D554).
  */
 const props = defineProps<{ status: StoreStatus }>()
 const emit = defineEmits<{ retry: [] }>()
@@ -107,6 +109,7 @@ async function connect() {
           @click="connectOpen = true"
         />
       </div>
+      <StoreRequests :enabled="status.may_set_up" />
     </template>
 
     <template v-else-if="stage.kind === 'wait'">
@@ -116,6 +119,10 @@ async function connect() {
       <p class="store-setup__text">
         {{ t('dashboards.setup.wait_text') }}
       </p>
+      <StoreAsk
+        :may-request="stage.mayRequest"
+        :requested="stage.requested"
+      />
     </template>
 
     <template v-else-if="stage.kind === 'starting'">
@@ -156,6 +163,11 @@ async function connect() {
           @click="storeOpen = true"
         />
       </div>
+      <StoreAsk
+        :may-request="stage.mayRequest"
+        :requested="stage.requested"
+      />
+      <StoreRequests :enabled="status.may_set_up" />
       <StoreDialog v-model="storeOpen" />
     </template>
 

@@ -11,16 +11,18 @@ Decisions here: D125, D129.
 
 **Data | Dashboards | AI** at the foot of the screen chooses the application
 space (D141); Dashboards covers the workspace with its card. Before a store
-exists the card offers a superuser to start TimescaleDB or connect an existing
-one, and tells anybody else that an administrator sets it up. With a store it
+exists the card offers the administrator to start TimescaleDB or connect an existing
+one, and tells anybody else that an administrator sets it up — with a button
+asking that administrator to, which waits as a durable ask until the store is
+set up or the ask is declined (D554). With a store it
 lists the person's dashboards and the sources their agents reported. A dashboard
 is a 12-column grid of charts and tiles; widgets are added by ticking series in
 a tree of sources that opens shut, a branch opening as its name is pressed,
 moved by their header, resized by their corner, renamed in place and expanded to
 fill the grid, and the whole is saved a moment after the last change. The
 Dashboards rail head can become a name filter; filtering changes the rail list
-without changing the open dashboard. The head also holds Sources and, for a
-superuser, the metrics store. The dashboards run to the foot of the rail, where
+without changing the open dashboard. The head also holds Sources and, for the
+administrator, the metrics store. The dashboards run to the foot of the rail, where
 the sources that report are folded under one line; opened, they take its lower
 half, and the rail remembers which. The Sources window opens on its Agents
 view, which names a new agent to register, lists the person's agents and the
@@ -56,7 +58,7 @@ rates per second.
 
 The store keeps raw samples for a week, compressed after a day, and averages over
 five minutes and over an hour for longer; a long range is read from them without
-the screen knowing. A superuser sees where the store is, what it takes and how
+the screen knowing. The administrator sees where the store is, what it takes and how
 long it keeps what in the *Metrics store* window, opened from the rail or from a
 store that stopped answering, and removes it from there. A host that keeps
 restarting is an item in the activity sheet.
@@ -87,7 +89,8 @@ backend/app/metrics/
 ├── holder.py       the web process's handle on the store
 ├── history.py      raw or which bucket width, from which table; pure
 ├── access.py       who may read a series and a dashboard
-├── setup.py        store status, starting it, connecting one
+├── setup.py        store status, starting it, connecting one, an ask for it
+├── store_topic.py  an ask arrived, an ask was declined
 ├── jobs.py         the service create job, delivering a store setting
 ├── collector.py    the metrics process
 ├── dashboards.py   Dashboard, its widget union and limits, its grants
@@ -125,6 +128,9 @@ frontend/src/
     ├── onScreen.ts               whether the space is shown, for its queries
     ├── DashboardsSpace.vue       the card
     ├── StoreSetup.vue            before there is a store
+    ├── StoreAsk.vue, StoreRequests.vue
+    │                             asking the administrator for a store, and
+    │                             declining who is waiting (D554)
     ├── DashboardView.vue, DashboardGrid.vue, WidgetFrame.vue
     ├── WidgetBody.vue            the widget of a type, on the grid or in a window
     ├── TimeseriesWidget.vue, StatWidget.vue, ProcessesWidget.vue, SeriesChart.vue
@@ -138,10 +144,14 @@ frontend/src/
 
 ```
 GET    /api/v1/metrics/store
-POST   /api/v1/metrics/store/start          superuser
-POST   /api/v1/metrics/store/connect        superuser
-GET    /api/v1/metrics/store/usage          superuser
-DELETE /api/v1/metrics/store                superuser
+POST   /api/v1/metrics/store/start          administrator
+POST   /api/v1/metrics/store/connect        administrator
+GET    /api/v1/metrics/store/usage          administrator
+DELETE /api/v1/metrics/store                administrator
+GET    /api/v1/metrics/store/requests       administrator's list, empty otherwise
+POST   /api/v1/metrics/store/request        anybody but the administrator
+DELETE /api/v1/metrics/store/request        the caller's own ask
+POST   /api/v1/metrics/store/requests/{request_id}/decline  administrator
 GET    /api/v1/metrics/restarts
 GET    /api/v1/metrics/hosts
 GET    /api/v1/metrics/agents

@@ -36,8 +36,15 @@ export function useStoreStatus() {
     queryKey: storeStatusKey,
     queryFn: async () => (await MetricsService.readStoreStatus()).data,
     // While it starts, the job's own events say when to look again; this is
-    // the fallback for an event that never arrives.
-    refetchInterval: (query) => (query.state.data?.state === "starting" ? 3000 : false),
+    // the fallback for an event that never arrives. While there is no store,
+    // the slower pace is what lets somebody who asked see it appear — setting
+    // it up is somebody else's act, and no event here is addressed to them.
+    refetchInterval: (query) => {
+      const state = query.state.data?.state
+      if (state === "starting") return 3000
+      if (state === "ready") return false
+      return 30_000
+    },
   })
 }
 
@@ -61,6 +68,60 @@ export function useStartStore() {
     mutationFn: async () => (await MetricsService.startStore()).data,
     onSuccess: (status) => {
       settles(status, queryClient)
+    },
+  })
+}
+
+export const storeRequestsKey = ["metrics-store-requests"] as const
+
+/**
+ * Who is waiting for the store to be set up (D554). The administrator's list
+ * and empty for anybody else, so the activity sheet reads it on every screen
+ * like the access requests beside it; the socket says when one arrives, and
+ * this pace is the floor under a message that never came.
+ */
+export function useStoreRequests(enabled: MaybeRefOrGetter<boolean> = true) {
+  return useQuery({
+    queryKey: storeRequestsKey,
+    queryFn: async () => (await MetricsService.listStoreRequests()).data,
+    enabled: computed(() => toValue(enabled)),
+    refetchInterval: 60_000,
+  })
+}
+
+/** Ask the administrator to set the store up, from the screen that has none. */
+export function useAskStore() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => (await MetricsService.requestStoreSetup()).data,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: storeStatusKey })
+      await queryClient.invalidateQueries({ queryKey: storeRequestsKey })
+    },
+  })
+}
+
+/** Take an ask back. The caller's own, and nobody else's. */
+export function useCancelStoreAsk() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => (await MetricsService.cancelStoreRequest()).data,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: storeStatusKey })
+      await queryClient.invalidateQueries({ queryKey: storeRequestsKey })
+    },
+  })
+}
+
+/** Decline an ask, from the screen that can set the store up. */
+export function useDeclineStoreAsk() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (requestId: string) =>
+      (await MetricsService.declineStoreRequest({ path: { request_id: requestId } })).data,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: storeRequestsKey })
+      await queryClient.invalidateQueries({ queryKey: storeStatusKey })
     },
   })
 }
@@ -365,7 +426,7 @@ export function useDeleteDashboard() {
   })
 }
 
-/** Where the store is and what it holds; a superuser's, before removing it. */
+/** Where the store is and what it holds; the administrator's, before removing it. */
 export function useStoreUsage(enabled: MaybeRefOrGetter<boolean>) {
   return useQuery({
     queryKey: ["metrics-store-usage"] as const,

@@ -38,7 +38,7 @@ const LEVELS = computed<{ label: string; value: LevelChoice }[]>(() => [
 ])
 // The processes come from the server, so one added there is in the filter at
 // once; one without a label here is shown by its own name.
-const PROCESS_LABELS: Record<ProcessName, () => string> = {
+const PROCESS_LABELS: Partial<Record<ProcessName, () => string>> = {
   backend: () => t("logs.processes.backend"),
   metrics: () => t("logs.processes.metrics"),
   "search-keeper": () => t("logs.processes.search_keeper"),

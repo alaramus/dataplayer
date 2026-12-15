@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
 
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import col, or_, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -19,7 +20,13 @@ from app.metrics.dashboards import (
     DashboardGrantLevel,
     ProcessesWidget,
 )
-from app.metrics.models import MetricsAgent, MetricsConnector, MetricsStoreSetting
+from app.metrics.models import (
+    MetricsAgent,
+    MetricsConnector,
+    MetricsStoreRequest,
+    MetricsStoreSetting,
+    StoreRequestState,
+)
 from app.users.models import User
 
 
@@ -35,7 +42,12 @@ async def save_store_setting(
     service_id: uuid.UUID | None,
     configured_by: uuid.UUID | None,
 ) -> MetricsStoreSetting:
-    """Write the one row, replacing whatever was there. Not committed."""
+    """Write the one row, replacing whatever was there. Not committed.
+
+    Writing the setting is also the answer to every open ask for one (D554):
+    the asks are closed as fulfilled in the same transaction, whichever of
+    the two ways up — starting a service or connecting one — wrote it.
+    """
     setting = await store_setting(session)
     if setting is None:
         setting = MetricsStoreSetting(id=1, config=config, secrets=secrets)
@@ -45,7 +57,87 @@ async def save_store_setting(
     setting.configured_by = configured_by
     setting.configured_at = datetime.now(UTC)
     session.add(setting)
+    await _fulfil_store_requests(session)
     return setting
+
+
+async def pending_store_request(
+    session: AsyncSession, *, requester_id: uuid.UUID
+) -> MetricsStoreRequest | None:
+    """The ask this person already has open, if any."""
+    statement = select(MetricsStoreRequest).where(
+        MetricsStoreRequest.requester_id == requester_id,
+        MetricsStoreRequest.state == "pending",
+    )
+    return (await session.exec(statement)).first()
+
+
+async def open_store_request(
+    session: AsyncSession, *, requester_id: uuid.UUID
+) -> tuple[MetricsStoreRequest, bool]:
+    """Ask, or hand back the ask already waiting.
+
+    A second ask while one is open is not a second row, so pressing the
+    button again is not a way to prod the administrator. The boolean says
+    whether this call is what opened it, which decides if anyone is told.
+    """
+    waiting = await pending_store_request(session, requester_id=requester_id)
+    if waiting is not None:
+        return waiting, False
+    asked = MetricsStoreRequest(requester_id=requester_id)
+    session.add(asked)
+    try:
+        await session.commit()
+    except IntegrityError:
+        # Two tabs of one person pressed at the same moment; the loser reads
+        # the winner's row, which is the answer it wanted.
+        await session.rollback()
+        raced = await pending_store_request(session, requester_id=requester_id)
+        if raced is None:
+            raise
+        return raced, False
+    await session.refresh(asked)
+    return asked, True
+
+
+async def close_store_request(
+    session: AsyncSession, asked: MetricsStoreRequest, *, state: StoreRequestState
+) -> MetricsStoreRequest:
+    """Answer an ask, one way or another."""
+    asked.state = state
+    asked.answered_at = datetime.now(UTC)
+    session.add(asked)
+    await session.commit()
+    await session.refresh(asked)
+    return asked
+
+
+async def store_request_by_id(
+    session: AsyncSession, *, request_id: uuid.UUID
+) -> MetricsStoreRequest | None:
+    return await session.get(MetricsStoreRequest, request_id)
+
+
+async def pending_store_requests(
+    session: AsyncSession,
+) -> list[tuple[MetricsStoreRequest, User]]:
+    """Who is waiting for the store, oldest first."""
+    statement = (
+        select(MetricsStoreRequest, User)
+        .join(User, onclause=col(MetricsStoreRequest.requester_id) == User.id)
+        .where(MetricsStoreRequest.state == "pending")
+        .order_by(col(MetricsStoreRequest.created_at))
+    )
+    return list((await session.exec(statement)).all())
+
+
+async def _fulfil_store_requests(session: AsyncSession) -> None:
+    """Close every open ask as fulfilled. Not committed: the caller's is."""
+    statement = select(MetricsStoreRequest).where(MetricsStoreRequest.state == "pending")
+    for asked in (await session.exec(statement)).all():
+        asked.state = "fulfilled"
+        asked.answered_at = datetime.now(UTC)
+        session.add(asked)
 
 
 async def create_agent(

@@ -19,7 +19,7 @@ from app.core.problems import Problem, ProblemCode
 from app.core.schemas import Message, refusal_sentence
 from app.core.translation import say
 from app.jobs.runner import JobRunnerDep
-from app.metrics import access, crud, history, keys, restarts, setup
+from app.metrics import access, crud, history, keys, restarts, setup, store_topic
 from app.metrics.dashboards import (
     Dashboard,
     DashboardContent,
@@ -58,6 +58,7 @@ from app.metrics.models import (
     SeriesHistory,
     SeriesInfo,
     StoreConnect,
+    StoreRequestPublic,
     StoreStatus,
     StoreUsage,
 )
@@ -72,7 +73,8 @@ from app.metrics.store import (
 )
 from app.realtime.topics import TopicsDep
 from app.services.engine import ServiceEngineDep
-from app.users.deps import CurrentUser, get_current_active_superuser, get_current_user
+from app.users import administrator as administrator_crud
+from app.users.deps import CurrentUser, get_current_administrator, get_current_user
 from app.users.models import User
 
 router = APIRouter(
@@ -97,14 +99,14 @@ async def read_store_status(
     holder: StoreHolderDep,
     engine: ServiceEngineDep,
 ) -> Any:
-    """Whether the store is there, and for a superuser how it could be."""
+    """Whether the store is there, and for the administrator how it could be."""
     return await setup.status(session, holder, current_user, engine)
 
 
 @router.post(
     "/store/start",
     response_model=StoreStatus,
-    dependencies=[Depends(get_current_active_superuser)],
+    dependencies=[Depends(get_current_administrator)],
 )
 async def start_store(
     session: SessionDep,
@@ -125,7 +127,7 @@ async def start_store(
 @router.post(
     "/store/connect",
     response_model=StoreStatus,
-    dependencies=[Depends(get_current_active_superuser)],
+    dependencies=[Depends(get_current_administrator)],
 )
 async def connect_store(
     session: SessionDep,
@@ -157,7 +159,7 @@ async def connect_store(
 @router.get(
     "/store/usage",
     response_model=StoreUsage,
-    dependencies=[Depends(get_current_active_superuser)],
+    dependencies=[Depends(get_current_administrator)],
 )
 async def read_store_usage(session: SessionDep, holder: StoreHolderDep) -> Any:
     """Where the store is, what it takes, and how long it keeps what."""
@@ -170,7 +172,7 @@ async def read_store_usage(session: SessionDep, holder: StoreHolderDep) -> Any:
 @router.delete(
     "/store",
     response_model=Message,
-    dependencies=[Depends(get_current_active_superuser)],
+    dependencies=[Depends(get_current_administrator)],
 )
 async def remove_store(
     session: SessionDep,
@@ -185,6 +187,88 @@ async def remove_store(
     except setup.SetupRefused as refusal:
         raise HTTPException(refusal.status_code, detail={"message": refusal.message}) from None
     return Message(message=message)
+
+
+@router.get("/store/requests", response_model=list[StoreRequestPublic])
+async def list_store_requests(session: SessionDep, current_user: CurrentUser) -> Any:
+    """Who is waiting for the store to be set up. The administrator's list, and
+    empty for anybody else: nobody is waiting on them (D554)."""
+    return await setup.waiting(session, current_user)
+
+
+@router.post("/store/request", response_model=StoreRequestPublic)
+async def request_store_setup(
+    session: SessionDep, current_user: CurrentUser, topics: TopicsDep
+) -> Any:
+    """Ask the administrator to set the metrics store up (D554).
+
+    Open to anybody but the administrator, while there is no store or its
+    start has failed. Asking again while an ask is open hands back the same
+    row and tells nobody twice.
+    """
+    try:
+        asked, opened = await setup.ask(session, current_user)
+    except setup.SetupRefused as refusal:
+        raise _refused(refusal) from None
+    if opened:
+        administrator = await administrator_crud.current(session)
+        if administrator is not None:
+            await store_topic.announce(
+                topics,
+                administrator.id,
+                store_topic.StoreRequestEvent(
+                    kind="asked", request_id=asked.id, person=_person(current_user)
+                ),
+            )
+    return setup.request_public(asked, current_user)
+
+
+@router.delete("/store/request", response_model=Message)
+async def cancel_store_request(session: SessionDep, current_user: CurrentUser) -> Any:
+    """Take back the caller's own ask. The person who made it, and nobody else."""
+    try:
+        await setup.cancel_ask(session, current_user)
+    except setup.SetupRefused as refusal:
+        raise _refused(refusal) from None
+    return Message(message=say("Request withdrawn"))
+
+
+@router.post(
+    "/store/requests/{request_id}/decline",
+    response_model=StoreRequestPublic,
+    dependencies=[Depends(get_current_administrator)],
+)
+async def decline_store_request(
+    session: SessionDep,
+    current_user: CurrentUser,
+    topics: TopicsDep,
+    request_id: uuid.UUID,
+) -> Any:
+    """Say no to an ask, and say it without a reason: the reason is a
+    conversation between people, not a field in a form (D61)."""
+    try:
+        answered, requester = await setup.decline(session, request_id)
+    except setup.SetupRefused as refusal:
+        raise _refused(refusal) from None
+    await store_topic.announce(
+        topics,
+        requester.id,
+        store_topic.StoreRequestEvent(
+            kind="answered",
+            request_id=answered.id,
+            person=_person(current_user),
+            outcome="declined",
+        ),
+    )
+    return setup.request_public(answered, requester)
+
+
+def _refused(refusal: setup.SetupRefused) -> HTTPException:
+    return HTTPException(refusal.status_code, detail={"message": refusal.message})
+
+
+def _person(user: User) -> str:
+    return user.full_name or user.email
 
 
 @router.get("/restarts", response_model=RestartsAnswer)

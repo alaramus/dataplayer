@@ -9529,7 +9529,7 @@ export type LogEntry = {
   /**
    * Process
    */
-  process: "backend" | "metrics" | "search-keeper" | "pipeline-runner"
+  process: "backend" | "metrics" | "search-keeper" | "pipeline-runner" | "updater"
   /**
    * Level
    */
@@ -9575,7 +9575,7 @@ export type LogPage = {
   /**
    * Processes
    */
-  processes?: Array<"backend" | "metrics" | "search-keeper" | "pipeline-runner">
+  processes?: Array<"backend" | "metrics" | "search-keeper" | "pipeline-runner" | "updater">
 }
 
 /**
@@ -17098,6 +17098,42 @@ export type StoreConnect = {
 }
 
 /**
+ * StoreRequestPublic
+ *
+ * One ask to set the store up, as the administrator sees it.
+ */
+export type StoreRequestPublic = {
+  /**
+   * Id
+   */
+  id: string
+  /**
+   * Requester Id
+   */
+  requester_id: string
+  /**
+   * Requester Email
+   */
+  requester_email: string
+  /**
+   * Requester Name
+   */
+  requester_name?: string | null
+  /**
+   * State
+   */
+  state: "pending" | "fulfilled" | "declined" | "cancelled"
+  /**
+   * Created At
+   */
+  created_at: string
+  /**
+   * Answered At
+   */
+  answered_at?: string | null
+}
+
+/**
  * StoreStatus
  */
 export type StoreStatus = {
@@ -17109,6 +17145,14 @@ export type StoreStatus = {
    * May Set Up
    */
   may_set_up: boolean
+  /**
+   * May Request
+   */
+  may_request?: boolean
+  /**
+   * Requested
+   */
+  requested?: boolean
   start?: StartOffer | null
   job?: JobPublic | null
   /**
@@ -17120,7 +17164,7 @@ export type StoreStatus = {
 /**
  * StoreUsage
  *
- * What a superuser is told about the store before removing it.
+ * What the administrator is told about the store before removing it.
  */
 export type StoreUsage = {
   /**
@@ -20589,7 +20633,7 @@ export type logsReadLogsData = {
     /**
      * Process
      */
-    process?: "all" | "backend" | "metrics" | "search-keeper" | "pipeline-runner"
+    process?: "all" | "backend" | "metrics" | "search-keeper" | "pipeline-runner" | "updater"
     /**
      * Q
      */
@@ -27253,6 +27297,121 @@ export type metricsReadStoreUsageResponses = {
 
 export type metricsReadStoreUsageResponse =
   metricsReadStoreUsageResponses[keyof metricsReadStoreUsageResponses]
+
+export type metricsListStoreRequestsData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/v1/metrics/store/requests"
+}
+
+export type metricsListStoreRequestsErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type metricsListStoreRequestsError =
+  metricsListStoreRequestsErrors[keyof metricsListStoreRequestsErrors]
+
+export type metricsListStoreRequestsResponses = {
+  /**
+   * Response Metrics-List Store Requests
+   *
+   * Successful Response
+   */
+  200: Array<StoreRequestPublic>
+}
+
+export type metricsListStoreRequestsResponse =
+  metricsListStoreRequestsResponses[keyof metricsListStoreRequestsResponses]
+
+export type metricsCancelStoreRequestData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/v1/metrics/store/request"
+}
+
+export type metricsCancelStoreRequestErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type metricsCancelStoreRequestError =
+  metricsCancelStoreRequestErrors[keyof metricsCancelStoreRequestErrors]
+
+export type metricsCancelStoreRequestResponses = {
+  /**
+   * Successful Response
+   */
+  200: Message
+}
+
+export type metricsCancelStoreRequestResponse =
+  metricsCancelStoreRequestResponses[keyof metricsCancelStoreRequestResponses]
+
+export type metricsRequestStoreSetupData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/v1/metrics/store/request"
+}
+
+export type metricsRequestStoreSetupErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type metricsRequestStoreSetupError =
+  metricsRequestStoreSetupErrors[keyof metricsRequestStoreSetupErrors]
+
+export type metricsRequestStoreSetupResponses = {
+  /**
+   * Successful Response
+   */
+  200: StoreRequestPublic
+}
+
+export type metricsRequestStoreSetupResponse =
+  metricsRequestStoreSetupResponses[keyof metricsRequestStoreSetupResponses]
+
+export type metricsDeclineStoreRequestData = {
+  body?: never
+  path: {
+    /**
+     * Request Id
+     */
+    request_id: string
+  }
+  query?: never
+  url: "/api/v1/metrics/store/requests/{request_id}/decline"
+}
+
+export type metricsDeclineStoreRequestErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type metricsDeclineStoreRequestError =
+  metricsDeclineStoreRequestErrors[keyof metricsDeclineStoreRequestErrors]
+
+export type metricsDeclineStoreRequestResponses = {
+  /**
+   * Successful Response
+   */
+  200: StoreRequestPublic
+}
+
+export type metricsDeclineStoreRequestResponse =
+  metricsDeclineStoreRequestResponses[keyof metricsDeclineStoreRequestResponses]
 
 export type metricsReadRestartsData = {
   body?: never

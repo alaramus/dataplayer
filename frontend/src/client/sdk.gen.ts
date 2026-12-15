@@ -525,6 +525,9 @@ import type {
   mailSendMessageData,
   mailSendMessageErrors,
   mailSendMessageResponses,
+  metricsCancelStoreRequestData,
+  metricsCancelStoreRequestErrors,
+  metricsCancelStoreRequestResponses,
   metricsConnectStoreData,
   metricsConnectStoreErrors,
   metricsConnectStoreResponses,
@@ -534,12 +537,18 @@ import type {
   metricsCreateDashboardData,
   metricsCreateDashboardErrors,
   metricsCreateDashboardResponses,
+  metricsDeclineStoreRequestData,
+  metricsDeclineStoreRequestErrors,
+  metricsDeclineStoreRequestResponses,
   metricsDeleteAgentData,
   metricsDeleteAgentErrors,
   metricsDeleteAgentResponses,
   metricsDeleteDashboardData,
   metricsDeleteDashboardErrors,
   metricsDeleteDashboardResponses,
+  metricsListStoreRequestsData,
+  metricsListStoreRequestsErrors,
+  metricsListStoreRequestsResponses,
   metricsPurgeAgentData,
   metricsPurgeAgentErrors,
   metricsPurgeAgentResponses,
@@ -597,6 +606,9 @@ import type {
   metricsRenameAgentData,
   metricsRenameAgentErrors,
   metricsRenameAgentResponses,
+  metricsRequestStoreSetupData,
+  metricsRequestStoreSetupErrors,
+  metricsRequestStoreSetupResponses,
   metricsRevokeDashboardGrantData,
   metricsRevokeDashboardGrantErrors,
   metricsRevokeDashboardGrantResponses,
@@ -6622,7 +6634,7 @@ export class MetricsService {
   /**
    * Read Store Status
    *
-   * Whether the store is there, and for a superuser how it could be.
+   * Whether the store is there, and for the administrator how it could be.
    */
   public static readStoreStatus<ThrowOnError extends boolean = true>(
     options?: Options<metricsReadStoreStatusData, ThrowOnError>
@@ -6699,6 +6711,92 @@ export class MetricsService {
       responseType: "json",
       security: [{ scheme: "bearer", type: "http" }],
       url: "/api/v1/metrics/store/usage",
+      ...options,
+    })
+  }
+
+  /**
+   * List Store Requests
+   *
+   * Who is waiting for the store to be set up. The administrator's list, and
+   * empty for anybody else: nobody is waiting on them (D554).
+   */
+  public static listStoreRequests<ThrowOnError extends boolean = true>(
+    options?: Options<metricsListStoreRequestsData, ThrowOnError>
+  ) {
+    return (options?.client ?? client).get<
+      metricsListStoreRequestsResponses,
+      metricsListStoreRequestsErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/metrics/store/requests",
+      ...options,
+    })
+  }
+
+  /**
+   * Cancel Store Request
+   *
+   * Take back the caller's own ask. The person who made it, and nobody else.
+   */
+  public static cancelStoreRequest<ThrowOnError extends boolean = true>(
+    options?: Options<metricsCancelStoreRequestData, ThrowOnError>
+  ) {
+    return (options?.client ?? client).delete<
+      metricsCancelStoreRequestResponses,
+      metricsCancelStoreRequestErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/metrics/store/request",
+      ...options,
+    })
+  }
+
+  /**
+   * Request Store Setup
+   *
+   * Ask the administrator to set the metrics store up (D554).
+   *
+   * Open to anybody but the administrator, while there is no store or its
+   * start has failed. Asking again while an ask is open hands back the same
+   * row and tells nobody twice.
+   */
+  public static requestStoreSetup<ThrowOnError extends boolean = true>(
+    options?: Options<metricsRequestStoreSetupData, ThrowOnError>
+  ) {
+    return (options?.client ?? client).post<
+      metricsRequestStoreSetupResponses,
+      metricsRequestStoreSetupErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/metrics/store/request",
+      ...options,
+    })
+  }
+
+  /**
+   * Decline Store Request
+   *
+   * Say no to an ask, and say it without a reason: the reason is a
+   * conversation between people, not a field in a form (D61).
+   */
+  public static declineStoreRequest<ThrowOnError extends boolean = true>(
+    options: Options<metricsDeclineStoreRequestData, ThrowOnError>
+  ) {
+    return (options.client ?? client).post<
+      metricsDeclineStoreRequestResponses,
+      metricsDeclineStoreRequestErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/metrics/store/requests/{request_id}/decline",
       ...options,
     })
   }

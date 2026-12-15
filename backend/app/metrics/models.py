@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 from pydantic import Field as PydanticField
-from sqlalchemy import JSON, CheckConstraint, Column, DateTime, LargeBinary
+from sqlalchemy import JSON, CheckConstraint, Column, DateTime, Index, LargeBinary, text
 from sqlmodel import Field, SQLModel
 
 from app.core.schemas import get_datetime_utc
@@ -149,14 +149,73 @@ class StartOffer(BaseModel):
 
 class StoreStatus(BaseModel):
     state: StoreState
-    # Whether the caller is somebody who sets the store up.
+    # Whether the caller is the administrator, the one person who sets the
+    # store up (D549, D554).
     may_set_up: bool
+    # Whether the caller may ask the administrator to set the store up: anybody
+    # but the administrator, while there is no store or its start has failed.
+    may_request: bool = False
+    # Whether the caller already has an ask waiting.
+    requested: bool = False
     # Whether starting TimescaleDB on this server is possible now. Only told to
     # somebody who may set the store up.
     start: StartOffer | None = None
     # The job starting the store, while it runs or after it failed.
     job: JobPublic | None = None
     message: str | None = None
+
+
+# Open, and the three ways it stops being open. "Fulfilled" is the store being
+# set up rather than an answer given in words: setting the store up is the
+# administrator's yes, and there is no separate act beside it (D554).
+StoreRequestState = Literal["pending", "fulfilled", "declined", "cancelled"]
+
+
+class MetricsStoreRequest(SQLModel, table=True):
+    """Somebody asking the administrator to set the metrics store up (D554).
+
+    Durable like an access request (D61), and for the same reason: the
+    administrator may not be signed in when the ask is made, and an ask that
+    evaporates with the asker's tab is no ask at all.
+    """
+
+    __table_args__ = (
+        # One open ask per person. Partial, because the rule is about what is
+        # waiting: an ask declined or fulfilled must not stop the person
+        # asking again when the store is taken away (D61's reasoning).
+        Index(
+            "uq_metrics_store_request_pending",
+            "requester_id",
+            unique=True,
+            postgresql_where=text("state = 'pending'"),
+        ),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    requester_id: uuid.UUID = Field(
+        foreign_key="user.id", nullable=False, ondelete="CASCADE", index=True
+    )
+    state: str = Field(default="pending", max_length=16)
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+    answered_at: datetime | None = Field(
+        default=None,
+        sa_column=Column(DateTime(timezone=True), nullable=True),
+    )
+
+
+class StoreRequestPublic(BaseModel):
+    """One ask to set the store up, as the administrator sees it."""
+
+    id: uuid.UUID
+    requester_id: uuid.UUID
+    requester_email: str
+    requester_name: str | None = None
+    state: StoreRequestState
+    created_at: datetime
+    answered_at: datetime | None = None
 
 
 class TierInfo(BaseModel):
@@ -167,7 +226,7 @@ class TierInfo(BaseModel):
 
 
 class StoreUsage(BaseModel):
-    """What a superuser is told about the store before removing it."""
+    """What the administrator is told about the store before removing it."""
 
     # Started on this server as a service, or an existing database connected.
     origin: Literal["started", "connected"]

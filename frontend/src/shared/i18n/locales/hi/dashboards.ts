@@ -318,6 +318,18 @@ export const dashboards: Messages["dashboards"] = {
     connect_subtitle:
       "इसे जाँचा जाता है, और उस स्कीमा के साथ तैयार किया जाता है जिसमें मीट्रिक रखे जाते हैं।",
     connect: "कनेक्ट करें",
+    ask_admin: "प्रशासक से पूछें",
+    ask_failed: "अनुरोध भेजा नहीं जा सका",
+    request_sent: "अनुरोध प्रशासक को भेजा गया",
+    request_waiting: "प्रशासक के पास आपका अनुरोध है।",
+    withdraw_request: "अनुरोध वापस लें",
+    withdraw_failed: "अनुरोध वापस नहीं लिया जा सका",
+    asked_title: "{person} मेट्रिक्स स्टोर सेट करने को कह रहा है",
+    asked_detail: "डैशबोर्डों में अभी मेट्रिक्स स्टोर नहीं है",
+    event_declined: "{person} ने मेट्रिक्स स्टोर सेट करने से इनकार किया",
+    waiting_title: "स्टोर सेट होने की प्रतीक्षा में",
+    decline: "अस्वीकार करें",
+    decline_failed: "अनुरोध अस्वीकार नहीं किया जा सका",
   },
   duration: {
     days_hours: "{d} दिन {h} घंटे",

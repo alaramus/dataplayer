@@ -11,7 +11,7 @@ import { useRemoveStore, useStoreUsage } from "./api"
 import { originWording, removalWarning, sizeWording, tierWording } from "./storeFacts"
 
 /**
- * The installation's metrics store, for a superuser: where it is, what it
+ * The installation's metrics store, for the administrator: where it is, what it
  * takes, how long it keeps what, and taking it away (D126).
  */
 const open = defineModel<boolean>({ required: true })

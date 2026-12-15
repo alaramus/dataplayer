@@ -196,7 +196,7 @@ test("the dashboards cover the workspace, which is still where it was on the way
   await expect(connectorRow(page, name)).toHaveCount(0)
 })
 
-test("a superuser starts the metrics store from the dashboards", async ({ page }) => {
+test("the administrator starts the metrics store from the dashboards", async ({ page }) => {
   test.skip(
     process.env.E2E_ALLOW_TIMESCALE_START !== "1",
     "This scenario starts TimescaleDB; set E2E_ALLOW_TIMESCALE_START=1 to opt in"
@@ -911,7 +911,7 @@ test("the sources fold at the foot of the rail and open to half of it, and Sourc
   await expect(page.getByTestId("dashboards-sources")).toHaveCount(0)
 })
 
-test("a superuser reads what the metrics store keeps, and is warned before removing it", async ({ page }) => {
+test("the administrator reads what the metrics store keeps, and is warned before removing it", async ({ page }) => {
   await login(page)
   test.skip(!(await storeIsReady(page)), "The metrics store is not set up on this stack")
 

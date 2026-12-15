@@ -10,11 +10,21 @@ function status(partial: Partial<StoreStatus>): StoreStatus {
 }
 
 describe("what the card says before there is a store", () => {
-  it("tells somebody who cannot set it up who does", () => {
-    expect(setupStage(status({}))).toEqual({ kind: "wait" })
+  it("tells somebody who cannot set it up who does, and offers the ask", () => {
+    expect(setupStage(status({}))).toEqual({ kind: "wait", mayRequest: false, requested: false })
+    expect(setupStage(status({ may_request: true }))).toEqual({
+      kind: "wait",
+      mayRequest: true,
+      requested: false,
+    })
+    expect(setupStage(status({ may_request: true, requested: true }))).toEqual({
+      kind: "wait",
+      mayRequest: true,
+      requested: true,
+    })
   })
 
-  it("offers a superuser both ways, and says why starting is off", () => {
+  it("offers the administrator both ways, and says why starting is off", () => {
     expect(setupStage(status({ may_set_up: true, start: { available: true } }))).toEqual({
       kind: "offer",
       canStart: true,
@@ -41,7 +51,7 @@ describe("what the card says before there is a store", () => {
     expect(stage).toEqual({ kind: "starting", step: "Now pulling the image", progress: 2 / 6 })
   })
 
-  it("says a failure and offers to start again only to a superuser who can", () => {
+  it("says a failure and offers to start again only to the administrator who can", () => {
     expect(
       setupStage(status({ state: "failed", may_set_up: true, start: { available: true }, message: "pull failed" }))
     ).toEqual({
@@ -49,14 +59,21 @@ describe("what the card says before there is a store", () => {
       message: "The metrics store could not be started: pull failed",
       canStart: true,
       canRemove: false,
+      mayRequest: false,
+      requested: false,
     })
+    // Somebody else is offered the ask instead of the start.
+    expect(
+      setupStage(status({ state: "failed", may_request: true, requested: true, message: "pull failed" }))
+    ).toMatchObject({ kind: "trouble", canStart: false, mayRequest: true, requested: true })
     expect(setupStage(status({ state: "unreachable", may_set_up: true, start: { available: true } }))).toMatchObject({
       kind: "trouble",
       canStart: false,
+      mayRequest: false,
     })
   })
 
-  it("offers a superuser to remove a store that does not answer, and nobody else", () => {
+  it("offers the administrator to remove a store that does not answer, and nobody else", () => {
     expect(setupStage(status({ state: "unreachable", may_set_up: true }))).toMatchObject({ canRemove: true })
     expect(setupStage(status({ state: "unreachable", may_set_up: false }))).toMatchObject({ canRemove: false })
   })
