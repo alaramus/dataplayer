@@ -212,7 +212,6 @@ export const onboarding: Messages["onboarding"] = {
     help_center: "Справочный центр",
     search: "Искать в руководстве",
     nothing_found: "В руководстве ничего не нашлось",
-    open: "Открыть справочный центр",
     on_this_page: "На этой странице",
     contents: "Содержание",
     sections: {

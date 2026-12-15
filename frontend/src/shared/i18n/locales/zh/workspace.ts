@@ -90,11 +90,7 @@ export const workspace: Messages["workspace"] = {
     group_by_type: "按类型分组",
   },
   scene: {
-    intro: "连接到数据库或你自己的文件，浏览其中的内容，并在此处阅读。",
     add_connection: "添加连接",
-    pick_connection: "在左侧选择一个连接以浏览其中的内容。",
-    pick_node: "在目录中选择一个表或文件，在此处阅读。",
-    tick_hint: "在目录中勾选节点，其顶部的菜单会说明可以对它们执行哪些操作。",
   },
   rows: {
     query_failed: "无法将此表作为查询打开",

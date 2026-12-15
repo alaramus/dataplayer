@@ -53,6 +53,12 @@ describe("Mod+K", () => {
     expect(isModKey(press({ key: "л", ctrlKey: true }), "k", false)).toBe(true)
   })
 
+  it("is a digit, and the comma key, on a Russian layout too", () => {
+    expect(isModKey(press({ key: "1", code: "Digit1", ctrlKey: true }), "1", false)).toBe(true)
+    expect(isModKey(press({ key: "1", code: "Digit1", ctrlKey: true }), "2", false)).toBe(false)
+    expect(isModKey(press({ key: "б", code: "Comma", ctrlKey: true }), ",", false)).toBe(true)
+  })
+
   it("is not taken while a word is being composed", () => {
     expect(isModKey(press({ ctrlKey: true, isComposing: true }), "k", false)).toBe(false)
   })
@@ -64,8 +70,12 @@ describe("Mod+K", () => {
   it("is written as the platform writes it", () => {
     expect(keysOf("k", false)).toBe("Ctrl + K")
     expect(keysOf("k", true)).toBe("⌘ + K")
+    expect(keysOf("1", false)).toBe("Ctrl + 1")
+    expect(keysOf(",", false)).toBe("Ctrl + ,")
+    expect(keysOf(",", true)).toBe("⌘ + ,")
     expect(keyshortcutsOf("k", false)).toBe("Control+K")
     expect(keyshortcutsOf("k", true)).toBe("Meta+K")
+    expect(keyshortcutsOf(",", false)).toBe("Control+,")
   })
 
   it("tells a Mac by its platform", () => {

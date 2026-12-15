@@ -214,7 +214,6 @@ export const onboarding: Messages["onboarding"] = {
     help_center: "Hilfe-Center",
     search: "In der Anleitung suchen",
     nothing_found: "Nichts in der Anleitung gefunden",
-    open: "Hilfe-Center öffnen",
     on_this_page: "Auf dieser Seite",
     contents: "Inhalt",
     sections: {

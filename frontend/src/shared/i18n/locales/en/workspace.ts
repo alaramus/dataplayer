@@ -88,11 +88,7 @@ export const workspace = {
     group_by_type: "Group by type",
   },
   scene: {
-    intro: "Connect to a database or to your own files, walk through what is in it, and read it here.",
     add_connection: "Add connection",
-    pick_connection: "Pick a connection on the left to browse what is in it.",
-    pick_node: "Pick a table or a file in the catalog to read it here.",
-    tick_hint: "Tick nodes in the catalog and the menu in its head says what can be done with them.",
   },
   rows: {
     query_failed: "Could not open this table as a query",

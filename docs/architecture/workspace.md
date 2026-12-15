@@ -19,7 +19,7 @@ Work may be rows, editable source, bounded media, read-only SQL, relation
 structure, what a node is, or a chart. Columns are resizable and bounded by the
 window so each scrolls inside itself, and the layout a user arrives at is the
 one they left. A column appears together with what goes in it; the right-hand
-one, while empty, says what to do next and offers the button that does it.
+one, while empty, lists the keys registered now and says nothing else (D205).
 
 The workspace sits inside one inset frame between a compact application toolbar
 and a status line. Its panels spend the same surface, border, tab height,
@@ -54,7 +54,7 @@ frontend/src/shared/workspace/
 frontend/src/features/workspace/
               the panels, the registry that names them and the role that puts
               each in one of the three columns; the scene that stands in the
-              empty one. scene.ts, activeCatalog.ts and toolRails.ts are pure
+              empty one. activeCatalog.ts and toolRails.ts are pure
 ```
 
 ## D12. The screen is a workspace of sections, and the engine knows nothing about the application
@@ -111,8 +111,9 @@ Consequences:
   left empty while the section split off it holds the work goes too. Column heads
   are one height whatever they hold, or the line under two columns reads as a
   broken layout rather than an empty one. Only the right-hand column has an empty
-  view, the scene, which derives its stage from the connections list and the
-  catalog being read.
+  view, the scene, which lists the shortcuts registered now (D205): what it
+  cannot do is say in words what to do next, so adding a connection is the
+  plus in the connections column and, from the keyboard, its registered key.
 - **There are as many catalogs as were opened.** A connection's ordinary catalog
   opens once; its Duplicate command creates another panel immediately to its
   right, starting at the same level. Each copy has its own navigation, filter
@@ -259,9 +260,9 @@ Known deviations:
 - **The connection named on a data tab is written when it is opened.** Rename the
   connection and the tab lags until it is opened again, as a catalog tab's title
   already did.
-- **The scene knows three stages and no more.** A source that cannot be browsed
-  never reaches it: the middle column does not appear, and nothing says so in
-  words.
+- **The scene offers no words for where you are.** A source that cannot be
+  browsed never reaches it: the middle column does not appear, and the keys
+  are all the scene says.
 - **Tabs cannot be reordered inside a strip.** A tab dropped on a strip is added
   at the end, no caret is drawn between tabs, and dropped on its own strip it does
   nothing. A position in a strip would put an index into every tree operation.

@@ -30,7 +30,7 @@ export function useHelpCenter(windows: WindowsApi, signedIn: () => boolean): voi
         id: "help-center",
         key: HELP_KEY,
         // A getter, so the scene lists it in the language current when shown.
-        get action() { return t("onboarding.guide.open") },
+        get action() { return t("onboarding.guide.help_center") },
         run: open,
       })
     },

@@ -214,7 +214,6 @@ export const onboarding: Messages["onboarding"] = {
     help_center: "مركز المساعدة",
     search: "ابحث في الدليل",
     nothing_found: "لا شيء في الدليل يطابق البحث",
-    open: "فتح مركز المساعدة",
     on_this_page: "في هذه الصفحة",
     contents: "المحتويات",
     sections: {

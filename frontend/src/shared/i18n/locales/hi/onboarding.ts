@@ -213,7 +213,6 @@ export const onboarding: Messages["onboarding"] = {
     help_center: "सहायता केंद्र",
     search: "गाइड में खोजें",
     nothing_found: "गाइड में कुछ नहीं मिला",
-    open: "सहायता केंद्र खोलें",
     on_this_page: "इस पृष्ठ पर",
     contents: "विषय-सूची",
     sections: {

@@ -9,12 +9,14 @@ import { computed, shallowReactive } from "vue"
  *
  * Mod is Ctrl on Windows and Linux and ⌘ on a Mac. On a Mac Ctrl+K is the
  * system's kill-line and stays so: the SQL editor, CodeMirror, binds it there.
- * A function key is pressed alone: F1 is help everywhere, and Mod plus a
- * letter for it would take a letter an editor or the browser already binds.
+ * A digit or punctuation after Mod is matched by code too, so Mod+1 and
+ * Mod+, are the same key on every layout (on a Russian one the comma key
+ * types б). A function key is pressed alone: F1 is help everywhere, and Mod
+ * plus a letter for it would take a letter an editor or the browser binds.
  */
 export interface Shortcut {
   id: string
-  /** The letter pressed with Mod, lower case, or a function key, "F1", alone. */
+  /** What is pressed with Mod — a letter, lower case, a digit, "," — or a function key, "F1", alone. */
   key: string
   /** What it does, in the words the scene lists it with. */
   action: string
@@ -52,11 +54,12 @@ export function onMac(platform: string = typeof navigator === "undefined" ? "" :
 function letterOf(press: Press): string {
   const key = press.key.toLowerCase()
   if (/^[a-z]$/.test(key)) return key
-  const code = /^Key([A-Z])$/.exec(press.code)
-  return code?.[1]?.toLowerCase() ?? key
+  const code = /^Key([A-Z])$/.exec(press.code) ?? /^Digit([0-9])$/.exec(press.code)
+  if (code?.[1]) return code[1].toLowerCase()
+  return press.code === "Comma" ? "," : key
 }
 
-/** Whether a press is Mod plus this letter, and nothing else. */
+/** Whether a press is Mod plus this key, and nothing else. */
 export function isModKey(press: Press, letter: string, mac: boolean): boolean {
   if (press.isComposing === true || press.altKey || press.shiftKey) return false
   const mod = mac ? press.metaKey && !press.ctrlKey : press.ctrlKey && !press.metaKey
@@ -65,7 +68,7 @@ export function isModKey(press: Press, letter: string, mac: boolean): boolean {
 
 const FUNCTION_KEY = /^F(?:[1-9]|1[0-2])$/
 
-/** Whether a press is this shortcut's key: Mod plus a letter, or a function key alone. */
+/** Whether a press is this shortcut's key: Mod plus a key, or a function key alone. */
 export function isShortcutKey(press: Press, key: string, mac: boolean): boolean {
   if (!FUNCTION_KEY.test(key)) return isModKey(press, key, mac)
   if (press.isComposing === true) return false
@@ -78,16 +81,16 @@ export function mayTake(where: Where): boolean {
   return !where.ownsKeys && !where.dialogOpen
 }
 
-/** How a shortcut is written for a person on this platform: "Ctrl + K", "⌘ + K". */
-export function keysOf(letter: string, mac: boolean): string {
-  if (FUNCTION_KEY.test(letter)) return letter
-  return `${mac ? "⌘" : "Ctrl"} + ${letter.toUpperCase()}`
+/** How a shortcut is written for a person on this platform: "Ctrl + K", "Ctrl + ,", "⌘ + K". */
+export function keysOf(key: string, mac: boolean): string {
+  if (FUNCTION_KEY.test(key)) return key
+  return `${mac ? "⌘" : "Ctrl"} + ${key.toUpperCase()}`
 }
 
 /** The same keys as `aria-keyshortcuts` spells them: "Control+K", "Meta+K". */
-export function keyshortcutsOf(letter: string, mac: boolean): string {
-  if (FUNCTION_KEY.test(letter)) return letter
-  return `${mac ? "Meta" : "Control"}+${letter.toUpperCase()}`
+export function keyshortcutsOf(key: string, mac: boolean): string {
+  if (FUNCTION_KEY.test(key)) return key
+  return `${mac ? "Meta" : "Control"}+${key.toUpperCase()}`
 }
 
 /**

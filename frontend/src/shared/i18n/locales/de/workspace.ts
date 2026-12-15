@@ -91,11 +91,7 @@ export const workspace: Messages["workspace"] = {
     group_by_type: "Nach Typ gruppieren",
   },
   scene: {
-    intro: "Verbinden Sie sich mit einer Datenbank oder mit Ihren eigenen Dateien, gehen Sie durch deren Inhalt und lesen Sie ihn hier.",
     add_connection: "Verbindung hinzufügen",
-    pick_connection: "Wählen Sie links eine Verbindung, um ihren Inhalt zu durchsuchen.",
-    pick_node: "Wählen Sie im Katalog eine Tabelle oder Datei, um sie hier zu lesen.",
-    tick_hint: "Markieren Sie Knoten im Katalog, und das Menü in dessen Kopf zeigt, was mit ihnen gemacht werden kann.",
   },
   rows: {
     query_failed: "Diese Tabelle konnte nicht als Abfrage geöffnet werden",

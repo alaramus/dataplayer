@@ -39,7 +39,9 @@ test("opens from the user menu, walks its contents and finds words in any page",
 test("F1 opens the Help Center, and the empty scene lists it beside the search", async ({ page }) => {
   await login(page)
   await expect(page.getByTestId("scene-keys")).toContainText("F1")
-  await expect(page.getByTestId("scene-keys")).toContainText("Open the Help Center")
+  await expect(
+    page.getByTestId("scene-keys").getByText("Help Center", { exact: true })
+  ).toBeVisible()
 
   await page.locator("body").press("F1")
   await expect(page.getByTestId("guide-window")).toBeVisible()

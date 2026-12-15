@@ -3,6 +3,7 @@ import { appIcons } from "@/shared/ui"
 import { useQueryClient } from "@tanstack/vue-query"
 import { computed, nextTick, onBeforeUnmount, provide, ref, useTemplateRef, watch } from "vue"
 import type { ShallowRef } from "vue"
+import { useRouter } from "vue-router"
 
 import { ConnectorsService } from "@/client"
 import type {
@@ -1387,8 +1388,8 @@ function openFromAgent(intent: AiOpenIntent) {
 }
 
 /**
- * The search, opened over everything (D205): from the header and by Mod+K,
- * the application's first shortcut. A catalog that has the focus when it is
+ * The search, opened over everything (D205): from the header and by Mod+K.
+ * A catalog that has the focus when it is
  * opened is offered as its scope, standing where the catalog stands; with the
  * focus anywhere else the tab being looked at names the scope when it can,
  * then the catalog being looked at, so closing the last table keeps the offer.
@@ -1418,6 +1419,28 @@ function openSearchField() {
 
 const searchKeys = keysOf("k", onMac())
 const searchKeyshortcuts = keyshortcutsOf("k", onMac())
+/* Mod+O adds a connection: Mod+N is the browser's new window, which a page
+   cannot take, and Mod+A and Mod+C are selection and clipboard everywhere.
+   Registered before the search, so the scene — which keeps registration
+   order among Mod+letter keys (shortcuts.ts) — lists it first. */
+const unregisterAddConnection = registerShortcut({
+  id: "add-connection",
+  key: "o",
+  // A getter, so the scene lists it in the language current when it is shown.
+  get action() { return t("workspace.scene.add_connection") },
+  run: () => editConnector(null),
+})
+onBeforeUnmount(unregisterAddConnection)
+/* Mod+, is Preferences, the key VS Code and Slack open settings with. */
+const router = useRouter()
+const unregisterPreferences = registerShortcut({
+  id: "preferences",
+  key: ",",
+  // A getter, so the scene lists it in the language current when it is shown.
+  get action() { return t("preferences.title") },
+  run: () => { void router.push({ name: "preferences" }) },
+})
+onBeforeUnmount(unregisterPreferences)
 const unregisterSearch = registerShortcut({
   id: "search",
   key: "k",
@@ -1426,6 +1449,23 @@ const unregisterSearch = registerShortcut({
   run: openSearchField,
 })
 onBeforeUnmount(unregisterSearch)
+/* Mod+1…4 switch the space, in the order the switch on the rail shows them
+   (SpaceSwitch.vue). */
+const spaceShortcuts = [
+  { value: "data", key: "1", label: "dashboards.switch.data" },
+  { value: "pipelines", key: "2", label: "dashboards.switch.pipelines" },
+  { value: "dashboards", key: "3", label: "dashboards.switch.dashboards" },
+  { value: "ai", key: "4", label: "dashboards.switch.ai" },
+] as const
+for (const choice of spaceShortcuts) {
+  onBeforeUnmount(registerShortcut({
+    id: `space-${choice.value}`,
+    key: choice.key,
+    // A getter, so the scene lists it in the language current when it is shown.
+    get action() { return t(choice.label) },
+    run: () => space.show(choice.value),
+  }))
+}
 </script>
 
 <template>

@@ -90,11 +90,7 @@ export const workspace: Messages["workspace"] = {
     group_by_type: "Agrupar por tipo",
   },
   scene: {
-    intro: "Conecta con una base de datos o con tus propios archivos, recorre lo que contienen y léelo aquí.",
     add_connection: "Añadir conexión",
-    pick_connection: "Elige una conexión a la izquierda para explorar lo que contiene.",
-    pick_node: "Elige una tabla o un archivo en el catálogo para leerlo aquí.",
-    tick_hint: "Marca nodos en el catálogo y el menú de su cabecera dirá qué se puede hacer con ellos.",
   },
   rows: {
     query_failed: "No se pudo abrir esta tabla como consulta",

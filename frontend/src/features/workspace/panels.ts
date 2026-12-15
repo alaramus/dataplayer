@@ -544,8 +544,8 @@ export function roleOf(panel: Panel): PanelRole {
  *
  * Only the column of data has anything: the middle column with no catalog in
  * it is not a column yet, so it answers null and the engine leaves it off the
- * screen. The scene in the right-hand column carries the whole first run —
- * see P4 and P5.
+ * screen. The scene in the right-hand column lists the registered keys
+ * (D205).
  */
 export function emptyOf(accepts: string | null): Component | null {
   switch (accepts) {

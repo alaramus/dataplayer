@@ -602,7 +602,7 @@ test("catalogs stand beside each other, and each connection opens once", async (
   }
 })
 
-test("the scene says what to do at each stage", async ({ page }) => {
+test("the empty scene lists the keys, and one of them adds a connection", async ({ page }) => {
   const name = `e2e-scene-${Date.now()}`
   await login(page)
   await freshLayout(page)
@@ -617,20 +617,66 @@ test("the scene says what to do at each stage", async ({ page }) => {
     }
   )
   await page.reload()
-  await expect(page.getByTestId("workspace-scene")).toHaveAttribute("data-stage", "no-connections")
+  await expect(page.getByTestId("workspace-scene")).toBeVisible()
 
-  // A real button, here, rather than a line pointing at the plus on the left.
-  await page.getByTestId("scene-add-connector").click()
+  // Nothing but the keys, at the one size chosen for the scene: the action
+  // first, its combination after it and a step brighter.
+  const keys = page.getByTestId("scene-keys")
+  await expect(keys).toContainText("Ctrl + O")
+  await expect(keys).toContainText("Add connection")
+  await expect(keys).toContainText("Ctrl + ,")
+  await expect(keys).toContainText("Preferences")
+  await expect(keys).toContainText("Ctrl + 1")
+  await expect(keys).toContainText("Ctrl + 4")
+  await expect(keys.getByText("Help Center", { exact: true })).toBeVisible()
+  const action = keys.getByText("Search everything", { exact: true })
+  const combination = keys.getByText("Ctrl + O", { exact: true })
+  await expect(action).toHaveCSS("font-size", "15px")
+  await expect(combination).toHaveCSS("font-size", "15px")
+  const actionBox = await action.boundingBox()
+  const combinationBox = await combination.boundingBox()
+  expect(actionBox?.x).toBeLessThan(combinationBox?.x ?? 0)
+  const addBox = await keys.getByText("Add connection", { exact: true }).boundingBox()
+  expect(addBox?.y).toBeLessThan(actionBox?.y ?? 0)
+  const preferencesBox = await keys.getByText("Preferences", { exact: true }).boundingBox()
+  expect(preferencesBox?.y).toBeGreaterThan(addBox?.y ?? 0)
+  expect(preferencesBox?.y).toBeLessThan(actionBox?.y ?? 0)
+  const firstSpaceBox = await keys.getByText("Ctrl + 1", { exact: true }).boundingBox()
+  const lastSpaceBox = await keys.getByText("Ctrl + 4", { exact: true }).boundingBox()
+  expect(firstSpaceBox?.y).toBeLessThan(lastSpaceBox?.y ?? 0)
+  const actionColour = await action.evaluate((node) => getComputedStyle(node).color)
+  const combinationColour = await combination.evaluate((node) => getComputedStyle(node).color)
+  expect(combinationColour).not.toBe(actionColour)
+
+  // The digits switch the space in the order the rail shows them: 2 is
+  // Pipelines, 1 is back to Data and its scene.
+  await page.keyboard.press("Control+2")
+  await expect(page.getByTestId("space-pipelines")).toHaveAttribute("aria-pressed", "true")
+  await page.keyboard.press("Control+1")
+  await expect(page.getByTestId("space-data")).toHaveAttribute("aria-pressed", "true")
+  await expect(page.getByTestId("workspace-scene")).toBeVisible()
+
+  // Mod+, opens Preferences; going back returns to the scene.
+  await page.keyboard.press("Control+,")
+  await expect(page).toHaveURL(/\/preferences/)
+  await page.goBack()
+  await expect(page.getByTestId("workspace-scene")).toBeVisible()
+
+  // The combination in the list is the one that works: it opens the catalog
+  // a new connection is added from.
+  await page.keyboard.press("Control+O")
   await expect(page.getByTestId("adapter-catalog")).toBeVisible()
   await closeWindowDialog(page, "adapter-catalog")
 
   await page.unrouteAll({ behavior: "ignoreErrors" })
   await page.reload()
   await createPostgresConnector(page, name)
-  await expect(page.getByTestId("workspace-scene")).toHaveAttribute("data-stage", "pick-connection")
+  await expect(page.getByTestId("workspace-scene")).toBeVisible()
+  await expect(page.getByTestId("scene-keys")).toContainText("Ctrl + K")
 
   await openConnector(page, name)
-  await expect(page.getByTestId("workspace-scene")).toHaveAttribute("data-stage", "pick-node")
+  await expect(page.getByTestId("workspace-scene")).toBeVisible()
+  await expect(page.getByTestId("scene-keys")).toContainText("Ctrl + K")
 
   await pickSchema(page, "pg_catalog")
   await openNode(page, "pg_class")

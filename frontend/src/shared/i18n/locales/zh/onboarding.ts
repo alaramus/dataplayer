@@ -213,7 +213,6 @@ export const onboarding: Messages["onboarding"] = {
     help_center: "帮助中心",
     search: "搜索用户指南",
     nothing_found: "用户指南中没有匹配的内容",
-    open: "打开帮助中心",
     on_this_page: "本页内容",
     contents: "目录",
     sections: {

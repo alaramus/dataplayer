@@ -212,7 +212,6 @@ export const onboarding = {
     help_center: "Help Center",
     search: "Search the guide",
     nothing_found: "Nothing in the guide matches",
-    open: "Open the Help Center",
     on_this_page: "On this page",
     contents: "Contents",
     sections: {
