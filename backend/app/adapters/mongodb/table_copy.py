@@ -18,7 +18,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from bson import json_util
+lazy from bson import json_util
 
 from app.adapters.database_ids import parse
 from app.adapters.mongodb.actions import NAMESPACE_BYTES, collection_name

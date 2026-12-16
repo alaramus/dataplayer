@@ -11,6 +11,15 @@ from typing import TYPE_CHECKING, Any, Protocol
 from fastapi import HTTPException
 from pydantic import BaseModel
 from sqlmodel.ext.asyncio.session import AsyncSession
+lazy import langchain_typesafe
+lazy from langchain.agents.middleware import (
+    ModelRequest,
+    ModelResponse,
+    wrap_model_call,
+)
+lazy from langchain_core.messages import ToolMessage
+lazy from langchain_core.tools import StructuredTool
+lazy from langgraph.types import interrupt
 
 from app.adapters.actions import (
     Previews,
@@ -266,8 +275,6 @@ class ToolRuntime:
             await conversations.set_step_detail(
                 session, self.run_id, ordinal, question.model_dump_json()
             )
-        from langgraph.types import interrupt
-
         return str(interrupt(question.model_dump(mode="json")))
 
     async def confirm_change(
@@ -322,15 +329,13 @@ class ToolRuntime:
                     if len(preview_text) <= 16384
                     else preview_text[:16384] + " [truncated]"
                 )
-            from langchain_typesafe import Noul, TypeSafeClassifier
-
             try:
                 async with asyncio.timeout(30):
-                    answer = await TypeSafeClassifier(api_key=key).ainvoke(
+                    answer = await langchain_typesafe.TypeSafeClassifier(api_key=key).ainvoke(
                         {
                             "state": state,
                             "questions": {
-                                "allow": Noul(
+                                "allow": langchain_typesafe.Noul(
                                     instructions=(
                                         "Should this proposed data change run without human approval? "
                                         "Answer yes only when the action and its effects are clear "
@@ -604,9 +609,6 @@ def connector_ids_from_result(content: object) -> frozenset[uuid.UUID]:
 
 def transfer_policy(runtime: ToolRuntime) -> Any:
     """Withhold prior connector results whenever current access no longer permits them."""
-    from langchain.agents.middleware import ModelRequest, ModelResponse, wrap_model_call
-    from langchain_core.messages import ToolMessage
-
     @wrap_model_call
     async def enforce(
         request: ModelRequest[Any],
@@ -982,8 +984,6 @@ def build_tools(runtime: ToolRuntime) -> list[BaseTool]:
         (open_in_workspace, "open_in_workspace", "Open a connection or node in the person's Data workspace."),
         (ask_user, "ask_user", "Ask the person one necessary clarifying question instead of guessing."),
     ]
-    from langchain_core.tools import StructuredTool
-
     return [
         StructuredTool.from_function(coroutine=fn, name=name, description=description)
         for fn, name, description in definitions

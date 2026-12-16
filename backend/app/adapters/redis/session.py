@@ -15,18 +15,19 @@ import ssl
 import time
 from collections.abc import AsyncIterator, Awaitable, Mapping
 from contextlib import asynccontextmanager
+from functools import cache
 from typing import Any
 
-import redis.asyncio as redis
-from redis.exceptions import (
+lazy import redis.asyncio as redis
+lazy from redis.exceptions import (
     AuthenticationError,
     RedisError,
     ResponseError,
 )
-from redis.exceptions import (
+lazy from redis.exceptions import (
     ConnectionError as RedisConnectionError,
 )
-from redis.exceptions import (
+lazy from redis.exceptions import (
     TimeoutError as RedisTimeoutError,
 )
 
@@ -73,15 +74,19 @@ def read_version(info: Mapping[str, object]) -> str | None:
     return f"KeyDB {version}" if program == "keydb-server" else version
 
 
-class _TlsConnection(redis.Connection):
-    """A connection that wraps its socket in a context made elsewhere."""
+@cache
+def _tls_connection() -> type[redis.Connection]:
+    class TlsConnection(redis.Connection):
+        """A connection that wraps its socket in a context made elsewhere."""
 
-    def __init__(self, *, tls_context: ssl.SSLContext, **kwargs: Any) -> None:
-        self._tls_context = tls_context
-        super().__init__(**kwargs)
+        def __init__(self, *, tls_context: ssl.SSLContext, **kwargs: Any) -> None:
+            self._tls_context = tls_context
+            super().__init__(**kwargs)
 
-    def _connection_arguments(self) -> Mapping[str, Any]:
-        return {**super()._connection_arguments(), "ssl": self._tls_context}
+        def _connection_arguments(self) -> Mapping[str, Any]:
+            return {**super()._connection_arguments(), "ssl": self._tls_context}
+
+    return TlsConnection
 
 
 class RedisSession:
@@ -151,7 +156,7 @@ class RedisSession:
         # redis-py's own TLS connection builds its context from file names;
         # this one is handed the context the TLS block made (D446, D448).
         pool = redis.ConnectionPool(
-            connection_class=_TlsConnection, tls_context=context, **arguments
+            connection_class=_tls_connection(), tls_context=context, **arguments
         )
         return redis.Redis.from_pool(pool)
 

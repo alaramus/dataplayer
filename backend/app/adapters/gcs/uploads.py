@@ -40,8 +40,7 @@ class Upload:
     def write(self, data: bytes) -> None:
         self._buffer += data
         while len(self._buffer) > CHUNK_BYTES:
-            self._send(bytes(self._buffer[:CHUNK_BYTES]), last=False)
-            del self._buffer[:CHUNK_BYTES]
+            self._send(self._buffer.take_bytes(CHUNK_BYTES), last=False)
 
     def finish(self) -> None:
         """Put it in place; a precondition that does not hold is
@@ -51,13 +50,11 @@ class Upload:
                 "POST",
                 object_url(self._bucket, "", upload=True),
                 params={"uploadType": "media", "name": self._name, **self._conditions},
-                content=bytes(self._buffer),
+                content=self._buffer.take_bytes(),
                 headers={"Content-Type": "application/octet-stream"},
             )
-            self._buffer.clear()
             return
-        self._send(bytes(self._buffer), last=True)
-        self._buffer.clear()
+        self._send(self._buffer.take_bytes(), last=True)
         self._session = None
 
     def abort(self) -> None:

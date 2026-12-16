@@ -14,13 +14,14 @@ hold semicolons) and Legacy SQL. `CALL` and what the parser cannot read are
 """
 
 import logging
+from functools import cache
 
-from sqlglot import exp, parse_one
-from sqlglot.dialects.bigquery import BigQuery
-from sqlglot.errors import ParseError, TokenError
+lazy from sqlglot import exp, parse_one
+lazy from sqlglot.dialects.bigquery import BigQuery
+lazy from sqlglot.errors import ParseError, TokenError
 
 # sqlglot re-exports these without naming them in __all__.
-from sqlglot.tokens import Token, TokenType  # type: ignore[attr-defined]
+lazy from sqlglot.tokens import Token, Tokenizer, TokenType  # type: ignore[attr-defined]
 
 from app.adapters.families import refusal_by_words
 from app.adapters.query import PreparedScript, PreparedStatement, StatementClass
@@ -30,10 +31,19 @@ from app.core.translation import N_, say_if
 logging.getLogger("sqlglot").setLevel(logging.CRITICAL)
 logging.getLogger("sqlglot").propagate = False
 
-_tokenizer = BigQuery().tokenizer_class()
+@cache
+def _tokenizer() -> Tokenizer:
+    return BigQuery().tokenizer_class()
 
-_READS = (exp.Select, exp.Union, exp.Intersect, exp.Except, exp.Values)
-_WRITES = (exp.Insert, exp.Update, exp.Delete, exp.Merge)
+
+@cache
+def _reads() -> tuple[type[exp.Expression], ...]:
+    return (exp.Select, exp.Union, exp.Intersect, exp.Except, exp.Values)
+
+
+@cache
+def _writes() -> tuple[type[exp.Expression], ...]:
+    return (exp.Insert, exp.Update, exp.Delete, exp.Merge)
 
 _OUTSIDE = N_("This reaches outside the warehouse and is not run from the console")
 _PERMISSIONS = N_("Permissions are not administered from the query editor")
@@ -78,7 +88,7 @@ _MODIFIERS = frozenset({"OR", "REPLACE", "TEMP", "TEMPORARY", "IF", "NOT", "EXIS
 
 def _tokens(text: str) -> list[Token]:
     try:
-        return list(_tokenizer.tokenize(text))
+        return list(_tokenizer().tokenize(text))
     except TokenError:
         return []
 
@@ -148,11 +158,11 @@ def is_legacy(text: str) -> bool:
 def classify(node: exp.Expr | None) -> StatementClass:
     if node is None:
         return "unknown"
-    if isinstance(node, _READS):
-        return "dml" if node.find(*_WRITES) is not None else "read"
+    if isinstance(node, _reads()):
+        return "dml" if node.find(*_writes()) is not None else "read"
     if isinstance(node, exp.Describe):
         return "read"
-    if isinstance(node, _WRITES):
+    if isinstance(node, _writes()):
         return "dml"
     if isinstance(node, (exp.Create, exp.Drop, exp.Alter, exp.TruncateTable)):
         return "ddl"

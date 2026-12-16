@@ -18,7 +18,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from bson import Decimal128, ObjectId
+lazy from bson import Decimal128, ObjectId
 
 from app.adapters.mongodb.session import MongodbSession
 from app.core.translation import say

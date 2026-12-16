@@ -11,8 +11,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, ClassVar, Literal
 
-import yaml
 from pydantic import BaseModel, Field, field_validator
+lazy import yaml
 
 from app.adapters.actions import (
     ActionPreview,

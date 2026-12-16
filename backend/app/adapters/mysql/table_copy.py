@@ -22,9 +22,9 @@ from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
-import aiomysql
+lazy import aiomysql
 
 from app.adapters.mysql import ids
 from app.adapters.mysql.catalog import is_system_database
@@ -51,6 +51,9 @@ from app.adapters.table_copy import (
     TableCopyTarget,
 )
 from app.core.translation import N_, say
+
+if TYPE_CHECKING:
+    from aiomysql import Connection
 
 DIALECT = "mysql"
 NAME_LIMIT = 64
@@ -345,7 +348,9 @@ class MysqlTableCopy:
 
 @dataclass
 class _Rows:
-    connection: aiomysql.Connection
+    # Quoted, type-checking only: dataclasses resolve annotations when the
+    # class is made, which would load the driver with the type.
+    connection: Connection
 
     def rows(self, node_id: str, columns: list[str]) -> AsyncIterator[bytes]:
         return self._read(node_id, columns)

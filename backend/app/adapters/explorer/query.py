@@ -20,8 +20,8 @@ from threading import Event
 from typing import Any
 
 import anyio
-import duckdb
 from anyio import to_thread
+lazy import duckdb
 
 from app.adapters.explorer.arrow import column_type, encoder
 from app.adapters.explorer.dialect import REFUSALS, prepare

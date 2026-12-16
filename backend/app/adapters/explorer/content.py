@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import BinaryIO, assert_never
 
 from anyio import to_thread
-from PIL import Image, UnidentifiedImageError
+lazy from PIL import Image, UnidentifiedImageError
 
 from app.adapters import jsontext
 from app.adapters.content import (

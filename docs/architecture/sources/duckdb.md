@@ -343,7 +343,7 @@ Spec: [Copying DuckDB tables, backing a file up, the lab, and a file seen from a
 
 ## D401. A file is backed up as itself, its log checkpointed into it
 
-The backup program is a script for plain Python in `python:3.14-slim`, as
+The backup program is a script for plain Python in `python:3.15-slim`, as
 SQLite's (D260), with no DuckDB in it: before it is named, the connection runs
 `CHECKPOINT`, which writes the log into the file, and the script copies the
 file byte by byte. It refuses while a `.wal` lies beside the file, since

@@ -14,12 +14,13 @@ name and nothing is written.
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import pyarrow as pa
-import pyarrow.compute as pc
-import pyarrow.parquet as pq
+lazy import pyarrow as pa
+lazy import pyarrow.compute as pc
+lazy import pyarrow.parquet as pq
 
 from app.adapters.column_changes import (
     AddColumnRequest,
@@ -61,6 +62,9 @@ from app.adapters.update import (
 )
 from app.core.translation import say
 
+if TYPE_CHECKING:
+    from pyarrow import DataType
+
 # One batch is the unit of the rewrite: bounded memory at any file size,
 # and one row group per batch when written (the export writer's own size).
 BATCH_ROWS = 65_536
@@ -76,7 +80,9 @@ class ParquetColumnType:
 
     code: str
     title: str
-    arrow: pa.DataType
+    # Quoted, type-checking only: dataclasses resolve annotations when the
+    # class is made, which would load the driver with the type.
+    arrow: DataType
 
     @property
     def sql(self) -> str:
@@ -85,27 +91,29 @@ class ParquetColumnType:
 
 # The vocabulary is deliberately small scalars (D27): a fixed-width decimal
 # or a nested type would need typed parameters the request does not carry.
-_COLUMN_TYPES: tuple[ParquetColumnType, ...] = (
-    ParquetColumnType("text", "Text", pa.string()),
-    ParquetColumnType("integer", "Integer", pa.int64()),
-    ParquetColumnType("float", "Float", pa.float64()),
-    ParquetColumnType("boolean", "Boolean", pa.bool_()),
-    ParquetColumnType("date", "Date", pa.date32()),
-    ParquetColumnType("timestamp", "Timestamp", pa.timestamp("us")),
-    ParquetColumnType("binary", "Binary", pa.binary()),
-)
+@cache
+def _column_types() -> tuple[ParquetColumnType, ...]:
+    return (
+        ParquetColumnType("text", "Text", pa.string()),
+        ParquetColumnType("integer", "Integer", pa.int64()),
+        ParquetColumnType("float", "Float", pa.float64()),
+        ParquetColumnType("boolean", "Boolean", pa.bool_()),
+        ParquetColumnType("date", "Date", pa.date32()),
+        ParquetColumnType("timestamp", "Timestamp", pa.timestamp("us")),
+        ParquetColumnType("binary", "Binary", pa.binary()),
+    )
 
 
 def type_options() -> list[ColumnTypeOption]:
     """The closed type vocabulary a Parquet column may take (D27)."""
     return [
         ColumnTypeOption(code=option.code, title=option.title, sql=option.sql)
-        for option in _COLUMN_TYPES
+        for option in _column_types()
     ]
 
 
 def _option(code: str) -> ParquetColumnType | None:
-    return next((option for option in _COLUMN_TYPES if option.code == code), None)
+    return next((option for option in _column_types() if option.code == code), None)
 
 
 class ExplorerParquetChanges:

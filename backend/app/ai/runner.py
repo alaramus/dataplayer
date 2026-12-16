@@ -16,6 +16,10 @@ from typing import TYPE_CHECKING, Annotated, Any, cast
 
 from fastapi import Depends, Request
 from sqlmodel.ext.asyncio.session import AsyncSession
+lazy from langchain.agents import create_agent
+lazy from langchain.agents.middleware import SummarizationMiddleware
+lazy from langchain_core.messages import AIMessageChunk, HumanMessage, SystemMessage
+lazy from langgraph.types import Command
 
 from app.adapters.cache import DataCache
 from app.adapters.resources import ResourceStore
@@ -61,13 +65,13 @@ from app.core.translation import N_, Language, current_language, say
 from app.realtime.topics import TopicSet
 from app.search.engine import SearchEngine
 
-# LangChain is imported where it is called, so a server nobody chats on does
-# not load it (ai.md, "LangChain is loaded on the first chat").
+# LangChain and LangGraph are imported lazily above, loaded on the first
+# chat, so a server nobody chats on does not load them (ai.md, "LangChain is
+# loaded on the first chat"). Names used only in annotations stay here.
 if TYPE_CHECKING:
-    from langchain_core.messages import AIMessageChunk, BaseMessage, HumanMessage
+    from langchain_core.messages import BaseMessage
     from langchain_core.runnables import RunnableConfig
     from langgraph.checkpoint.base import BaseCheckpointSaver
-    from langgraph.types import Command
 
 logger = logging.getLogger(__name__)
 
@@ -412,9 +416,6 @@ class AgentRunner:
         attachments: Sequence[NewAttachment] = (),
         language: Language = "en",
     ) -> None:
-        from langchain_core.messages import HumanMessage
-        from langgraph.types import Command
-
         active = self._active[run_id]
         reasoning: list[str] = [reasoning_seed] if reasoning_seed else []
         tokens = [initial_tokens[0], initial_tokens[1]]
@@ -535,10 +536,6 @@ class AgentRunner:
         language: Language = "en",
         attached: tuple[uuid.UUID, ...] = (),
     ) -> None:
-        from langchain.agents import create_agent
-        from langchain.agents.middleware import SummarizationMiddleware
-        from langgraph.types import Command
-
         chat = self.chat_models.build(
             model,
             credential,
@@ -715,8 +712,6 @@ class AgentRunner:
         A title is a courtesy: when the model cannot write one, the first line
         of the question stays, and nothing is reported.
         """
-        from langchain_core.messages import HumanMessage, SystemMessage
-
         chat = self.chat_models.build(model, credential, max_output_tokens=TITLE_OUTPUT_TOKENS)
         excerpt = (
             f"Person: {question[:TITLE_EXCERPT_CHARS]}\n\n"
@@ -744,8 +739,6 @@ def model_chunk(item: object) -> AIMessageChunk | None:
     Items from other nodes are skipped: once tools exist their output streams
     too, and it is not the answer.
     """
-    from langchain_core.messages import AIMessageChunk
-
     if not isinstance(item, dict):
         return None
     data = item.get("data")

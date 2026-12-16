@@ -9,8 +9,9 @@ from dataclasses import dataclass
 import aiomysql
 
 from app.adapters.mysql.adapter import MysqlAdapter
+from app.adapters.mysql.cursors import QuietCursor
 from app.adapters.mysql.options import MysqlUserPassword
-from app.adapters.mysql.session import QuietCursor, options_from_url
+from app.adapters.mysql.session import options_from_url
 from tests.utils.services import MARIADB, MYSQL, Server
 
 # A dot in the name on purpose: MySQL allows one, and a node id must survive it.

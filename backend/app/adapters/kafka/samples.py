@@ -14,8 +14,8 @@ import struct
 import time
 from datetime import UTC, datetime
 
-from confluent_kafka import TopicPartition
-from confluent_kafka.admin import NewTopic
+lazy from confluent_kafka import TopicPartition
+lazy from confluent_kafka.admin import NewTopic
 
 from app.adapters.kafka.catalog import partitions_of, watermarks
 from app.adapters.kafka.groups import commit_positions

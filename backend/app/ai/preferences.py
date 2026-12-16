@@ -13,6 +13,8 @@ import uuid
 
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
+lazy import langchain_typesafe
+lazy from langchain_core.tools import tool
 
 from app.adapters.cloud import IssuedSecret
 from app.adapters.cloud.requests import BedrockAccess, GoogleAccessToken
@@ -467,14 +469,14 @@ async def check_key(
         key = candidate if candidate is not None else await key_for(session, user_id, provider)
         if key is None:
             return ProviderKeyCheck(ok=False, message=say("No key is set for this provider"))
-        from langchain_typesafe import Noul, TypeSafeClassifier
-
         try:
             async with asyncio.timeout(CHECK_TIMEOUT_SECONDS):
-                answer = await TypeSafeClassifier(api_key=key).ainvoke(
+                answer = await langchain_typesafe.TypeSafeClassifier(api_key=key).ainvoke(
                     {
                         "state": "Check the Jev API key.",
-                        "questions": {"ready": Noul(instructions="Is this a key check?")},
+                        "questions": {
+                            "ready": langchain_typesafe.Noul(instructions="Is this a key check?")
+                        },
                     }
                 )
             if "ready" in answer.nouls:
@@ -507,8 +509,6 @@ async def check_key(
     )
     if model is None:
         return ProviderKeyCheck(ok=False, message=say("The list has no model of this provider"))
-    from langchain_core.tools import tool
-
     chat = chat_models.build(model, credential, max_output_tokens=CHECK_OUTPUT_TOKENS)
     try:
         async with asyncio.timeout(CHECK_TIMEOUT_SECONDS):

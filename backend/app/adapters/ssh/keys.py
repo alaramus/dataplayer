@@ -12,7 +12,7 @@ could not read — which, for a private key, is the key.
 from dataclasses import dataclass
 from typing import Literal
 
-import asyncssh
+lazy import asyncssh
 
 from app.adapters.credentials import SigningKey
 from app.core.translation import say

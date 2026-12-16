@@ -6,8 +6,8 @@ from pathlib import Path
 from threading import Event
 from typing import Literal
 
-import duckdb
-import pyarrow as pa
+lazy import duckdb
+lazy import pyarrow as pa
 
 from app.adapters.explorer.binary import bytes_look_binary
 from app.adapters.explorer.formats import FileFormat, format_of

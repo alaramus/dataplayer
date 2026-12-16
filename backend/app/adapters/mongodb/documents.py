@@ -14,11 +14,12 @@ change deep inside it leaves its other fields as they were.
 """
 
 from collections.abc import Mapping
+from functools import cache
 from typing import Any
 
-from bson import json_util
-from bson.binary import UuidRepresentation
-from bson.json_util import JSONMode, JSONOptions
+lazy from bson import json_util
+lazy from bson.binary import UuidRepresentation
+lazy from bson.json_util import JSONMode, JSONOptions
 
 from app.adapters import jsontext
 from app.adapters.content import json_tree
@@ -54,9 +55,11 @@ from app.core.translation import N_, say
 # The most of one document drawn and edited; past it, the beginning is shown.
 MAX_DOCUMENT_BYTES = 256 * 1024
 
-_RELAXED = JSONOptions(
-    json_mode=JSONMode.RELAXED, tz_aware=True, uuid_representation=UuidRepresentation.STANDARD
-)
+@cache
+def _relaxed() -> JSONOptions:
+    return JSONOptions(
+        json_mode=JSONMode.RELAXED, tz_aware=True, uuid_representation=UuidRepresentation.STANDARD
+    )
 
 UPDATE_CONFLICT = 40
 
@@ -70,7 +73,7 @@ type Path = tuple[str, ...]
 
 
 def document_text(document: Mapping[str, Any]) -> str:
-    return json_util.dumps(document, json_options=_RELAXED, ensure_ascii=False, indent=2)
+    return json_util.dumps(document, json_options=_relaxed(), ensure_ascii=False, indent=2)
 
 
 def document_item(document: Mapping[str, Any]) -> DocumentItem:
@@ -92,7 +95,7 @@ def document_item(document: Mapping[str, Any]) -> DocumentItem:
 def parsed(text: str) -> Any:
     """A value in relaxed Extended JSON, or a refusal saying it is not one."""
     try:
-        return json_util.loads(text, json_options=_RELAXED)
+        return json_util.loads(text, json_options=_relaxed())
     except (ValueError, TypeError):
         raise ValueError(say("That is not valid JSON")) from None
 

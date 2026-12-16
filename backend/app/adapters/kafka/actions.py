@@ -11,8 +11,9 @@ import time
 from collections.abc import Mapping
 from typing import Any, ClassVar
 
-from confluent_kafka import ConsumerGroupTopicPartitions, TopicPartition
-from confluent_kafka.admin import (
+from pydantic import BaseModel, Field, field_validator
+lazy from confluent_kafka import ConsumerGroupTopicPartitions, TopicPartition
+lazy from confluent_kafka.admin import (
     AlterConfigOpType,
     ConfigEntry,
     ConfigResource,
@@ -21,7 +22,6 @@ from confluent_kafka.admin import (
     NewTopic,
     ResourceType,
 )
-from pydantic import BaseModel, Field, field_validator
 
 from app.adapters.actions import (
     Action,

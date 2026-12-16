@@ -24,10 +24,10 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any, Literal
 
-from bson import Decimal128, Int64, ObjectId, Regex, Timestamp
-from bson.binary import Binary
-from bson.max_key import MaxKey
-from bson.min_key import MinKey
+lazy from bson import Decimal128, Int64, ObjectId, Regex, Timestamp
+lazy from bson.binary import Binary
+lazy from bson.max_key import MaxKey
+lazy from bson.min_key import MinKey
 
 from app.adapters.query import PreparedScript, PreparedStatement, StatementClass
 from app.core.translation import N_, say

@@ -19,7 +19,7 @@ from app.adapters.duckdb.session import DuckdbSession
 from app.adapters.protocol import AdapterError, BackupAvailability, BackupProgram
 from app.core.translation import say
 
-IMAGE = "python:3.14-slim"
+IMAGE = "python:3.15-slim"
 
 # DuckDB's magic: eight bytes of checksum, then these four (checked on 2.0.0).
 _MAGIC_AT = 8

@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
-import duckdb
+lazy import duckdb
 
 from app.adapters import database_ids as ids
 from app.adapters.catalog import CatalogNode, SchemaNode

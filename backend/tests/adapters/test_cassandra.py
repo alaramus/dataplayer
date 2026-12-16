@@ -4,6 +4,8 @@ Every test that needs a server runs against both: one source type speaks to
 both, and they differ where the catalog looks and in what a filter accepts.
 """
 
+import subprocess
+import sys
 import uuid
 from collections.abc import AsyncIterator
 
@@ -104,6 +106,35 @@ def test_it_claims_only_what_it_does() -> None:
         assert isinstance(adapter, capability)
     assert isinstance(adapter, SupportsQuery)
     assert isinstance(adapter, SupportsUpdate)
+
+
+def test_the_driver_loads_only_when_a_cluster_is_made() -> None:
+    """Registering the type, and parsing its address, must not hold the SDK.
+
+    The backend registers every type at its start; the cassandra driver is
+    imported lazily (PEP 810) and loads when a cluster is first made.
+    """
+    probe = (
+        "import sys\n"
+        "from app.adapters import registry\n"
+        "registry.load('cassandra')\n"
+        "print('cassandra' in sys.modules)\n"
+        "from app.adapters.cassandra.session import options_from_url\n"
+        "options_from_url('cassandra://ann:p@db.example.com:9142/sales"
+        "?consistency=local_quorum')\n"
+        "print('cassandra' in sys.modules)\n"
+        "from pydantic import SecretStr\n"
+        "from app.adapters.cassandra.options import CassandraUserPassword\n"
+        "from app.adapters.cassandra.session import make_cluster\n"
+        "make_cluster(CassandraUserPassword(host='127.0.0.1', port=1,"
+        " user='u', password=SecretStr('p')), ('127.0.0.1', 1))\n"
+        "print('cassandra' in sys.modules)\n"
+    )
+    shown = subprocess.run(
+        [sys.executable, "-c", probe], capture_output=True, text=True, check=True
+    ).stdout.splitlines()
+
+    assert shown == ["False", "False", "True"]
 
 
 def test_a_server_is_read_as_its_product_and_number() -> None:

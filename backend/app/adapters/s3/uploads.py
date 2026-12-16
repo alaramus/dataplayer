@@ -38,13 +38,15 @@ class Upload:
         self._buffer += data
         while len(self._buffer) >= self._part_bytes():
             size = self._part_bytes()
-            self._send(bytes(self._buffer[:size]))
-            del self._buffer[:size]
+            self._send(self._buffer.take_bytes(size))
 
     def finish(self, conditions: Mapping[str, Any]) -> None:
         """Put it in place, under the conditions given: `If-None-Match` to
         claim the name, `If-Match` to replace one version."""
         if self._upload_id is None:
+            # A copy, not take_bytes: the storage asks again with no conditions
+            # when this attempt is refused as unsupported, and the buffer must
+            # still hold the object for that second finish.
             body = bytes(self._buffer)
             self._asked(
                 lambda client: client.put_object(
@@ -53,8 +55,7 @@ class Upload:
             )
             return
         if self._buffer:
-            self._send(bytes(self._buffer))
-            self._buffer.clear()
+            self._send(self._buffer.take_bytes())
         upload_id, parts = self._upload_id, list(self._parts)
         self._asked(
             lambda client: client.complete_multipart_upload(

@@ -8,7 +8,7 @@ with consumers never stops a reader.
 
 import time
 
-from confluent_kafka import (
+lazy from confluent_kafka import (
     ConsumerGroupTopicPartitions,
     KafkaError,
     KafkaException,

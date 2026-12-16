@@ -21,8 +21,8 @@ from urllib.parse import quote, urlsplit
 
 import httpx
 from anyio import to_thread
-from websockets.asyncio.client import ClientConnection, connect
-from websockets.exceptions import InvalidHandshake, InvalidStatus
+lazy from websockets.asyncio.client import ClientConnection, connect
+lazy from websockets.exceptions import InvalidHandshake, InvalidStatus
 
 from app.adapters.cloud import CloudAccess
 from app.adapters.kubernetes import eks, gke

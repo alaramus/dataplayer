@@ -7,7 +7,7 @@ and a rebuild would fail for the tables that keys and views depend on, so
 those are refused with the reason.
 """
 
-import duckdb
+lazy import duckdb
 
 from app.adapters.constraints import (
     ConstraintCreated,

@@ -15,8 +15,8 @@ from collections.abc import Mapping
 from typing import Any, ClassVar, Literal
 
 from pydantic import BaseModel, Field
-from websockets.asyncio.client import ClientConnection
-from websockets.exceptions import ConnectionClosed
+lazy from websockets.asyncio.client import ClientConnection
+lazy from websockets.exceptions import ConnectionClosed
 
 from app.adapters.actions import Action, ActionRefused, ActsOn, FieldChoice, FieldHints
 from app.adapters.catalog import NodeKind

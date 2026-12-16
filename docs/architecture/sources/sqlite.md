@@ -301,7 +301,7 @@ Spec: [Copying SQLite tables, backing a file up, and the lab](../../decisions/20
 
 ## D260. A file is backed up by SQLite's online backup, in a Python image
 
-The backup program is a script for Python's `sqlite3` in `python:3.14-slim`:
+The backup program is a script for Python's `sqlite3` in `python:3.15-slim`:
 the online backup copies the file page by page as one state of it, whatever
 writes to it meanwhile. The file's path here is its path in the tool's
 container (D87). A backup is offered when the connection check passes; a

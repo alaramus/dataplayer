@@ -9,16 +9,17 @@ counted in hundreds, so the page is cut here rather than asked for.
 import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
+from functools import cache
 from typing import Any
 
-from confluent_kafka import ConsumerGroupState as KafkaGroupState
-from confluent_kafka import (
+lazy from confluent_kafka import ConsumerGroupState as KafkaGroupState
+lazy from confluent_kafka import (
     ConsumerGroupTopicPartitions,
     KafkaError,
     KafkaException,
     TopicPartition,
 )
-from confluent_kafka.admin import OffsetSpec
+lazy from confluent_kafka.admin import OffsetSpec
 
 from app.adapters.export import EXPORT_BATCH_SIZE, ExportBatch, ExportRequest
 from app.adapters.fetch import FetchColumn, FetchRequest, FetchResult
@@ -82,11 +83,13 @@ def _text(number: int | None) -> str | None:
 
 # A coordinator that is not ready yet: a broker just started is loading
 # `__consumer_offsets`, and asking again shortly is the answer.
-_NOT_READY = {
-    KafkaError.COORDINATOR_NOT_AVAILABLE,
-    KafkaError.COORDINATOR_LOAD_IN_PROGRESS,
-    KafkaError.NOT_COORDINATOR,
-}
+@cache
+def _not_ready() -> frozenset[int]:
+    return frozenset({
+        KafkaError.COORDINATOR_NOT_AVAILABLE,
+        KafkaError.COORDINATOR_LOAD_IN_PROGRESS,
+        KafkaError.NOT_COORDINATOR,
+    })
 
 
 def commit_positions(
@@ -116,7 +119,7 @@ def commit_positions(
                 raise
         if not errors:
             return
-        if errors[0].code() in _NOT_READY and time.monotonic() < deadline:
+        if errors[0].code() in _not_ready() and time.monotonic() < deadline:
             time.sleep(0.5)
             continue
         raise KafkaException(errors[0])

@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
-from aio_pika.abc import AbstractChannel, AbstractIncomingMessage
+lazy from aio_pika.abc import AbstractChannel, AbstractIncomingMessage
 
 from app.adapters.export import EXPORT_BATCH_SIZE, ExportBatch, ExportRequest
 from app.adapters.fetch import (

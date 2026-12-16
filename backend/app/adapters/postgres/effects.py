@@ -12,8 +12,8 @@ by a dot, and that is the only knowledge of ids this module holds.
 
 from collections.abc import Sequence
 
-from sqlglot import exp, parse_one
-from sqlglot.errors import ParseError, TokenError
+lazy from sqlglot import exp, parse_one
+lazy from sqlglot.errors import ParseError, TokenError
 
 from app.adapters.query import SchemaEffect
 

@@ -24,11 +24,12 @@ import uuid
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import AsyncExitStack, contextmanager, suppress
 from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
 from typing import BinaryIO, TypeVar
 
-import asyncssh
 from anyio import from_thread
+lazy import asyncssh
 
 from app.adapters.actions import ActionRefused
 from app.adapters.explorer.copies import TooLargeToCopy, copies
@@ -48,7 +49,9 @@ from app.core.translation import say
 
 T = TypeVar("T")
 
-_MISSING = (asyncssh.SFTPNoSuchFile, asyncssh.SFTPNoSuchPath)
+@cache
+def _missing() -> tuple[type[BaseException], ...]:
+    return (asyncssh.SFTPNoSuchFile, asyncssh.SFTPNoSuchPath)
 
 
 class _Carried(Exception):
@@ -99,7 +102,7 @@ class SftpStorage(PathPlaces):
             for depth in range(1, len(parts) + 1):
                 try:
                     attrs = await remote.sftp.lstat(remote.path_of("/".join(parts[:depth])))
-                except _MISSING:
+                except _missing():
                     return
                 if _is_link(attrs):
                     raise ValueError(say("Symbolic links are not downloaded"))
@@ -154,7 +157,7 @@ class SftpStorage(PathPlaces):
         async def work(remote: Remote) -> str:
             try:
                 return _version(await remote.sftp.stat(remote.path_of(place.key)))
-            except _MISSING:
+            except _missing():
                 raise _Carried(FileNotFoundError(place.key)) from None
 
         return self._ask(work)
@@ -503,7 +506,7 @@ class _RemoteArriving:
         )
         try:
             self._file = await remote.sftp.open(self._temporary, "wb", encoding=None)
-        except _MISSING:
+        except _missing():
             await self._stack.aclose()
             raise FileNotFoundError(self._folder.key) from None
         except (asyncssh.Error, TimeoutError):
@@ -562,7 +565,7 @@ async def _described(remote: Remote, place: Place) -> Entry | None:
     path = remote.path_of(place.key)
     try:
         attrs = await remote.sftp.lstat(path)
-    except _MISSING:
+    except _missing():
         return None
     is_link = _is_link(attrs)
     if is_link:
@@ -590,7 +593,7 @@ async def _replaced(
 ) -> None:
     try:
         current: asyncssh.SFTPAttrs | None = await remote.sftp.stat(target)
-    except _MISSING:
+    except _missing():
         current = None
     if expected_version is not None and (current is None or _version(current) != expected_version):
         raise VersionChanged

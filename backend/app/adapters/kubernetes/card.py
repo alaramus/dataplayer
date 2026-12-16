@@ -12,7 +12,7 @@ import binascii
 import copy
 from typing import Any
 
-import yaml
+lazy import yaml
 
 from app.adapters.kubernetes.discovery import Resource
 from app.adapters.kubernetes.tables import instant

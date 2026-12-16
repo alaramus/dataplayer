@@ -16,7 +16,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-import duckdb
+lazy import duckdb
 
 from app.adapters.duckdb.options import DuckdbOptions
 from app.adapters.home_file import HomeFile

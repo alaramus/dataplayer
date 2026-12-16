@@ -26,9 +26,9 @@ import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import asyncssh
+lazy import asyncssh
 
 from app.adapters.credentials import SigningKey
 from app.adapters.explorer.storage import is_plain_name
@@ -38,6 +38,9 @@ from app.adapters.ssh import keys
 from app.adapters.ssh.options import SshKeyAuth, SshOptions, SshPassword
 from app.core.logs import record_failure, with_ref
 from app.core.translation import say
+
+if TYPE_CHECKING:
+    from asyncssh import SFTPClient, SSHClientConnection
 
 logger = logging.getLogger(__name__)
 
@@ -67,9 +70,11 @@ PREFERRED_HOST_KEY_ALGORITHMS = (
 class Remote:
     """A live SSH/SFTP session and the folder the catalog stands in."""
 
-    sftp: asyncssh.SFTPClient
+    # Quoted, type-checking only: dataclasses resolve annotations when the
+    # class is made, which would load the driver with the type.
+    sftp: SFTPClient
     root: str
-    connection: asyncssh.SSHClientConnection
+    connection: SSHClientConnection
 
     def path_of(self, node_id: str | None) -> str:
         """The remote path of a node, which is always inside the root.

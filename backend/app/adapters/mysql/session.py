@@ -16,9 +16,9 @@ from dataclasses import dataclass
 from typing import Any, Literal
 from urllib.parse import quote, unquote, urlsplit
 
-import aiomysql
-import pymysql
 from pydantic import SecretStr
+lazy import aiomysql
+lazy import pymysql
 
 from app.adapters.cloud import CloudAccess
 from app.adapters.cloud.signin import SignIn
@@ -30,6 +30,11 @@ from app.adapters.tls import ssl_context
 from app.adapters.tunnels import TunnelAccess, reach
 from app.core.logs import record_failure, with_ref
 from app.core.translation import N_, say
+lazy from app.adapters.mysql.cursors import (
+    QuietCursor,
+    QuietDictCursor,
+    QuietSSDictCursor,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -271,27 +276,6 @@ def identifier(*parts: str) -> str:
 # A value the column cannot hold, in strict mode: a wrong type, out of range,
 # too long, not a date, not JSON, not geometry, not an enum's label.
 VALUE_ERRORS = frozenset({1264, 1265, 1292, 1366, 1367, 1406, 1411, 1416, 3037, 3140, 4025})
-
-
-class QuietCursor(aiomysql.Cursor):  # type: ignore[misc]  # aiomysql is untyped
-    """A cursor that leaves the server's warnings where they are.
-
-    aiomysql reads SHOW WARNINGS after any statement that left one, which
-    resets @@warning_count before anybody can ask for it, and turns each into
-    a Python warning in the server's log — one for every `IF EXISTS` that
-    found nothing. The default class of every connection the adapter opens.
-    """
-
-    async def _show_warnings(self, conn: Any) -> None:
-        return None
-
-
-class QuietDictCursor(QuietCursor, aiomysql.DictCursor):  # type: ignore[misc]  # aiomysql is untyped
-    pass
-
-
-class QuietSSDictCursor(QuietCursor, aiomysql.SSDictCursor):  # type: ignore[misc]  # aiomysql is untyped
-    pass
 
 
 class Writing:

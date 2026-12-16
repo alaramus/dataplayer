@@ -17,12 +17,12 @@ from collections.abc import AsyncIterator
 from datetime import date, datetime, timedelta
 from datetime import time as clock
 from decimal import Decimal
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 from typing import Any
 from uuid import UUID
 
-import duckdb
+lazy import duckdb
 
 from app.adapters.duckdb.inspection import list_schemas
 from app.adapters.duckdb.session import DuckdbSession, Handle, Reading, classify
@@ -69,22 +69,24 @@ _ADMITTED: dict[str, frozenset[str]] = {
 }
 
 # Categories of a failure by the class DuckDB raises it as.
-_CATEGORIES: list[tuple[type[BaseException], str]] = [
-    (duckdb.ParserException, "syntax"),
-    (duckdb.SyntaxException, "syntax"),
-    (duckdb.CatalogException, "missing_object"),
-    (duckdb.BinderException, "missing_object"),
-    (duckdb.PermissionException, "permission"),
-    (duckdb.ConstraintException, "data"),
-    (duckdb.ConversionException, "data"),
-    (duckdb.OutOfRangeException, "data"),
-    (duckdb.InvalidInputException, "data"),
-    (duckdb.TypeMismatchException, "data"),
-    (duckdb.DependencyException, "data"),
-    (duckdb.OutOfMemoryException, "resource"),
-    (duckdb.IOException, "resource"),
-    (duckdb.TransactionException, "resource"),
-]
+@cache
+def _categories() -> list[tuple[type[BaseException], str]]:
+    return [
+        (duckdb.ParserException, "syntax"),
+        (duckdb.SyntaxException, "syntax"),
+        (duckdb.CatalogException, "missing_object"),
+        (duckdb.BinderException, "missing_object"),
+        (duckdb.PermissionException, "permission"),
+        (duckdb.ConstraintException, "data"),
+        (duckdb.ConversionException, "data"),
+        (duckdb.OutOfRangeException, "data"),
+        (duckdb.InvalidInputException, "data"),
+        (duckdb.TypeMismatchException, "data"),
+        (duckdb.DependencyException, "data"),
+        (duckdb.OutOfMemoryException, "resource"),
+        (duckdb.IOException, "resource"),
+        (duckdb.TransactionException, "resource"),
+    ]
 
 
 class _Unreadable(Exception):
@@ -119,7 +121,7 @@ def diagnostic_of(
             category="timeout" if late else "cancelled",
             message=say("The statement ran out of time") if late else say("Cancelled"),
         )
-    category = next((found for kind, found in _CATEGORIES if isinstance(exc, kind)), "unknown")
+    category = next((found for kind, found in _categories() if isinstance(exc, kind)), "unknown")
     return QueryDiagnostic(
         code=type(exc).__name__,
         category=category,  # type: ignore[arg-type]  # the table above holds the union's members

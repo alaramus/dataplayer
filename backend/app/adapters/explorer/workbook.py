@@ -14,8 +14,8 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from openpyxl import load_workbook
-from openpyxl.workbook import Workbook
+lazy from openpyxl import load_workbook
+lazy from openpyxl.workbook import Workbook
 
 from app.adapters.cells import encode_cell
 from app.adapters.delimited import fit, usable_names

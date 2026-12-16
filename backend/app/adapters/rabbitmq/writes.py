@@ -18,10 +18,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-import aio_pika
-from aio_pika.abc import AbstractChannel, DeliveryMode
-from aiormq.abc import DeliveredMessage
-from pamqp.commands import Basic
+lazy import aio_pika
+lazy from aio_pika.abc import AbstractChannel, DeliveryMode
+lazy from aiormq.abc import DeliveredMessage
+lazy from pamqp.commands import Basic
 
 from app.adapters import jsontext
 from app.adapters.message_cells import (

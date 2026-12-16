@@ -8,7 +8,7 @@ the grid, its download and chart need nothing new.
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 
-from confluent_kafka.admin import ConfigResource, ConfigSource, ResourceType
+lazy from confluent_kafka.admin import ConfigResource, ConfigSource, ResourceType
 
 from app.adapters.catalog import ReportNode
 from app.adapters.content import NodeRepresentation

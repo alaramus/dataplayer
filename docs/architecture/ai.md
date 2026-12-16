@@ -333,7 +333,10 @@ backend went from about 540 MB at rest to about 420 MB. A name used only in an
 annotation is imported under `TYPE_CHECKING`. A test patches
 `langchain_typesafe.TypeSafeClassifier`, where the call reads it, not a name in
 a module. `tests/test_main.py` holds that `app.main` imports none of them. On
-Python 3.15 these imports become `lazy import` lines at the top.
+Python 3.15 the imports that were inside functions are `lazy import` lines at
+the top of their modules; `TypeSafeClassifier` is read off its module
+(`langchain_typesafe.TypeSafeClassifier`), so a test patching it there is
+seen.
 
 Rejected: an own loop, Deep Agents as the harness, Pydantic AI, a checkpointer
 of this project's own, no checkpointer, the transcript only in the checkpointer.

@@ -14,7 +14,7 @@ from ipaddress import IPv4Address, IPv6Address, ip_address
 from typing import Any
 from uuid import UUID
 
-from cassandra.util import Date, Duration, OrderedMap, SortedSet, Time
+lazy from cassandra.util import Date, Duration, OrderedMap, SortedSet, Time
 
 from app.adapters.cells import encode_cell
 from app.adapters.relation import ColumnType, TypeCategory

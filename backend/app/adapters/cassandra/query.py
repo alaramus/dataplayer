@@ -17,7 +17,7 @@ import time
 from collections.abc import AsyncIterator
 from typing import Any
 
-from cassandra import (
+lazy from cassandra import (
     AlreadyExists,
     InvalidRequest,
     OperationTimedOut,
@@ -26,9 +26,9 @@ from cassandra import (
     Unavailable,
     WriteTimeout,
 )
-from cassandra.cluster import Session
-from cassandra.protocol import ConfigurationException, SyntaxException
-from cassandra.query import SimpleStatement
+lazy from cassandra.cluster import Session
+lazy from cassandra.protocol import ConfigurationException, SyntaxException
+lazy from cassandra.query import SimpleStatement
 
 from app.adapters.cassandra.inspection import Inspector
 from app.adapters.cassandra.session import (

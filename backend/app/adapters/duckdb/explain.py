@@ -9,7 +9,7 @@ it out, and the plan is read in a transaction that is rolled back.
 import json
 from typing import Any
 
-import duckdb
+lazy import duckdb
 
 from app.adapters.duckdb.query import diagnostic_of, opened
 from app.adapters.duckdb.session import DuckdbSession, classify

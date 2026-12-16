@@ -18,13 +18,14 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import replace
+from functools import cache
 from typing import Any, Literal
 from urllib.parse import quote, urlsplit
 
-import aio_pika
 import httpx
-from aio_pika.abc import AbstractChannel
-from aiormq import exceptions as amqp
+lazy import aio_pika
+lazy from aio_pika.abc import AbstractChannel
+lazy from aiormq import exceptions as amqp
 
 from app.adapters.content import JsonContent
 from app.adapters.protocol import (
@@ -51,21 +52,25 @@ logging.getLogger("aiormq.connection").setLevel(logging.CRITICAL)
 logging.getLogger("aio_pika.connection").setLevel(logging.CRITICAL)
 
 
-class _ClosingConnection(aio_pika.Connection):
-    """A connection that closes itself when it cannot connect.
+@cache
+def _closing_connection() -> type[aio_pika.Connection]:
+    class ClosingConnection(aio_pika.Connection):
+        """A connection that closes itself when it cannot connect.
 
-    `aio_pika.connect` makes the connection and then connects it; when that
-    fails — a wrong password, a broker that is not there — nothing closes it,
-    and its `__del__` later schedules a close that, collected outside a running
-    loop, is never awaited.
-    """
+        `aio_pika.connect` makes the connection and then connects it; when that
+        fails — a wrong password, a broker that is not there — nothing closes it,
+        and its `__del__` later schedules a close that, collected outside a running
+        loop, is never awaited.
+        """
 
-    async def connect(self, timeout: int | float | None = None) -> None:  # noqa: ASYNC109 - aio_pika's signature
-        try:
-            await super().connect(timeout=timeout)
-        except BaseException:
-            await self.close()
-            raise
+        async def connect(self, timeout: int | float | None = None) -> None:  # noqa: ASYNC109 - aio_pika's signature
+            try:
+                await super().connect(timeout=timeout)
+            except BaseException:
+                await self.close()
+                raise
+
+    return ClosingConnection
 
 
 def segment(name: str) -> str:
@@ -238,7 +243,7 @@ class RabbitmqSession:
                 ssl_context=self._ssl_context(options.host) if tls else None,
                 timeout=TIMEOUT_SECONDS,
                 client_properties={"connection_name": "DataPlayer"},
-                connection_class=_ClosingConnection,
+                connection_class=_closing_connection(),
             )
         except (amqp.AMQPError, OSError, TimeoutError) as failure:
             raise reduced(failure, node_id) from None

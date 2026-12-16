@@ -17,6 +17,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from sqlmodel.ext.asyncio.session import AsyncSession
+lazy from langchain_core.tools import StructuredTool
 
 from app.ai import mcp_client, mcp_servers
 from app.ai.mcp_client import McpCallFailed, RemoteTool
@@ -102,8 +103,6 @@ class Offered:
 
 
 def _tool(runtime: ToolRuntime, offered: Offered, name: str) -> BaseTool:
-    from langchain_core.tools import StructuredTool
-
     async def call(**arguments: Any) -> str:
         async def run(session: AsyncSession, user: User) -> Any:
             server = await mcp_servers.get_own(session, user.id, offered.server_id)

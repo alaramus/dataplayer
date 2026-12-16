@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Any, Literal
 
-import asyncssh
+lazy import asyncssh
 
 from app.adapters.catalog import ReportNode
 from app.adapters.content import NodeRepresentation

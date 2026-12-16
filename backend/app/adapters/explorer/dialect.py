@@ -18,7 +18,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any
 
-import duckdb
+lazy import duckdb
 
 from app.adapters.query import PreparedScript, PreparedStatement, StatementClass
 from app.core.translation import N_, say

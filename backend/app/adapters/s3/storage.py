@@ -18,7 +18,7 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any, BinaryIO, TypeVar
 from urllib.parse import urlsplit
 
-from botocore.exceptions import BotoCoreError, ClientError
+lazy from botocore.exceptions import BotoCoreError, ClientError
 
 from app.adapters.actions import ActionRefused
 from app.adapters.explorer.copies import TooLargeToCopy, copies

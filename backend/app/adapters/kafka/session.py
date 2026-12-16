@@ -14,11 +14,12 @@ import logging
 import os
 import time
 from collections.abc import Callable
+from functools import cache
 from typing import Any
 
-from confluent_kafka import Consumer, KafkaError, KafkaException, Producer
-from confluent_kafka.admin import AdminClient
 from starlette.concurrency import run_in_threadpool
+lazy from confluent_kafka import Consumer, KafkaError, KafkaException, Producer
+lazy from confluent_kafka.admin import AdminClient
 
 from app.adapters.cloud import CloudAccess, IssuedSecret
 from app.adapters.kafka.options import (
@@ -257,7 +258,7 @@ class KafkaSession:
             raise
         except KafkaException as failure:
             error = failure.args[0] if failure.args else None
-            if isinstance(error, KafkaError) and error.code() in _MISSING:
+            if isinstance(error, KafkaError) and error.code() in _missing():
                 raise NodeNotFound(node_id) from None
             clients.serve_callbacks()
             raise reduced(failure, clients.errors) from None
@@ -281,42 +282,56 @@ def describe_cluster(clients: KafkaClients) -> Any:
     return clients.admin().describe_cluster(request_timeout=TIMEOUT_SECONDS).result()
 
 
-_MISSING = {
-    KafkaError.UNKNOWN_TOPIC_OR_PART,
-    KafkaError.GROUP_ID_NOT_FOUND,
-}
+@cache
+def _missing() -> frozenset[int]:
+    return frozenset({
+        KafkaError.UNKNOWN_TOPIC_OR_PART,
+        KafkaError.GROUP_ID_NOT_FOUND,
+    })
 
-_AUTH = {
-    KafkaError._AUTHENTICATION,
-    KafkaError.SASL_AUTHENTICATION_FAILED,
-    KafkaError.ILLEGAL_SASL_STATE,
-    KafkaError.UNSUPPORTED_SASL_MECHANISM,
-}
 
-_DENIED = {
-    KafkaError.TOPIC_AUTHORIZATION_FAILED,
-    KafkaError.GROUP_AUTHORIZATION_FAILED,
-    KafkaError.CLUSTER_AUTHORIZATION_FAILED,
-}
+@cache
+def _auth() -> frozenset[int]:
+    return frozenset({
+        KafkaError._AUTHENTICATION,
+        KafkaError.SASL_AUTHENTICATION_FAILED,
+        KafkaError.ILLEGAL_SASL_STATE,
+        KafkaError.UNSUPPORTED_SASL_MECHANISM,
+    })
+
+
+@cache
+def _denied() -> frozenset[int]:
+    return frozenset({
+        KafkaError.TOPIC_AUTHORIZATION_FAILED,
+        KafkaError.GROUP_AUTHORIZATION_FAILED,
+        KafkaError.CLUSTER_AUTHORIZATION_FAILED,
+    })
+
 
 # Asked for something the cluster will not do, by its own rules.
-_REFUSED = {
-    KafkaError.INVALID_CONFIG,
-    KafkaError.INVALID_REPLICATION_FACTOR,
-    KafkaError.TOPIC_EXCEPTION,
-    KafkaError.POLICY_VIOLATION,
-    KafkaError.NON_EMPTY_GROUP,
-    KafkaError.INVALID_REQUEST,
-    KafkaError.TOPIC_DELETION_DISABLED,
-}
+@cache
+def _refused_codes() -> frozenset[int]:
+    return frozenset({
+        KafkaError.INVALID_CONFIG,
+        KafkaError.INVALID_REPLICATION_FACTOR,
+        KafkaError.TOPIC_EXCEPTION,
+        KafkaError.POLICY_VIOLATION,
+        KafkaError.NON_EMPTY_GROUP,
+        KafkaError.INVALID_REQUEST,
+        KafkaError.TOPIC_DELETION_DISABLED,
+    })
 
-_UNREACHABLE = {
-    KafkaError._TRANSPORT,
-    KafkaError._ALL_BROKERS_DOWN,
-    KafkaError._RESOLVE,
-    KafkaError._TIMED_OUT,
-    KafkaError.REQUEST_TIMED_OUT,
-}
+
+@cache
+def _unreachable() -> frozenset[int]:
+    return frozenset({
+        KafkaError._TRANSPORT,
+        KafkaError._ALL_BROKERS_DOWN,
+        KafkaError._RESOLVE,
+        KafkaError._TIMED_OUT,
+        KafkaError.REQUEST_TIMED_OUT,
+    })
 
 
 def _refused(kind: ErrorKind, message: str) -> ConnectionCheckResult:
@@ -344,15 +359,15 @@ def reduced(failure: BaseException, reported: list[KafkaError]) -> AdapterError:
 
 
 def _known(codes: set[int]) -> AdapterError | None:
-    if codes & _AUTH:
+    if codes & _auth():
         return AdapterError("auth", say("This connection was refused by the cluster"))
     if KafkaError._SSL in codes:
         return AdapterError(
             "network", say("The brokers' certificates could not be verified")
         )
-    if codes & _DENIED:
+    if codes & _denied():
         return AdapterError("auth", say("This connection may not do that"))
-    if codes & _UNREACHABLE:
+    if codes & _unreachable():
         return AdapterError("network", say("Could not reach the Kafka cluster"))
     if codes & {KafkaError.MSG_SIZE_TOO_LARGE, KafkaError.RECORD_LIST_TOO_LARGE}:
         return AdapterError(
@@ -360,7 +375,7 @@ def _known(codes: set[int]) -> AdapterError | None:
         )
     if codes & {KafkaError.TOPIC_ALREADY_EXISTS}:
         return AdapterError("config", say("A topic with that name already exists"))
-    if codes & _REFUSED:
+    if codes & _refused_codes():
         return AdapterError("config", say("The Kafka cluster refused that"))
     if (
         KafkaError.INVALID_PARTITIONS in codes

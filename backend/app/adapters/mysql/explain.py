@@ -14,7 +14,7 @@ import asyncio
 import json
 from typing import Any
 
-import pymysql
+lazy import pymysql
 
 from app.adapters.mysql.query import diagnostic_of, restore_database, use_database
 from app.adapters.mysql.session import MysqlSession, classify

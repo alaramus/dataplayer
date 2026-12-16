@@ -17,8 +17,9 @@ from collections.abc import Callable
 from typing import Any
 from urllib.parse import unquote
 
-from kazoo.client import KazooClient
-from kazoo.exceptions import (
+from starlette.concurrency import run_in_threadpool
+lazy from kazoo.client import KazooClient
+lazy from kazoo.exceptions import (
     AuthFailedError,
     BadVersionError,
     InvalidACLError,
@@ -29,8 +30,7 @@ from kazoo.exceptions import (
     NotEmptyError,
     ZookeeperError,
 )
-from kazoo.handlers.threading import KazooTimeoutError
-from starlette.concurrency import run_in_threadpool
+lazy from kazoo.handlers.threading import KazooTimeoutError
 
 from app.adapters.actions import ActionRefused
 from app.adapters.content import ContentConflict

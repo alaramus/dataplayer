@@ -20,7 +20,7 @@ import uuid
 from collections.abc import AsyncIterator
 
 import httpx
-from sqlglot import exp
+lazy from sqlglot import exp
 
 from app.adapters.clickhouse.session import (
     ClickhouseSession,

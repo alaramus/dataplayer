@@ -13,15 +13,17 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import text
 from sqlmodel.ext.asyncio.session import AsyncSession
+lazy from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+lazy from langgraph.checkpoint.serde.encrypted import EncryptedSerializer
+lazy from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
 from app.core import crypto
 
-# LangGraph is imported where it is called (ai.md, "LangChain is loaded on the
-# first chat"): this module's statements serve every start, the saver a chat.
+# LangGraph is imported lazily, loaded on the first chat (ai.md, "LangChain is
+# loaded on the first chat"): this module's statements serve every start, the
+# saver a chat. `Conn` is named only in annotations.
 if TYPE_CHECKING:
     from langgraph.checkpoint.postgres._ainternal import Conn
-    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-    from langgraph.checkpoint.serde.encrypted import EncryptedSerializer
 
 # What `setup()` creates. Named for Alembic, which would otherwise read them as
 # tables to drop (`app/alembic/env.py`).
@@ -31,9 +33,6 @@ CHECKPOINT_TABLES = frozenset(
 
 
 def serializer() -> EncryptedSerializer:
-    from langgraph.checkpoint.serde.encrypted import EncryptedSerializer
-    from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
-
     # By default LangGraph rebuilds any Python type it finds in a checkpoint,
     # which is code execution for whoever can write to the table. None is its
     # strict mode: the types it lists as safe, messages among them.
@@ -46,8 +45,6 @@ def serializer() -> EncryptedSerializer:
 def checkpointer(pool: Conn) -> AsyncPostgresSaver:
     """The saver over a pool. `Conn` is LangGraph's own name for what it
     accepts, from a module it marks private, used only to say so."""
-    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-
     return AsyncPostgresSaver(pool, serde=serializer())
 
 

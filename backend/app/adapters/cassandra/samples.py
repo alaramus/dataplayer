@@ -25,7 +25,7 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from cassandra.util import Duration, uuid_from_time
+lazy from cassandra.util import Duration, uuid_from_time
 
 from app.adapters.cassandra.session import CassandraSession
 from app.core.translation import say

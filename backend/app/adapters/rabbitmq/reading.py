@@ -19,9 +19,10 @@ import time
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from datetime import UTC
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from aio_pika.abc import AbstractChannel, AbstractIncomingMessage
+if TYPE_CHECKING:
+    from aio_pika.abc import AbstractChannel, AbstractIncomingMessage
 
 from app.adapters.fetch import FetchColumn
 from app.adapters.message_cells import (
@@ -233,6 +234,8 @@ class Held:
     """A block taken from a queue and not yet acknowledged."""
 
     stack: AsyncExitStack
+    # Quoted, type-checking only: dataclasses resolve annotations when the
+    # class is made, which would load the driver with the type.
     channel: AbstractChannel
     last: AbstractIncomingMessage | None
     expiry: asyncio.TimerHandle | None = None

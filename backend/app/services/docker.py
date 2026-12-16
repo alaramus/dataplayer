@@ -366,7 +366,7 @@ class DockerEngine:
                         body.extend(chunk)
         except httpx.HTTPError as failure:
             raise _unreachable(failure) from None
-        return ToolResult(exit_code=exit_code, output=demultiplexed(bytes(body)))
+        return ToolResult(exit_code=exit_code, output=demultiplexed(body.take_bytes()))
 
     async def _wait(self, container: str, *, seconds: float) -> int:
         """Block until the container exits, and answer with its code."""

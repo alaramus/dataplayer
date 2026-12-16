@@ -3,8 +3,8 @@
 from dataclasses import dataclass
 from typing import Any
 
-from confluent_kafka import TopicCollection
-from confluent_kafka.admin import ConfigResource, ConfigSource, ResourceType
+lazy from confluent_kafka import TopicCollection
+lazy from confluent_kafka.admin import ConfigResource, ConfigSource, ResourceType
 
 from app.adapters.kafka.catalog import (
     TOPIC_PREFIX,

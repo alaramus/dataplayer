@@ -4,7 +4,7 @@ One poll is the metadata, every polled partition's end offset and each polled
 group's positions. The first hundred topics and groups by name are polled.
 """
 
-from confluent_kafka import ConsumerGroupTopicPartitions
+lazy from confluent_kafka import ConsumerGroupTopicPartitions
 
 from app.adapters.kafka.catalog import is_internal, watermarks
 from app.adapters.kafka.reports import health

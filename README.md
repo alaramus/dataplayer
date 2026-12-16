@@ -174,7 +174,7 @@ it is saved.
 
 | Layer | Technology |
 | --- | --- |
-| Backend | Python 3.14, FastAPI, SQLModel over async SQLAlchemy, PostgreSQL, Alembic |
+| Backend | Python 3.15, FastAPI, SQLModel over async SQLAlchemy, PostgreSQL, Alembic |
 | Frontend | Vue 3, TypeScript, Quasar, Vite, TanStack Query, Pinia |
 | API client | Generated from OpenAPI, so types run end to end |
 | Tests | pytest, Vitest, Playwright |

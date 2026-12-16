@@ -17,8 +17,8 @@ from datetime import date, datetime, time
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-import pyarrow as pa
-import pyarrow.types as types
+lazy import pyarrow as pa
+lazy import pyarrow.types as types
 
 from app.adapters.cells import encode_cell
 from app.adapters.relation import ColumnType, TypeCategory

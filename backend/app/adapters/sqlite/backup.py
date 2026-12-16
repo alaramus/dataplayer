@@ -20,7 +20,7 @@ from app.adapters.protocol import AdapterError, BackupAvailability, BackupProgra
 from app.adapters.sqlite.session import SqliteSession
 from app.core.translation import say
 
-IMAGE = "python:3.14-slim"
+IMAGE = "python:3.15-slim"
 
 # What every SQLite database file begins with.
 _HEADER = b"SQLite format 3\x00"

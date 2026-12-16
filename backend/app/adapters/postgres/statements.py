@@ -18,19 +18,20 @@ allowed by omission.
 
 import logging
 import re
+from functools import cache
 from typing import Any
 
-from pglast import Error as PgError
-from pglast import ast as pgast
-from pglast import parse_sql
-from pglast.enums import AlterTableType, ObjectType
-from pglast.visitors import Visitor
-from sqlglot import parse_one
-from sqlglot.dialects.postgres import Postgres
-from sqlglot.errors import ParseError, TokenError
+lazy from pglast import Error as PgError
+lazy from pglast import ast as pgast
+lazy from pglast import parse_sql
+lazy from pglast.enums import AlterTableType, ObjectType
+lazy from pglast.visitors import Visitor
+lazy from sqlglot import parse_one
+lazy from sqlglot.dialects.postgres import Postgres
+lazy from sqlglot.errors import ParseError, TokenError
 
 # sqlglot re-exports these without naming them in __all__.
-from sqlglot.tokens import Token, TokenType  # type: ignore[attr-defined]
+lazy from sqlglot.tokens import Token, Tokenizer, TokenType  # type: ignore[attr-defined]
 
 from app.adapters.query import PreparedScript, PreparedStatement, StatementClass
 from app.core.translation import N_, say_if
@@ -41,7 +42,9 @@ from app.core.translation import N_, say_if
 logging.getLogger("sqlglot").setLevel(logging.CRITICAL)
 logging.getLogger("sqlglot").propagate = False
 
-_tokenizer = Postgres().tokenizer_class()
+@cache
+def _tokenizer() -> Tokenizer:
+    return Postgres().tokenizer_class()
 
 # What may follow a colon and be a parameter name.
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -49,31 +52,35 @@ _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 # Anything that writes, wherever it appears in the tree. A writable CTE parses
 # as a query whose body holds one of these, which is exactly the form a first
 # word would let through.
-_WRITE_NODES = (
-    pgast.InsertStmt,
-    pgast.UpdateStmt,
-    pgast.DeleteStmt,
-    pgast.MergeStmt,
-    pgast.CopyStmt,
-)
+@cache
+def _write_nodes() -> tuple[type[pgast.Node], ...]:
+    return (
+        pgast.InsertStmt,
+        pgast.UpdateStmt,
+        pgast.DeleteStmt,
+        pgast.MergeStmt,
+        pgast.CopyStmt,
+    )
 
 # The shapes that change the structure, by node rather than by word. Most are
 # refused with a sentence naming what they are; what the closed vocabulary
 # admits is decided beside the parse, in `_subject_of`. A permission change is
 # a change to the schema's rules, so it is DDL here and high risk below, while
 # the allowlist of what may actually run is narrower.
-_DDL_NODES = (
-    pgast.CreateStmt,
-    pgast.CreateTableAsStmt,
-    pgast.CreateSchemaStmt,
-    pgast.IndexStmt,
-    pgast.ViewStmt,
-    pgast.DropStmt,
-    pgast.AlterTableStmt,
-    pgast.TruncateStmt,
-    pgast.CommentStmt,
-    pgast.GrantStmt,
-)
+@cache
+def _ddl_nodes() -> tuple[type[pgast.Node], ...]:
+    return (
+        pgast.CreateStmt,
+        pgast.CreateTableAsStmt,
+        pgast.CreateSchemaStmt,
+        pgast.IndexStmt,
+        pgast.ViewStmt,
+        pgast.DropStmt,
+        pgast.AlterTableStmt,
+        pgast.TruncateStmt,
+        pgast.CommentStmt,
+        pgast.GrantStmt,
+    )
 
 # What other `Create` and `Alter` shapes are about, in `_OUTSIDE`'s words.
 # Whatever the engine adds tomorrow arrives as DDL and is refused with the
@@ -103,23 +110,25 @@ _FOREIGN_SUBJECTS: dict[str, str] = {
 # What an object type of the engine is, in the same words. A materialized view
 # answers as the view it is: creating and dropping one is admitted, so
 # renaming and commenting one is too.
-_OBJECT_SUBJECTS: dict[ObjectType, str] = {
-    ObjectType.OBJECT_TABLE: "TABLE",
-    ObjectType.OBJECT_VIEW: "VIEW",
-    ObjectType.OBJECT_MATVIEW: "VIEW",
-    ObjectType.OBJECT_INDEX: "INDEX",
-    ObjectType.OBJECT_SCHEMA: "SCHEMA",
-    ObjectType.OBJECT_COLUMN: "COLUMN",
-    ObjectType.OBJECT_DATABASE: "DATABASE",
-    ObjectType.OBJECT_ROLE: "ROLE",
-    ObjectType.OBJECT_TABLESPACE: "TABLESPACE",
-    ObjectType.OBJECT_EXTENSION: "EXTENSION",
-    ObjectType.OBJECT_FUNCTION: "FUNCTION",
-    ObjectType.OBJECT_PROCEDURE: "FUNCTION",
-    ObjectType.OBJECT_TRIGGER: "TRIGGER",
-    ObjectType.OBJECT_TYPE: "TYPE",
-    ObjectType.OBJECT_SEQUENCE: "SEQUENCE",
-}
+@cache
+def _object_subjects() -> dict[ObjectType, str]:
+    return {
+        ObjectType.OBJECT_TABLE: "TABLE",
+        ObjectType.OBJECT_VIEW: "VIEW",
+        ObjectType.OBJECT_MATVIEW: "VIEW",
+        ObjectType.OBJECT_INDEX: "INDEX",
+        ObjectType.OBJECT_SCHEMA: "SCHEMA",
+        ObjectType.OBJECT_COLUMN: "COLUMN",
+        ObjectType.OBJECT_DATABASE: "DATABASE",
+        ObjectType.OBJECT_ROLE: "ROLE",
+        ObjectType.OBJECT_TABLESPACE: "TABLESPACE",
+        ObjectType.OBJECT_EXTENSION: "EXTENSION",
+        ObjectType.OBJECT_FUNCTION: "FUNCTION",
+        ObjectType.OBJECT_PROCEDURE: "FUNCTION",
+        ObjectType.OBJECT_TRIGGER: "TRIGGER",
+        ObjectType.OBJECT_TYPE: "TYPE",
+        ObjectType.OBJECT_SEQUENCE: "SEQUENCE",
+    }
 
 _PERMISSIONS = N_("Permissions are not administered from the query editor")
 
@@ -130,47 +139,57 @@ _CATALOG = N_(
 
 # Permission administration in every shape the grammar has for it, refused the
 # way a grant is.
-_PERMISSION_NODES = (
-    pgast.GrantStmt,
-    pgast.GrantRoleStmt,
-    pgast.AlterOwnerStmt,
-    pgast.ReassignOwnedStmt,
-    pgast.DropOwnedStmt,
-    pgast.AlterDefaultPrivilegesStmt,
-    pgast.SecLabelStmt,
-)
+@cache
+def _permission_nodes() -> tuple[type[pgast.Node], ...]:
+    return (
+        pgast.GrantStmt,
+        pgast.GrantRoleStmt,
+        pgast.AlterOwnerStmt,
+        pgast.ReassignOwnedStmt,
+        pgast.DropOwnedStmt,
+        pgast.AlterDefaultPrivilegesStmt,
+        pgast.SecLabelStmt,
+    )
 
 # Shapes the grammar reads exactly that this module refuses rather than leaves
 # `unknown`, which runs behind D383's gate: each is classed so that the refusal
 # below can name its family.
-_REFUSED_NODES = (
-    pgast.GrantRoleStmt,
-    pgast.ReassignOwnedStmt,
-    pgast.SecLabelStmt,
-    pgast.LoadStmt,
-    pgast.ImportForeignSchemaStmt,
-    pgast.CompositeTypeStmt,
-    pgast.DefineStmt,
-    pgast.RuleStmt,
-)
+@cache
+def _refused_nodes() -> tuple[type[pgast.Node], ...]:
+    return (
+        pgast.GrantRoleStmt,
+        pgast.ReassignOwnedStmt,
+        pgast.SecLabelStmt,
+        pgast.LoadStmt,
+        pgast.ImportForeignSchemaStmt,
+        pgast.CompositeTypeStmt,
+        pgast.DefineStmt,
+        pgast.RuleStmt,
+    )
 
 # A cursor is session state, and locking or deferring constraints is the
 # transaction's; the console owns both (D66).
-_SESSION_NODES = (
-    pgast.VariableSetStmt,
-    pgast.VariableShowStmt,
-    pgast.DiscardStmt,
-    pgast.ListenStmt,
-    pgast.UnlistenStmt,
-    pgast.NotifyStmt,
-    pgast.PrepareStmt,
-    pgast.ExecuteStmt,
-    pgast.DeallocateStmt,
-    pgast.DeclareCursorStmt,
-    pgast.FetchStmt,
-    pgast.ClosePortalStmt,
-)
-_TRANSACTION_NODES = (pgast.TransactionStmt, pgast.LockStmt, pgast.ConstraintsSetStmt)
+@cache
+def _session_nodes() -> tuple[type[pgast.Node], ...]:
+    return (
+        pgast.VariableSetStmt,
+        pgast.VariableShowStmt,
+        pgast.DiscardStmt,
+        pgast.ListenStmt,
+        pgast.UnlistenStmt,
+        pgast.NotifyStmt,
+        pgast.PrepareStmt,
+        pgast.ExecuteStmt,
+        pgast.DeallocateStmt,
+        pgast.DeclareCursorStmt,
+        pgast.FetchStmt,
+        pgast.ClosePortalStmt,
+    )
+
+
+@cache
+def _transaction_nodes() -> tuple[type[pgast.Node], ...]:
+    return (pgast.TransactionStmt, pgast.LockStmt, pgast.ConstraintsSetStmt)
 
 # The closed vocabulary of structure changes this source will carry out (D66).
 # Schemas, tables, views and indexes, their comments, and emptying a table.
@@ -210,27 +229,29 @@ _GENERAL_REFUSAL = N_(
 # refused the way a grant is; a tablespace, a trigger or a rule is a family of
 # its own that happens to be switched from the table it belongs to.
 _TRIGGERS = _OUTSIDE["TRIGGER"]
-_ALTER_REFUSALS: dict[AlterTableType, str] = {
-    AlterTableType.AT_ChangeOwner: _PERMISSIONS,
-    AlterTableType.AT_EnableRowSecurity: _PERMISSIONS,
-    AlterTableType.AT_DisableRowSecurity: _PERMISSIONS,
-    AlterTableType.AT_ForceRowSecurity: _PERMISSIONS,
-    AlterTableType.AT_NoForceRowSecurity: _PERMISSIONS,
-    AlterTableType.AT_SetTableSpace: _OUTSIDE["TABLESPACE"],
-    AlterTableType.AT_EnableTrig: _TRIGGERS,
-    AlterTableType.AT_EnableAlwaysTrig: _TRIGGERS,
-    AlterTableType.AT_EnableReplicaTrig: _TRIGGERS,
-    AlterTableType.AT_DisableTrig: _TRIGGERS,
-    AlterTableType.AT_EnableTrigAll: _TRIGGERS,
-    AlterTableType.AT_DisableTrigAll: _TRIGGERS,
-    AlterTableType.AT_EnableTrigUser: _TRIGGERS,
-    AlterTableType.AT_DisableTrigUser: _TRIGGERS,
-    AlterTableType.AT_EnableRule: _GENERAL_REFUSAL,
-    AlterTableType.AT_EnableAlwaysRule: _GENERAL_REFUSAL,
-    AlterTableType.AT_EnableReplicaRule: _GENERAL_REFUSAL,
-    AlterTableType.AT_DisableRule: _GENERAL_REFUSAL,
-    AlterTableType.AT_SetAccessMethod: _GENERAL_REFUSAL,
-}
+@cache
+def _alter_refusals() -> dict[AlterTableType, str]:
+    return {
+        AlterTableType.AT_ChangeOwner: _PERMISSIONS,
+        AlterTableType.AT_EnableRowSecurity: _PERMISSIONS,
+        AlterTableType.AT_DisableRowSecurity: _PERMISSIONS,
+        AlterTableType.AT_ForceRowSecurity: _PERMISSIONS,
+        AlterTableType.AT_NoForceRowSecurity: _PERMISSIONS,
+        AlterTableType.AT_SetTableSpace: _OUTSIDE["TABLESPACE"],
+        AlterTableType.AT_EnableTrig: _TRIGGERS,
+        AlterTableType.AT_EnableAlwaysTrig: _TRIGGERS,
+        AlterTableType.AT_EnableReplicaTrig: _TRIGGERS,
+        AlterTableType.AT_DisableTrig: _TRIGGERS,
+        AlterTableType.AT_EnableTrigAll: _TRIGGERS,
+        AlterTableType.AT_DisableTrigAll: _TRIGGERS,
+        AlterTableType.AT_EnableTrigUser: _TRIGGERS,
+        AlterTableType.AT_DisableTrigUser: _TRIGGERS,
+        AlterTableType.AT_EnableRule: _GENERAL_REFUSAL,
+        AlterTableType.AT_EnableAlwaysRule: _GENERAL_REFUSAL,
+        AlterTableType.AT_EnableReplicaRule: _GENERAL_REFUSAL,
+        AlterTableType.AT_DisableRule: _GENERAL_REFUSAL,
+        AlterTableType.AT_SetAccessMethod: _GENERAL_REFUSAL,
+    }
 
 
 def split(text: str) -> list[tuple[int, int]]:
@@ -265,7 +286,7 @@ def _token_ranges(text: str) -> list[tuple[int, int]]:
     string the tokenizer misreads would become a boundary, which is why a text
     that parses never comes here.
     """
-    tokens = _tokenizer.tokenize(text)
+    tokens = _tokenizer().tokenize(text)
     ranges: list[tuple[int, int]] = []
     first: Token | None = None
     last: Token | None = None
@@ -313,25 +334,30 @@ def _parse_piece(text: str) -> pgast.Node | None:
     return found[0].stmt
 
 
-class _Collected(Visitor):
-    """Every node of one statement, in breadth-first order."""
+@cache
+def _collected_class() -> type[Visitor]:
+    class Collected(Visitor):
+        """Every node of one statement, in breadth-first order."""
 
-    def __init__(self) -> None:
-        self.nodes: list[Any] = []
+        def __init__(self) -> None:
+            self.nodes: list[Any] = []
 
-    def visit(self, ancestors: Any, node: Any) -> None:
-        self.nodes.append(node)
+        def visit(self, ancestors: Any, node: Any) -> None:
+            self.nodes.append(node)
+
+    return Collected
 
 
 def _walk(node: pgast.Node) -> list[Any]:
-    collected = _Collected()
+    collected: Any = _collected_class()()
     collected(node)
-    return collected.nodes
+    nodes: list[Any] = collected.nodes
+    return nodes
 
 
 def _writes(node: pgast.Node) -> bool:
     """Whether anything in this statement writes, wherever it sits."""
-    return any(isinstance(one, _WRITE_NODES) for one in _walk(node))
+    return any(isinstance(one, _write_nodes()) for one in _walk(node))
 
 
 def _classify(node: pgast.Node | None) -> StatementClass:
@@ -361,9 +387,9 @@ def _classify(node: pgast.Node | None) -> StatementClass:
         return "copy"
     if isinstance(node, pgast.ExplainStmt):
         return "explain"
-    if isinstance(node, _TRANSACTION_NODES):
+    if isinstance(node, _transaction_nodes()):
         return "transaction"
-    if isinstance(node, _SESSION_NODES):
+    if isinstance(node, _session_nodes()):
         return "session"
     if isinstance(
         node,
@@ -377,7 +403,7 @@ def _classify(node: pgast.Node | None) -> StatementClass:
     ):
         # Maintenance runs outside a transaction and with write access (D206).
         return "maintenance"
-    if isinstance(node, (*_DDL_NODES, *_REFUSED_NODES, pgast.RenameStmt)):
+    if isinstance(node, (*_ddl_nodes(), *_refused_nodes(), pgast.RenameStmt)):
         return "ddl"
     if type(node).__name__.startswith(("Create", "Alter", "Drop")):
         # Whatever shape of structure change the vocabulary names below; a
@@ -393,7 +419,7 @@ def _placeholders(text: str) -> list[tuple[int, int, str]]:
     Read from tokens, so `::` is a cast and not a parameter, and a colon
     inside a string or a comment is neither.
     """
-    tokens = _tokenizer.tokenize(text)
+    tokens = _tokenizer().tokenize(text)
     found: list[tuple[int, int, str]] = []
     for index, token in enumerate(tokens[:-1]):
         if token.token_type is not TokenType.COLON:
@@ -467,13 +493,13 @@ def _renamed_subject(node: pgast.RenameStmt) -> str:
 
 def _object_subject(value: ObjectType | None) -> str:
     """An object type of the engine in the same words, or nothing."""
-    return "" if value is None else _OBJECT_SUBJECTS.get(value, "")
+    return "" if value is None else _object_subjects().get(value, "")
 
 
 def _alter_refusal(node: pgast.AlterTableStmt) -> str | None:
     """Why one of this alter's actions is not a change to the relation."""
     for cmd in node.cmds or ():
-        refused = _ALTER_REFUSALS.get(cmd.subtype)
+        refused = _alter_refusals().get(cmd.subtype)
         if refused is not None:
             return refused
     return None
@@ -489,7 +515,7 @@ def _refusal(node: pgast.Node | None, kind: StatementClass) -> str | None:
     """
     if kind != "ddl" or node is None:
         return None
-    if isinstance(node, _PERMISSION_NODES):
+    if isinstance(node, _permission_nodes()):
         return _PERMISSIONS
     if isinstance(node, pgast.TruncateStmt):
         return None

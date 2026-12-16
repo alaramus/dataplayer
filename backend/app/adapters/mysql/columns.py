@@ -8,7 +8,7 @@ change rather than being stored as the nearest value it can.
 
 from typing import Any
 
-import pymysql
+lazy import pymysql
 
 from app.adapters.column_changes import (
     AddColumnRequest,

@@ -9,7 +9,7 @@ time, each on its own all or nothing, as ClickHouse's rows are (D272).
 from collections.abc import Callable
 from typing import Any
 
-from pymongo.errors import BulkWriteError
+lazy from pymongo.errors import BulkWriteError
 
 from app.adapters.fetch import FetchColumn
 from app.adapters.mongodb.fetch import columns_of

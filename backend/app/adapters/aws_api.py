@@ -21,12 +21,13 @@ import threading
 import time
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
+from functools import cache
 from typing import Any
 
-import boto3
 from anyio import to_thread
-from botocore.config import Config
-from botocore.exceptions import (
+lazy import boto3
+lazy from botocore.config import Config
+lazy from botocore.exceptions import (
     BotoCoreError,
     ClientError,
     ConnectTimeoutError,
@@ -45,7 +46,11 @@ logger = logging.getLogger(__name__)
 DEFAULT_REGION = "us-east-1"
 # Keys this close to their end are asked for again before a call.
 RENEW_SECONDS = 120.0
-_CONFIG = Config(connect_timeout=10, read_timeout=30, retries={"max_attempts": 3, "mode": "standard"})
+@cache
+def _config() -> Config:
+    return Config(
+        connect_timeout=10, read_timeout=30, retries={"max_attempts": 3, "mode": "standard"}
+    )
 
 _DENIED = {"AccessDenied", "AccessDeniedException", "UnauthorizedOperation", "UnauthorizedException"}
 _BAD_KEY = {"InvalidClientTokenId", "UnrecognizedClientException", "SignatureDoesNotMatch", "IncompleteSignature"}
@@ -142,7 +147,7 @@ class AwsApi:
                 )
                 # boto3's stubs know each service by a literal name; this one is any.
                 make: Any = session.client
-                found = make(service, config=_CONFIG, endpoint_url=self._endpoint or None)
+                found = make(service, config=_config(), endpoint_url=self._endpoint or None)
                 self._clients[service] = found
             return found
 

@@ -9,8 +9,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from kazoo.client import KazooClient
-from kazoo.exceptions import NoAuthError, NoNodeError
+lazy from kazoo.client import KazooClient
+lazy from kazoo.exceptions import NoAuthError, NoNodeError
 
 from app.adapters import jsontext
 from app.adapters.catalog import ZnodeNode

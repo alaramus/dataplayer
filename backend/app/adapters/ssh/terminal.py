@@ -8,7 +8,7 @@ machine's disk. The connection is the terminal's own and ends with it.
 import asyncio
 from typing import Self
 
-import asyncssh
+lazy import asyncssh
 
 from app.adapters.protocol import AdapterError
 from app.adapters.ssh.session import SshSession, reduced
