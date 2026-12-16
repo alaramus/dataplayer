@@ -28,6 +28,13 @@ export const THEMES = [
     dark: false,
     named: true,
   },
+  {
+    value: "classic",
+    get label() { return t("theme.classic") },
+    get description() { return t("theme.classic_hint") },
+    dark: false,
+    named: true,
+  },
   { value: "dark", get label() { return t("theme.dark") }, dark: true, named: false },
   {
     value: "paper",

@@ -666,6 +666,54 @@ body:not(.body--dark)[data-dp-theme="paper-light"] {
   --dp-dropzone-border: rgba(150, 97, 61, 0.85);
 }
 
+/* Blue on paper, after the original dataPlayer: its $primary #1976d2 filled
+   the header, the footer and every panel head over pale pages. The paper is
+   warm light paper's; the grounds here are that blue lightened to tints a
+   dark text can read at 4.5:1 (D196), and the saturated blue itself stays
+   where white text sits on it, in the filled primary action. */
+body:not(.body--dark)[data-dp-theme="classic"] {
+  --dp-surface: #fdf8ec;
+  --dp-surface-raised: #f7f1e4;
+  --dp-chrome: #93bdf0;
+  --dp-chrome-raised: #b9d6f5;
+  --dp-card-head: #a9cdf2;
+  --dp-field-surface: #fdf8ec;
+  --dp-field-border: #55779f;
+  --dp-tab-current: #8ab4e6;
+  --dp-panel-plain: #8ab4e6;
+  --dp-panel-plain-quiet: color-mix(in srgb, var(--dp-panel-plain) 80%, var(--dp-surface));
+
+  --dp-border-faint: rgba(15, 47, 86, 0.1);
+  --dp-border: rgba(15, 47, 86, 0.16);
+  --dp-border-strong: rgba(15, 47, 86, 0.32);
+
+  --dp-separator: rgba(15, 47, 86, 0.16);
+  --dp-separator-active: rgba(15, 47, 86, 0.34);
+
+  --dp-text: #0f1f33;
+  --dp-text-muted: rgba(15, 31, 51, 0.75);
+  --dp-text-faint: rgba(15, 31, 51, 0.5);
+  --dp-action-secondary: rgba(15, 31, 51, 0.87);
+  --dp-action-primary: #1976d2;
+  --dp-focus-border: #24507f;
+
+  --dp-accent: #0d4da1;
+  --dp-link: #0d4da1;
+  --dp-selected: rgba(25, 118, 210, 0.16);
+  --dp-selected-quiet: rgba(25, 118, 210, 0.05);
+  --dp-text-selection: rgba(25, 118, 210, 0.25);
+  --dp-info: #0d4da1;
+  /* Declared again for cream, as Paper light declares them: the light
+     theme's washes stood at 1.04–1.08:1 on this surface. */
+  --dp-tone-info-wash: #cfdff5;
+  --dp-tone-warning-wash: #f8e2bc;
+  --dp-tone-error-wash: #f7d9d2;
+  --dp-tone-success-wash: #dcebd3;
+
+  --dp-dropzone: rgba(13, 77, 161, 0.22);
+  --dp-dropzone-border: rgba(13, 77, 161, 0.85);
+}
+
 /* Resolve from the active palette on the body, after its text colours have
    been selected, so every theme gives native and app scroll areas one thumb. */
 body {

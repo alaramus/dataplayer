@@ -182,6 +182,21 @@ describe("theme store", () => {
     expect(document.body.dataset.dpTheme).toBe("paper-light")
   })
 
+  it("reads classic as a light theme carrying its own ground", () => {
+    systemSays(true)
+    localStorage.setItem(THEME_KEY, "classic")
+
+    const theme = useThemeStore()
+
+    expect(theme.mode).toBe("classic")
+    expect(theme.dark).toBe(false)
+    expect(theme.variant).toBe("classic")
+
+    theme.apply()
+    expect(document.body.classList.contains("body--dark")).toBe(false)
+    expect(document.body.dataset.dpTheme).toBe("classic")
+  })
+
   it("leaves a named ground for light when no light theme was chosen", () => {
     systemSays(false)
     const theme = useThemeStore()

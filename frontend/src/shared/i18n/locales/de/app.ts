@@ -51,6 +51,8 @@ export const theme: Messages["theme"] = {
   light: "Hell",
   paper_light: "Helles Papier",
   paper_light_hint: "Warmes helles Papier mit Bronze-Akzent",
+  classic: "Klassisch",
+  classic_hint: "Blaues Chrom auf Weiß",
   dark: "Dunkel",
   paper: "Dunkles Papier",
   paper_hint: "Warmes dunkles Papier mit Bronze-Akzent",

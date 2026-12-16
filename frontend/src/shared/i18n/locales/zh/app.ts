@@ -51,6 +51,8 @@ export const theme: Messages["theme"] = {
   light: "浅色",
   paper_light: "浅色纸张",
   paper_light_hint: "温暖的浅色纸张，配以青铜色点缀",
+  classic: "经典",
+  classic_hint: "白底蓝边",
   dark: "深色",
   paper: "深色纸张",
   paper_hint: "温暖的深色纸张，配以青铜色点缀",

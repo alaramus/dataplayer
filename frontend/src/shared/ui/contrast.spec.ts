@@ -223,7 +223,7 @@ describe("the themes", () => {
   it("are read from the file that declares them", () => {
     expect(ROOT.size).toBeGreaterThan(50)
     expect(THEMES.map((theme) => theme.name).sort()).toEqual(
-      ["dark", "dark-blue", "dark-purple", "light", "midnight", "paper", "paper-light"]
+      ["classic", "dark", "dark-blue", "dark-purple", "light", "midnight", "paper", "paper-light"]
     )
   })
 })

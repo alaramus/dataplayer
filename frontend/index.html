@@ -26,7 +26,7 @@
       try {
         var stored = localStorage.getItem("dataplayer-theme")
         var dark = ["dark", "paper", "midnight", "dark-blue", "dark-purple"]
-        var light = ["light", "paper-light"]
+        var light = ["light", "paper-light", "classic"]
         var known = dark.indexOf(stored) >= 0 || light.indexOf(stored) >= 0
         var isDark = known
           ? dark.indexOf(stored) >= 0

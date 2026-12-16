@@ -50,6 +50,8 @@ export const theme: Messages["theme"] = {
   light: "Светлая",
   paper_light: "Светлая бумага",
   paper_light_hint: "Тёплая светлая бумага с бронзовым акцентом",
+  classic: "Классика",
+  classic_hint: "Синий хром на белом",
   dark: "Тёмная",
   paper: "Тёмная бумага",
   paper_hint: "Тёплая тёмная бумага с бронзовым акцентом",

@@ -51,6 +51,8 @@ export const theme: Messages["theme"] = {
   light: "हल्का",
   paper_light: "पेपर हल्का",
   paper_light_hint: "कांस्य रंग की आभा वाला गर्म हल्का पेपर",
+  classic: "क्लासिक",
+  classic_hint: "सफ़ेद पर नीला",
   dark: "गहरा",
   paper: "पेपर गहरा",
   paper_hint: "कांस्य रंग की आभा वाला गर्म गहरा पेपर",

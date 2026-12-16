@@ -145,7 +145,7 @@ Known deviations:
   passing `color="purple"` to the Quasar component underneath; only review does.
 - **`AppTree` wraps `q-tree`.** Its node and lazy-load types are read off
   Quasar's props, so replacing the tree would change what a screen passes it.
-- **The theme is the account's.** Light, Paper light, Dark, Paper
+- **The theme is the account's.** Light, Paper light, Classic, Dark, Paper
   dark, Midnight, Dark blue, Dark purple or System, listed once in
   `stores/theme.ts`; System is what nothing stored means and follows the
   operating system between Light and Dark as it changes. The named ones carry

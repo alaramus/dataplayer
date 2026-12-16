@@ -36,6 +36,6 @@ export async function setAccountTheme(
 export async function chooseTheme(page: Page, theme: string) {
   await setAccountTheme(page.request, theme)
   await page.reload()
-  const dark = !["light", "paper-light"].includes(theme)
+  const dark = !["light", "paper-light", "classic"].includes(theme)
   await expect(page.locator("body.body--dark")).toHaveCount(dark ? 1 : 0)
 }

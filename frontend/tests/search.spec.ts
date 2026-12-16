@@ -285,7 +285,7 @@ test("with a pair waiting on a long name, the search beside it is never drawn ov
   await deleteConnector(page, name)
 })
 
-const THEMES = ["light", "paper-light", "dark", "paper", "midnight", "dark-blue", "dark-purple"]
+const THEMES = ["light", "paper-light", "classic", "dark", "paper", "midnight", "dark-blue", "dark-purple"]
 
 test("the header keeps the search on its one row at 1280 and 768 px in every theme", async ({ page }) => {
   await login(page)

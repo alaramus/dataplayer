@@ -51,6 +51,8 @@ export const theme: Messages["theme"] = {
   light: "فاتحة",
   paper_light: "ورق فاتح",
   paper_light_hint: "ورق فاتح دافئ بلمسة برونزية",
+  classic: "كلاسيكي",
+  classic_hint: "أزرق على أبيض",
   dark: "داكنة",
   paper: "ورق داكن",
   paper_hint: "ورق داكن دافئ بلمسة برونزية",

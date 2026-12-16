@@ -49,6 +49,8 @@ export const theme = {
   light: "Light",
   paper_light: "Paper light",
   paper_light_hint: "Warm light paper with a bronze accent",
+  classic: "Classic",
+  classic_hint: "Blue chrome on white",
   dark: "Dark",
   paper: "Paper dark",
   paper_hint: "Warm dark paper with a bronze accent",

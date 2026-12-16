@@ -42,7 +42,7 @@ DEFAULT_CHECK_INTERVAL: CheckInterval = "15s"
 
 # The themes the interface draws (D196), as `stores/theme.ts` names them. None
 # is a choice of its own, as for the language: follow the operating system.
-Theme = Literal["light", "paper-light", "dark", "paper", "midnight", "dark-blue", "dark-purple"]
+Theme = Literal["light", "paper-light", "classic", "dark", "paper", "midnight", "dark-blue", "dark-purple"]
 THEMES: tuple[Theme, ...] = get_args(Theme)
 
 
