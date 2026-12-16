@@ -94,6 +94,10 @@ def classify(
     # with a SQLSTATE outside connection, sign-in and shutdown was reached.
     state = exc.sqlstate if isinstance(exc, psycopg.Error) else None
     if state is not None and state[:2] not in _CONNECTION_STATES:
+        # A permission the server refuses is an answer about the source, not
+        # a fault (D184): no log entry and no ref, only the reason.
+        if state == "42501":
+            return "auth", say("The server does not let this user do that")
         if state[:2] == "55":
             return "config", say("The server is not set up for this; a module or setting it needs is off")
         ref = record_failure(logger, f"PostgreSQL: {fallback_message}", exc)
@@ -128,6 +132,18 @@ def named_refusal(
         return None
     named = refusals.get(exc.sqlstate or "")
     return None if named is None else say(named)
+
+
+def _denied(exc: BaseException) -> str | None:
+    """The sentence for a permission the server refused, or nothing.
+
+    `classify` says it as an AdapterError; a caller that turns a refused
+    change into a ValueError says it there, so the two channels agree on the
+    reason (D184).
+    """
+    if isinstance(exc, psycopg.Error) and exc.sqlstate == "42501":
+        return say("The server does not let this user do that")
+    return None
 
 
 def compose_url(
@@ -813,7 +829,7 @@ class PostgresSession:
             psycopg.ProgrammingError,
         ) as exc:
             raise ValueError(
-                named_refusal(exc, refusals) or say("The source rejected the change")
+                named_refusal(exc, refusals) or _denied(exc) or say("The source rejected the change")
             ) from None
         except psycopg.Error as exc:
             named = named_refusal(exc, refusals)
@@ -849,7 +865,7 @@ class PostgresSession:
             psycopg.ProgrammingError,
         ) as exc:
             raise ValueError(
-                named_refusal(exc, refusals) or say("The source rejected the schema change")
+                named_refusal(exc, refusals) or _denied(exc) or say("The source rejected the schema change")
             ) from None
         except Exception as exc:
             named = named_refusal(exc, refusals)

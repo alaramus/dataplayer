@@ -59,6 +59,28 @@ async def test_inspection_preserves_refusal_and_cancellation_and_exits_transacti
     acquire.return_value.__aexit__.assert_awaited_once()
 
 
+async def test_a_schema_change_refused_for_permission_says_so(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A change the connection's user may not make is refused in the same
+    words a refused read gets (D184), not as a change rejected for no reason
+    the person can act on."""
+    connection = MagicMock()
+    connection.execute = AsyncMock(
+        side_effect=psycopg.errors.InsufficientPrivilege("permission denied password=secret")
+    )
+    session = PostgresSession(PostgresNoAuth(host="localhost", database="fixture", user="reader"))
+    acquire = MagicMock()
+    acquire.return_value.__aenter__.return_value = connection
+    monkeypatch.setattr(session, "_connection", acquire)
+
+    with pytest.raises(ValueError) as caught:
+        await session.schema_change("DROP TABLE declaredreference")
+
+    assert str(caught.value) == "The server does not let this user do that"
+    assert "secret" not in str(caught.value)
+
+
 @pytest.mark.parametrize("named", [False, True])
 async def test_reader_sanitizes_driver_errors(named: bool) -> None:
     connection = MagicMock()

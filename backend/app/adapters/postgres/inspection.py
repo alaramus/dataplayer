@@ -31,4 +31,8 @@ class InspectionReader:
         except psycopg.Error as exc:
             if refusals is not None and (message := refusals.get(exc.sqlstate or "")):
                 raise ValueError(say(message)) from None
+            if exc.sqlstate == "42501":
+                raise AdapterError(
+                    "auth", say("The server does not let this user do that")
+                ) from None
             raise AdapterError("unknown", say("Source metadata could not be inspected")) from None

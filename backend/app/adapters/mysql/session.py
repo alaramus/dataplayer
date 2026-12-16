@@ -56,7 +56,11 @@ OLDEST: dict[Flavour, tuple[int, ...]] = {
 
 # MySQL error numbers rather than their text: the text quotes the user, the
 # host and sometimes the statement, and only the number is safe to look at.
-_AUTH_ERRORS = frozenset({1044, 1045, 1698, 1251})
+_AUTH_ERRORS = frozenset({1045, 1698, 1251})
+# The user signed in and the server will not let it do this: a table, a
+# column, a database, or a privilege the statement needs (D184, as the
+# console's categories already name them).
+_PERMISSION_ERRORS = frozenset({1044, 1142, 1143, 1227})
 _CONFIG_ERRORS = frozenset({1049})
 _NETWORK_ERRORS = frozenset({2002, 2003, 2005, 2006, 2013, 2055})
 
@@ -161,6 +165,8 @@ def classify(
         code = exc.args[0]
         if code in _AUTH_ERRORS:
             return "auth", say("Authentication failed")
+        if code in _PERMISSION_ERRORS:
+            return "auth", say("The server does not let this user do that")
         if code in _CONFIG_ERRORS:
             return "config", say("Database does not exist")
         if code in _NETWORK_ERRORS:
@@ -559,6 +565,8 @@ class MysqlSession:
             named = named_refusal(exc, refusals)
             if named is not None:
                 raise ValueError(named) from None
+            if exc.args and exc.args[0] in _PERMISSION_ERRORS:
+                raise ValueError(say("The server does not let this user do that")) from None
             if exc.args and isinstance(exc.args[0], int) and exc.args[0] < 2000:
                 raise ValueError(say("The source rejected the change")) from None
             error_kind, message = classify(exc, fallback_message=N_("Update failed"))

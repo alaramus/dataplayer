@@ -21,6 +21,7 @@ from typing import Any
 lazy import redis.asyncio as redis
 lazy from redis.exceptions import (
     AuthenticationError,
+    NoPermissionError,
     RedisError,
     ResponseError,
 )
@@ -254,6 +255,8 @@ def _reduced(failure: RedisError) -> AdapterError:
 def _known(failure: RedisError) -> AdapterError | None:
     if isinstance(failure, AuthenticationError):
         return AdapterError("auth", say("This connection was refused by the server"))
+    if isinstance(failure, NoPermissionError):
+        return AdapterError("auth", say("The server does not let this user do that"))
     if isinstance(failure, RedisTimeoutError):
         return AdapterError("timeout", say("The Redis server did not answer in time"))
     if isinstance(failure, RedisConnectionError):

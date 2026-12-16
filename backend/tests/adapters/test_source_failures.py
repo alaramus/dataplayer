@@ -7,19 +7,21 @@ from collections.abc import Callable
 
 import httpx
 import psycopg
+import pymysql.err
 import pytest
 from botocore.exceptions import EndpointConnectionError
 from cassandra import UnresolvableContactPoints
 from confluent_kafka import KafkaError, KafkaException
 from kazoo.handlers.threading import KazooTimeoutError
 from redis.exceptions import ConnectionError as RedisConnectionError
-from redis.exceptions import RedisError
+from redis.exceptions import NoPermissionError, RedisError
 
 from app.adapters.cassandra.session import classify as cassandra_classify
 from app.adapters.ftp.client import reduced as ftp_reduced
 from app.adapters.kafka.session import reduced as kafka_reduced
 from app.adapters.mail.session import _unreached as mail_unreached
 from app.adapters.mail.session import reduced as mail_reduced
+from app.adapters.mysql.session import classify as mysql_classify
 from app.adapters.postgres.session import classify
 from app.adapters.protocol import ErrorKind
 from app.adapters.rabbitmq.session import _unreachable as rabbitmq_unreachable
@@ -53,6 +55,48 @@ def test_postgres_answers_the_unexpected_with_the_ref_of_its_log_entry(
     assert SECRET not in message
 
 
+def test_postgres_says_a_permission_it_refused_and_logs_no_fault(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Reading a table the connection's user may not read is an answer about
+    the source (D184), not a failure nobody expected: the sentence names the
+    permission, carries no ref and writes no ERROR entry."""
+    caplog.set_level(logging.ERROR)
+
+    kind, message = classify(
+        psycopg.errors.InsufficientPrivilege(
+            f"permission denied for table declaredreference password={SECRET}"
+        ),
+        fallback_message="Query failed",
+    )
+
+    assert (kind, message) == ("auth", "The server does not let this user do that")
+    assert SECRET not in message
+    assert _refs(caplog) == []
+
+
+@pytest.mark.parametrize("code", [1044, 1142, 1143, 1227])
+def test_mysql_says_a_permission_it_refused(code: int, caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.ERROR)
+
+    kind, message = mysql_classify(
+        pymysql.err.OperationalError(code, f"denied password={SECRET}"),
+        fallback_message="Query failed",
+    )
+
+    assert (kind, message) == ("auth", "The server does not let this user do that")
+    assert SECRET not in message
+    assert _refs(caplog) == []
+
+
+def test_mysql_still_says_a_refused_password() -> None:
+    kind, message = mysql_classify(
+        pymysql.err.OperationalError(1045, "Access denied for user 'reader'@'%'")
+    )
+
+    assert (kind, message) == ("auth", "Authentication failed")
+
+
 def test_postgres_says_an_unreachable_server_and_logs_nothing(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -73,6 +117,18 @@ def test_redis_answers_the_unexpected_with_a_ref(caplog: pytest.LogCaptureFixtur
     [ref] = _refs(caplog)
     assert expected.message == "Could not reach the Redis server"
     assert unexpected.message == f"The Redis server could not do that · ref {ref}"
+
+
+def test_redis_says_a_permission_it_refused_and_logs_no_fault(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.ERROR)
+
+    denied = redis_reduced(NoPermissionError("NOPERM this user has no permissions"))
+
+    assert denied.error_kind == "auth"
+    assert denied.message == "The server does not let this user do that"
+    assert _refs(caplog) == []
 
 
 def test_ssh_answers_the_unexpected_with_a_ref(caplog: pytest.LogCaptureFixture) -> None:
