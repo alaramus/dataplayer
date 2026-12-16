@@ -3,6 +3,7 @@ import { Quasar } from "quasar"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { FetchColumn } from "@/client"
+import { saveEditorFontSize } from "@/features/content/editorFontSize"
 import { withWindowHost } from "@/shared/testing/windows"
 
 import CellEditorDialog from "./CellEditorDialog.vue"
@@ -17,12 +18,14 @@ const CodeEditorStub = {
     languageHint: { type: String, default: null },
     validation: { type: String, default: null },
     readonly: { type: Boolean, default: false },
+    fontSize: { type: Number, default: undefined },
   },
   emits: ["update:modelValue"],
   template: `
     <textarea
       :value="modelValue"
       :readonly="readonly"
+      :data-font-size="fontSize"
       :data-filename="filename"
       :data-language-hint="languageHint"
       :data-validation="validation"
@@ -72,8 +75,13 @@ function editorElement(): HTMLTextAreaElement | HTMLInputElement {
 }
 
 beforeEach(() => {
+  localStorage.clear()
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined)
 })
+
+function press(testid: string): void {
+  document.body.querySelector<HTMLElement>(`[data-testid="${testid}"]`)?.click()
+}
 
 describe("the cell editor", () => {
   it("opens a JSON column in the code editor as JSON, and saves what was typed there", async () => {
@@ -126,6 +134,53 @@ describe("the cell editor", () => {
     wrapper.unmount()
   })
 
+  it("draws a JSON cell at the reader's saved editor size, and steps and keeps it", async () => {
+    // A size chosen in an ordinary editor (D48) is the one this editor opens at.
+    saveEditorFontSize(20)
+    const wrapper = mountEditor(columnOf(), '{"a":1}')
+    await flushPromises()
+
+    const size = () => editorElement().getAttribute("data-font-size")
+    expect(size()).toBe("20")
+    const order = [...document.body.querySelectorAll("[data-testid]")].map(
+      (node) => node.getAttribute("data-testid")
+    )
+    expect(order.indexOf("grid-edit-text-smaller")).toBeLessThan(order.indexOf("grid-edit-text-larger"))
+    expect(order.indexOf("grid-edit-text-larger")).toBeLessThan(order.indexOf("grid-edit-copy"))
+
+    press("grid-edit-text-larger")
+    await flushPromises()
+    expect(size()).toBe("21")
+    press("grid-edit-text-smaller")
+    press("grid-edit-text-smaller")
+    await flushPromises()
+    expect(size()).toBe("19")
+    wrapper.unmount()
+
+    const reopened = mountEditor(columnOf(), '{"a":1}')
+    await flushPromises()
+    expect(editorElement().getAttribute("data-font-size")).toBe("19")
+    reopened.unmount()
+  })
+
+  it("opens a binary cell in the code editor at that size, buttons and all", async () => {
+    const wrapper = mountEditor(
+      columnOf({ name: "blob", type: { sql: "bytea", category: "binary" } }),
+      "\\xdeadbeef"
+    )
+    await flushPromises()
+
+    const editor = editorElement()
+    expect(editor.tagName).toBe("TEXTAREA")
+    expect(editor.getAttribute("data-filename")).toBe("blob.txt")
+    expect(editor.getAttribute("data-font-size")).toBe("13")
+
+    press("grid-edit-text-larger")
+    await flushPromises()
+    expect(editor.getAttribute("data-font-size")).toBe("14")
+    wrapper.unmount()
+  })
+
   it("copies the value as it stands in the editor, edited or not", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, "clipboard", {
@@ -156,6 +211,9 @@ describe("the cell editor", () => {
     expect(editor.tagName).toBe("INPUT")
     expect(editor).toHaveProperty("value", "Ada")
     expect(document.body.querySelector('[data-testid="date-time-picker"]')).toBeNull()
+    // A one-line field has no code text to draw larger: no size buttons here.
+    expect(document.body.querySelector('[data-testid="grid-edit-text-smaller"]')).toBeNull()
+    expect(document.body.querySelector('[data-testid="grid-edit-text-larger"]')).toBeNull()
     wrapper.unmount()
   })
 

@@ -3,12 +3,25 @@ import { computed } from "vue"
 
 import type { ColumnType } from "@/client"
 import CodeEditor from "@/features/content/CodeEditor.vue"
+import {
+  editorLineHeight,
+  MAX_EDITOR_FONT_SIZE,
+  MIN_EDITOR_FONT_SIZE,
+} from "@/features/content/editorFontSize"
+import { useEditorFontSize } from "@/features/content/useEditorFontSize"
 import { copyText } from "@/shared/clipboard"
 import { t } from "@/shared/i18n"
-import { AppButton, AppCopyButton, useToast } from "@/shared/ui"
+import {
+  appIcons,
+  AppButton,
+  AppCopyButton,
+  AppIconButton,
+  AppToolbarRule,
+  useToast,
+} from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 
-import { cellEditorSurface, formatJsonText } from "./model"
+import { cellEditorSurface, formatJsonText, inputHint } from "./model"
 
 const props = defineProps<{
   modelValue: boolean
@@ -27,6 +40,15 @@ const toast = useToast()
 const isJson = computed(() => cellEditorSurface(props.columnType, props.value) === "json")
 const shown = computed(() => (isJson.value ? formatJsonText(props.value) : props.value))
 const filename = computed(() => `${props.columnName}.json`)
+
+/** The reader's editor text size, the file and console editors' own (D48), on
+ *  both surfaces: the code editor takes it as its size, plain text at it and
+ *  at the line it stands on. */
+const { editorFontSize, largerText, smallerText } = useEditorFontSize()
+const valueStyle = computed(() => ({
+  fontSize: `${editorFontSize.value}px`,
+  lineHeight: `${editorLineHeight(editorFontSize.value)}px`,
+}))
 
 async function copyValue() {
   try {
@@ -52,6 +74,37 @@ async function copyValue() {
       class="cell-value-dialog"
       :class="{ 'cell-value-dialog--code': isJson }"
     >
+      <div class="cell-value-dialog__head">
+        <span class="cell-value-dialog__hint">
+          {{ columnType.sql }} — {{ inputHint(columnType) }}
+        </span>
+        <!-- Smaller, then larger, a rule, then Copy at the head's right end,
+             as in the cell editor: the reader size (D48) and copying are
+             ways of reading, so they stand with the type line, not beside
+             Close. -->
+        <div class="cell-value-dialog__tools">
+          <AppIconButton
+            :icon="appIcons.textDecrease"
+            :tooltip="t('content.editor.smaller_text')"
+            :disable="editorFontSize <= MIN_EDITOR_FONT_SIZE"
+            data-testid="grid-viewer-text-smaller"
+            @click="smallerText"
+          />
+          <AppIconButton
+            :icon="appIcons.textIncrease"
+            :tooltip="t('content.editor.larger_text')"
+            :disable="editorFontSize >= MAX_EDITOR_FONT_SIZE"
+            data-testid="grid-viewer-text-larger"
+            @click="largerText"
+          />
+          <AppToolbarRule />
+          <AppCopyButton
+            :tooltip="t('grid.cell_viewer.copy')"
+            data-testid="grid-viewer-copy"
+            @click="copyValue"
+          />
+        </div>
+      </div>
       <CodeEditor
         v-if="isJson"
         :model-value="shown"
@@ -59,6 +112,7 @@ async function copyValue() {
         language-hint="json"
         validation="json"
         readonly
+        :font-size="editorFontSize"
         wrap
         class="cell-value-dialog__editor"
         data-testid="grid-viewer-value"
@@ -66,14 +120,11 @@ async function copyValue() {
       <pre
         v-else
         class="cell-value-dialog__value"
+        :style="valueStyle"
+        data-testid="grid-viewer-value"
       >{{ value }}</pre>
     </div>
     <template #actions>
-      <AppCopyButton
-        :tooltip="t('grid.cell_viewer.copy')"
-        data-testid="grid-viewer-copy"
-        @click="copyValue"
-      />
       <AppButton
         :label="t('catalog.common.close')"
         @click="emit('update:modelValue', false)"
@@ -85,6 +136,23 @@ async function copyValue() {
 <style scoped>
 .cell-value-dialog {
   padding: var(--dp-space-4);
+}
+.cell-value-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dp-space-3);
+  margin-bottom: var(--dp-space-3);
+}
+.cell-value-dialog__hint {
+  color: var(--dp-text-muted);
+  font-size: var(--dp-font-size-sm);
+}
+.cell-value-dialog__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--dp-space-half);
+  flex: none;
 }
 .cell-value-dialog--code {
   display: flex;

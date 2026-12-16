@@ -154,9 +154,18 @@ read-only, laid out over lines, in the wide-form window the editor uses —
 rather than as one line of text. That is how a Parquet list, struct or map
 reads: nested values arrive as category `json` in one compact line, and the
 file itself is not editable, so the viewer is the only surface they reach.
-The viewer's copy button copies what is on screen, laid out for JSON and as
-it stands for anything else. The value remains canonical text; SQL null is a
-separate choice, never an empty string. Saving is pessimistic in the dialog and the
+Both dialogs draw their text at the reader's shared editor size
+([D48](sources/content.md)): two buttons at the right end of the type line
+above the value, smaller then larger beside Copy, step it between the same
+bounds as every other editor, greyed at the ends. In the editor only the code
+surface offers them — JSON, long and
+multi-line text and binary alike — while a short scalar keeps its one-line
+field at the kit's size; in the viewer both surfaces take the size, the code
+editor as its own and plain preformatted text (a binary value among them) at
+it and at the line it stands on. The viewer's copy button copies what is on
+screen, laid out for JSON and as it stands for anything else. The value
+remains canonical text; SQL null is a separate choice, never an empty string.
+Saving is pessimistic in the dialog and the
 successful mutation invalidates the page because a filter or sort change can
 move the row. A 409 stays in the editor and asks for a reload rather than
 overwriting a newer value.

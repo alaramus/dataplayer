@@ -132,7 +132,10 @@ against.
   stays withheld above. The choice is spent in the heads that offer it — this
   editor's, the SQL console's (see [querying.md](../querying.md)) and a
   read-only DDL's, where it stands after the listen command; the documents
-  editor, which draws prose rather than code, keeps its own sizes.
+  editor, which draws prose rather than code, keeps its own sizes. The grid's
+  cell editor and viewer ([grid.md](../grid.md), D24) offer it too, at the
+  right end of the type line above the value, beside Copy, at the same size
+  on both their surfaces.
 
 Known deviations:
 

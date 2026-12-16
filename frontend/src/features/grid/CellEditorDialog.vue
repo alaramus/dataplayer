@@ -3,17 +3,22 @@ import { computed, ref, watch } from "vue"
 
 import type { FetchColumn } from "@/client"
 import CodeEditor from "@/features/content/CodeEditor.vue"
+import { MAX_EDITOR_FONT_SIZE, MIN_EDITOR_FONT_SIZE } from "@/features/content/editorFontSize"
+import { useEditorFontSize } from "@/features/content/useEditorFontSize"
 import { copyText } from "@/shared/clipboard"
 import { t } from "@/shared/i18n"
 import {
+  appIcons,
   AppBanner,
   AppButton,
   AppCheckbox,
   AppCopyButton,
   AppDateTimeInput,
   AppForm,
+  AppIconButton,
   AppInput,
   AppSelect,
+  AppToolbarRule,
   useToast,
 } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
@@ -54,6 +59,10 @@ const isCode = computed(() => surface.value === "json" || surface.value === "mul
 const filename = computed(() =>
   surface.value === "json" ? `${props.column.name}.json` : `${props.column.name}.txt`
 )
+
+/** The reader's editor text size, the file and console editors' own (D48):
+ *  the code surface steps it, a one-line field keeps the kit's size. */
+const { editorFontSize, largerText, smallerText } = useEditorFontSize()
 
 watch(
   () => [props.value, props.modelValue] as const,
@@ -106,9 +115,38 @@ function save() {
            a one-line document can be read; what is typed from there is saved
            as typed. A refusal is said over the value, as a document editor
            says it (D48). -->
-      <span class="cell-editor-dialog__hint">
-        {{ column.type.sql }} — {{ inputHint(column.type) }}
-      </span>
+      <div class="cell-editor-dialog__head">
+        <span class="cell-editor-dialog__hint">
+          {{ column.type.sql }} — {{ inputHint(column.type) }}
+        </span>
+        <!-- Smaller, then larger, a rule, then Copy at the head's right end:
+             the reader size (D48) and copying what is on screen are ways of
+             reading, not of saving, so they stand with the type line and
+             not beside Cancel and Save. -->
+        <div class="cell-editor-dialog__tools">
+          <AppIconButton
+            :icon="appIcons.textDecrease"
+            :tooltip="t('content.editor.smaller_text')"
+            :disable="editorFontSize <= MIN_EDITOR_FONT_SIZE"
+            data-testid="grid-edit-text-smaller"
+            @click="smallerText"
+          />
+          <AppIconButton
+            :icon="appIcons.textIncrease"
+            :tooltip="t('content.editor.larger_text')"
+            :disable="editorFontSize >= MAX_EDITOR_FONT_SIZE"
+            data-testid="grid-edit-text-larger"
+            @click="largerText"
+          />
+          <AppToolbarRule />
+          <AppCopyButton
+            :tooltip="t('grid.cell_editor.copy')"
+            :disable="isNull || saving"
+            data-testid="grid-edit-copy"
+            @click="copyValue"
+          />
+        </div>
+      </div>
       <AppBanner
         v-if="error"
         tone="error"
@@ -121,6 +159,7 @@ function save() {
         :language-hint="surface === 'json' ? 'json' : null"
         :validation="surface === 'json' ? 'json' : null"
         :readonly="isNull || saving"
+        :font-size="editorFontSize"
         wrap
         class="cell-editor-dialog__editor"
         data-testid="grid-edit-value"
@@ -187,7 +226,10 @@ function save() {
       />
     </AppForm>
     <template #actions>
+      <!-- Copy in the footer only where the head carries no tools: a field,
+           not a document. -->
       <AppCopyButton
+        v-if="!isCode"
         :tooltip="t('grid.cell_editor.copy')"
         :disable="isNull || saving"
         data-testid="grid-edit-copy"
@@ -219,9 +261,21 @@ function save() {
   min-height: 0;
   padding: var(--dp-space-4);
 }
+.cell-editor-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dp-space-3);
+}
 .cell-editor-dialog__hint {
   color: var(--dp-text-muted);
   font-size: var(--dp-font-size-sm);
+}
+.cell-editor-dialog__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--dp-space-half);
+  flex: none;
 }
 /* A document, not a field: it takes the height the window can spare and
    scrolls inside itself. */

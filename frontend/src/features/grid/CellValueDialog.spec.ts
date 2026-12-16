@@ -1,8 +1,9 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { Quasar } from "quasar"
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ColumnType } from "@/client"
+import { saveEditorFontSize } from "@/features/content/editorFontSize"
 import { withWindowHost } from "@/shared/testing/windows"
 
 import CellValueDialog from "./CellValueDialog.vue"
@@ -18,12 +19,14 @@ const CodeEditorStub = {
     validation: { type: String, default: null },
     readonly: { type: Boolean, default: false },
     wrap: { type: Boolean, default: false },
+    fontSize: { type: Number, default: undefined },
   },
   emits: ["update:modelValue"],
   template: `
     <textarea
       :value="modelValue"
       :readonly="readonly"
+      :data-font-size="fontSize"
       :data-filename="filename"
       :data-language-hint="languageHint"
       :data-validation="validation"
@@ -31,6 +34,10 @@ const CodeEditorStub = {
     />
   `,
 }
+
+beforeEach(() => {
+  localStorage.clear()
+})
 
 function mountViewer(columnType: ColumnType, value: string, columnName = "payload") {
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined)
@@ -60,6 +67,8 @@ async function copyShown(): Promise<void> {
 
 describe("the full cell viewer", () => {
   it("shows a JSON value laid out in the read-only code editor, and copies it as shown", async () => {
+    // The reader's saved editor size (D48) is the one this viewer opens at.
+    saveEditorFontSize(20)
     const { wrapper, writeText } = mountViewer(
       { sql: "jsonb", category: "json" },
       '{"description":"the complete value"}'
@@ -74,9 +83,14 @@ describe("the full cell viewer", () => {
     expect(editor?.getAttribute("data-filename")).toBe("payload.json")
     expect(editor?.getAttribute("data-language-hint")).toBe("json")
     expect(editor?.getAttribute("data-validation")).toBe("json")
+    expect(editor?.getAttribute("data-font-size")).toBe("20")
     expect(editor?.readOnly).toBe(true)
     // A one-line value arrives laid out over lines, ready to read.
     expect(editor?.value).toBe('{\n  "description": "the complete value"\n}')
+
+    document.body.querySelector<HTMLElement>('[data-testid="grid-viewer-text-smaller"]')?.click()
+    await flushPromises()
+    expect(editor?.getAttribute("data-font-size")).toBe("19")
 
     await copyShown()
     expect(writeText).toHaveBeenCalledWith('{\n  "description": "the complete value"\n}')
@@ -104,11 +118,37 @@ describe("the full cell viewer", () => {
     const { wrapper, writeText } = mountViewer({ sql: "text", category: "string" }, value)
     await flushPromises()
 
-    expect(document.body.querySelector('[data-testid="grid-viewer-value"]')).toBeNull()
+    // The same surface under the same testid, drawn as plain preformatted text.
+    const shown = document.body.querySelector<HTMLElement>('[data-testid="grid-viewer-value"]')
+    expect(shown?.tagName).toBe("PRE")
     expect(document.body.textContent).toContain(value)
 
     await copyShown()
     expect(writeText).toHaveBeenCalledWith(value)
+    wrapper.unmount()
+  })
+
+  it("draws plain text, binary included, at the reader's size and steps it", async () => {
+    const { wrapper } = mountViewer(
+      { sql: "bytea", category: "binary" },
+      "\\xdeadbeef",
+      "blob"
+    )
+    await flushPromises()
+
+    const shown = () =>
+      document.body.querySelector<HTMLElement>('[data-testid="grid-viewer-value"]')
+    expect(shown()?.tagName).toBe("PRE")
+    expect(shown()?.style.fontSize).toBe("13px")
+    expect(shown()?.style.lineHeight).toBe("20px")
+
+    document.body.querySelector<HTMLElement>('[data-testid="grid-viewer-text-larger"]')?.click()
+    await flushPromises()
+    expect(shown()?.style.fontSize).toBe("14px")
+
+    document.body.querySelector<HTMLElement>('[data-testid="grid-viewer-text-smaller"]')?.click()
+    await flushPromises()
+    expect(shown()?.style.fontSize).toBe("13px")
     wrapper.unmount()
   })
 })

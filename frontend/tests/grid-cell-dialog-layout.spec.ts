@@ -25,6 +25,17 @@ for (const theme of ["light", "dark"] as const) {
       const codeEditor = page.getByRole("dialog").filter({ has: page.getByTestId("grid-cell-editor") })
       const codeRect = await codeEditor.boundingBox()
       await expect(page.getByTestId("grid-cell-editor").locator(".cm-content")).toContainText('"source"')
+      // The code text at the reader's editor size (D48), stepped from the
+      // smaller and larger buttons at the type line's right end, like any
+      // other editor's.
+      const drawnSize = () =>
+        page.getByTestId("grid-cell-editor").locator(".cm-content")
+          .evaluate((node) => getComputedStyle(node).fontSize)
+      await expect.poll(drawnSize).toBe("13px")
+      await page.getByTestId("grid-edit-text-larger").click()
+      await expect.poll(drawnSize).toBe("14px")
+      await page.getByTestId("grid-edit-text-smaller").click()
+      await expect.poll(drawnSize).toBe("13px")
       await expect(page.getByTestId("grid-edit-copy")).toBeVisible()
       expect(await codeEditor.boundingBox()).toEqual(codeRect)
       await codeEditor.screenshot({ path: `test-results/grid-cell-json-editor-${theme}.png`, animations: "disabled" })
@@ -37,6 +48,8 @@ for (const theme of ["light", "dark"] as const) {
       const editor = page.getByRole("dialog").filter({ has: editorContent })
       const editorRect = await editor.boundingBox()
       const value = page.getByTestId("grid-edit-value")
+      // A scalar keeps its one-line field, with no text-size buttons beside it.
+      await expect(page.getByTestId("grid-edit-text-larger")).toHaveCount(0)
       const valueBox = await value.boundingBox()
       const labelBox = await editor.getByText("Value", { exact: true }).boundingBox()
       if (!valueBox || !labelBox) throw new Error("Missing editor field or label")
