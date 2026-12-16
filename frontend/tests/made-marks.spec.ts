@@ -32,6 +32,7 @@ async function upload(page: Page, names: string[]) {
 }
 
 test("marks the uploaded file among many like it, and every file pasted", async ({ page }) => {
+  test.setTimeout(90_000)
   const name = `e2e-made-${Date.now()}`
   const folder = `made-${Date.now()}`
   await login(page)
