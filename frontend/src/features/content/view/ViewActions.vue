@@ -62,16 +62,22 @@ async function pick(command: ActionCommand) {
 
 <template>
   <template v-if="commands.length > 0">
-    <AppIconButton
-      v-for="command in commands"
+    <template
+      v-for="(command, index) in commands"
       :key="command.name"
-      :icon="command.icon ?? ''"
-      :tooltip="command.label"
-      :variant="command.destructive ? 'danger-quiet' : 'quiet'"
-      :loading="command.preparesConnector && prepareConnector.isPending.value"
-      :data-testid="`view-action-${command.name}`"
-      @click="pick(command)"
-    />
+    >
+      <!-- A rule where the source's family ends: the group is the source's
+           (D424), compared here and never read. -->
+      <AppToolbarRule v-if="index > 0 && command.viewGroup !== commands[index - 1]?.viewGroup" />
+      <AppIconButton
+        :icon="command.icon ?? ''"
+        :tooltip="command.label"
+        :variant="command.destructive ? 'danger-quiet' : 'quiet'"
+        :loading="command.preparesConnector && prepareConnector.isPending.value"
+        :data-testid="`view-action-${command.name}`"
+        @click="pick(command)"
+      />
+    </template>
     <AppToolbarRule />
   </template>
   <ActionDialog

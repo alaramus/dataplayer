@@ -166,6 +166,35 @@ describe("a node opened on its view (D419)", () => {
     expect(wrapper.findComponent({ name: "ActionDialog" }).exists()).toBe(true)
   })
 
+  it("draws a rule where one view group of actions ends and another begins (D424)", async () => {
+    vi.spyOn(ConnectorsService, "readContent").mockResolvedValue({ data: SAMPLE_VIEW } as never)
+    vi.spyOn(ConnectorsService, "readActions").mockResolvedValue({
+      data: [
+        action("aaa_first", { in_view: true, icon: "play_arrow", view_group: "family" }),
+        action("aaa_second", { in_view: true, icon: "stop", view_group: "family" }),
+        action("aaa_third", { in_view: true, icon: "delete" }),
+        action("aaa_open", { in_view: true, icon: "cable", view_group: "connection" }),
+      ],
+    } as never)
+    const wrapper = mountPanel()
+    await flushPromises()
+
+    const order = wrapper
+      .findAll('[data-testid^="view-action-"], .app-toolbar-rule')
+      .map((node) => node.attributes("data-testid") ?? "RULE")
+    expect(order).toEqual([
+      "view-action-aaa_first",
+      "view-action-aaa_second",
+      "RULE",
+      "view-action-aaa_third",
+      "RULE",
+      "view-action-aaa_open",
+      // Behind the actions, and behind the other readings of the node.
+      "RULE",
+      "RULE",
+    ])
+  })
+
   it("opens the node returned by a view action in its preferred representation", async () => {
     vi.spyOn(ConnectorsService, "readContent").mockResolvedValue({ data: SAMPLE_VIEW } as never)
     vi.spyOn(ConnectorsService, "readActions").mockResolvedValue({

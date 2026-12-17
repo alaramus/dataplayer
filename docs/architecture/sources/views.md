@@ -135,7 +135,11 @@ reveal and window.
   also drawn over the view of a node it is applicable to, asked by
   `readActions` for that one node. It opens the same window the catalog opens
   (`ActionDialog`), or the connection form for one that prepares a
-  connection. The catalog keeps it: a ticked set is still acted on there.
+  connection. An action may also name its `view_group`, an id compared and
+  never read: the head draws a rule between commands of different groups, so
+  a family the source orders together ends with a line without the client
+  naming its members — Docker's lifecycle verbs are one group and its Open as
+  connection another. The catalog keeps it: a ticked set is still acted on there.
   After it is done, a single result's `open_node_id` is opened through the
   source's node path in its preferred representation, as in the catalog. The
   catalog hears of the change and the view reads the node again; a node now

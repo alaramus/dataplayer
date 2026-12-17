@@ -3220,6 +3220,8 @@ class ActionInfo(ActionAvailability):
     in_view: bool = False
     # The submenu it is drawn in, named by the source rather than by the client.
     menu_group: str | None = None
+    # The group it stands in over a node's view (D424): compared, not read.
+    view_group: str | None = None
     # Whether what the form's fields are on one node can be asked of the source.
     offers_hints: bool = False
     params_schema: dict[str, Any]
@@ -3279,6 +3281,7 @@ def _describe(action: Action[Any], availability: ActionAvailability) -> ActionIn
         icon=action.icon,
         in_view=action.in_view,
         menu_group=action.menu_group,
+        view_group=action.view_group,
         offers_hints=isinstance(action, OffersFieldHints),
         applicable=availability.applicable,
         available_node_ids=availability.available_node_ids,

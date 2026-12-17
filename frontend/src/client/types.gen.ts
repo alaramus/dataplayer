@@ -206,6 +206,10 @@ export type ActionInfo = {
    */
   menu_group?: string | null
   /**
+   * View Group
+   */
+  view_group?: string | null
+  /**
    * Offers Hints
    */
   offers_hints?: boolean

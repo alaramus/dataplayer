@@ -71,6 +71,8 @@ export interface ActionCommand {
   inView?: boolean
   /** The submenu the source draws it in, or null for a line of the menu itself (D207). */
   menuGroup?: string | null
+  /** The group it stands in over a node's view: compared here, never read (D424). */
+  viewGroup?: string | null
   /** Whether the source says, for one node, what some of its fields are. */
   offersHints?: boolean
   fields: FieldSpec[]
@@ -110,6 +112,7 @@ export function toCommands(actions: ActionInfo[]): ActionCommand[] {
       icon: action.icon ?? null,
       inView: action.in_view === true,
       menuGroup: action.menu_group ?? null,
+      viewGroup: action.view_group ?? null,
       offersHints: action.offers_hints === true,
       fields: schema["x-ui-workflow"] === undefined ? schemaToFields(schema) : [],
       // Read whether or not a form is built: a workflow screen still asks the

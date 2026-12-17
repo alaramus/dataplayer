@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 from app.adapters.actions import ActionRefused, JsonAction
+from app.adapters.docker.actions import LIFECYCLE
 from app.adapters.docker.adapter import DockerAdapter
 from app.adapters.docker.connect import OpenAsConnection
 from app.adapters.docker.session import DockerSession
@@ -243,4 +244,10 @@ async def test_a_container_puts_its_actions_over_its_view_by_icon(
     assert all(over_view.values())
     # Offered only on a database's container, which the stand's is not.
     assert OpenAsConnection.in_view and OpenAsConnection.icon
+
+
+def test_the_lifecycle_verbs_are_one_view_group() -> None:
+    # D424: a rule in the head after Kill, and Open as connection behind another.
+    assert {kind.view_group for kind in LIFECYCLE} == {"lifecycle"}
+    assert OpenAsConnection.view_group == "connection"
 

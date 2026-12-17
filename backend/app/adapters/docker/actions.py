@@ -191,6 +191,8 @@ class _Lifecycle[P: BaseModel](JsonAction[P]):
     bulk: ClassVar[bool] = True
     # Over a container's view as well; a project has none (D424).
     in_view: ClassVar[bool] = True
+    # One family over the view: a rule in its head after Kill (D424).
+    view_group: ClassVar[str | None] = "lifecycle"
     # The daemon's path after the container's.
     verb: ClassVar[str]
     # States it acts on; states it leaves as they are because they already are.

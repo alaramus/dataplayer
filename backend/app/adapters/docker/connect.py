@@ -97,6 +97,8 @@ class OpenAsConnection(Action[NoParams]):
     title: ClassVar[str] = N_("Open as connection")
     icon: ClassVar[str | None] = "cable"
     in_view: ClassVar[bool] = True
+    # Its own group over the view, behind a rule (D424).
+    view_group: ClassVar[str | None] = "connection"
     applies_to: ClassVar[frozenset[NodeKind]] = frozenset({"container"})
     acts_on: ClassVar[ActsOn] = "node"
     # The draft carries passwords read from the container's environment, and
