@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
 
+import { clampEditorFontSize, editorLineHeight } from "@/features/content/editorFontSize"
 import { childrenOf, closedSummary, scalarOf } from "@/features/content/jsonTree"
 import type { JsonValue, Notation } from "@/features/content/jsonTree"
 import { appIcons } from "@/shared/ui"
@@ -22,8 +23,13 @@ const props = withDefaults(
     root?: boolean
     /** How the document is written; DynamoDB's values below the item are typed (D519). */
     notation?: Notation
+    /**
+     * Text size in pixels, when the caller offers buttons to change it
+     * (D48). Absent, the mono role's token is spent, as every other tree here does.
+     */
+    fontSize?: number
   }>(),
-  { name: null, depth: 0, openLevels: 1, root: false, notation: "extended_json" }
+  { name: null, depth: 0, openLevels: 1, root: false, notation: "extended_json", fontSize: undefined }
 )
 
 // The item itself is a plain object of attributes; its values are typed.
@@ -31,6 +37,17 @@ const typed = computed(() => props.notation === "dynamodb_json" && !props.root)
 const scalar = computed(() => scalarOf(props.value, typed.value))
 const children = computed(() => childrenOf(props.value, typed.value))
 const open = ref(props.root || props.depth < props.openLevels)
+
+/** The line's indent, and the size of its text with the line under it (D48). */
+const lineStyle = computed(() => ({
+  paddingInlineStart: `calc(${props.depth} * var(--dp-space-4))`,
+  ...(props.fontSize === undefined
+    ? {}
+    : {
+        fontSize: `${clampEditorFontSize(props.fontSize)}px`,
+        lineHeight: `${editorLineHeight(props.fontSize)}px`,
+      }),
+}))
 </script>
 
 <template>
@@ -38,7 +55,7 @@ const open = ref(props.root || props.depth < props.openLevels)
     <div
       v-if="!(root && scalar === null)"
       class="json-node__line"
-      :style="{ paddingInlineStart: `calc(${depth} * var(--dp-space-4))` }"
+      :style="lineStyle"
     >
       <button
         v-if="scalar === null"
@@ -86,6 +103,7 @@ const open = ref(props.root || props.depth < props.openLevels)
         :depth="root ? depth : depth + 1"
         :open-levels="openLevels"
         :notation="notation"
+        :font-size="fontSize"
       />
     </template>
   </div>

@@ -131,7 +131,10 @@ against.
   offers the buttons too — there is still text to read — though dictation
   stays withheld above. The choice is spent in the heads that offer it — this
   editor's, the SQL console's (see [querying.md](../querying.md)) and a
-  read-only DDL's, where it stands after the listen command; the documents
+  read-only DDL's, where it stands after the listen command, and a source's
+  JSON tree ([D295](#d295-a-sources-json-is-a-read-only-tree-and-documents-are-read-and-changed-whole)),
+  which it leads, a rule before the node's other readings and another before
+  the panel's own commands; the documents
   editor, which draws prose rather than code, keeps its own sizes. The grid's
   cell editor and viewer ([grid.md](../grid.md), D24) offer it too, at the
   right end of the type line above the value, beside Copy, at the same size

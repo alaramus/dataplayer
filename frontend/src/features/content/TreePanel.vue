@@ -4,6 +4,8 @@ import { computed } from "vue"
 import type { ContentRequest } from "@/client"
 import JsonTreeNode from "@/features/content/JsonTreeNode.vue"
 import { useContent } from "@/features/content/api"
+import { MAX_EDITOR_FONT_SIZE, MIN_EDITOR_FONT_SIZE } from "@/features/content/editorFontSize"
+import { useEditorFontSize } from "@/features/content/useEditorFontSize"
 import SourceErrorBanner from "@/features/sshKeys/SourceErrorBanner.vue"
 import PanelCommands from "@/features/workspace/PanelCommands.vue"
 import { useReloadable } from "@/features/workspace/reloadable"
@@ -32,6 +34,9 @@ const props = defineProps<{
 }>()
 
 const workspace = useWorkspaceActions()
+
+/** The reader's text size, every other editor's own (D48): read-only here too. */
+const { editorFontSize, largerText, smallerText } = useEditorFontSize()
 
 function showSource() {
   if (props.sourceTitle === undefined) return
@@ -92,6 +97,26 @@ useReloadable(() => props.panelId, async () => {
       <!-- One block, so the head puts it at the end as the other panels do;
            the commands are several elements, each a flex item of their own. -->
       <div class="tree-panel__commands">
+        <!-- The reader's text size first, as in an editor's head (D48), then
+             another reading of the node, then the panel's own commands: a
+             rule between each group, as a read-only DDL's head draws them. -->
+        <AppIconButton
+          v-if="tree !== null"
+          :icon="appIcons.textDecrease"
+          :tooltip="t('content.editor.smaller_text')"
+          :disable="editorFontSize <= MIN_EDITOR_FONT_SIZE"
+          data-testid="tree-text-smaller"
+          @click="smallerText"
+        />
+        <AppIconButton
+          v-if="tree !== null"
+          :icon="appIcons.textIncrease"
+          :tooltip="t('content.editor.larger_text')"
+          :disable="editorFontSize >= MAX_EDITOR_FONT_SIZE"
+          data-testid="tree-text-larger"
+          @click="largerText"
+        />
+        <AppToolbarRule v-if="tree !== null && (sourceTitle || tableTitle)" />
         <AppIconButton
           v-if="sourceTitle"
           :icon="appIcons.code"
@@ -106,7 +131,7 @@ useReloadable(() => props.panelId, async () => {
           data-testid="tree-view-table"
           @click="showTable"
         />
-        <AppToolbarRule v-if="sourceTitle || tableTitle" />
+        <AppToolbarRule v-if="tree !== null || sourceTitle || tableTitle" />
         <PanelCommands
           :panel-id="panelId"
           :reveal="{ connectorId, nodeId, label: title }"
@@ -130,6 +155,7 @@ useReloadable(() => props.panelId, async () => {
       <JsonTreeNode
         :value="tree"
         :open-levels="1"
+        :font-size="editorFontSize"
         root
       />
     </div>
