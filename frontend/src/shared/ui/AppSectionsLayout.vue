@@ -104,7 +104,7 @@ const emit = defineEmits<{ select: [id: string, part?: string] }>()
   text-align: start;
   cursor: pointer;
 }
-.app-sections__entry:hover {
+.app-sections__entry:not(.app-sections__entry--current):hover {
   background: var(--dp-hover);
 }
 /* The section shown is the current page of a list, marked as a tab is (D186). */
@@ -128,7 +128,7 @@ const emit = defineEmits<{ select: [id: string, part?: string] }>()
   text-align: start;
   cursor: pointer;
 }
-.app-sections__part:hover {
+.app-sections__part:not(.app-sections__part--current):hover {
   background: var(--dp-hover);
 }
 .app-sections__part--current {

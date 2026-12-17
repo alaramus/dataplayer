@@ -40,6 +40,18 @@ async function expectField(page: Page, testId: string, label: string) {
   await expect(control).toHaveAttribute("aria-label", label)
 }
 
+/** A token as the browser resolves it, so a colour is compared with a colour. */
+async function token(page: Page, name: string): Promise<string> {
+  return page.evaluate((property) => {
+    const probe = document.createElement("span")
+    probe.style.color = `var(${property})`
+    document.body.appendChild(probe)
+    const value = getComputedStyle(probe).color
+    probe.remove()
+    return value
+  }, name)
+}
+
 /** What the menu says is on, which is where a select states its answer. */
 async function expectChosen(page: Page, label: string) {
   await page.getByTestId(CHECKS).click()
@@ -60,7 +72,14 @@ test("keeps how often connections are checked", async ({ page }) => {
   await expect(page.getByTestId("preference-storage")).toContainText(/in use/)
   await page.getByTestId("preferences").screenshot({ path: "test-results/preferences-general.png" })
 
-  await page.getByTestId("preferences-section-connections").click()
+  const connections = page.getByTestId("preferences-section-connections")
+  await connections.click()
+  // The pointer is still on it after the press: what is shown wears the
+  // current ground (D186) at once, not the hover it arrived under.
+  await expect(connections).toHaveAttribute("aria-current", "page")
+  const current = await token(page, "--dp-tab-current")
+  expect(await connections.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe(current)
+
   const checks = page.locator(".q-field").filter({ has: page.getByTestId(CHECKS) }).first()
   await expect(checks.locator(".q-field__control")).toHaveCSS("height", "32px")
   await expectField(page, CHECKS, "How often connections are checked")
