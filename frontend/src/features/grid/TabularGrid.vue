@@ -178,7 +178,9 @@ const tableColumns = computed<ColumnDef<GridFeatures, GridRow>[]>(() =>
     header: column.label,
     accessorFn: (row) => row.values[index],
     minSize: 72,
-    maxSize: 480,
+    // No maxSize of its own: 480 caps only the auto-fit above
+    // (fittedColumnWidth), never a width dragged or restored wider, or the
+    // user could not widen a column past the fit to see what it clips.
     size: fittedColumnWidth(column, index),
   }))
 )
@@ -766,6 +768,22 @@ function cellIsEditable(cell: Cell<GridFeatures, GridRow, unknown>): boolean {
   )
 }
 
+/**
+ * Whether this cell's one line cannot show its whole value at the column's
+ * present width, measured the same way the fitted widths are. The same
+ * measure backs the double-click and the hint above the cell, so a cell
+ * saying "double-click to view" is one that opens.
+ */
+function cellIsClipped(
+  cell: Cell<GridFeatures, GridRow, unknown>,
+  column: TabularColumn,
+  value: string | null
+): boolean {
+  if (value === null || value === "") return false
+  const presentation = cellPresentation(value, column.type)
+  return measureFullText(presentation.text, presentation.monospace === true) > cell.column.getSize()
+}
+
 function openCell(cell: Cell<GridFeatures, GridRow, unknown>) {
   const column = sourceOf(cell.column.id)
   if (column === undefined) return
@@ -781,7 +799,9 @@ function openCell(cell: Cell<GridFeatures, GridRow, unknown>) {
     })
     return
   }
-  if (value === null || !shouldOpenViewer(value, column.type)) return
+  if (value === null || !shouldOpenViewer(value, column.type, cellIsClipped(cell, column, value))) {
+    return
+  }
   viewer.value = { columnName: column.label, columnType: column.type, value }
 }
 
@@ -790,7 +810,12 @@ function cellTitle(cell: Cell<GridFeatures, GridRow, unknown>): string | undefin
   if (column === undefined) return undefined
   if (cellIsEditable(cell)) return t("grid.cell.edit")
   const value = cell.getValue() as string | null
-  if (value !== null && shouldOpenViewer(value, column.type)) return t("grid.cell.view")
+  if (
+    value !== null &&
+    shouldOpenViewer(value, column.type, cellIsClipped(cell, column, value))
+  ) {
+    return t("grid.cell.view")
+  }
   return props.updateReason || undefined
 }
 

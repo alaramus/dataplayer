@@ -4,6 +4,7 @@ import { Quasar } from "quasar"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { first } from "@/shared/testing/collections"
+import { withWindowHost } from "@/shared/testing/windows"
 import { AppTooltip } from "@/shared/ui"
 
 import TabularGrid from "./TabularGrid.vue"
@@ -69,6 +70,15 @@ describe("the controlled tabular grid", () => {
     })
     expect(restored.get('[data-testid="row-grid"]').attributes("style")).toContain(
       "--grid-column-0: 220px"
+    )
+
+    // 480 caps the fit, not the column: a width dragged or restored past it
+    // is the width drawn, so a clipped long value can be widened into view.
+    const widened = mountGrid({
+      layout: { ...defaultColumnLayout(COLUMNS), columnSizing: { "1": 900 } },
+    })
+    expect(widened.get('[data-testid="row-grid"]').attributes("style")).toContain(
+      "--grid-column-1: 900px"
     )
   })
 
@@ -309,6 +319,45 @@ describe("the controlled tabular grid", () => {
       .get('[data-testid="grid-cell-row-a-payload"]')
       .trigger("dblclick", { shiftKey: true })
     expect(wrapper.emitted("edit")).toHaveLength(2)
+  })
+
+  it("opens the viewer on a clipped value it cannot edit, and not on one that fits", async () => {
+    // The bug this names: a relation nothing may write (Docker's processes
+    // and logs) whose long text was shortened by its column and whose
+    // double-click did nothing, because the value was under the length that
+    // used to decide for the viewer on its own.
+    const value =
+      "/app/.venv/bin/python -c from multiprocessing.resource_tracker import main;main(7)"
+    const wrapper = mount(
+      withWindowHost(TabularGrid, {
+        columns: COLUMNS,
+        rows: [{ id: "row-a", values: ["left", value] }],
+        page: 0,
+        pageSize: 100,
+        filters: [],
+        sort: [],
+        // The second column, which nothing here may edit, held at the
+        // narrowest width: the command cannot fit in it.
+        layout: { ...defaultColumnLayout(COLUMNS), columnSizing: { "1": 72 } },
+        updateReason: "What the server says is read here, not changed",
+      }),
+      { global: { plugins: [Quasar] }, attachTo: document.body }
+    )
+    try {
+      // A short value that fits at its width owes no viewer.
+      await wrapper.get('[data-testid="grid-cell-row-a-0"]').trigger("dblclick")
+      await flushPromises()
+      expect(document.body.querySelector('[data-testid="grid-viewer-value"]')).toBeNull()
+
+      await wrapper.get('[data-testid="grid-cell-row-a-1"]').trigger("dblclick")
+      await flushPromises()
+      expect(
+        document.body.querySelector('[data-testid="grid-viewer-value"]')?.textContent
+      ).toContain(value)
+    } finally {
+      wrapper.unmount()
+      document.body.innerHTML = ""
+    }
   })
 
   it("leaves a mark in the cell its own tooltip", async () => {

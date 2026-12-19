@@ -29,7 +29,10 @@ Data rows use one text line with compact vertical padding; a row action sits
 beside its number and does not add another line. The column header uses the
 shared toolbar height and the same button size as the command bar above it.
 Columns without a saved width fit the current page's values and header,
-within 72–480 pixels; double-clicking the resize handle fits them again. The
+within 72–480 pixels; double-clicking the resize handle fits them again. That
+ceiling is the fit's only: a column dragged or restored wider than 480 pixels
+keeps its width, so widening is always a way to see what a column clips, and
+the fit is what a double-click on the handle returns to. The
 table uses fixed layout and the sum of visible column widths, so content and
 unused viewport space cannot stretch a column beyond its chosen width. Dragging
 updates the visible widths and saved layout continuously, including pinned offsets.
@@ -87,9 +90,15 @@ Selection and TSV copying use the current page's data and visible column order,
 never rendered or truncated DOM text. A row number selects its whole row;
 Ctrl+click adds rows and Shift+click extends from the last one picked, so
 several rows are what Delete and the row commands act on. Typed renderers change alignment and
-appearance but not the canonical string; a complex or long value opens that
+appearance but not the canonical string; a value its cell cannot show whole —
+complex, long, multi-line, JSON held as text, or simply wider than its column
+at its present width — opens that
 same full string whole — in the editor when the cell can be edited, and in a
-read-only viewer when it cannot. The page ceiling is 500 rows, with explicit
+read-only viewer when it cannot. Whether a value is clipped is measured
+against the column's present width, never by its length alone: a short
+command clipped by a fitted column opened nothing under a length rule,
+while the row's hint beside it said only that the source's words are read
+there, not changed. The page ceiling is 500 rows, with explicit
 pagination.
 
 Only what is in view is drawn: the rows and unpinned columns crossing the
@@ -148,7 +157,7 @@ digits and a repeated key survive exactly as the source wrote them (D23);
 what is typed from there is saved as typed. Which surface a cell opens in is
 decided from the value it opened with, never from the draft, so typing into
 JSON cannot swap the surface under
-the caret. A complex value in a cell that cannot be edited keeps the
+the caret. A complex or clipped value in a cell that cannot be edited keeps the
 read-only viewer, and a JSON one is drawn in that same code editor —
 read-only, laid out over lines, in the wide-form window the editor uses —
 rather than as one line of text. That is how a Parquet list, struct or map

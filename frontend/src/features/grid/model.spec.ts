@@ -8,6 +8,7 @@ import {
   dateTimeKindOnPage,
   formatJsonText,
   inputHint,
+  shouldOpenViewer,
 } from "./model"
 
 function typeOf(category: ColumnType["category"], sql: string = category, enum_values?: string[]): ColumnType {
@@ -49,6 +50,25 @@ describe("what a cell of a type takes", () => {
     expect(cellEditorSurface(typeOf("string", "text"), "x".repeat(121))).toBe("multiline")
     expect(cellEditorSurface(typeOf("array", "text[]"), "{a,b}")).toBe("multiline")
     expect(cellEditorSurface(typeOf("string", "text"), "short")).toBe("text")
+  })
+
+  it("opens the viewer for a value clipped by its column, whatever its length", () => {
+    // A Docker process command: short by the >120 rule, yet wider than the
+    // column fitted for it, so the row showed it shortened and a double-click
+    // owed it nothing.
+    const command = "/app/.venv/bin/python -c from multiprocessing.resource_tracker import main;main(7)"
+    expect(shouldOpenViewer(command, typeOf("string", "text"))).toBe(false)
+    expect(shouldOpenViewer(command, typeOf("string", "text"), true)).toBe(true)
+    // Null and empty are not made viewable by clipping.
+    expect(shouldOpenViewer(null, typeOf("string", "text"), true)).toBe(false)
+    expect(shouldOpenViewer("", typeOf("string", "text"), true)).toBe(false)
+  })
+
+  it("opens the viewer for a short multi-line value and for JSON held as text", () => {
+    expect(shouldOpenViewer("one\ntwo", typeOf("string", "text"))).toBe(true)
+    expect(shouldOpenViewer('{"a":1}', typeOf("string", "text"))).toBe(true)
+    expect(shouldOpenViewer("short", typeOf("string", "text"))).toBe(false)
+    expect(shouldOpenViewer("short", typeOf("string", "text"), true)).toBe(true)
   })
 
   it("keeps boolean a choice", () => {

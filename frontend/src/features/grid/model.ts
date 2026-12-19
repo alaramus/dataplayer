@@ -244,8 +244,22 @@ function isJsonText(value: string | null): boolean {
   }
 }
 
-export function shouldOpenViewer(value: string | null, type: ColumnType): boolean {
+/**
+ * Whether double-clicking owes this cell the read-only viewer.
+ *
+ * `clipped` is the caller measuring the value against the width its column
+ * actually has: a value shortened by a narrow column is shortened whatever
+ * its length, and length alone (the >120 below) opened the viewer for a long
+ * value in a wide column while refusing a short one in a narrow one — Docker's
+ * process `CMD` at eighty-odd characters against a fitted column, say.
+ */
+export function shouldOpenViewer(
+  value: string | null,
+  type: ColumnType,
+  clipped = false
+): boolean {
   if (value === null) return false
+  if (clipped && value !== "") return true
   switch (type.category) {
     case "binary":
     case "json":
@@ -262,7 +276,9 @@ export function shouldOpenViewer(value: string | null, type: ColumnType): boolea
     case "composite":
     case "other":
     case "string":
-      return value.length > 120
+      // A multi-line value and JSON held as text are shortened by a one-line
+      // row at any length, exactly as a long one is.
+      return value.includes("\n") || isJsonText(value) || value.length > 120
     default:
       return assertNever(type.category)
   }
