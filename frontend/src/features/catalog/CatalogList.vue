@@ -269,6 +269,7 @@ const countLabel = computed(() => {
           'catalog-list__row--checked': checked.includes(node.id),
           'catalog-list__row--revealed': revealed?.has(node.id) === true,
           'catalog-list__row--sentence': node.kind === 'report',
+          'catalog-list__row--container': node.kind === 'container',
         }"
         :data-testid="`catalog-node-${node.label}`"
         :data-revealed="revealed?.has(node.id) === true ? 'true' : undefined"
@@ -611,21 +612,27 @@ const countLabel = computed(() => {
     display: none;
   }
 }
-/* A row whose caption is a sentence rather than a measurement.
-   Only a report has one — it is the line the source wrote about what its
-   statement answers — and a sentence in a column shared with "~8 rows" would
-   set that column's width for every row in the list. So this one row lays
-   itself out and takes the width it needs, leaving the columns to the rows
-   that have something to line up. Its name still starts where the others do:
-   the two things before it are a tick box and an 18px icon, on every row. */
-.catalog-list__row--sentence {
+/* A row whose caption is a line about the thing rather than a measurement
+   in the shared column: a report's sentence — the line the source wrote
+   about what its statement answers — and a container's image and ports,
+   which run from "redis:8" to a name that fills the panel. Either in a
+   column shared with "~8 rows" would set that column's width for every row
+   in the list, truncating names whose own caption is still far away. So
+   these rows lay themselves out and take the width they need, leaving the
+   columns to the rows that have something to line up — a schema badge above
+   all. Their names still start where the others do: the two things before
+   it are a tick box and an 18px icon, on every row. */
+.catalog-list__row--sentence,
+.catalog-list__row--container {
   display: flex;
 }
 /* At the end of the row, where every other row's measurement is. Drawn right
    after the name it read as a second half of the name, which a line about
-   what a report answers is not; the auto margin puts it where the counts are
-   without giving it a column they would have to share. */
-.catalog-list__row--sentence .catalog-list__caption {
+   what a report answers — or a container's image — is not; the auto margin
+   puts it where the counts are without giving it a column they would have
+   to share. */
+.catalog-list__row--sentence .catalog-list__caption,
+.catalog-list__row--container .catalog-list__caption {
   /* Shrinks far faster than the name beside it: the name is what the row is
      about, and a narrow panel should cut the aside rather than the subject. */
   flex: 0 100 auto;

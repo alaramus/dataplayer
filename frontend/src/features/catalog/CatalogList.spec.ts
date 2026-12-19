@@ -52,12 +52,14 @@ function report(id: string, label: string, caption: string): ListNode {
 
 /**
  * The columns are the list's, not each row's: a row takes them with `subgrid`,
- * so names stand under names.
+ * so names stand under names and a schema badge stands where the row above
+ * put it.
  *
- * The exception is a report, whose caption is a sentence the source wrote —
- * left in the shared column it would set that column's width for every row in
- * the list, so the row lays itself out instead. The class is what the
- * stylesheet keys off, so it is what this checks.
+ * The exceptions are a report, whose caption is a sentence the source wrote,
+ * and a container, whose caption is its image and ports — left in the shared
+ * column either would set that column's width for every row in the list, so
+ * those rows lay themselves out instead. The class is what the stylesheet
+ * keys off, so it is what this checks.
  */
 /**
  * The name of a row, taken without reading it out.
@@ -162,6 +164,26 @@ describe("the columns of a level", () => {
 
     expect(wrapper.get('[data-testid="catalog-node-System"]').classes()).toContain(
       "catalog-list__row--sentence"
+    )
+  })
+
+  it("lets a container row lay itself out instead of the shared columns", () => {
+    const container: ListNode = {
+      ...table("dataplayer-db-1", "dataplayer-db-1"),
+      kind: "container",
+      caption: "pgvector/pgvector:0.8.1-pg18-trixie · 5432:5432/tcp",
+    }
+    const wrapper = mount(CatalogList, {
+      props: {
+        items: [container],
+        checked: [],
+        loading: false,
+      },
+      global: { plugins: [[Quasar, { plugins: { Notify } }]] },
+    })
+
+    expect(wrapper.get('[data-testid="catalog-node-dataplayer-db-1"]').classes()).toContain(
+      "catalog-list__row--container"
     )
   })
 })
