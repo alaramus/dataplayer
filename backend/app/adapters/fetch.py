@@ -194,6 +194,11 @@ class FetchResult(BaseModel):
     # it has an opinion. A list of server processes is about what is happening
     # this second; a table of invoices is not, and says nothing (D67).
     refresh_seconds: int | None = None
+    # Whether the source re-reads this page for the reader as it changes,
+    # pushed rather than polled (D303, D414): no interval a reader picks
+    # governs it, so the grid offers none and `refresh_seconds` has no say
+    # while this is set.
+    live_refresh: bool = False
     # What may be done with this page beyond reading it. Everything, unless
     # the source says otherwise: a page is ordinarily somebody's own data, and
     # only a source knows when it is not (D72).

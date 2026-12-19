@@ -2,15 +2,19 @@ import { mount } from "@vue/test-utils"
 import { Quasar } from "quasar"
 import { describe, expect, it } from "vitest"
 
-import { AppMenu } from "@/shared/ui"
+import { AppIconButton, AppMenu } from "@/shared/ui"
 import type { MenuItem } from "@/shared/ui"
 
 import AutoRefreshButton from "./AutoRefreshButton.vue"
 import type { RefreshSeconds } from "./autoRefresh"
 
-function mountButton(seconds: RefreshSeconds | null, held: string | null = null) {
+function mountButton(
+  seconds: RefreshSeconds | null,
+  held: string | null = null,
+  unavailable: string | null = null
+) {
   return mount(AutoRefreshButton, {
-    props: { seconds, held },
+    props: { seconds, held, unavailable },
     global: { plugins: [Quasar] },
   })
 }
@@ -66,6 +70,20 @@ describe("the auto-refresh button", () => {
     await wrapper.vm.$nextTick()
 
     expect(wrapper.emitted("update:seconds")).toEqual([[null]])
+  })
+
+  it("is greyed with its reason and offers no menu while the source re-reads the page", () => {
+    // A page told as it changes (D414) is not retimed by a timer: a menu
+    // here would promise a speed nothing keeps, so the button stays in its
+    // place, off, and says why — like a withdrawn command elsewhere.
+    const reason = "these rows are updated as they change"
+    const wrapper = mountButton(null, null, reason)
+
+    const button = wrapper.findComponent(AppIconButton)
+    expect(button.props("disable")).toBe(true)
+    expect(String(button.props("tooltip"))).toContain(reason)
+    expect(buttonOf(wrapper).attributes("data-refresh")).toBe("live")
+    expect(wrapper.findComponent(AppMenu).exists()).toBe(false)
   })
 
   it("reports nothing for a name it does not know", async () => {

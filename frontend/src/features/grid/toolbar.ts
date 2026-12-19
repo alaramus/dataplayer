@@ -223,6 +223,9 @@ export const NOT_OFFERED = {
   get remove() {
     return t("grid.toolbar.not_offered.remove")
   },
+  get refresh() {
+    return t("grid.toolbar.not_offered.refresh")
+  },
 } as const
 
 /**

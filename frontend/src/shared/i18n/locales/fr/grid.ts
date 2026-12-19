@@ -53,6 +53,7 @@ export const grid: Messages["grid"] = {
       structure: "cette source ne décrit pas sa structure",
       insert: "cette source n'ajoute pas de lignes",
       remove: "cette source ne supprime pas de lignes",
+      refresh: "ces lignes se mettent à jour à chaque changement",
     },
     not_in_result: {
       structure: "un résultat de requête n'est pas une table",

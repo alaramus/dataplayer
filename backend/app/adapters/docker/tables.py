@@ -177,6 +177,7 @@ def page(
     *,
     notice: str | None = None,
     refresh_seconds: int | None = None,
+    live_refresh: bool = False,
     narrowed: bool = True,
 ) -> FetchResult:
     """A page of rows read whole, filtered and sorted here when `narrowed`."""
@@ -194,6 +195,7 @@ def page(
         record_supported=False,
         record_reason=reason,
         refresh_seconds=refresh_seconds,
+        live_refresh=live_refresh,
         page_commands=list(_PAGE),
     )
 
@@ -310,9 +312,11 @@ class DockerTables:
             notice=say("Only the last {count} lines are read", count=LOG_DEPTH)
             if reached
             else None,
-            # New lines are told as they come (D414); this is for a screen
-            # that is not following, such as a tab with no catalog beside it.
-            refresh_seconds=30,
+            # New lines are told as they come (D414), at most one telling
+            # every two seconds however the reader sets a timer: the stream
+            # is the speed, so no interval is suggested for one to disagree
+            # with — and a tab nobody follows beside is re-read by hand.
+            live_refresh=True,
         )
         # The daemon was asked for exactly this many; fewer means the start.
         result.has_more = len(rows) >= depth and depth < LOG_DEPTH

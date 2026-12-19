@@ -116,6 +116,11 @@ test("Docker nodes open as cards with separate pages", async ({ page }) => {
     await expect(logsTab).toBeVisible()
     await expect(logsTab).toHaveAttribute("aria-selected", "true")
     await expect(page.getByTestId("row-grid")).toBeVisible()
+    // New lines are told as they come (D414): no timer governs them, so
+    // auto-refresh is drawn off rather than left looking adjustable.
+    const autoRefresh = page.getByTestId("grid-auto-refresh")
+    await expect(autoRefresh).toBeDisabled()
+    await expect(autoRefresh).toHaveAttribute("data-refresh", "live")
     await page.getByRole("tab", { name: containerName, exact: true }).click()
     await expect(page.getByTestId("view-body")).toBeVisible()
     await openJsonAndReturn(page, containerName)

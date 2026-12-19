@@ -233,6 +233,13 @@ Consequences:
   polled is the one direction that costs it something.
 - **It re-reads through the grid's explicit refresh**, so the read cache is
   bypassed exactly as the reload button bypasses it (D31).
+- **A page re-read as it changes offers no interval.** Such a page says so
+  (`live_refresh`, [D414](sources/docker.md)) instead of suggesting one: the
+  button stays in its place, greyed, saying these rows are updated as they
+  change, and neither a stored choice nor a suggestion ticks it. The speed
+  is the source's telling (D303), and a timer that could neither stop nor
+  retime it would only look as if it governed the page. Re-reading by hand
+  is untouched.
 
 Known deviations:
 

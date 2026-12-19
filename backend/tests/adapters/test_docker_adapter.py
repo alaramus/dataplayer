@@ -96,6 +96,10 @@ async def test_logs_keep_their_stream_and_come_newest_first(
     # The newest two: what the container printed when it last started.
     assert sorted(row[1:] for row in page.rows[:2]) == [["stderr", "warned"], ["stdout", "started"]]
     assert all(row[0] and row[0].endswith("Z") for row in page.rows)
+    # New lines are told as they come (D414): the page says so and suggests
+    # no interval for a timer to disagree with.
+    assert page.live_refresh is True
+    assert page.refresh_seconds is None
     tty = await adapter.fetch(FetchRequest(node_id=f"container:{stand['tty']}/logs"))
     assert tty.rows[0][1:] == ["stdout", "hello tty"]
 
@@ -104,6 +108,9 @@ async def test_processes_of_a_stopped_container_are_none(
     adapter: DockerAdapter, stand: dict[str, str]
 ) -> None:
     running = await adapter.fetch(FetchRequest(node_id=f"container:{stand['web']}/processes"))
+    # Processes are only polled, never told: the timer is theirs to set.
+    assert running.live_refresh is False
+    assert running.refresh_seconds == 5
     assert "PID" in [column.name for column in running.columns]
     assert any("sleep" in (cell or "") for row in running.rows for cell in row)
     stopped = await adapter.fetch(FetchRequest(node_id=f"container:{stand['failed']}/processes"))

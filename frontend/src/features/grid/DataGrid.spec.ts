@@ -221,6 +221,26 @@ describe("the basic data grid", () => {
     expect(wrapper.find('[data-testid="grid-auto-refresh"]').exists()).toBe(true)
   })
 
+  it("greys auto-refresh on a page the source re-reads itself, whatever it suggests", async () => {
+    // Logs are told as they come (D414): the speed is the stream's, so an
+    // interval here — suggested, stored or picked — would only look like
+    // the thing governing a page that moves without it. The button stays
+    // in its place, off, saying why; re-reading by hand is untouched.
+    vi.spyOn(ConnectorsService, "fetchRows").mockResolvedValue({
+      data: { ...result(0, 2), live_refresh: true, refresh_seconds: 30 },
+    } as never)
+    const wrapper = mountGrid({ canQuery: true })
+    await flushPromises()
+
+    const refresh = wrapper.get('[data-testid="grid-auto-refresh"]')
+    expect(refresh.attributes("disabled")).toBeDefined()
+    expect(refresh.attributes("data-refresh")).toBe("live")
+    const icon = wrapper
+      .findAllComponents(AppIconButton)
+      .find((one) => one.props("icon") === "autorenew")
+    expect(String(icon?.props("tooltip"))).toContain("updated as they change")
+  })
+
   it("says why a withdrawn command cannot be used", async () => {
     // The reason is read off the prop: a tooltip is drawn only once something
     // hovers it, and nothing hovers in jsdom. That it opens over a disabled

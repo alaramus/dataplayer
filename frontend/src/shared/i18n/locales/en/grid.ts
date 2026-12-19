@@ -52,6 +52,7 @@ export const grid = {
       structure: "this source does not describe its structure",
       insert: "this source does not add rows",
       remove: "this source does not delete rows",
+      refresh: "these rows are updated as they change",
     },
     not_in_result: {
       structure: "a query result is not a table",

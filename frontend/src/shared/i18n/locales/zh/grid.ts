@@ -54,6 +54,7 @@ export const grid: Messages["grid"] = {
       structure: "此数据源不描述其结构",
       insert: "此数据源不添加行",
       remove: "此数据源不删除行",
+      refresh: "这些行会随变化更新",
     },
     not_in_result: {
       structure: "查询结果不是表",

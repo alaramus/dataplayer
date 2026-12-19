@@ -6765,6 +6765,10 @@ export type FetchResult = {
    */
   refresh_seconds?: number | null
   /**
+   * Live Refresh
+   */
+  live_refresh?: boolean
+  /**
    * Page Commands
    */
   page_commands?: Array<"download" | "chart" | "share" | "create_relation" | "query">

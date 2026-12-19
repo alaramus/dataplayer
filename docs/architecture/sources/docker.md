@@ -298,7 +298,11 @@ once every two seconds however fast the container prints. For any level shown
 it reads the daemon's `/events` and tells the group an event is about — and a
 container's Compose project — for the events that change what a level lists;
 a health check's exec, every few seconds, is not one. A stream that drops is
-opened again after five seconds.
+opened again after five seconds. A Logs page says it is re-read this way
+(`live_refresh`) and suggests no polling interval, so the grid draws its
+auto-refresh button off with that reason rather than offering a speed the
+stream does not keep ([D67](../grid.md)); a Logs tab with no catalog
+following beside it is re-read by hand.
 
 Known deviations from the spec:
 
@@ -309,8 +313,6 @@ Known deviations from the spec:
 - **One stream per person and connection, closed by D303's lease** (ninety
   seconds unrenewed) rather than one per container shared by everybody and
   closed ten seconds after the last viewer.
-- **The Logs tab still polls every thirty seconds**, for a tab with no catalog
-  following beside it.
 
 Spec: [2026-11-21-docker-source-design.md](../../decisions/2026-11-21-docker-source-design.md)
 

@@ -3,8 +3,10 @@ import { appIcons } from "@/shared/ui"
 import { computed } from "vue"
 
 import { t } from "@/shared/i18n"
-import { AppButton, AppMenu, AppTooltip } from "@/shared/ui"
+import { AppButton, AppIconButton, AppMenu, AppTooltip } from "@/shared/ui"
 import type { MenuItem } from "@/shared/ui"
+
+import { tipOf } from "./toolbar"
 
 import {
   REFRESH_SECONDS,
@@ -29,6 +31,14 @@ const props = defineProps<{
   held?: string | null
   /** Nothing has been read yet, so there is nothing to re-read. */
   disable?: boolean
+  /**
+   * Why there is no interval to choose, in the words of `NOT_OFFERED`: the
+   * source re-reads this page itself as it changes (D414), so a timer here
+   * would promise a speed nothing keeps. Drawn greyed with the reason on
+   * hover, like a withdrawn command elsewhere in the row, not as a menu
+   * that changes nothing.
+   */
+  unavailable?: string | null
   /** The owning view's test hook; defaults to the grid's established one. */
   testId?: string
 }>()
@@ -52,6 +62,10 @@ const items = computed<MenuItem[]>(() => [
 
 const tooltip = computed(() => refreshTooltip(props.seconds, props.held ?? null))
 
+const unavailableTooltip = computed(() =>
+  props.unavailable ? tipOf(t("grid.toolbar.commands.refresh"), props.unavailable) : ""
+)
+
 function pick(name: string) {
   const chosen = refreshSecondsOf(name)
   if (chosen === undefined) return
@@ -60,9 +74,21 @@ function pick(name: string) {
 </script>
 
 <template>
+  <!-- No interval is offered: the icon button carries the reason on hover
+       even disabled (the kit wraps that shape for exactly this), where the
+       menu below could only pretend a choice whose speed nothing keeps. -->
+  <AppIconButton
+    v-if="unavailable"
+    :icon="appIcons.autorenew"
+    :tooltip="unavailableTooltip"
+    disable
+    :data-testid="testId ?? 'grid-auto-refresh'"
+    data-refresh="live"
+  />
   <!-- The drawn label is an interval, and off it is nothing at all: neither
        names the command, so the name is spoken rather than drawn (U04). -->
   <AppButton
+    v-else
     :variant="seconds === null ? 'quiet' : 'secondary'"
     size="sm"
     :icon="appIcons.autorenew"

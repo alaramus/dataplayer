@@ -54,6 +54,7 @@ export const grid: Messages["grid"] = {
       structure: "هذا المصدر لا يصف بنيته",
       insert: "هذا المصدر لا يضيف صفوفًا",
       remove: "هذا المصدر لا يحذف الصفوف",
+      refresh: "تتحدث هذه الصفوف مع تغيّرها",
     },
     not_in_result: {
       structure: "نتيجة الاستعلام ليست جدولًا",

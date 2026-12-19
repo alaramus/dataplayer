@@ -1071,6 +1071,15 @@ watch(
 const refreshSeconds = ref<RefreshSeconds | null>(
   startingRefresh(loadRefreshSeconds(props.connectorId, props.nodeId), null)
 )
+/**
+ * Whether the source re-reads this page itself as it changes (D303, D414).
+ *
+ * No interval governs that — a log stream told at most every two seconds
+ * whatever the button says — so the timer neither starts nor is offered,
+ * and a choice stored for this relation waits until a page stops saying
+ * so rather than being spent or erased here.
+ */
+const liveRefresh = computed(() => result.value?.live_refresh === true)
 /** Whether this panel is the one its section is showing. */
 const panelShown = ref(true)
 /** Whether the browser window is showing this document at all. */
@@ -1097,6 +1106,7 @@ function stopTicking() {
 
 function startTicking() {
   stopTicking()
+  if (liveRefresh.value) return
   const seconds = refreshSeconds.value
   if (seconds === null) return
   ticking = setInterval(() => {
@@ -1117,6 +1127,11 @@ function chooseRefresh(seconds: RefreshSeconds | null) {
 function noteWindow() {
   windowShown.value = document.visibilityState === "visible"
 }
+
+/** A page that turns live under a timer already running stops it at once. */
+watch(liveRefresh, (live) => {
+  if (live) stopTicking()
+})
 
 /**
  * The interval this relation suggests, taken once, and only if nobody has
@@ -1602,8 +1617,9 @@ defineExpose({
          is the one group with two owners. -->
     <template #commands-tab>
       <AutoRefreshButton
-        :seconds="refreshSeconds"
+        :seconds="liveRefresh ? null : refreshSeconds"
         :held="refreshHeld"
+        :unavailable="liveRefresh ? NOT_OFFERED.refresh : null"
         :disable="result === undefined"
         @update:seconds="chooseRefresh"
       />

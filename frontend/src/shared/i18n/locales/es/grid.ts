@@ -54,6 +54,7 @@ export const grid: Messages["grid"] = {
       structure: "esta fuente no describe su estructura",
       insert: "esta fuente no añade filas",
       remove: "esta fuente no elimina filas",
+      refresh: "estas filas se actualizan a medida que cambian",
     },
     not_in_result: {
       structure: "el resultado de una consulta no es una tabla",
