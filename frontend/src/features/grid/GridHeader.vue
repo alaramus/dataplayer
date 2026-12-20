@@ -70,9 +70,12 @@ const groups = TOOLBAR_GROUPS
             <template v-if="group.name === 'view'">
               <!-- A count on the button's corner, so an active query is
                    visible without opening the editor or hovering: a followed
-                   reference lands as a filter the tab remembers. -->
+                   reference lands as a filter the tab remembers. A button
+                   whose panel stands open is filled (the style below), so
+                   which panel is out is readable from the row itself. -->
               <AppIconButton
                 :icon="appIcons.filterAlt"
+                :aria-pressed="filtersOpen && canFilter"
                 :tooltip="canFilter
                   ? (filters.length > 0 ? t('grid.header.filters_count', { n: filters.length }) : t('grid.header.filters'))
                   : tipOf(t('grid.header.filters'), NOT_OFFERED.filter)"
@@ -89,6 +92,7 @@ const groups = TOOLBAR_GROUPS
               </AppIconButton>
               <AppIconButton
                 :icon="appIcons.sort"
+                :aria-pressed="sortOpen && canSort"
                 :tooltip="canSort
                   ? (sort.length > 0 ? t('grid.header.sort_count', { n: sort.length }) : t('grid.header.sort'))
                   : tipOf(t('grid.header.sort'), NOT_OFFERED.sort)"
@@ -105,6 +109,7 @@ const groups = TOOLBAR_GROUPS
               </AppIconButton>
               <AppIconButton
                 :icon="appIcons.viewColumn"
+                :aria-pressed="columnsOpen && columns.length > 0"
                 :tooltip="hiddenColumns > 0 ? t('grid.header.columns_hidden', { n: hiddenColumns }) : t('grid.header.columns')"
                 :disable="columns.length === 0"
                 data-testid="grid-columns"
@@ -216,6 +221,15 @@ const groups = TOOLBAR_GROUPS
   align-items: center;
   gap: var(--dp-space-half);
   white-space: nowrap;
+}
+
+/* A pressed view button is filled the standard way — the action colour with
+   its on-colour, as the chosen item on a rail is — not tinted: which panel
+   stands open reads at a glance, and the fill is the app's one "you are
+   here" mark rather than a colour borrowed from success. */
+.grid-header__row :deep(.q-btn[aria-pressed="true"]) {
+  background: var(--dp-action-primary);
+  color: var(--dp-on-action-primary);
 }
 
 /* The corner count is positioned against this, so an active query keeps its

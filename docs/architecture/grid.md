@@ -516,6 +516,12 @@ Consequences:
   this is true of every one that exists rather than known to be true of every
   one that could. A source-declared command that only reads would land in the
   wrong group; the fix then is for the declaration to say which it is.
+- **A view button whose panel is open is lit.** Filter, sort and columns each
+  open a panel under the row, and the button that opened it is filled for as
+  long as it stands there — the action colour with its on-colour, the way the
+  chosen item on a rail is filled, and pressed to a reader as well — so which
+  panel is out is readable from the row without looking down. The corner
+  count still says what is applied; the fill says what is open.
 
 Spec: [The row of commands above a table](../decisions/2026-09-06-grid-toolbar-design.md)
 
