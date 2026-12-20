@@ -39,7 +39,12 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-function mountViewer(columnType: ColumnType, value: string, columnName = "payload") {
+function mountViewer(
+  columnType: ColumnType,
+  value: string,
+  columnName = "payload",
+  detectedDateTimeKind: "date" | "time" | "timestamp" | null = null
+) {
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined)
   const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue()
   const wrapper = mount(
@@ -48,6 +53,7 @@ function mountViewer(columnType: ColumnType, value: string, columnName = "payloa
       columnName,
       columnType,
       value,
+      detectedDateTimeKind,
     }),
     {
       global: {
@@ -149,6 +155,61 @@ describe("the full cell viewer", () => {
     document.body.querySelector<HTMLElement>('[data-testid="grid-viewer-text-smaller"]')?.click()
     await flushPromises()
     expect(shown()?.style.fontSize).toBe("13px")
+    wrapper.unmount()
+  })
+
+  it("puts the date-time picker in a timestamp's head, and copies the value as it stands", async () => {
+    const value = "2026-12-19T07:47:11.365916+00:00"
+    const { wrapper, writeText } = mountViewer(
+      { sql: "timestamp with time zone", category: "datetime" },
+      value,
+      "time"
+    )
+    await flushPromises()
+
+    expect(document.body.querySelector('[data-testid="grid-viewer-date-time-picker"]')).not.toBeNull()
+    expect(document.body.querySelector('[data-testid="grid-viewer-value"]')?.textContent).toBe(value)
+
+    await copyShown()
+    expect(writeText).toHaveBeenCalledWith(value)
+    wrapper.unmount()
+  })
+
+  it("puts the picker beside a date and a time, and none beside an interval or plain text", async () => {
+    for (const [sql, value] of [
+      ["date", "2026-01-15"],
+      ["time without time zone", "03:00:00"],
+    ] as const) {
+      const { wrapper } = mountViewer({ sql, category: "datetime" }, value, "moment")
+      await flushPromises()
+      expect(document.body.querySelector('[data-testid="grid-viewer-date-time-picker"]')).not.toBeNull()
+      wrapper.unmount()
+      await flushPromises()
+      document.body.innerHTML = ""
+    }
+
+    for (const [columnType, value] of [
+      [{ sql: "interval", category: "datetime" }, "11 months"],
+      [{ sql: "text", category: "string" }, "2026-01-15"],
+    ] as const) {
+      const { wrapper } = mountViewer(columnType, value, "moment")
+      await flushPromises()
+      expect(document.body.querySelector('[data-testid="grid-viewer-date-time-picker"]')).toBeNull()
+      wrapper.unmount()
+      await flushPromises()
+      document.body.innerHTML = ""
+    }
+  })
+
+  it("puts the picker in a text viewer's head when the page judged its values a moment", async () => {
+    const { wrapper } = mountViewer(
+      { sql: "text", category: "string" },
+      "2026-01-15",
+      "seen_on",
+      "date"
+    )
+    await flushPromises()
+    expect(document.body.querySelector('[data-testid="grid-viewer-date-time-picker"]')).not.toBeNull()
     wrapper.unmount()
   })
 })

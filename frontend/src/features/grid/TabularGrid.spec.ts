@@ -360,6 +360,44 @@ describe("the controlled tabular grid", () => {
     }
   })
 
+  it("opens a clipped text moment's viewer with the date-time picker in its head", async () => {
+    const value = "2026-12-19T07:47:11.365916+00:00"
+    const columns: TabularColumn[] = [
+      {
+        id: "0",
+        label: "time",
+        type: { sql: "text", category: "string" },
+        sortable: true,
+        filter_operators: ["eq"],
+      },
+    ]
+    const wrapper = mount(
+      withWindowHost(TabularGrid, {
+        columns,
+        rows: [{ id: "row-a", values: [value] }],
+        page: 0,
+        pageSize: 100,
+        filters: [],
+        sort: [],
+        layout: { ...defaultColumnLayout(columns), columnSizing: { "0": 72 } },
+      }),
+      { global: { plugins: [Quasar] }, attachTo: document.body }
+    )
+    try {
+      await wrapper.get('[data-testid="grid-cell-row-a-0"]').trigger("dblclick")
+      await flushPromises()
+      expect(
+        document.body.querySelector('[data-testid="grid-viewer-value"]')?.textContent
+      ).toContain(value)
+      expect(
+        document.body.querySelector('[data-testid="grid-viewer-date-time-picker"]')
+      ).not.toBeNull()
+    } finally {
+      wrapper.unmount()
+      document.body.innerHTML = ""
+    }
+  })
+
   it("leaves a mark in the cell its own tooltip", async () => {
     const wrapper = mount(TabularGrid, {
       props: {

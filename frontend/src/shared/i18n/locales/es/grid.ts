@@ -181,6 +181,7 @@ export const grid: Messages["grid"] = {
     copy_failed: "No se pudo copiar el valor",
   },
   cell_viewer: {
+    show_moment: "Mostrar este momento",
     copy: "Copiar el valor completo",
     copy_failed: "No se pudo copiar el valor",
   },

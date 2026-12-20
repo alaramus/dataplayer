@@ -41,7 +41,7 @@ import { toTsv } from "./clipboard"
 import { autoFitWidth } from "./columnLayout"
 import type { ColumnLayoutState } from "./columnLayout"
 import GridHeader from "./GridHeader.vue"
-import { cellPresentation, shouldOpenViewer } from "./model"
+import { cellPresentation, dateTimeKindOnPage, shouldOpenViewer, type DateTimeColumnKind } from "./model"
 import RenderScope from "./RenderScope.vue"
 import { selectedWholeRowIndexes, selectionMatrix } from "./selection"
 import type { VisibleGridColumn } from "./selection"
@@ -157,7 +157,12 @@ defineSlots<{
 
 const toast = useToast()
 const gridFocus = useTemplateRef<HTMLElement>("gridFocus")
-const viewer = ref<{ columnName: string; columnType: ColumnType; value: string } | null>(null)
+const viewer = ref<{
+  columnName: string
+  columnType: ColumnType
+  value: string
+  detectedDateTimeKind: DateTimeColumnKind | null
+} | null>(null)
 const editableRows = computed(() => new Set(props.editableRowIds))
 const features = tableFeatures({
   columnSizingFeature,
@@ -802,7 +807,14 @@ function openCell(cell: Cell<GridFeatures, GridRow, unknown>) {
   if (value === null || !shouldOpenViewer(value, column.type, cellIsClipped(cell, column, value))) {
     return
   }
-  viewer.value = { columnName: column.label, columnType: column.type, value }
+  // A text column's page verdict, for the viewer's calendar as for the
+  // editor's picker: the page in hand is the evidence (model.ts).
+  const valueIndex = columnIndexes.value.get(cell.column.id)
+  const detectedDateTimeKind =
+    column.type.category === "string" && valueIndex !== undefined
+      ? dateTimeKindOnPage(props.rows.map((row) => row.values[valueIndex] ?? null))
+      : null
+  viewer.value = { columnName: column.label, columnType: column.type, value, detectedDateTimeKind }
 }
 
 function cellTitle(cell: Cell<GridFeatures, GridRow, unknown>): string | undefined {
@@ -1241,6 +1253,7 @@ defineExpose({
       :column-name="viewer.columnName"
       :column-type="viewer.columnType"
       :value="viewer.value"
+      :detected-date-time-kind="viewer.detectedDateTimeKind"
       @update:model-value="viewer = null"
     />
 

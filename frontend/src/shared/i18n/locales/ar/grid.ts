@@ -181,6 +181,7 @@ export const grid: Messages["grid"] = {
     copy_failed: "تعذّر نسخ القيمة",
   },
   cell_viewer: {
+    show_moment: "عرض هذه اللحظة",
     copy: "نسخ القيمة كاملة",
     copy_failed: "تعذّر نسخ القيمة",
   },

@@ -15,19 +15,28 @@ import {
   appIcons,
   AppButton,
   AppCopyButton,
+  AppDateTimePicker,
   AppIconButton,
   AppToolbarRule,
   useToast,
 } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 
-import { cellEditorSurface, formatJsonText, inputHint } from "./model"
+import {
+  cellEditorSurface,
+  dateTimeColumnKind,
+  formatJsonText,
+  inputHint,
+  type DateTimeColumnKind,
+} from "./model"
 
 const props = defineProps<{
   modelValue: boolean
   columnName: string
   columnType: ColumnType
   value: string
+  /** The kind this page's values in a text column are shaped as, when the grid judged one (model.ts). */
+  detectedDateTimeKind?: DateTimeColumnKind | null
 }>()
 
 const emit = defineEmits<{ "update:modelValue": [value: boolean] }>()
@@ -38,6 +47,13 @@ const toast = useToast()
 // digits survive (D23). That is how a Parquet list, struct or map arrives —
 // category json, one compact line — which read as a single line of text here.
 const isJson = computed(() => cellEditorSurface(props.columnType, props.value) === "json")
+// The same judgements as the cell editor's picker (D24): the column's own
+// kind first, then the page's verdict for a text column. The viewer's
+// calendar is for looking — no pick is listened for below, so the text on
+// screen and what Copy copies stay the source's.
+const dateTimeKind = computed(
+  () => dateTimeColumnKind(props.columnType, props.value) ?? props.detectedDateTimeKind ?? null
+)
 const shown = computed(() => (isJson.value ? formatJsonText(props.value) : props.value))
 const filename = computed(() => `${props.columnName}.json`)
 
@@ -78,11 +94,20 @@ async function copyValue() {
         <span class="cell-value-dialog__hint">
           {{ columnType.sql }} — {{ inputHint(columnType) }}
         </span>
-        <!-- Smaller, then larger, a rule, then Copy at the head's right end,
-             as in the cell editor: the reader size (D48) and copying are
-             ways of reading, so they stand with the type line, not beside
-             Close. -->
+        <!-- A moment's calendar, a rule, then smaller, larger, a rule, then
+             Copy at the head's right end, as in the cell editor: showing the
+             day, the reader size (D48) and copying are ways of reading, so
+             they stand with the type line, not beside Close. No listener on
+             the picker: a pick there changes nothing here. -->
         <div class="cell-value-dialog__tools">
+          <AppDateTimePicker
+            v-if="dateTimeKind !== null && !isJson"
+            :mode="dateTimeKind"
+            :model-value="value"
+            :tooltip="t('grid.cell_viewer.show_moment')"
+            data-testid="grid-viewer-date-time-picker"
+          />
+          <AppToolbarRule v-if="dateTimeKind !== null && !isJson" />
           <AppIconButton
             :icon="appIcons.textDecrease"
             :tooltip="t('content.editor.smaller_text')"

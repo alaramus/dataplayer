@@ -179,6 +179,7 @@ export const grid = {
     copy_failed: "Could not copy the value",
   },
   cell_viewer: {
+    show_moment: "Show this moment",
     copy: "Copy the full value",
     copy_failed: "Could not copy the value",
   },

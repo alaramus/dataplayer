@@ -181,6 +181,7 @@ export const grid: Messages["grid"] = {
     copy_failed: "无法复制该值",
   },
   cell_viewer: {
+    show_moment: "显示该时刻",
     copy: "复制完整值",
     copy_failed: "无法复制该值",
   },

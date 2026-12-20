@@ -151,6 +151,11 @@ every non-empty value on the page is shaped as one kind of moment, judged
 as a chart's numeric-on-this-page is (D35): the page is the evidence, a
 mixed page gets no button, and the column's category is not rewritten,
 so what the source declared still governs its filters and sorting.
+The read-only viewer of a moment carries the same picker button in the
+head it shares with the size buttons and Copy, by the same two judgements:
+it opens on that day and time for looking, and a pick there is listened to
+by nobody — the text on screen and what Copy copies stay the source's,
+because there is nothing to save a pick into.
 A JSON value is laid out over lines on the
 way in — indented by structure, its tokens copied verbatim, so a number's
 digits and a repeated key survive exactly as the source wrote them (D23);

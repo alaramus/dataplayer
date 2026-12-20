@@ -14,6 +14,7 @@ import {
   AppCombobox,
   AppEmptyState,
   AppDateTimeInput,
+  AppDateTimePicker,
   AppFieldButton,
   AppFileInput,
   AppForm,
@@ -615,6 +616,10 @@ function removeSavedEntry(name: string) {
             mode="timestamp"
             label="Timestamp as written"
             hint="Picked in the spelling it arrived in"
+          />
+          <AppDateTimePicker
+            v-model="day"
+            mode="date"
           />
           <AppFormControl>
             Prefer tries TLS first and falls back to a plain connection.

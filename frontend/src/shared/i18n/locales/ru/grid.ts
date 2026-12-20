@@ -180,6 +180,7 @@ export const grid: Messages["grid"] = {
     copy_failed: "Не удалось скопировать значение",
   },
   cell_viewer: {
+    show_moment: "Показать этот момент",
     copy: "Копировать значение целиком",
     copy_failed: "Не удалось скопировать значение",
   },

@@ -181,6 +181,7 @@ export const grid: Messages["grid"] = {
     copy_failed: "मान कॉपी नहीं किया जा सका",
   },
   cell_viewer: {
+    show_moment: "यह क्षण दिखाएं",
     copy: "पूरा मान कॉपी करें",
     copy_failed: "मान कॉपी नहीं किया जा सका",
   },
