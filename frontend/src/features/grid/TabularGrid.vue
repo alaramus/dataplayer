@@ -1861,6 +1861,14 @@ defineExpose({
   transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
+  gap: var(--dp-space-half);
+  padding: var(--dp-space-half);
+  border: 1px solid var(--dp-border-faint);
+  border-radius: var(--dp-radius-control);
+  /* An opaque backing: over a three-digit row number the bare icons read as
+     part of the number they overlap, not as the row's commands. */
+  background: var(--dp-surface-raised);
+  box-shadow: 0 2px 8px var(--dp-shadow-soft);
 }
 
 .data-grid__table tr:hover .data-grid__row-extra,
