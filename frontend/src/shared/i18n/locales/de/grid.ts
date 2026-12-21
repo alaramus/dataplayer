@@ -114,6 +114,8 @@ export const grid: Messages["grid"] = {
     column: "Spalte {column} auswählen",
     row: "Zeile {n} auswählen",
     row_hint: "Zeile {n} auswählen. {key}+Klick fügt hinzu, Shift+Klick erweitert.",
+    rows_move_failed: "Zeilen konnten nicht verschoben werden",
+    column_move_failed: "Spalte konnte nicht verschoben werden",
   },
   cell: {
     edit: "Doppelklick zum Bearbeiten",

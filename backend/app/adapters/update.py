@@ -220,5 +220,32 @@ class DeleteRowsResult(BaseModel):
     deleted: int
 
 
+class MoveRowsRequest(BaseModel):
+    """Place versioned rows at one position of the relation, in their order.
+
+    `to_index` is a position in the relation as read, before the rows are
+    lifted out: the first moved row lands there once the rows that stood
+    before it and move with it are accounted for.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    node_id: str
+    row_handles: Annotated[list[str], Field(min_length=1, max_length=500)]
+    to_index: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def unique_handles(self) -> MoveRowsRequest:
+        if len(self.row_handles) != len(set(self.row_handles)):
+            raise ValueError(say("A row may be moved only once"))
+        return self
+
+
+class MoveRowsResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    moved: int
+
+
 class RowConflict(Exception):
     """The row no longer has the version the caller read."""

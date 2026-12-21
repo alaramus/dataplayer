@@ -23,7 +23,7 @@ TypeCategory = Literal[
     "array",
     "other",
 ]
-ColumnOperation = Literal["add", "drop", "rename", "default", "nullability", "type"]
+ColumnOperation = Literal["add", "drop", "rename", "move", "default", "nullability", "type"]
 RelationKind = Literal[
     "table",
     "partitioned_table",

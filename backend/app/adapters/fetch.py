@@ -178,6 +178,11 @@ class FetchResult(BaseModel):
     insert_reason: str | None = None
     delete_supported: bool = False
     delete_reason: str | None = None
+    # Whether the rows and columns of this page can be put elsewhere in the
+    # file that holds them (D555): a delimited file is rewritten to move
+    # them, and a relation with no order of its own has nowhere to move to.
+    move_rows_supported: bool = False
+    move_columns_supported: bool = False
     # Filled by the connector route from the facade's optional capability.
     # A capability belongs to the composed adapter, not to the fetch module
     # that produced this page.
@@ -236,5 +241,7 @@ def as_read_only(result: FetchResult, reason: str) -> FetchResult:
             "insert_reason": reason,
             "delete_supported": False,
             "delete_reason": reason,
+            "move_rows_supported": False,
+            "move_columns_supported": False,
         }
     )

@@ -21,6 +21,7 @@ from app.adapters.column_changes import (
     ColumnTypeChangeResult,
     ColumnTypeRequest,
     DropColumnRequest,
+    MoveColumnRequest,
     RenameColumnRequest,
 )
 from app.adapters.content import (
@@ -86,6 +87,8 @@ from app.adapters.update import (
     InsertRowResult,
     InsertRowsRequest,
     InsertRowsResult,
+    MoveRowsRequest,
+    MoveRowsResult,
     UpdateCellRequest,
     UpdateCellResult,
     UpdateCellsRequest,
@@ -188,6 +191,12 @@ class Explorer:
 
     async def delete_rows(self, request: DeleteRowsRequest) -> DeleteRowsResult:
         return await self._table_changes.delete_rows(request)
+
+    async def move_rows(self, request: MoveRowsRequest) -> MoveRowsResult:
+        return await self._table_changes.move_rows(request)
+
+    async def move_column(self, request: MoveColumnRequest) -> ColumnChangeResult:
+        return await self._table_changes.move_column(request)
 
     async def add_column(self, request: AddColumnRequest) -> ColumnChangeResult:
         return await self._table_changes.add_column(request)

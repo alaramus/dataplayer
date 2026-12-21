@@ -4,6 +4,7 @@ import { Quasar } from "quasar"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { first } from "@/shared/testing/collections"
+import { pointerAt, stubDrawnRects } from "@/shared/testing/rects"
 import { withWindowHost } from "@/shared/testing/windows"
 import { AppTooltip } from "@/shared/ui"
 
@@ -223,6 +224,165 @@ describe("the controlled tabular grid", () => {
 
     await wrapper.get('[data-testid="grid-next"]').trigger("click")
     expect(first(wrapper.emitted("turn-page") ?? [])[0]).toBe(1)
+  })
+
+  it("emits a column move for a heading dragged past the next column", async () => {
+    const wrapper = mountGrid({ moveColumns: true })
+    const restore = stubDrawnRects(wrapper.element)
+    try {
+      const header = wrapper.get('[data-testid="grid-column-0"]').element
+      header.dispatchEvent(pointerAt("pointerdown", 10, 5))
+      window.dispatchEvent(pointerAt("pointermove", 160, 5))
+      window.dispatchEvent(pointerAt("pointerup", 160, 5))
+
+      expect(first(wrapper.emitted("move-column") ?? [])[0]).toEqual({
+        columnId: "0",
+        toIndex: 1,
+      })
+    } finally {
+      restore()
+    }
+  })
+
+  it("emits one row's move for a selector dragged down the page", async () => {
+    const wrapper = mountGrid({
+      moveRows: true,
+      rows: [
+        { id: "row-a", values: ["a1", "a2"] },
+        { id: "row-b", values: ["b1", "b2"] },
+        { id: "row-c", values: ["c1", "c2"] },
+      ],
+    })
+    const restore = stubDrawnRects(wrapper.element)
+    try {
+      const selector = wrapper.get('[data-testid="grid-select-row-row-b"]').element
+      selector.dispatchEvent(pointerAt("pointerdown", 10, 25))
+      window.dispatchEvent(pointerAt("pointermove", 10, 55))
+      window.dispatchEvent(pointerAt("pointerup", 10, 55))
+
+      expect(first(wrapper.emitted("move-rows") ?? [])[0]).toEqual({
+        rowIndexes: [1],
+        toIndex: 3,
+      })
+    } finally {
+      restore()
+    }
+  })
+
+  it("drags every ticked row together when one of them is dragged", async () => {
+    const wrapper = mountGrid({
+      moveRows: true,
+      rows: [
+        { id: "row-a", values: ["a1", "a2"] },
+        { id: "row-b", values: ["b1", "b2"] },
+        { id: "row-c", values: ["c1", "c2"] },
+      ],
+    })
+    await wrapper.get('[data-testid="grid-select-row-row-a"]').trigger("click")
+    await wrapper.get('[data-testid="grid-select-row-row-c"]').trigger("click", {
+      ctrlKey: true,
+    })
+    const restore = stubDrawnRects(wrapper.element)
+    try {
+      const selector = wrapper.get('[data-testid="grid-select-row-row-a"]').element
+      selector.dispatchEvent(pointerAt("pointerdown", 10, 5))
+      window.dispatchEvent(pointerAt("pointermove", 10, 55))
+      window.dispatchEvent(pointerAt("pointerup", 10, 55))
+
+      expect(first(wrapper.emitted("move-rows") ?? [])[0]).toEqual({
+        rowIndexes: [0, 2],
+        toIndex: 3,
+      })
+    } finally {
+      restore()
+    }
+  })
+
+  it("draws one insertion edge while rows are dragged, not one per neighbour", async () => {
+    const wrapper = mountGrid({
+      moveRows: true,
+      rows: [
+        { id: "row-a", values: ["a1", "a2"] },
+        { id: "row-b", values: ["b1", "b2"] },
+        { id: "row-c", values: ["c1", "c2"] },
+      ],
+    })
+    const restore = stubDrawnRects(wrapper.element)
+    try {
+      const selector = wrapper.get('[data-testid="grid-select-row-row-a"]').element
+      selector.dispatchEvent(pointerAt("pointerdown", 10, 5))
+
+      // Between the first two rows: the edge belongs to the second row's
+      // top alone, not also to the first row's bottom.
+      window.dispatchEvent(pointerAt("pointermove", 10, 25))
+      await flushPromises()
+      expect(wrapper.findAll(".data-grid__row--drop-before")).toHaveLength(1)
+      expect(wrapper.findAll(".data-grid__row--drop-after")).toHaveLength(0)
+
+      // Past the last row the edge is the last row's bottom alone.
+      window.dispatchEvent(pointerAt("pointermove", 10, 55))
+      await flushPromises()
+      expect(wrapper.findAll(".data-grid__row--drop-before")).toHaveLength(0)
+      expect(wrapper.findAll(".data-grid__row--drop-after")).toHaveLength(1)
+
+      window.dispatchEvent(pointerAt("pointerup", 10, 55))
+    } finally {
+      restore()
+    }
+  })
+
+  it("lets go of the focused row's commands when the page is re-read", async () => {
+    const wrapper = mountGrid({
+      rows: [
+        { id: "row-a", values: ["a1", "a2"] },
+        { id: "row-b", values: ["b1", "b2"] },
+      ],
+    })
+
+    await wrapper.get('[data-testid="grid-row-row-a"]').trigger("focusin")
+    expect(
+      wrapper.get('[data-testid="grid-row-row-a"]').find(".data-grid__row-extra").exists()
+    ).toBe(true)
+
+    // A re-read page: the same positions, different rows under them.
+    await wrapper.setProps({
+      rows: [
+        { id: "row-a", values: ["x1", "x2"] },
+        { id: "row-b", values: ["y1", "y2"] },
+      ],
+    })
+
+    expect(
+      wrapper.get('[data-testid="grid-row-row-a"]').find(".data-grid__row-extra").exists()
+    ).toBe(false)
+  })
+
+  it("does not drag rows under a filter, nor columns the source will not move", async () => {
+    const wrapper = mountGrid({
+      moveRows: true,
+      filters: [{ column: "0", op: "eq", value: "a1" }],
+      rows: [
+        { id: "row-a", values: ["a1", "a2"] },
+        { id: "row-b", values: ["b1", "b2"] },
+      ],
+    })
+    const restore = stubDrawnRects(wrapper.element)
+    try {
+      const selector = wrapper.get('[data-testid="grid-select-row-row-a"]').element
+      selector.dispatchEvent(pointerAt("pointerdown", 10, 5))
+      window.dispatchEvent(pointerAt("pointermove", 10, 35))
+      window.dispatchEvent(pointerAt("pointerup", 10, 35))
+
+      const header = wrapper.get('[data-testid="grid-column-0"]').element
+      header.dispatchEvent(pointerAt("pointerdown", 10, 5))
+      window.dispatchEvent(pointerAt("pointermove", 160, 5))
+      window.dispatchEvent(pointerAt("pointerup", 160, 5))
+
+      expect(wrapper.emitted("move-rows")).toBeUndefined()
+      expect(wrapper.emitted("move-column")).toBeUndefined()
+    } finally {
+      restore()
+    }
   })
 
   it("presents loading and error states without a controller-specific branch", async () => {

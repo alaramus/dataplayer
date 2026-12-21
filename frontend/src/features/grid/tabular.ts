@@ -54,6 +54,25 @@ export interface TabularEditRequest {
   value: string | null
 }
 
+/**
+ * A column dragged to a new place: the source's own position for it, counted
+ * among its columns as it states them, never among the ones on screen.
+ */
+export interface TabularMoveColumnRequest {
+  columnId: string
+  toIndex: number
+}
+
+/**
+ * Rows dragged to a new place: the page indexes that travel as one block,
+ * and the place in the relation as read (the page's offset counted in)
+ * where the block is dropped.
+ */
+export interface TabularMoveRowsRequest {
+  rowIndexes: number[]
+  toIndex: number
+}
+
 export function tabularColumns(columns: readonly FetchColumn[]): TabularColumn[] {
   return columns.map((column) => ({
     id: column.name,

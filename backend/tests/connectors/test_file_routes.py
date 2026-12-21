@@ -696,3 +696,89 @@ async def test_one_entry_is_downloaded_through_the_ticket_route(
     assert response.status_code == 200
     assert response.content == b"first\nsecond\n"
     assert "notes.txt" in response.headers["content-disposition"]
+
+
+@pytest.mark.usefixtures("home")
+async def test_a_csv_column_moves_through_the_route(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    connector_id = await _create_connector(client, normal_user_token_headers)
+
+    response = await client.patch(
+        f"{BASE}/{connector_id}/columns/move",
+        headers=normal_user_token_headers,
+        json={"node_id": "reports/q3.csv", "name": "name", "to_index": 0},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"name": "name"}
+
+    fetched = await client.post(
+        f"{BASE}/{connector_id}/fetch",
+        headers=normal_user_token_headers,
+        json={"node_id": "reports/q3.csv"},
+    )
+    assert fetched.status_code == 200
+    body = fetched.json()
+    assert [column["name"] for column in body["columns"]] == ["name", "id"]
+    assert body["rows"] == [["one", "1"], ["two", "2"]]
+    assert body["move_columns_supported"] is True
+    assert body["move_rows_supported"] is True
+
+
+@pytest.mark.usefixtures("home")
+async def test_csv_rows_move_through_the_route(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    connector_id = await _create_connector(client, normal_user_token_headers)
+    fetched = await client.post(
+        f"{BASE}/{connector_id}/fetch",
+        headers=normal_user_token_headers,
+        json={"node_id": "reports/q3.csv"},
+    )
+    assert fetched.status_code == 200
+    handles = fetched.json()["row_handles"]
+
+    response = await client.patch(
+        f"{BASE}/{connector_id}/rows/move",
+        headers=normal_user_token_headers,
+        json={
+            "node_id": "reports/q3.csv",
+            "row_handles": [handles[0]],
+            "to_index": 2,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"moved": 1}
+
+    fetched = await client.post(
+        f"{BASE}/{connector_id}/fetch",
+        headers=normal_user_token_headers,
+        json={"node_id": "reports/q3.csv"},
+    )
+    assert fetched.json()["rows"] == [["2", "two"], ["1", "one"]]
+
+
+@pytest.mark.usefixtures("home")
+async def test_a_parquet_file_refuses_a_move_through_the_route(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    connector_id = await _create_connector(client, normal_user_token_headers)
+    fetched = await client.post(
+        f"{BASE}/{connector_id}/fetch",
+        headers=normal_user_token_headers,
+        json={"node_id": "cities.parquet"},
+    )
+    assert fetched.status_code == 200
+    body = fetched.json()
+    assert body["move_rows_supported"] is False
+    assert body["move_columns_supported"] is False
+
+    response = await client.patch(
+        f"{BASE}/{connector_id}/columns/move",
+        headers=normal_user_token_headers,
+        json={"node_id": "cities.parquet", "name": "city", "to_index": 0},
+    )
+
+    assert response.status_code == 422

@@ -114,6 +114,8 @@ export const grid: Messages["grid"] = {
     column: "Выделить столбец {column}",
     row: "Выделить строку {n}",
     row_hint: "Выделить строку {n}. {key}+щелчок добавляет, Shift+щелчок расширяет.",
+    rows_move_failed: "Не удалось переместить строки",
+    column_move_failed: "Не удалось переместить столбец",
   },
   cell: {
     edit: "Дважды щёлкните, чтобы изменить",

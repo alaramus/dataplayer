@@ -54,6 +54,8 @@ import {
   useKeepRows,
   useForgetRowsPage,
   useInsertRow,
+  useMoveColumn,
+  useMoveRows,
   useRowsPage,
   useUpdateCell,
   useUpdateCells,
@@ -77,6 +79,7 @@ import CreateTableDialog from "./CreateTableDialog.vue"
 import { fromTsv } from "./clipboard"
 import { defaultColumnLayout } from "./columnLayout"
 import type { ColumnLayoutState } from "./columnLayout"
+import { applyColumnMove } from "./dragMove"
 import {
   FORMAT_EXTENSIONS,
   filenameFromDisposition,
@@ -120,6 +123,8 @@ import TabularGrid from "./TabularGrid.vue"
 import { tabularColumns } from "./tabular"
 import type {
   TabularEditRequest,
+  TabularMoveColumnRequest,
+  TabularMoveRowsRequest,
   TabularPasteRequest,
   TabularVisibleColumn,
 } from "./tabular"
@@ -309,6 +314,69 @@ const updateCell = useUpdateCell(toRef(props, "connectorId"))
 const updateCells = useUpdateCells(toRef(props, "connectorId"))
 const insertRow = useInsertRow(toRef(props, "connectorId"))
 const deleteRows = useDeleteRows(toRef(props, "connectorId"))
+const moveRows = useMoveRows(toRef(props, "connectorId"))
+const moveColumn = useMoveColumn(toRef(props, "connectorId"))
+
+/**
+ * Whether rows or columns can be dragged to a new place (D555), from the
+ * source's last answer: the grid's own filter and sort rule for rows is
+ * TabularGrid's to apply beside this one.
+ */
+const canMoveRows = computed(() => described.value?.move_rows_supported === true)
+const canMoveColumns = computed(() => described.value?.move_columns_supported === true)
+
+/**
+ * A column dropped on a new place: the view takes the file's new order at
+ * once, and takes the old one back if the source refused the move.
+ */
+async function moveColumnByDrag(request: TabularMoveColumnRequest) {
+  const previous = layout.value
+  changeLayout({
+    ...previous,
+    columnOrder: applyColumnMove(
+      tableColumns.value.map((column) => column.id),
+      request.columnId,
+      request.toIndex
+    ),
+  })
+  try {
+    await moveColumn.mutateAsync({
+      node_id: props.nodeId,
+      name: request.columnId,
+      to_index: request.toIndex,
+    })
+  } catch (error) {
+    changeLayout(previous)
+    toast.error(messageOf(error, t("grid.select.column_move_failed")))
+  }
+}
+
+/**
+ * Rows dropped on a new place: their handles, as read, and the place in the
+ * file the block was dropped at. A refusal leaves the page as it was; a
+ * stale handle is re-read so the next press works on current rows.
+ */
+async function moveRowsByDrag(request: TabularMoveRowsRequest) {
+  const handles: string[] = []
+  for (const index of request.rowIndexes) {
+    const handle = result.value?.row_handles?.[index]
+    if (typeof handle !== "string") {
+      toast.error(t("grid.select.rows_move_failed"))
+      return
+    }
+    handles.push(handle)
+  }
+  try {
+    await moveRows.mutateAsync({
+      node_id: props.nodeId,
+      row_handles: handles,
+      to_index: request.toIndex,
+    })
+  } catch (error) {
+    toast.error(messageOf(error, t("grid.select.rows_move_failed")))
+    await refreshRows()
+  }
+}
 const downloadPage = useDownloadPage(toRef(props, "connectorId"))
 const exportRows = useExportRows(toRef(props, "connectorId"))
 const keepPage = useKeepPage(toRef(props, "connectorId"))
@@ -333,7 +401,7 @@ const { cellReferences, cellArriving, follow, followBack, isPending: jumping } =
 
 const forgetRowsPage = useForgetRowsPage(toRef(props, "connectorId"))
 useServerLeaveGuard(async () => {
-  if ([updateCell, updateCells, insertRow, deleteRows, importRows, createRelation].some((mutation) => mutation.isPending.value)) {
+  if ([updateCell, updateCells, insertRow, deleteRows, moveRows, moveColumn, importRows, createRelation].some((mutation) => mutation.isPending.value)) {
     toast.info(t("grid.leave.wait"))
     return false
   }
@@ -1414,6 +1482,8 @@ defineExpose({
     :error="rowsQuery.isError.value ? messageOf(rowsQuery.error.value, t('grid.read_failed')) : ''"
     :empty-text="insertOpen ? '' : t('grid.no_rows')"
     :update-reason="result?.update_reason ?? ''"
+    :move-rows="canMoveRows"
+    :move-columns="canMoveColumns"
     :editable-row-ids="editableRowIds"
     @update:page-size="changePageSize"
     @update:filters="changeFilters"
@@ -1424,6 +1494,8 @@ defineExpose({
     @reset="resetQuery"
     @paste="pasteSelection"
     @edit="openEditor"
+    @move-column="moveColumnByDrag"
+    @move-rows="moveRowsByDrag"
     @visible-columns="visibleGridColumns = $event"
     @selection="selectedRows = $event"
   >

@@ -115,6 +115,8 @@ export const grid: Messages["grid"] = {
     column: "Seleccionar la columna {column}",
     row: "Seleccionar la fila {n}",
     row_hint: "Seleccionar la fila {n}. {key}+clic añade, Mayús+clic extiende.",
+    rows_move_failed: "No se pudieron mover las filas",
+    column_move_failed: "No se pudo mover la columna",
   },
   cell: {
     edit: "Haz doble clic para editar",

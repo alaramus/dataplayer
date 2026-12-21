@@ -115,6 +115,8 @@ export const grid: Messages["grid"] = {
     column: "कॉलम {column} चुनें",
     row: "पंक्ति {n} चुनें",
     row_hint: "पंक्ति {n} चुनें। {key}+क्लिक जोड़ता है, Shift+क्लिक बढ़ाता है।",
+    rows_move_failed: "पंक्तियाँ स्थानांतरित नहीं हो सकीं",
+    column_move_failed: "कॉलम स्थानांतरित नहीं हो सका",
   },
   cell: {
     edit: "संपादित करने के लिए डबल-क्लिक करें",

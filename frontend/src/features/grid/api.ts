@@ -3,6 +3,7 @@ import { computed } from "vue"
 import type { Ref } from "vue"
 
 import { ConnectorsService } from "@/client"
+import { structureInvalidationKeys } from "@/features/structure/api"
 import { freshnessOf } from "@/shared/freshness/freshness"
 import type { Freshness } from "@/shared/freshness/freshness"
 import type {
@@ -15,6 +16,8 @@ import type {
   FollowReferenceRequest,
   InsertRowRequest,
   ImportRowsRequest,
+  MoveColumnRequest,
+  MoveRowsRequest,
   PickedRowsRequest,
   RowCommandRequest,
   UpdateCellRequest,
@@ -200,6 +203,43 @@ export function useDeleteRows(connectorId: Ref<string>) {
       })
     ).data
   )
+}
+
+/** Put ticked rows at a new place in the file (D555): a row write, like delete. */
+export function useMoveRows(connectorId: Ref<string>) {
+  return useRowsMutation(connectorId, async (id, body: MoveRowsRequest) =>
+    (
+      await ConnectorsService.moveRows({
+        path: { connector_id: id },
+        body,
+      })
+    ).data
+  )
+}
+
+/**
+ * Put one column at a new place in the file (D555): a shape change, so the
+ * structure projections are dropped with the rows, as every column
+ * command's are.
+ */
+export function useMoveColumn(connectorId: Ref<string>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: MoveColumnRequest) =>
+      (
+        await ConnectorsService.moveColumn({
+          path: { connector_id: connectorId.value },
+          body,
+        })
+      ).data,
+    onSuccess: async (_result, body) => {
+      await Promise.all(
+        structureInvalidationKeys(connectorId.value, body.node_id).map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey })
+        )
+      )
+    },
+  })
 }
 
 export const arrivingReferencesKey = (connectorId: string, nodeId: string) =>

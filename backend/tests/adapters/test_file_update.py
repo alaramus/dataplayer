@@ -5,6 +5,7 @@ import pytest
 from app.adapters.column_changes import (
     AddColumnRequest,
     DropColumnRequest,
+    MoveColumnRequest,
     RenameColumnRequest,
 )
 from app.adapters.explorer.fetch import ExplorerFetch
@@ -18,6 +19,7 @@ from app.adapters.update import (
     InsertRowRequest,
     InsertRowsRequest,
     InsertValue,
+    MoveRowsRequest,
     RowConflict,
     RowEdit,
     UpdateCellRequest,
@@ -147,8 +149,169 @@ async def test_a_csv_relation_model_offers_only_header_operations(
     model = await ExplorerRelations(LocalStorage(path.parent)).relation_model("people.csv")
 
     assert [column.name for column in model.columns] == ["id", "name"]
-    assert model.column_operations == ["add", "drop", "rename"]
+    assert model.column_operations == ["add", "drop", "rename", "move"]
     assert [option.code for option in model.column_type_options] == ["text"]
+
+
+async def test_moves_a_csv_column_with_its_values(
+    source: tuple[ExplorerFetch, ExplorerTableChanges, Path]
+) -> None:
+    fetch, changes, path = source
+
+    result = await changes.move_column(
+        MoveColumnRequest(node_id="people.csv", name="name", to_index=0)
+    )
+
+    assert result.name == "name"
+    assert path.read_text(encoding="utf-8") == (
+        "name,id\nAda,1\nGrace,2\nLinus,3\n"
+    )
+    after = await fetch.fetch(FetchRequest(node_id="people.csv"))
+    assert [column.name for column in after.columns] == ["name", "id"]
+    assert after.move_columns_supported is True
+
+
+async def test_move_column_refuses_unknown_column_and_position(
+    source: tuple[ExplorerFetch, ExplorerTableChanges, Path]
+) -> None:
+    _, changes, path = source
+
+    with pytest.raises(ValueError, match="no column"):
+        await changes.move_column(
+            MoveColumnRequest(node_id="people.csv", name="ghost", to_index=0)
+        )
+    with pytest.raises(ValueError, match="past the end"):
+        await changes.move_column(
+            MoveColumnRequest(node_id="people.csv", name="id", to_index=2)
+        )
+
+    assert path.read_text(encoding="utf-8") == "id,name\n1,Ada\n2,Grace\n3,Linus\n"
+
+
+async def test_moves_a_csv_row_block_down(
+    source: tuple[ExplorerFetch, ExplorerTableChanges, Path]
+) -> None:
+    fetch, changes, path = source
+    before = await fetch.fetch(FetchRequest(node_id="people.csv"))
+
+    result = await changes.move_rows(
+        MoveRowsRequest(
+            node_id="people.csv",
+            row_handles=[before.row_handles[0] or ""],
+            to_index=3,
+        )
+    )
+
+    assert result.moved == 1
+    assert path.read_text(encoding="utf-8") == (
+        "id,name\n2,Grace\n3,Linus\n1,Ada\n"
+    )
+
+
+async def test_moves_several_rows_up_keeping_their_order(
+    source: tuple[ExplorerFetch, ExplorerTableChanges, Path]
+) -> None:
+    fetch, changes, path = source
+    before = await fetch.fetch(FetchRequest(node_id="people.csv"))
+
+    result = await changes.move_rows(
+        MoveRowsRequest(
+            node_id="people.csv",
+            row_handles=[before.row_handles[2] or "", before.row_handles[1] or ""],
+            to_index=0,
+        )
+    )
+
+    assert result.moved == 2
+    assert path.read_text(encoding="utf-8") == (
+        "id,name\n2,Grace\n3,Linus\n1,Ada\n"
+    )
+
+
+async def test_move_rows_in_place_writes_nothing(
+    source: tuple[ExplorerFetch, ExplorerTableChanges, Path]
+) -> None:
+    fetch, changes, path = source
+    before = await fetch.fetch(FetchRequest(node_id="people.csv"))
+
+    result = await changes.move_rows(
+        MoveRowsRequest(
+            node_id="people.csv",
+            row_handles=[before.row_handles[1] or ""],
+            to_index=1,
+        )
+    )
+
+    assert result.moved == 1
+    assert path.read_text(encoding="utf-8") == "id,name\n1,Ada\n2,Grace\n3,Linus\n"
+    # The version the handle was read with is still the file's version.
+    await changes.update_cell(
+        UpdateCellRequest(
+            node_id="people.csv",
+            row_handle=before.row_handles[0] or "",
+            column="name",
+            value="Augusta",
+        )
+    )
+
+
+async def test_move_rows_refuses_a_stale_handle_and_a_position_past_the_end(
+    source: tuple[ExplorerFetch, ExplorerTableChanges, Path]
+) -> None:
+    fetch, changes, path = source
+    before = await fetch.fetch(FetchRequest(node_id="people.csv"))
+    path.write_text("id,name\n9,New\n", encoding="utf-8")
+
+    with pytest.raises(RowConflict):
+        await changes.move_rows(
+            MoveRowsRequest(
+                node_id="people.csv",
+                row_handles=[before.row_handles[0] or ""],
+                to_index=1,
+            )
+        )
+    assert path.read_text(encoding="utf-8") == "id,name\n9,New\n"
+
+    fresh = await fetch.fetch(FetchRequest(node_id="people.csv"))
+    with pytest.raises(ValueError, match="past the end"):
+        await changes.move_rows(
+            MoveRowsRequest(
+                node_id="people.csv",
+                row_handles=[fresh.row_handles[0] or ""],
+                to_index=2,
+            )
+        )
+
+
+async def test_only_a_delimited_file_moves_rows_or_columns(
+    tmp_path: Path,
+) -> None:
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    path = tmp_path / "people.parquet"
+    pq.write_table(
+        pa.table({"id": pa.array([1, 2]), "name": pa.array(["Ada", "Grace"])}),
+        path,
+    )
+    fetch = ExplorerFetch(LocalStorage(tmp_path))
+    changes = ExplorerTableChanges(LocalStorage(tmp_path))
+    page = await fetch.fetch(FetchRequest(node_id="people.parquet"))
+
+    assert page.move_rows_supported is False
+    assert page.move_columns_supported is False
+    with pytest.raises(ValueError, match="delimited"):
+        await changes.move_rows(
+            MoveRowsRequest(
+                node_id="people.parquet",
+                row_handles=[page.row_handles[0] or ""],
+                to_index=2,
+            )
+        )
+    with pytest.raises(ValueError, match="delimited"):
+        await changes.move_column(
+            MoveColumnRequest(node_id="people.parquet", name="name", to_index=0)
+        )
 
 
 async def test_a_stale_file_handle_cannot_overwrite_a_newer_file(

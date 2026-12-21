@@ -68,6 +68,7 @@ from app.adapters.column_changes import (
     ColumnTypeChangeResult,
     ColumnTypeRequest,
     DropColumnRequest,
+    MoveColumnRequest,
     NullabilityChanged,
     RenameColumnRequest,
 )
@@ -148,6 +149,8 @@ from app.adapters.protocol import (
     SupportsHypertableDesign,
     SupportsIndexes,
     SupportsInsert,
+    SupportsMoveColumn,
+    SupportsMoveRows,
     SupportsNodePath,
     SupportsNodeSearch,
     SupportsNodeSummary,
@@ -213,6 +216,8 @@ from app.adapters.update import (
     DeleteRowsResult,
     InsertRowRequest,
     InsertRowResult,
+    MoveRowsRequest,
+    MoveRowsResult,
     RowConflict,
     UpdateCellRequest,
     UpdateCellResult,
@@ -1239,6 +1244,10 @@ async def fetch_rows(
         # same page for everyone, and what one caller may do with it is not.
         if not at_least(access, "write"):
             return as_read_only(result, say("You have read-only access to this connection"))
+        if not at_least(access, "structure"):
+            # Moving a column changes the relation's shape, which is the
+            # level the column routes ask for; rows may still be moved.
+            result = result.model_copy(update={"move_columns_supported": False})
         return result
     except NodeNotFound as exc:
         raise HTTPException(status_code=404, detail={"message": str(exc)}) from exc
@@ -2096,6 +2105,39 @@ async def delete_rows(
         ) from exc
 
 
+@router.patch("/{connector_id}/rows/move", response_model=MoveRowsResult)
+async def move_rows(
+    session: SessionDep,
+    current_user: CurrentUser,
+    resources: ResourcesDep,
+    data_cache: DataCacheDep,
+    connector_id: uuid.UUID,
+    request: MoveRowsRequest,
+) -> Any:
+    """Put versioned rows at one position, only while every handle is current."""
+    adapter = await adapter_for(
+        session, connector_id, current_user, resources, requires="write"
+    )
+    if not isinstance(adapter, SupportsMoveRows):
+        raise Problem(501, "connectors.no_row_moves", error_kind="config")
+    try:
+        return await _invalidate_after(
+            lambda: adapter.move_rows(request), data_cache, connector_id
+        )
+    except RowConflict:
+        raise Problem(409, "connectors.rows_changed") from None
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=[{"loc": ["body"], "msg": str(exc), "type": "value_error"}],
+        ) from exc
+    except AdapterError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail={"message": exc.message, "error_kind": exc.error_kind},
+        ) from exc
+
+
 async def import_sides(
     session: SessionDep,
     connector_id: uuid.UUID,
@@ -2795,6 +2837,31 @@ async def rename_column(
         data_cache,
         connector_id,
     )
+
+
+@router.patch("/{connector_id}/columns/move", response_model=ColumnChangeResult)
+async def move_column(
+    session: SessionDep,
+    current_user: CurrentUser,
+    resources: ResourcesDep,
+    data_cache: DataCacheDep,
+    connector_id: uuid.UUID,
+    request: MoveColumnRequest,
+) -> ColumnChangeResult:
+    """Move one exact column to a position among the relation's columns."""
+    adapter = await adapter_for(
+        session, connector_id, current_user, resources, requires="structure"
+    )
+    if not isinstance(adapter, SupportsMoveColumn):
+        raise Problem(501, "connectors.no_move_column", error_kind="config")
+    try:
+        return await _invalidate_after(
+            lambda: _change_column(lambda: adapter.move_column(request)),
+            data_cache,
+            connector_id,
+        )
+    except RowConflict:
+        raise Problem(409, "connectors.rows_changed") from None
 
 
 @router.patch("/{connector_id}/columns/default", response_model=ColumnChangeResult)

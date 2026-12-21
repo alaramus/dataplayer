@@ -16,6 +16,7 @@ from app.adapters.column_changes import (
     ColumnTypeChangeResult,
     ColumnTypeRequest,
     DropColumnRequest,
+    MoveColumnRequest,
     RenameColumnRequest,
 )
 from app.adapters.constraints import (
@@ -97,6 +98,8 @@ from app.adapters.update import (
     InsertRowResult,
     InsertRowsRequest,
     InsertRowsResult,
+    MoveRowsRequest,
+    MoveRowsResult,
     UpdateCellRequest,
     UpdateCellResult,
     UpdateCellsRequest,
@@ -542,6 +545,17 @@ class SupportsDelete(Protocol):
 
 
 @runtime_checkable
+class SupportsMoveRows(Protocol):
+    async def move_rows(self, request: MoveRowsRequest) -> MoveRowsResult:
+        """Put versioned rows at one position, in the order they were read.
+
+        Raises RowConflict when a handle no longer holds the version it was
+        read with, and ValueError for a position the relation has not got.
+        """
+        ...
+
+
+@runtime_checkable
 class SupportsRelationModel(Protocol):
     async def relation_model(self, node_id: str) -> RelationModel:
         """Describe one relation in full: columns, constraints, indexes.
@@ -792,6 +806,13 @@ class SupportsDropColumn(Protocol):
 class SupportsRenameColumn(Protocol):
     async def rename_column(self, request: RenameColumnRequest) -> ColumnChangeResult:
         """Rename one exact column while preserving its source identity."""
+        ...
+
+
+@runtime_checkable
+class SupportsMoveColumn(Protocol):
+    async def move_column(self, request: MoveColumnRequest) -> ColumnChangeResult:
+        """Move one column to a position among the relation's columns."""
         ...
 
 

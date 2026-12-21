@@ -51,6 +51,10 @@ class ExplorerFetch:
         # node id names asks the filesystem, which blocks like the read does.
         page, mode, version = await to_thread.run_sync(self._read, request)
         editable = mode != ""
+        # A delimited file is held whole and rewritten to change (D51), so
+        # its rows and columns can be put elsewhere in it; a Parquet file is
+        # rewritten streaming but is not offered the move (D555).
+        movable = mode == "delimited"
         columns = [
             column.model_copy(update=_column_capabilities(mode, column))
             for column in page.columns
@@ -72,6 +76,8 @@ class ExplorerFetch:
             insert_reason=None if editable else say("This file representation is read-only"),
             delete_supported=editable,
             delete_reason=None if editable else say("This file representation is read-only"),
+            move_rows_supported=movable,
+            move_columns_supported=movable,
         )
 
     def _read(self, request: FetchRequest) -> tuple[Page, str, str | None]:

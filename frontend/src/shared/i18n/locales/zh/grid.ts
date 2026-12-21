@@ -115,6 +115,8 @@ export const grid: Messages["grid"] = {
     column: "选择列 {column}",
     row: "选择第 {n} 行",
     row_hint: "选择第 {n} 行。{key}+单击添加，Shift+单击扩展。",
+    rows_move_failed: "无法移动行",
+    column_move_failed: "无法移动列",
   },
   cell: {
     edit: "双击编辑",

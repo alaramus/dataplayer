@@ -6745,6 +6745,14 @@ export type FetchResult = {
    */
   delete_reason?: string | null
   /**
+   * Move Rows Supported
+   */
+  move_rows_supported?: boolean
+  /**
+   * Move Columns Supported
+   */
+  move_columns_supported?: boolean
+  /**
    * Export Supported
    */
   export_supported?: boolean
@@ -10391,6 +10399,26 @@ export type MomentValue = {
 }
 
 /**
+ * MoveColumnRequest
+ *
+ * Move one column to a zero-based position among the relation's columns.
+ */
+export type MoveColumnRequest = {
+  /**
+   * Node Id
+   */
+  node_id: string
+  /**
+   * Name
+   */
+  name: string
+  /**
+   * To Index
+   */
+  to_index: number
+}
+
+/**
  * MoveRequest
  */
 export type MoveRequest = {
@@ -10406,6 +10434,40 @@ export type MoveRequest = {
    * Target
    */
   target: string
+}
+
+/**
+ * MoveRowsRequest
+ *
+ * Place versioned rows at one position of the relation, in their order.
+ *
+ * `to_index` is a position in the relation as read, before the rows are
+ * lifted out: the first moved row lands there once the rows that stood
+ * before it and move with it are accounted for.
+ */
+export type MoveRowsRequest = {
+  /**
+   * Node Id
+   */
+  node_id: string
+  /**
+   * Row Handles
+   */
+  row_handles: Array<string>
+  /**
+   * To Index
+   */
+  to_index: number
+}
+
+/**
+ * MoveRowsResult
+ */
+export type MoveRowsResult = {
+  /**
+   * Moved
+   */
+  moved: number
 }
 
 /**
@@ -12781,6 +12843,7 @@ export type ProblemDetail = {
     | "connectors.no_row_changes"
     | "connectors.no_row_inserts"
     | "connectors.no_row_deletes"
+    | "connectors.no_row_moves"
     | "connectors.source_not_rows"
     | "connectors.no_row_import"
     | "connectors.no_row_commands"
@@ -12795,6 +12858,7 @@ export type ProblemDetail = {
     | "connectors.no_add_column"
     | "connectors.no_drop_column"
     | "connectors.no_rename_column"
+    | "connectors.no_move_column"
     | "connectors.no_column_default"
     | "connectors.no_column_nullability"
     | "connectors.no_column_type"
@@ -14461,7 +14525,7 @@ export type RelationModel = {
   /**
    * Column Operations
    */
-  column_operations?: Array<"add" | "drop" | "rename" | "default" | "nullability" | "type">
+  column_operations?: Array<"add" | "drop" | "rename" | "move" | "default" | "nullability" | "type">
   /**
    * Column Type Options
    */
@@ -22009,6 +22073,37 @@ export type connectorsInsertRowResponses = {
 export type connectorsInsertRowResponse =
   connectorsInsertRowResponses[keyof connectorsInsertRowResponses]
 
+export type connectorsMoveRowsData = {
+  body: MoveRowsRequest
+  path: {
+    /**
+     * Connector Id
+     */
+    connector_id: string
+  }
+  query?: never
+  url: "/api/v1/connectors/{connector_id}/rows/move"
+}
+
+export type connectorsMoveRowsErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type connectorsMoveRowsError = connectorsMoveRowsErrors[keyof connectorsMoveRowsErrors]
+
+export type connectorsMoveRowsResponses = {
+  /**
+   * Successful Response
+   */
+  200: MoveRowsResult
+}
+
+export type connectorsMoveRowsResponse =
+  connectorsMoveRowsResponses[keyof connectorsMoveRowsResponses]
+
 export type connectorsPreviewImportData = {
   body: ImportRowsRequest
   path: {
@@ -22509,6 +22604,37 @@ export type connectorsAddColumnResponses = {
 
 export type connectorsAddColumnResponse =
   connectorsAddColumnResponses[keyof connectorsAddColumnResponses]
+
+export type connectorsMoveColumnData = {
+  body: MoveColumnRequest
+  path: {
+    /**
+     * Connector Id
+     */
+    connector_id: string
+  }
+  query?: never
+  url: "/api/v1/connectors/{connector_id}/columns/move"
+}
+
+export type connectorsMoveColumnErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type connectorsMoveColumnError = connectorsMoveColumnErrors[keyof connectorsMoveColumnErrors]
+
+export type connectorsMoveColumnResponses = {
+  /**
+   * Successful Response
+   */
+  200: ColumnChangeResult
+}
+
+export type connectorsMoveColumnResponse =
+  connectorsMoveColumnResponses[keyof connectorsMoveColumnResponses]
 
 export type connectorsChangeColumnDefaultData = {
   body: ColumnDefaultRequest

@@ -45,6 +45,16 @@ class RenameColumnRequest(BaseModel):
         return self
 
 
+class MoveColumnRequest(BaseModel):
+    """Move one column to a zero-based position among the relation's columns."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    node_id: str
+    name: str = Field(min_length=1, max_length=63)
+    to_index: int = Field(ge=0)
+
+
 class ColumnDefaultRequest(BaseModel):
     """Set a literal default, or remove the current default."""
 

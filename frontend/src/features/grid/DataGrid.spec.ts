@@ -10,6 +10,7 @@ import type { FetchColumn, FetchResult } from "@/client"
 import { AppSelect } from "@/shared/ui"
 import { AppIconButton, AppInput } from "@/shared/ui"
 import { createOperations, operationsKey } from "@/shared/operations"
+import { pointerAt, stubDrawnRects } from "@/shared/testing/rects"
 import { withWindowHost } from "@/shared/testing/windows"
 import { notices } from "@/shared/notifications"
 
@@ -807,6 +808,62 @@ describe("the basic data grid", () => {
       body: { node_id: "public.projects", row_handles: ["opaque-row"] },
     })
     wrapper.unmount()
+  })
+
+  it("moves a dragged column and ticked rows through the source's own commands", async () => {
+    vi.spyOn(ConnectorsService, "fetchRows").mockResolvedValue({
+      data: {
+        ...result(0, 3),
+        rows: [
+          ["1", "Ada"],
+          ["2", "Grace"],
+          ["3", "Linus"],
+        ],
+        row_handles: ["h0", "h1", "h2"],
+        has_more: false,
+        move_rows_supported: true,
+        move_columns_supported: true,
+      },
+    } as never)
+    const moveColumn = vi
+      .spyOn(ConnectorsService, "moveColumn")
+      .mockResolvedValue({ data: { name: "name" } } as never)
+    const moveRows = vi
+      .spyOn(ConnectorsService, "moveRows")
+      .mockResolvedValue({ data: { moved: 2 } } as never)
+    const wrapper = mountGrid()
+    await flushPromises()
+    const restore = stubDrawnRects(wrapper.element)
+    try {
+      const header = wrapper.get('[data-testid="grid-column-name"]').element
+      header.dispatchEvent(pointerAt("pointerdown", 150, 5))
+      window.dispatchEvent(pointerAt("pointermove", 40, 5))
+      window.dispatchEvent(pointerAt("pointerup", 40, 5))
+      await flushPromises()
+
+      expect(moveColumn).toHaveBeenCalledWith({
+        path: { connector_id: "connector-1" },
+        body: { node_id: "public.projects", name: "name", to_index: 0 },
+      })
+
+      await wrapper.get('[data-testid="grid-select-row-0"]').trigger("click")
+      await wrapper.get('[data-testid="grid-select-row-2"]').trigger("click", {
+        ctrlKey: true,
+      })
+      const selector = wrapper.get('[data-testid="grid-select-row-0"]').element
+      selector.dispatchEvent(pointerAt("pointerdown", 10, 5))
+      window.dispatchEvent(pointerAt("pointermove", 10, 55))
+      window.dispatchEvent(pointerAt("pointerup", 10, 55))
+      await flushPromises()
+
+      expect(moveRows).toHaveBeenCalledWith({
+        path: { connector_id: "connector-1" },
+        body: { node_id: "public.projects", row_handles: ["h0", "h2"], to_index: 3 },
+      })
+    } finally {
+      restore()
+      wrapper.unmount()
+    }
   })
 
   it("turns pages with an explicit server offset", async () => {

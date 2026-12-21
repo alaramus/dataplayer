@@ -4,7 +4,7 @@ A file that states its schema read as a dataset, and an archive walked into,
 made and taken apart. Every other way of opening a node is
 [content.md](content.md); the explorer is [explorer.md](explorer.md).
 
-Decisions here: D51, D53, D71, D551.
+Decisions here: D51, D53, D71, D551, D555.
 
 ## D51. A file that states its schema is a dataset
 
@@ -52,7 +52,7 @@ as a `sheet_title` parameter on every request would teach every caller.
   rewrite stages a complete replacement beside the file and publishes it
   atomically, and a handle names the row position and the file version, so an
   external edit makes a stale write conflict. Its relation model offers only
-  add, rename and drop of a text column.
+  add, rename, drop and move of a text column (D555).
 - What only a format knows travels typed in `RelationModel.dataset`: a
   discriminated union whose Parquet member states rows, row groups, compression
   codecs, writer and format version, and whose worksheet member states title,
@@ -94,6 +94,54 @@ Known deviations:
   visible-column choice does not yet reach the reader.
 
 Spec: [Parquet files and workbook sheets as declared datasets](../../decisions/2026-08-31-parquet-and-workbook-datasets-design.md)
+
+## D555. A delimited file's columns and rows can be dragged to a new place
+
+Dragging a column heading left or right, or a row's selector up or down,
+rewrites the delimited file in the order it was dropped in. A column move is
+a structure operation beside add, drop and rename: the header and every
+row's cells take the new position in one rewrite. A row move lifts the
+dragged rows — every ticked row when the dragged one is ticked, that row
+alone otherwise, in the order they were read — and lands the block at the
+drop position counted in the file as read.
+
+- One drop is one whole-file rewrite through the same staged publish and
+  version check as every delimited edit (D51): a handle read before an
+  external edit is a 409 and nothing is written. A drop that leaves
+  everything where it stood is worked out on the client and never sent.
+- The capability arrives on the page, beside update and delete:
+  `move_rows_supported` and `move_columns_supported`, true only for a
+  delimited file held within the rewrite bound. A Parquet file, a
+  worksheet, an archive member and every non-file source answer false, and
+  a direct call on one is refused by the source. Moving rows asks for
+  write access and moving a column for structure access, and the fetch
+  route withdraws the column move from a caller who holds only write, as
+  it withdraws row writes from a reader.
+- A row drag is offered only with neither filter nor sort on the page:
+  under either, a row's place on screen is not its place in the file, and
+  a drop counted from the screen would move it somewhere other than where
+  it was let go. The file source cannot sort in any case; a column drag
+  has no such rule, because column order on screen is the file's order
+  being asked about.
+- The view's own column order stays a view: the column manager reorders
+  what is drawn for every source and touches no file. A structural drop
+  is the opposite direction — the file takes the new order and the view
+  takes the file's, widths, visibility and pinning by name kept.
+- The drop writes at once, with no confirmation: the gesture is the
+  instruction, its indicator is drawn while it travels, and a refusal
+  puts the view back and says why.
+
+Known deviations:
+
+- **The drop target must be drawn.** Only the rows and columns in the
+  grid's window can be aimed at; there is no scrolling while dragging and
+  no moving across a page boundary in one gesture. Ten rows down a page
+  is the gesture this exists for.
+- **No keyboard move.** Ordering columns from the keyboard still goes
+  through the column manager, which is view-only, and moving a row from
+  the keyboard does not exist.
+
+Spec: [Dragging a delimited file's rows and columns](../../decisions/2026-12-21-delimited-drag-move-design.md)
 
 ## D551. A Parquet file is rewritten to be changed
 

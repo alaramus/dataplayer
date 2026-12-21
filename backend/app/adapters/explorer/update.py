@@ -20,6 +20,7 @@ from app.adapters.column_changes import (
     ColumnTypeChangeResult,
     ColumnTypeRequest,
     DropColumnRequest,
+    MoveColumnRequest,
     RenameColumnRequest,
 )
 from app.adapters.delimited import delimiter_of, fit, usable_names
@@ -36,6 +37,8 @@ from app.adapters.update import (
     InsertRowResult,
     InsertRowsRequest,
     InsertRowsResult,
+    MoveRowsRequest,
+    MoveRowsResult,
     RowConflict,
     RowsInserted,
     UpdateCellRequest,
@@ -78,6 +81,12 @@ class ExplorerTableChanges:
 
     async def delete_rows(self, request: DeleteRowsRequest) -> DeleteRowsResult:
         return await to_thread.run_sync(self._delete_rows, request)
+
+    async def move_rows(self, request: MoveRowsRequest) -> MoveRowsResult:
+        return await to_thread.run_sync(self._move_rows, request)
+
+    async def move_column(self, request: MoveColumnRequest) -> ColumnChangeResult:
+        return await to_thread.run_sync(self._move_column, request)
 
     async def add_column(self, request: AddColumnRequest) -> ColumnChangeResult:
         return await to_thread.run_sync(self._add_column, request)
@@ -228,6 +237,49 @@ class ExplorerTableChanges:
             table.rows.pop(row)
         self._write(place, table)
         return DeleteRowsResult(deleted=len(rows))
+
+    def _move_rows(self, request: MoveRowsRequest) -> MoveRowsResult:
+        if self._parquet_place(request.node_id) is not None:
+            raise ValueError(
+                say("Moving rows is offered only for a delimited file")
+            )
+        place, table = self._read(request.node_id)
+        sources = [self._row(table, handle) for handle in request.row_handles]
+        if len(sources) != len(set(sources)):
+            raise ValueError(say("A row may be moved only once"))
+        if request.to_index > len(table.rows):
+            raise ValueError(say("That row position is past the end of the file"))
+        ordered = sorted(sources)
+        chosen = set(ordered)
+        lifted = [table.rows[index] for index in ordered]
+        rest = [row for index, row in enumerate(table.rows) if index not in chosen]
+        # `to_index` counts the file as read, lifted rows included: where
+        # they stood before it decides where the block lands in what remains.
+        landing = request.to_index - sum(1 for index in ordered if index < request.to_index)
+        moved = [*rest[:landing], *lifted, *rest[landing:]]
+        if moved == table.rows:
+            return MoveRowsResult(moved=len(lifted))
+        table.rows = moved
+        self._write(place, table)
+        return MoveRowsResult(moved=len(lifted))
+
+    def _move_column(self, request: MoveColumnRequest) -> ColumnChangeResult:
+        if self._parquet_place(request.node_id) is not None:
+            raise ValueError(
+                say("Moving a column is offered only for a delimited file")
+            )
+        place, table = self._read(request.node_id)
+        source = self._column(table, request.name)
+        if request.to_index >= len(table.names):
+            raise ValueError(say("That column position is past the end of the file"))
+        if source == request.to_index:
+            return ColumnChangeResult(name=request.name)
+        table.header.insert(request.to_index, table.header.pop(source))
+        table.names.insert(request.to_index, table.names.pop(source))
+        for row in table.rows:
+            row.insert(request.to_index, row.pop(source))
+        self._write(place, table)
+        return ColumnChangeResult(name=request.name)
 
     def _add_column(self, request: AddColumnRequest) -> ColumnChangeResult:
         if (place := self._parquet_place(request.node_id)) is not None:

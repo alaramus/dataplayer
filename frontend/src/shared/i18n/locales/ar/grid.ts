@@ -115,6 +115,8 @@ export const grid: Messages["grid"] = {
     column: "تحديد العمود {column}",
     row: "تحديد الصف {n}",
     row_hint: "تحديد الصف {n}. الإضافة: {key}+نقرة، والتوسيع: Shift+نقرة.",
+    rows_move_failed: "تعذّر نقل الصفوف",
+    column_move_failed: "تعذّر نقل العمود",
   },
   cell: {
     edit: "انقر نقرًا مزدوجًا للتحرير",

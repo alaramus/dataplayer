@@ -113,6 +113,8 @@ export const grid = {
     column: "Select column {column}",
     row: "Select row {n}",
     row_hint: "Select row {n}. {key}+click adds, Shift+click extends.",
+    rows_move_failed: "Could not move the rows",
+    column_move_failed: "Could not move the column",
   },
   cell: {
     edit: "Double-click to edit",

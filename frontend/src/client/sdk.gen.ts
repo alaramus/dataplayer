@@ -282,6 +282,12 @@ import type {
   connectorsMakeConnectorHereData,
   connectorsMakeConnectorHereErrors,
   connectorsMakeConnectorHereResponses,
+  connectorsMoveColumnData,
+  connectorsMoveColumnErrors,
+  connectorsMoveColumnResponses,
+  connectorsMoveRowsData,
+  connectorsMoveRowsErrors,
+  connectorsMoveRowsResponses,
   connectorsNewRelationOptionsData,
   connectorsNewRelationOptionsErrors,
   connectorsNewRelationOptionsResponses,
@@ -2670,6 +2676,30 @@ export class ConnectorsService {
   }
 
   /**
+   * Move Rows
+   *
+   * Put versioned rows at one position, only while every handle is current.
+   */
+  public static moveRows<ThrowOnError extends boolean = true>(
+    options: Options<connectorsMoveRowsData, ThrowOnError>
+  ) {
+    return (options.client ?? client).patch<
+      connectorsMoveRowsResponses,
+      connectorsMoveRowsErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/connectors/{connector_id}/rows/move",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+
+  /**
    * Preview Import
    *
    * The first rows as they would arrive, through the pairing that was given.
@@ -3020,6 +3050,30 @@ export class ConnectorsService {
       responseType: "json",
       security: [{ scheme: "bearer", type: "http" }],
       url: "/api/v1/connectors/{connector_id}/columns",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+
+  /**
+   * Move Column
+   *
+   * Move one exact column to a position among the relation's columns.
+   */
+  public static moveColumn<ThrowOnError extends boolean = true>(
+    options: Options<connectorsMoveColumnData, ThrowOnError>
+  ) {
+    return (options.client ?? client).patch<
+      connectorsMoveColumnResponses,
+      connectorsMoveColumnErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/connectors/{connector_id}/columns/move",
       ...options,
       headers: {
         "Content-Type": "application/json",

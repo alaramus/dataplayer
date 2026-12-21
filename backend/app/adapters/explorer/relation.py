@@ -2,7 +2,7 @@
 
 Three nodes have an answer here: a Parquet file, a worksheet and an editable
 delimited file (D51). The first two state their types. A delimited header can
-be added to, renamed or reduced, while every one of its columns remains text.
+be added to, renamed, reduced or reordered, while every column remains text.
 A document has no columns at all; everything else is refused with that reason.
 
 The relational vocabulary a file has no notion of — a schema, an owner, a
@@ -94,7 +94,7 @@ def _delimited_model(path: Path, node_id: str) -> RelationModel:
             for position, column in enumerate(page.columns, start=1)
         ],
         column_changes_supported=True,
-        column_operations=["add", "drop", "rename"],
+        column_operations=["add", "drop", "rename", "move"],
         column_type_options=[
             ColumnTypeOption(code="text", title=say("Text"), sql="text")
         ],

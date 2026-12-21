@@ -114,6 +114,8 @@ export const grid: Messages["grid"] = {
     column: "Sélectionner la colonne {column}",
     row: "Sélectionner la ligne {n}",
     row_hint: "Sélectionner la ligne {n}. {key}+clic ajoute, Maj+clic étend.",
+    rows_move_failed: "Impossible de déplacer les lignes",
+    column_move_failed: "Impossible de déplacer la colonne",
   },
   cell: {
     edit: "Double-cliquez pour modifier",

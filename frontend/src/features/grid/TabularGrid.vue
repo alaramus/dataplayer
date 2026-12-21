@@ -40,6 +40,13 @@ import CellValueDialog from "./CellValueDialog.vue"
 import { toTsv } from "./clipboard"
 import { autoFitWidth } from "./columnLayout"
 import type { ColumnLayoutState } from "./columnLayout"
+import {
+  columnMoveIndex,
+  draggedRowBlock,
+  rowMoveInsertion,
+  spanBeforeId,
+} from "./dragMove"
+import type { DragSpan } from "./dragMove"
 import GridHeader from "./GridHeader.vue"
 import { cellPresentation, dateTimeKindOnPage, shouldOpenViewer, type DateTimeColumnKind } from "./model"
 import RenderScope from "./RenderScope.vue"
@@ -50,6 +57,8 @@ import type {
   DrawnColumns,
   TabularColumn,
   TabularEditRequest,
+  TabularMoveColumnRequest,
+  TabularMoveRowsRequest,
   TabularPasteRequest,
   TabularVisibleColumn,
 } from "./tabular"
@@ -76,6 +85,13 @@ const props = withDefaults(
     updateReason?: string
     editableRowIds?: string[]
     showReset?: boolean
+    /**
+     * Whether a row or a column can be dragged to a new place (D555), from
+     * the controller's answer for this page. Absent is no: a captured
+     * result moves nothing.
+     */
+    moveRows?: boolean
+    moveColumns?: boolean
   }>(),
   {
     hasMore: false,
@@ -86,6 +102,8 @@ const props = withDefaults(
     updateReason: "",
     editableRowIds: () => [],
     showReset: true,
+    moveRows: false,
+    moveColumns: false,
   }
 )
 const emit = defineEmits<{
@@ -98,6 +116,8 @@ const emit = defineEmits<{
   reset: []
   paste: [request: TabularPasteRequest]
   edit: [request: TabularEditRequest]
+  "move-column": [request: TabularMoveColumnRequest]
+  "move-rows": [request: TabularMoveRowsRequest]
   "visible-columns": [columns: TabularVisibleColumn[]]
   /**
    * Which whole rows are ticked, whenever that changes.
@@ -635,6 +655,7 @@ function fullRowRange(rowId: string) {
 }
 
 function selectRow(rowId: string, event: MouseEvent) {
+  if (takeSuppressedClick()) return
   const range = fullRowRange(rowId)
   if (range === null) return
   // A contiguous block from the anchor, replacing whatever was there: the
@@ -657,6 +678,7 @@ function selectRow(rowId: string, event: MouseEvent) {
 }
 
 function selectColumn(columnId: string) {
+  if (takeSuppressedClick()) return
   const first = props.rows[0]
   const last = props.rows.at(-1)
   if (first === undefined || last === undefined) return
@@ -687,6 +709,214 @@ function selectPage() {
     anchorColumnId: firstColumn.id,
     focusColumnId: lastColumn.id,
   })
+}
+
+/**
+ * Dragging a column header or a row selector to a new place (D555).
+ *
+ * A press that travels less than the threshold is the click it always was -
+ * selecting a column or a row - so the two gestures share one press. What
+ * the drag decides is handed to the controller, which owns writing it; this
+ * grid only says where things were dropped, in the source's coordinates.
+ */
+const columnsMovable = computed(() => props.moveColumns === true)
+const rowsMovable = computed(
+  () => props.moveRows === true && props.filters.length === 0 && props.sort.length === 0
+)
+
+interface ColumnDrag {
+  id: string
+  startX: number
+  startY: number
+  active: boolean
+  /** The column dropped before, null at the end: the source's coordinates. */
+  beforeId: string | null
+}
+interface RowDrag {
+  index: number
+  startX: number
+  startY: number
+  active: boolean
+  insertion: number | null
+}
+const columnDrag = ref<ColumnDrag | null>(null)
+const rowDrag = ref<RowDrag | null>(null)
+/** The press that ended a drag must not also land as the click it began as. */
+const suppressNextClick = ref(false)
+const DRAG_THRESHOLD = 4
+
+const dragging = computed(
+  () => columnDrag.value?.active === true || rowDrag.value?.active === true
+)
+const draggedRowIndexes = computed(() => {
+  const drag = rowDrag.value
+  return drag?.active === true
+    ? draggedRowBlock(selectedRowIndexes.value, drag.index, props.rows.length)
+    : []
+})
+
+function swallowNextClick() {
+  suppressNextClick.value = true
+  setTimeout(() => {
+    suppressNextClick.value = false
+  }, 0)
+}
+
+function takeSuppressedClick(): boolean {
+  if (!suppressNextClick.value) return false
+  suppressNextClick.value = false
+  return true
+}
+
+function beginColumnDrag(event: PointerEvent, columnId: string) {
+  if (!columnsMovable.value || event.button !== 0) return
+  const target = event.target as Element | null
+  // The sort, pin and hide buttons and the resize handle keep their own
+  // press; everything else in the heading starts tracking a drag.
+  if (target?.closest("button:not(.data-grid__column-name), .data-grid__resize")) return
+  columnDrag.value = {
+    id: columnId,
+    startX: event.clientX,
+    startY: event.clientY,
+    active: false,
+    beforeId: columnId,
+  }
+  listenForDrag()
+}
+
+function beginRowDrag(event: PointerEvent, index: number) {
+  if (
+    !rowsMovable.value ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  ) {
+    return
+  }
+  rowDrag.value = {
+    index,
+    startX: event.clientX,
+    startY: event.clientY,
+    active: false,
+    insertion: null,
+  }
+  listenForDrag()
+}
+
+function listenForDrag() {
+  window.addEventListener("pointermove", onDragMove, { passive: false })
+  window.addEventListener("pointerup", onDragEnd)
+  window.addEventListener("pointercancel", cancelDrag)
+}
+
+function removeDragListeners() {
+  window.removeEventListener("pointermove", onDragMove)
+  window.removeEventListener("pointerup", onDragEnd)
+  window.removeEventListener("pointercancel", cancelDrag)
+}
+
+onBeforeUnmount(removeDragListeners)
+
+function cancelDrag() {
+  columnDrag.value = null
+  rowDrag.value = null
+  removeDragListeners()
+}
+
+/** The spans the pointer can aim at: the drawn headings and rows only. */
+function drawnSpans(selector: string, prefix: string): DragSpan[] {
+  const root = gridFocus.value
+  if (root === null) return []
+  return [...root.querySelectorAll<HTMLElement>(selector)].flatMap((element) => {
+    const testid = element.dataset.testid ?? ""
+    const rect = element.getBoundingClientRect()
+    return rect.width > 0 && rect.height > 0 && testid.startsWith(prefix)
+      ? [{ id: testid.slice(prefix.length), start: rect.left, end: rect.right }]
+      : []
+  })
+}
+
+function onDragMove(event: PointerEvent) {
+  const column = columnDrag.value
+  const row = rowDrag.value
+  if (
+    column !== null &&
+    !column.active &&
+    Math.hypot(event.clientX - column.startX, event.clientY - column.startY) >=
+      DRAG_THRESHOLD
+  ) {
+    column.active = true
+  }
+  if (
+    row !== null &&
+    !row.active &&
+    Math.hypot(event.clientX - row.startX, event.clientY - row.startY) >= DRAG_THRESHOLD
+  ) {
+    row.active = true
+  }
+  if (column?.active === true) {
+    event.preventDefault()
+    const spans = drawnSpans('th[data-testid^="grid-column-"]', "grid-column-")
+    if (spans.length > 0) column.beforeId = spanBeforeId(spans, event.clientX)
+  } else if (row?.active === true) {
+    event.preventDefault()
+    row.insertion = rowInsertionAt(event.clientY, row)
+  }
+}
+
+function rowInsertionAt(pointer: number, drag: RowDrag): number {
+  const root = gridFocus.value
+  if (root === null) return drag.insertion ?? drag.index
+  const rows = [...root.querySelectorAll<HTMLElement>('tr[data-testid^="grid-row-"]')].flatMap(
+    (element) => {
+      const rect = element.getBoundingClientRect()
+      const id = (element.dataset.testid ?? "").slice("grid-row-".length)
+      const index = props.rows.findIndex((row) => row.id === id)
+      return rect.height > 0 && index >= 0
+        ? [{ index, start: rect.top, end: rect.bottom }]
+        : []
+    }
+  )
+  const before = spanBeforeId(
+    rows.map((row) => ({ id: String(row.index), start: row.start, end: row.end })),
+    pointer
+  )
+  if (before === null) {
+    return rows.length === 0 ? (drag.insertion ?? drag.index) : props.rows.length
+  }
+  return Number(before)
+}
+
+function onDragEnd() {
+  const column = columnDrag.value
+  const row = rowDrag.value
+  columnDrag.value = null
+  rowDrag.value = null
+  removeDragListeners()
+  if (column?.active === true) {
+    swallowNextClick()
+    const toIndex = columnMoveIndex(
+      props.columns.map((entry) => entry.id),
+      column.id,
+      column.beforeId
+    )
+    if (toIndex !== null) emit("move-column", { columnId: column.id, toIndex })
+  } else if (row?.active === true && row.insertion !== null) {
+    swallowNextClick()
+    const block = draggedRowBlock(
+      selectedRowIndexes.value,
+      row.index,
+      props.rows.length
+    )
+    const insertion = rowMoveInsertion(props.rows.length, block, row.insertion)
+    if (insertion !== null) {
+      // The row under this id is about to be a different row (see the watch
+      // on rows): let its commands go now rather than on the re-read.
+      focusedRow.value = null
+      emit("move-rows", { rowIndexes: block, toIndex: offset.value + insertion })
+    }
+  }
 }
 
 async function copySelection() {
@@ -848,6 +1078,10 @@ watch(
   () => [props.rows, props.columns] as const,
   () => {
     rowAnchor = null
+    // Row ids are positions (model.ts), so a re-read page puts a different
+    // row under the id the focus was on: its commands would stay drawn on
+    // a row nobody focused. The hovered row is the user's own, and stays.
+    focusedRow.value = null
     table.resetCellSelection(true)
   }
 )
@@ -862,6 +1096,7 @@ defineExpose({
 <template>
   <div
     class="data-grid"
+    :class="{ 'data-grid--dragging': dragging }"
     data-testid="row-grid"
     :style="columnWidthVariables"
   >
@@ -1022,8 +1257,19 @@ defineExpose({
                     'data-grid__sortable': columnIsSortable(entry.item.column.id),
                     'data-grid__sorted': sortIndex(entry.item.column.id) >= 0,
                     'data-grid__pinned': entry.item.column.getIsPinned() === 'start',
+                    'data-grid__drag-source':
+                      columnDrag?.active === true &&
+                      columnDrag.id === entry.item.column.id,
+                    'data-grid__drop-before':
+                      columnDrag?.active === true &&
+                      columnDrag.beforeId === entry.item.column.id,
+                    'data-grid__drop-after':
+                      columnDrag?.active === true &&
+                      columnDrag.beforeId === null &&
+                      entry.item.column.id === visibleColumns.at(-1)?.id,
                   }"
                   :style="columnStyle(entry.item.column)"
+                  @pointerdown="beginColumnDrag($event, entry.item.column.id)"
                 >
                   <button
                     type="button"
@@ -1097,6 +1343,15 @@ defineExpose({
               v-for="{ row, index: rowIndex } in drawnRows"
               :key="row.id"
               class="data-grid__row"
+              :class="{
+                'data-grid__drag-source': draggedRowIndexes.includes(rowIndex),
+                'data-grid__row--drop-before':
+                  rowDrag?.active === true && rowDrag.insertion === rowIndex,
+                'data-grid__row--drop-after':
+                  rowDrag?.active === true &&
+                  rowDrag.insertion === rowIndex + 1 &&
+                  rowDrag.insertion === rows.length,
+              }"
               :data-testid="`grid-row-${row.id}`"
               @mouseenter="pointedRow = row.id"
               @focusin="focusedRow = row.id"
@@ -1108,6 +1363,7 @@ defineExpose({
                   :data-testid="`grid-select-row-${row.id}`"
                   :aria-label="t('grid.select.row', { n: rowNumber(row.original, rowIndex) })"
                   @click="selectRow(row.id, $event)"
+                  @pointerdown="beginRowDrag($event, rowIndex)"
                 >
                   {{ rowNumber(row.original, rowIndex) }}
                   <AppTooltip v-if="pointedRow === row.id">
@@ -1497,6 +1753,26 @@ defineExpose({
 
 .data-grid__selected {
   box-shadow: inset 0 0 0 2px var(--dp-focus-border);
+}
+
+/* Where a dragged column or row block would land, and what is being carried. */
+.data-grid--dragging {
+  user-select: none;
+}
+.data-grid__table th.data-grid__drop-before {
+  box-shadow: inset 2px 0 0 var(--dp-link);
+}
+.data-grid__table th.data-grid__drop-after {
+  box-shadow: inset -2px 0 0 var(--dp-link);
+}
+.data-grid__row--drop-before > td {
+  box-shadow: inset 0 2px 0 0 var(--dp-link);
+}
+.data-grid__row--drop-after > td {
+  box-shadow: inset 0 -2px 0 0 var(--dp-link);
+}
+.data-grid__drag-source {
+  opacity: var(--dp-opacity-faint);
 }
 
 .data-grid__editable {
