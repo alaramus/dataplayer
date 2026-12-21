@@ -200,7 +200,13 @@ Consequences:
   of its own; turning every tab into an icon at once left half the strip empty.
   The order is the section's `recent`, written by
   `activatePanel` and `addPanel` and stored with the layout, so it survives a
-  reload. The connections column, which holds one tab, is left alone.
+  reload. The connections column, which holds one tab, is left alone. On Data
+  the strip may instead keep every name: a button beside the fullscreen
+  toggle expands them all and the strips wrap onto new lines from the start;
+  pressed again it hands the names back to the fit above. The button stands
+  in every space, greyed with its reason outside Data and while no strip
+  draws an icon-only tab — the shape the tab-group buttons take (D94). The
+  choice is remembered per browser and server, like the space.
 - **A strip of tabs says that it is one.** The engine draws a `tablist` whose tabs
   say which of them is showing, and the arrows walk it. As a row of buttons it
   said nothing about what it was, nothing about which tab the screen was showing,

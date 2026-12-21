@@ -7,6 +7,8 @@ import type { PropType } from "vue"
 import { workspaceKey } from "./context"
 import type { WorkspaceContext } from "./context"
 import { makeLeaf, MIN_PANEL_PX } from "./model"
+import { createTabNamesControl, tabNamesKey } from "./tabNames"
+import type { TabNamesControl } from "./tabNames"
 import type { LeafNode } from "./model"
 import WorkspaceLeaf from "./WorkspaceLeaf.vue"
 import WorkspacePanels from "./WorkspacePanels.vue"
@@ -65,12 +67,23 @@ function contextFor(overrides: Partial<WorkspaceContext> = {}): WorkspaceContext
   }
 }
 
-function mountLeaf(context: WorkspaceContext, collapsible = true, attached = false) {
+function mountLeaf(
+  context: WorkspaceContext,
+  collapsible = true,
+  attached = false,
+  tabNames?: TabNamesControl,
+) {
   return mount(LeafWithPanels, {
     props: { leaf: makeLeaf("a", ["p1", "p2"]), collapsible },
     // Focus goes nowhere in a tree that is not in the document.
     ...(attached ? { attachTo: document.body } : {}),
-    global: { plugins: [Quasar], provide: { [workspaceKey as symbol]: context } },
+    global: {
+      plugins: [Quasar],
+      provide: {
+        [workspaceKey as symbol]: context,
+        ...(tabNames === undefined ? {} : { [tabNamesKey as symbol]: tabNames }),
+      },
+    },
   })
 }
 
@@ -79,6 +92,22 @@ describe("a section", () => {
     const wrapper = mountLeaf(contextFor())
     expect(wrapper.get('[data-testid="workspace-tab-p1"]').text()).toContain("title p1")
     expect(wrapper.get('[data-testid="workspace-tab-p2"]').text()).toContain("title p2")
+  })
+
+  it("wraps at full names while tab names are expanded, and reports no icon tabs", async () => {
+    const control = createTabNamesControl(false)
+    const wrapper = mountLeaf(contextFor(), true, false, control)
+    const strip = () => wrapper.get('[role="tablist"]')
+
+    control.toggleExpanded()
+    await flushPromises()
+    expect(strip().classes()).toContain("workspace-leaf__tabs--wrap")
+    expect(wrapper.findAll(".workspace-leaf__tab--icon")).toHaveLength(0)
+    expect(control.iconOnlyStrips.value.size).toBe(0)
+
+    control.toggleExpanded()
+    await flushPromises()
+    expect(strip().classes()).not.toContain("workspace-leaf__tabs--wrap")
   })
 
   /**

@@ -122,10 +122,11 @@ async function logout() {
     >
       <q-toolbar class="app-layout__toolbar">
         <!-- Whatever the page puts first — on the workspace, the button that
-             collapses the first panel of the space being shown. The fullscreen
-             toggle and the user menu on the right. Workspace commands live on
-             the side tool rails, and the theme switch in the user
-             preferences. -->
+             collapses the first panel of the space being shown. Whatever it
+             puts last, beside the fullscreen toggle: on the workspace, the
+             expand-all-tabs button of Data. The fullscreen toggle and the
+             user menu on the right. Workspace commands live on the side tool
+             rails, and the theme switch in the user preferences. -->
         <q-toolbar-title
           class="app-layout__title"
           :class="{ 'app-layout__title--beside': $slots['header-center'] }"
@@ -142,6 +143,7 @@ async function logout() {
           <slot name="header-center" />
         </div>
         <q-space v-else />
+        <slot name="header-end" />
         <AppFullscreenToggle />
         <!-- On the axis of the right rail buttons below: a 36 px box pulled
              back over the toolbar padding, the button centred in it. -->

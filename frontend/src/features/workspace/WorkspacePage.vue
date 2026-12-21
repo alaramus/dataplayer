@@ -75,6 +75,11 @@ import PairWindows from "@/features/workspace/PairWindows.vue"
 import { usePairs } from "@/features/workspace/usePairs"
 import { useTabGroups } from "@/features/workspace/useTabGroups"
 import {
+  expandTabsBlock,
+  rememberExpandedTabs,
+  storedExpandedTabs,
+} from "@/features/workspace/expandedTabs"
+import {
   catalogPanelId,
   chartPanelId,
   collapsedOf,
@@ -143,10 +148,12 @@ import type { Space } from "@/stores/space"
 import { AppFieldButton, AppIconButton, AppLayout, useConfirm, useToast } from "@/shared/ui"
 import { useWindowManager } from "@/shared/windows"
 import {
+  createTabNamesControl,
   leavesOf,
   makeLeaf,
   makeSplit,
   RAIL_MIN_PX,
+  tabNamesKey,
   useWorkspace,
   WorkspaceRoot,
   WorkspaceTaskbar,
@@ -264,6 +271,37 @@ function toggleFirstPanel() {
   if (space.current !== "data") cover.value?.toggleFirstPanel()
   else if (firstDataLeaf.value !== null) workspace.context.toggleCollapse(firstDataLeaf.value.id)
 }
+
+/**
+ * Whether Data's tab strips show every name, wrapping onto new lines instead
+ * of shrinking tabs to their icons — remembered per browser and server, like
+ * the space itself. Provided to the leaves, which report back the strips
+ * that ended up drawing an icon-only tab anyway.
+ */
+const tabNames = createTabNamesControl(storedExpandedTabs(), rememberExpandedTabs)
+provide(tabNamesKey, tabNames)
+// Always there, greyed with its reason where it cannot be pressed — the
+// shape the tab-group buttons take on the rails (D94).
+const expandTabsReason = computed(() => {
+  const block = expandTabsBlock(
+    space.current,
+    tabNames.expanded.value,
+    tabNames.iconOnlyStrips.value.size,
+  )
+  return block === "data"
+    ? t("workspace.page.tabs_only_in_data")
+    : block === "none"
+      ? t("workspace.page.tabs_none_shrunk")
+      : null
+})
+const expandTabsTip = computed(() => {
+  const label = tabNames.expanded.value
+    ? t("workspace.page.collapse_tabs")
+    : t("workspace.page.expand_tabs")
+  return expandTabsReason.value === null
+    ? label
+    : t("workspace.page.expand_tabs_unavailable", { label, reason: expandTabsReason.value })
+})
 
 /**
  * Where what is being opened goes, when it is opened from elsewhere: what the
@@ -1503,6 +1541,20 @@ for (const choice of spaceShortcuts) {
         :keyshortcuts="searchKeyshortcuts"
         data-testid="search-button"
         @click="openSearchField"
+      />
+    </template>
+    <template #header-end>
+      <!-- Beside the fullscreen toggle, in every space: greyed with its
+           reason outside Data and while no strip draws an icon-only tab,
+           pressed to expand them all and pressed again to hand the names
+           back to the fit. -->
+      <AppIconButton
+        :icon="tabNames.expanded.value ? appIcons.unfoldLess : appIcons.unfoldMore"
+        :aria-pressed="tabNames.expanded.value"
+        :tooltip="expandTabsTip"
+        :disable="expandTabsReason !== null"
+        data-testid="workspace-expand-tabs"
+        @click="tabNames.toggleExpanded()"
       />
     </template>
     <template #status>

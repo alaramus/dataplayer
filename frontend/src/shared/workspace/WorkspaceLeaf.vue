@@ -14,6 +14,7 @@ import { dropShape, dropZoneFor, insertionAt } from "./dropZone"
 import type { SectionRects } from "./dropZone"
 import type { DropZone, LeafNode, PanelId } from "./model"
 import { iconOnlyHover, namesComingBack, namesGiveWay } from "./tabFit"
+import { tabNamesKey } from "./tabNames"
 import WorkspacePanelTarget from "./WorkspacePanelTarget.vue"
 
 const props = defineProps<{ leaf: LeafNode; collapsible: boolean }>()
@@ -25,6 +26,13 @@ if (injected === undefined) throw new Error("WorkspaceLeaf used outside a Worksp
 // restating the type here, once, means every use below is never undefined
 // rather than every use needing its own guard.
 const workspace: WorkspaceContext = injected
+
+/**
+ * Whether every tab keeps its name. The feature may provide it (the Data
+ * workspace's expand-all button); absent, names give way as they always have.
+ */
+const tabNames = inject(tabNamesKey, undefined)
+const namesExpanded = computed(() => tabNames?.expanded.value ?? false)
 
 const element = ref<HTMLElement | null>(null)
 const stripElement = ref<HTMLElement | null>(null)
@@ -126,31 +134,37 @@ async function fitTabs() {
     iconOnly.value = new Set()
     wraps.value = false
     await nextTick()
-    for (const panelId of namesGiveWay(shownTabs.value, props.leaf.recent ?? [], active.value)) {
-      if (!overflows(strip)) break
-      iconOnly.value = new Set([...iconOnly.value, panelId])
-      await nextTick()
-    }
-    wraps.value = overflows(strip)
-    await nextTick()
-    if (wraps.value) {
-      // The lines are paid for either way, so spend them on names again: the
-      // tab spared longest first, while no name adds a line beyond the count
-      // the icons needed. A line left short by a wide tab wrapping off it
-      // then stands full of names rather than empty.
-      const lines = lineCount()
-      for (const panelId of namesComingBack(
-        shownTabs.value,
-        props.leaf.recent ?? [],
-        active.value
-      )) {
-        const restored = new Set(iconOnly.value)
-        restored.delete(panelId)
-        iconOnly.value = restored
+    if (namesExpanded.value) {
+      // Every name stays: the strip wraps onto new lines from the start,
+      // the wrap the fit below only reaches once every other tab is an icon.
+      wraps.value = true
+    } else {
+      for (const panelId of namesGiveWay(shownTabs.value, props.leaf.recent ?? [], active.value)) {
+        if (!overflows(strip)) break
+        iconOnly.value = new Set([...iconOnly.value, panelId])
         await nextTick()
-        if (lineCount() > lines) {
-          iconOnly.value = new Set([...iconOnly.value, panelId])
+      }
+      wraps.value = overflows(strip)
+      await nextTick()
+      if (wraps.value) {
+        // The lines are paid for either way, so spend them on names again: the
+        // tab spared longest first, while no name adds a line beyond the count
+        // the icons needed. A line left short by a wide tab wrapping off it
+        // then stands full of names rather than empty.
+        const lines = lineCount()
+        for (const panelId of namesComingBack(
+          shownTabs.value,
+          props.leaf.recent ?? [],
+          active.value
+        )) {
+          const restored = new Set(iconOnly.value)
+          restored.delete(panelId)
+          iconOnly.value = restored
           await nextTick()
+          if (lineCount() > lines) {
+            iconOnly.value = new Set([...iconOnly.value, panelId])
+            await nextTick()
+          }
         }
       }
     }
@@ -179,7 +193,17 @@ watch(
   () => [active.value, ...shownTabs.value.map((panelId) => workspace.lookOf(panelId).title)].join("\n"),
   () => void fitTabs()
 )
-onBeforeUnmount(() => tabsObserver?.disconnect())
+// Toggling the names refits at once: the observer below only watches width,
+// and expanding changes the height (more lines), not the width.
+watch(
+  () => tabNames?.expanded.value,
+  () => void fitTabs()
+)
+watch(iconOnly, (tabs) => tabNames?.reportIconTabs(props.leaf.id, tabs.size > 0))
+onBeforeUnmount(() => {
+  tabsObserver?.disconnect()
+  tabNames?.reportIconTabs(props.leaf.id, false)
+})
 
 /** A pinned section with nothing in it: the feature says what stands there. */
 const empty = computed(() => (active.value === null ? workspace.emptyOf(props.leaf.accepts ?? null) : null))

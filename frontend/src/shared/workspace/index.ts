@@ -10,6 +10,8 @@ export { default as WorkspaceTaskbar } from "./WorkspaceTaskbar.vue"
 export { default as WorkspaceSeparator } from "./WorkspaceSeparator.vue"
 export { default as WorkspacePanelTarget } from "./WorkspacePanelTarget.vue"
 export { panelTargetsKey } from "./panelTargets"
+export { createTabNamesControl, tabNamesKey } from "./tabNames"
+export type { TabNamesControl } from "./tabNames"
 export { useWorkspace, workspaceKey } from "./useWorkspace"
 export type {
   OpenOptions,
