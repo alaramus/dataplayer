@@ -12,7 +12,6 @@ export const workspace: Messages["workspace"] = {
     collapse_tabs: "Tabs auf Symbole schrumpfen",
     expand_tabs_unavailable: "{label} — {reason}",
     tabs_only_in_data: "Tabs gehören zu Daten",
-    tabs_none_shrunk: "keine Tabs sind auf Symbole geschrumpft",
     discard_title: "Änderungen verwerfen?",
     discard_message: "Diese Verbindung hat Änderungen, die nie angewendet wurden.",
     discard: "Verwerfen",

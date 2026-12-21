@@ -275,25 +275,16 @@ function toggleFirstPanel() {
 /**
  * Whether Data's tab strips show every name, wrapping onto new lines instead
  * of shrinking tabs to their icons — remembered per browser and server, like
- * the space itself. Provided to the leaves, which report back the strips
- * that ended up drawing an icon-only tab anyway.
+ * the space itself. Provided to the leaves, which only read it.
  */
 const tabNames = createTabNamesControl(storedExpandedTabs(), rememberExpandedTabs)
 provide(tabNamesKey, tabNames)
 // Always there, greyed with its reason where it cannot be pressed — the
-// shape the tab-group buttons take on the rails (D94).
-const expandTabsReason = computed(() => {
-  const block = expandTabsBlock(
-    space.current,
-    tabNames.expanded.value,
-    tabNames.iconOnlyStrips.value.size,
-  )
-  return block === "data"
-    ? t("workspace.page.tabs_only_in_data")
-    : block === "none"
-      ? t("workspace.page.tabs_none_shrunk")
-      : null
-})
+// shape the tab-group buttons take on the rails (D94). In Data it is always
+// pressed, both ways: expanded hands the names back to the fit.
+const expandTabsReason = computed(() =>
+  expandTabsBlock(space.current) === "data" ? t("workspace.page.tabs_only_in_data") : null,
+)
 const expandTabsTip = computed(() => {
   const label = tabNames.expanded.value
     ? t("workspace.page.collapse_tabs")
@@ -1545,9 +1536,8 @@ for (const choice of spaceShortcuts) {
     </template>
     <template #header-end>
       <!-- Beside the fullscreen toggle, in every space: greyed with its
-           reason outside Data and while no strip draws an icon-only tab,
-           pressed to expand them all and pressed again to hand the names
-           back to the fit. -->
+           reason outside Data, pressed to expand them all and pressed
+           again to hand the names back to the fit. -->
       <AppIconButton
         :icon="tabNames.expanded.value ? appIcons.unfoldLess : appIcons.unfoldMore"
         :aria-pressed="tabNames.expanded.value"

@@ -11,7 +11,6 @@ export const workspace: Messages["workspace"] = {
     collapse_tabs: "टैब को आइकन तक सिकोड़ें",
     expand_tabs_unavailable: "{label} — {reason}",
     tabs_only_in_data: "टैब Data में रहते हैं",
-    tabs_none_shrunk: "कोई टैब आइकन तक नहीं सिकुड़ा है",
     discard_title: "परिवर्तन छोड़ दें?",
     discard_message: "इस कनेक्शन में ऐसे परिवर्तन हैं जो कभी लागू नहीं किए गए।",
     discard: "छोड़ दें",

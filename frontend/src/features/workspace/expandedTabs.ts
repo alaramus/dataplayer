@@ -20,19 +20,15 @@ export function storedExpandedTabs(): boolean {
  *
  * The button stands in the header every space shows, so elsewhere it is
  * greyed with this rather than hidden — the shape the tab-group buttons
- * take (`groupsUnavailableIn`). In Data it is off while no strip draws an
- * icon-only tab and the names are not already expanded: there is nothing
- * to expand. While expanded it stays on, to hand the names back.
+ * take (`groupsUnavailableIn`). In Data it is always pressed: expanding
+ * with nothing shrunk still turns the mode on, and while expanded it
+ * hands the names back, so neither direction waits on a strip having
+ * run out of room first.
  */
-export type ExpandTabsBlock = "data" | "none"
+export type ExpandTabsBlock = "data"
 
-export function expandTabsBlock(
-  space: Space,
-  expanded: boolean,
-  iconOnlyStrips: number,
-): ExpandTabsBlock | null {
-  if (space !== "data") return "data"
-  return !expanded && iconOnlyStrips === 0 ? "none" : null
+export function expandTabsBlock(space: Space): ExpandTabsBlock | null {
+  return space === "data" ? null : "data"
 }
 
 export function rememberExpandedTabs(expanded: boolean): void {

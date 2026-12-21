@@ -11,7 +11,6 @@ export const workspace: Messages["workspace"] = {
     collapse_tabs: "将标签页缩小为图标",
     expand_tabs_unavailable: "{label} — {reason}",
     tabs_only_in_data: "标签页位于「数据」中",
-    tabs_none_shrunk: "没有标签页被缩小为图标",
     discard_title: "放弃更改？",
     discard_message: "此连接有从未应用的更改。",
     discard: "放弃",

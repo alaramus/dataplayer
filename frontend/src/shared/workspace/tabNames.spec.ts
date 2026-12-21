@@ -15,16 +15,4 @@ describe("tab names control", () => {
     expect(control.expanded.value).toBe(false)
     expect(told).toHaveBeenCalledWith(false)
   })
-
-  it("keeps the strips with an icon-only tab, once each", () => {
-    const control = createTabNamesControl(false)
-
-    control.reportIconTabs("a", true)
-    control.reportIconTabs("a", true)
-    control.reportIconTabs("b", true)
-    expect([...control.iconOnlyStrips.value].sort()).toEqual(["a", "b"])
-
-    control.reportIconTabs("a", false)
-    expect([...control.iconOnlyStrips.value]).toEqual(["b"])
-  })
 })

@@ -94,7 +94,7 @@ describe("a section", () => {
     expect(wrapper.get('[data-testid="workspace-tab-p2"]').text()).toContain("title p2")
   })
 
-  it("wraps at full names while tab names are expanded, and reports no icon tabs", async () => {
+  it("wraps at full names while tab names are expanded", async () => {
     const control = createTabNamesControl(false)
     const wrapper = mountLeaf(contextFor(), true, false, control)
     const strip = () => wrapper.get('[role="tablist"]')
@@ -103,7 +103,6 @@ describe("a section", () => {
     await flushPromises()
     expect(strip().classes()).toContain("workspace-leaf__tabs--wrap")
     expect(wrapper.findAll(".workspace-leaf__tab--icon")).toHaveLength(0)
-    expect(control.iconOnlyStrips.value.size).toBe(0)
 
     control.toggleExpanded()
     await flushPromises()

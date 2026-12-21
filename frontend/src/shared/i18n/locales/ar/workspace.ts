@@ -11,7 +11,6 @@ export const workspace: Messages["workspace"] = {
     collapse_tabs: "تقليص علامات التبويب إلى أيقونات",
     expand_tabs_unavailable: "{label} — {reason}",
     tabs_only_in_data: "علامات التبويب موجودة في البيانات",
-    tabs_none_shrunk: "لا توجد علامات تبويب مصغرة إلى أيقونات",
     discard_title: "إهمال التغييرات؟",
     discard_message: "هذا الاتصال فيه تغييرات لم يتم تطبيقها قط.",
     discard: "إهمال",

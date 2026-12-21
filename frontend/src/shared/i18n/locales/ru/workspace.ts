@@ -10,7 +10,6 @@ export const workspace: Messages["workspace"] = {
     collapse_tabs: "Сворачивать вкладки до иконок",
     expand_tabs_unavailable: "{label} — {reason}",
     tabs_only_in_data: "вкладки находятся в разделе «Данные»",
-    tabs_none_shrunk: "нет вкладок, свёрнутых до иконок",
     discard_title: "Отбросить изменения?",
     discard_message: "В этом подключении есть изменения, которые не были применены.",
     discard: "Отбросить",

@@ -199,11 +199,7 @@ watch(
   () => tabNames?.expanded.value,
   () => void fitTabs()
 )
-watch(iconOnly, (tabs) => tabNames?.reportIconTabs(props.leaf.id, tabs.size > 0))
-onBeforeUnmount(() => {
-  tabsObserver?.disconnect()
-  tabNames?.reportIconTabs(props.leaf.id, false)
-})
+onBeforeUnmount(() => tabsObserver?.disconnect())
 
 /** A pinned section with nothing in it: the feature says what stands there. */
 const empty = computed(() => (active.value === null ? workspace.emptyOf(props.leaf.accepts ?? null) : null))

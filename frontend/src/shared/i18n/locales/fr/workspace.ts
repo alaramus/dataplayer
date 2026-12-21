@@ -12,7 +12,6 @@ export const workspace: Messages["workspace"] = {
     collapse_tabs: "Réduire les onglets à des icônes",
     expand_tabs_unavailable: "{label} — {reason}",
     tabs_only_in_data: "les onglets vivent dans Data",
-    tabs_none_shrunk: "aucun onglet n'est réduit à une icône",
     discard_title: "Abandonner les modifications ?",
     discard_message: "Cette connexion a des modifications qui n'ont jamais été appliquées.",
     discard: "Abandonner",

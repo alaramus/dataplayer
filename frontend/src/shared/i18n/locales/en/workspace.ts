@@ -9,7 +9,6 @@ export const workspace = {
     collapse_tabs: "Shrink tabs to icons",
     expand_tabs_unavailable: "{label} — {reason}",
     tabs_only_in_data: "tabs live in Data",
-    tabs_none_shrunk: "no tabs are shrunk to icons",
     discard_title: "Discard changes?",
     discard_message: "This connection has changes that were never applied.",
     discard: "Discard",

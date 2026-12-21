@@ -25,13 +25,13 @@ describe("remembered expanded tabs", () => {
     expect(storedExpandedTabs()).toBe(false)
   })
 
-  it("is off outside Data, and in Data while nothing is shrunk", () => {
-    expect(expandTabsBlock("dashboards", true, 2)).toBe("data")
-    expect(expandTabsBlock("ai", false, 0)).toBe("data")
-    expect(expandTabsBlock("data", false, 0)).toBe("none")
-    expect(expandTabsBlock("data", false, 2)).toBeNull()
-    // Expanded stays pressable with nothing shrunk: it hands the names back.
-    expect(expandTabsBlock("data", true, 0)).toBeNull()
+  it("is off only outside Data", () => {
+    expect(expandTabsBlock("dashboards")).toBe("data")
+    expect(expandTabsBlock("ai")).toBe("data")
+    expect(expandTabsBlock("pipelines")).toBe("data")
+    // In Data it is always pressed, both ways: neither direction waits on
+    // a strip having shrunk tabs to their icons first.
+    expect(expandTabsBlock("data")).toBeNull()
   })
 
   it("reads anything else as collapsed", () => {

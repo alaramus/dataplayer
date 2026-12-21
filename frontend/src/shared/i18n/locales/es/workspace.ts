@@ -11,7 +11,6 @@ export const workspace: Messages["workspace"] = {
     collapse_tabs: "Reducir las pestañas a iconos",
     expand_tabs_unavailable: "{label} — {reason}",
     tabs_only_in_data: "las pestañas viven en Datos",
-    tabs_none_shrunk: "ninguna pestaña está reducida a un icono",
     discard_title: "¿Descartar los cambios?",
     discard_message: "Esta conexión tiene cambios que nunca se aplicaron.",
     discard: "Descartar",
