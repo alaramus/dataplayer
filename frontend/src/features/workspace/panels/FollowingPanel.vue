@@ -22,7 +22,7 @@ const WRITE = ["paste", "import", "insert", "clone", "remove"] as const
 const TAB = [appIcons.autorenew, appIcons.refresh, appIcons.myLocation, appIcons.window] as const
 
 const opening = t("grid.references.opening")
-const NO_LAYOUT = { columnOrder: [], columnVisibility: {}, columnSizing: {}, pinnedLeft: [] }
+const NO_LAYOUT = { columnOrder: [], columnVisibility: {}, columnSizing: {}, pinnedLeft: [], pinnedRows: [] }
 </script>
 
 <template>

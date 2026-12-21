@@ -226,6 +226,108 @@ describe("the controlled tabular grid", () => {
     expect(first(wrapper.emitted("turn-page") ?? [])[0]).toBe(1)
   })
 
+  it("draws pinned rows in the heading and not again in the body", () => {
+    const wrapper = mountGrid({
+      pinRows: true,
+      rows: [
+        { id: "row-a", values: ["a1", "a2"] },
+        { id: "row-b", values: ["b1", "b2"] },
+        { id: "row-c", values: ["c1", "c2"] },
+      ],
+      layout: { ...defaultColumnLayout(COLUMNS), pinnedRows: ["row-c", "row-a"] },
+    })
+
+    // In the page's order, whatever order they were pinned in.
+    expect(
+      wrapper.get("thead").findAll('[data-testid^="grid-pinned-row-"]').map((row) =>
+        row.attributes("data-testid"),
+      ),
+    ).toEqual(["grid-pinned-row-row-a", "grid-pinned-row-row-c"])
+    expect(wrapper.find('[data-testid="grid-row-row-a"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="grid-row-row-b"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="grid-cell-row-c-1"]').text()).toBe("c2")
+  })
+
+  it("keeps a pinned row's pin where it was when its commands appear", async () => {
+    const wrapper = mount(TabularGrid, {
+      props: {
+        columns: COLUMNS,
+        rows: [
+          { id: "row-a", values: ["a1", "a2"] },
+          { id: "row-b", values: ["b1", "b2"] },
+        ],
+        page: 0,
+        pageSize: 100,
+        filters: [],
+        sort: [],
+        layout: { ...defaultColumnLayout(COLUMNS), pinnedRows: ["row-a"] },
+        pinRows: true,
+      },
+      slots: {
+        "row-actions": ({ row }: { row: { id: string } }) =>
+          h("button", { "data-testid": `row-record-${row.id}` }, "record"),
+      },
+      global: { plugins: [Quasar] },
+    })
+
+    // The pin is visible before the pointer arrives, so the row's commands
+    // appearing under it must grow to its left, not take its place.
+    const pinned = wrapper.get('[data-testid="grid-pinned-row-row-a"]')
+    const pin = wrapper.get('[data-testid="grid-pin-row-row-a"]')
+    expect(pin.attributes("aria-label")).toBe("Unpin row")
+    await pinned.trigger("mouseenter")
+    expect(
+      pinned.findAll("button").map((button) => button.attributes("data-testid")),
+    ).toEqual(["grid-select-row-row-a", "row-record-row-a", "grid-pin-row-row-a"])
+
+    await wrapper.get('[data-testid="grid-row-row-b"]').trigger("mouseenter")
+    expect(wrapper.get('[data-testid="grid-pin-row-row-b"]').attributes("aria-label")).toBe(
+      "Pin row",
+    )
+    expect(
+      wrapper
+        .get('[data-testid="grid-row-row-b"]')
+        .findAll("button")
+        .map((button) => button.attributes("data-testid")),
+    ).toEqual(["grid-select-row-row-b", "row-record-row-b", "grid-pin-row-row-b"])
+  })
+
+  it("pins a row from its row commands and clears the pins on a re-read", async () => {
+    const rows = [
+      { id: "row-a", values: ["a1", "a2"] },
+      { id: "row-b", values: ["b1", "b2"] },
+    ]
+    const wrapper = mountGrid({ pinRows: true, rows })
+
+    await wrapper.get('[data-testid="grid-row-row-a"]').trigger("mouseenter")
+    const pin = wrapper.get('[data-testid="grid-pin-row-row-a"]')
+    expect(pin.attributes("aria-pressed")).toBe("false")
+
+    await pin.trigger("click")
+    expect(first(wrapper.emitted("update:layout") ?? [])[0]).toMatchObject({
+      pinnedRows: ["row-a"],
+    })
+
+    // The page is re-read under the pin: a pin names a position, and the new
+    // answer puts another row there, so the pin goes rather than following it.
+    await wrapper.setProps({
+      layout: { ...defaultColumnLayout(COLUMNS), pinnedRows: ["row-a"] },
+      rows: rows.map((row) => ({ ...row, values: [...row.values] })),
+    })
+    expect(wrapper.emitted("update:layout")?.at(-1)?.[0]).toMatchObject({ pinnedRows: [] })
+  })
+
+  it("greys the row pin, with its reason, where rows cannot be pinned", async () => {
+    const wrapper = mountGrid()
+
+    await wrapper.get('[data-testid="grid-row-row-a"]').trigger("mouseenter")
+    const pin = wrapper.get('[data-testid="grid-pin-row-row-a"]')
+
+    expect(pin.attributes("disabled")).toBeDefined()
+    await pin.trigger("click")
+    expect(wrapper.emitted("update:layout")).toBeUndefined()
+  })
+
   it("emits a column move for a heading dragged past the next column", async () => {
     const wrapper = mountGrid({ moveColumns: true })
     const restore = stubDrawnRects(wrapper.element)
@@ -429,10 +531,10 @@ describe("the controlled tabular grid", () => {
       ).toBeUndefined()
 
       // A tooltip a cell would be thousands on a full page: only the row
-      // under the pointer has them.
+      // under the pointer has them — one per cell, plus its row pin's.
       expect(wrapper.get("tbody").findAllComponents(AppTooltip)).toHaveLength(0)
       await wrapper.get('[data-testid="grid-row-row-a"]').trigger("mouseenter")
-      expect(wrapper.get('[data-testid="grid-row-row-a"]').findAllComponents(AppTooltip)).toHaveLength(2)
+      expect(wrapper.get('[data-testid="grid-row-row-a"]').findAllComponents(AppTooltip)).toHaveLength(3)
       expect(wrapper.get('[data-testid="grid-row-row-b"]').findAllComponents(AppTooltip)).toHaveLength(0)
 
       editable.element.dispatchEvent(new PointerEvent("pointerenter"))

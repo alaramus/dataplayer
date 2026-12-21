@@ -26,6 +26,7 @@ describe("column layout", () => {
       columnVisibility: {},
       columnSizing: {},
       pinnedLeft: [],
+      pinnedRows: [],
     })
   })
 

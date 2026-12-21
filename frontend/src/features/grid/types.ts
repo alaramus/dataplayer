@@ -33,6 +33,8 @@ export interface StoredGridState {
   columnVisibility: Record<string, boolean>
   columnSizing: Record<string, number>
   pinnedLeft: string[]
+  /** Rows pinned under the heading, by the page position id a row carries. */
+  pinnedRows: string[]
   filters: Filter[]
   sort: Sort[]
 }

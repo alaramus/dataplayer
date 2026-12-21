@@ -115,6 +115,10 @@ export const grid: Messages["grid"] = {
     column: "تحديد العمود {column}",
     row: "تحديد الصف {n}",
     row_hint: "تحديد الصف {n}. الإضافة: {key}+نقرة، والتوسيع: Shift+نقرة.",
+    pin_row: "تثبيت الصف",
+    unpin_row: "إلغاء تثبيت الصف",
+    pin_row_unavailable: "تتحدث هذه الصفوف عند تغيرها، لذا لا يمكن تثبيت صف",
+
     rows_move_failed: "تعذّر نقل الصفوف",
     column_move_failed: "تعذّر نقل العمود",
   },

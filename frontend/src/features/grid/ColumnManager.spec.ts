@@ -88,6 +88,7 @@ describe("the column manager", () => {
           columnVisibility: { id: false },
           columnSizing: { name: 300 },
           pinnedLeft: ["name"],
+          pinnedRows: ["1"],
         },
       },
       global: { plugins: [Quasar] },

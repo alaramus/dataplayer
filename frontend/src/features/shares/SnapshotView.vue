@@ -122,6 +122,7 @@ function toWorkspace() {
         :layout="layout"
         :has-more="false"
         :show-reset="false"
+        pin-rows
         @update:layout="layout = $event"
       >
         <template #commands-open>

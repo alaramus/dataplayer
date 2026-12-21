@@ -319,6 +319,7 @@ async function save(
     :error="error"
     :show-reset="false"
     :empty-text="t('queries.result.empty')"
+    pin-rows
     @update:page-size="changePageSize"
     @update:filters="changeFilters"
     @update:sort="changeSort"

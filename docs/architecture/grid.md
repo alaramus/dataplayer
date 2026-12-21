@@ -60,7 +60,8 @@ without a loading veil, regardless of how long the read takes; failure removes
 them rather than presenting a previous page under a new query.
 
 Versioned local storage persists filters, ordered sort and column width, order,
-visibility and left pinning per `connectorId + nodeId`; page size is global.
+visibility, left pinning and pinned rows per `connectorId + nodeId`; page size
+is global.
 Filters and sort are committed only after the server accepts their fetch, so a
 rejected query cannot become the view restored on the next open. The error state
 also offers a query reset that clears both without depending on column metadata
@@ -114,6 +115,19 @@ pointed at or holding the focus, not on every row. The need was measured: a
 CSV of 319 columns on a page of 500 drew 160,000 cells and took 12 seconds to
 answer a click on one; drawn this way it takes about 40 milliseconds. The
 arithmetic is `virtualWindow.ts`; there is no virtualization library.
+
+A row can be pinned under the heading, as a column is pinned at the left edge:
+a pinned row is drawn as an extra heading row, always, and taken out of the
+body, so the window and its spacers run over the rows that remain and the
+scroll box keeps the size of the whole page. Selection and copying still read
+the page in its own order — the extraction is visual only. A pin names a row
+by its page position id, so a re-read page (another page, filter, sort, a
+reload or an auto-refresh tick) clears the pins rather than following a
+position to whatever row now stands there; pins restored from storage apply
+to the first page shown. A page the source re-reads as it changes
+(`live_refresh`, such as a container's logs) offers no pin: rows there are
+named by position while the next answer is already on its way, so the pin
+button stays greyed, saying why.
 
 A cell whose column stands in a foreign key carries an arrow out of the row, on
 the first of that key's columns that is on screen — one arrow per key, so a

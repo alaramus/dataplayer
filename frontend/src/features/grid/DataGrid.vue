@@ -192,6 +192,7 @@ const EMPTY_LAYOUT: ColumnLayoutState = {
   columnVisibility: {},
   columnSizing: {},
   pinnedLeft: [],
+  pinnedRows: [],
 }
 
 const queryState = ref<GridQueryState>({
@@ -1031,6 +1032,7 @@ watch(
       columnVisibility: kept.columnVisibility,
       columnSizing: kept.columnSizing,
       pinnedLeft: kept.pinnedLeft,
+      pinnedRows: kept.pinnedRows,
     })
     const next: GridQueryState = {
       page: 0,
@@ -1073,6 +1075,7 @@ watch(
       columnVisibility: reconciled.columnVisibility,
       columnSizing: reconciled.columnSizing,
       pinnedLeft: reconciled.pinnedLeft,
+      pinnedRows: reconciled.pinnedRows,
     }
     const restored = {
       ...queryState.value,
@@ -1482,6 +1485,7 @@ defineExpose({
     :error="rowsQuery.isError.value ? messageOf(rowsQuery.error.value, t('grid.read_failed')) : ''"
     :empty-text="insertOpen ? '' : t('grid.no_rows')"
     :update-reason="result?.update_reason ?? ''"
+    :pin-rows="!liveRefresh"
     :move-rows="canMoveRows"
     :move-columns="canMoveColumns"
     :editable-row-ids="editableRowIds"

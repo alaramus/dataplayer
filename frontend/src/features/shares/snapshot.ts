@@ -40,6 +40,7 @@ export function snapshotGrid(resolved: ShareSnapshotTarget): SnapshotGrid {
       columnVisibility: layout.columnVisibility,
       columnSizing: layout.columnSizing,
       pinnedLeft: layout.pinnedLeft,
+      pinnedRows: layout.pinnedRows,
     },
     pageSize: pageSizeOf(resolved.view),
     filters: [...(resolved.view.filters ?? [])],

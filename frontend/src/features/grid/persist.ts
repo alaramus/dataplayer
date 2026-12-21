@@ -37,6 +37,10 @@ const storedGridStateSchema = z.strictObject({
   columnVisibility: z.record(z.string(), z.boolean()),
   columnSizing: z.record(z.string(), z.number().positive()),
   pinnedLeft: z.array(z.string()),
+  // Defaulted rather than required: a state stored before row pinning existed
+  // has no such field, and refusing it would lose every other part of the
+  // layout (columns, filters, sort) over a field that did not exist yet.
+  pinnedRows: z.array(z.string()).default([]),
   filters: z.array(filterSchema),
   sort: z.array(sortSchema),
 })
@@ -98,6 +102,9 @@ export function reconcileGridState(
     columnVisibility: knownRecord(stored.columnVisibility, knownNames),
     columnSizing: knownRecord(stored.columnSizing, knownNames),
     pinnedLeft: knownUnique(stored.pinnedLeft, knownNames),
+    // Row ids are page positions, which no column list can judge here: kept
+    // as stored, deduplicated. A re-read page clears them (TabularGrid).
+    pinnedRows: knownUnique(stored.pinnedRows, new Set(stored.pinnedRows)),
     filters: stored.filters.filter((filter) =>
       byName.get(filter.column)?.filter_operators?.includes(filter.op)
     ),

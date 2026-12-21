@@ -16,6 +16,7 @@ const layout = {
   columnVisibility: { size: false },
   columnSizing: { name: 240 },
   pinnedLeft: ["name"],
+  pinnedRows: [],
 }
 
 const query = {
@@ -59,6 +60,7 @@ describe("what a link carries", () => {
       columnVisibility: { size: false },
       columnSizing: { name: 240 },
       pinnedLeft: ["name"],
+      pinnedRows: [],
       filters: query.filters,
       sort: query.sort,
     })
@@ -70,6 +72,7 @@ describe("what a link carries", () => {
       columnVisibility: {},
       columnSizing: {},
       pinnedLeft: [],
+      pinnedRows: [],
       filters: [],
       sort: [],
     })

@@ -92,6 +92,13 @@ const props = withDefaults(
      */
     moveRows?: boolean
     moveColumns?: boolean
+    /**
+     * Whether a row can be pinned under the heading, from the controller's
+     * answer for this page. Absent is no: a page the source re-reads as it
+     * changes (live_refresh) takes no pins, because a row here is named by
+     * its position and the next answer puts another row there.
+     */
+    pinRows?: boolean
   }>(),
   {
     hasMore: false,
@@ -104,6 +111,7 @@ const props = withDefaults(
     showReset: true,
     moveRows: false,
     moveColumns: false,
+    pinRows: false,
   }
 )
 const emit = defineEmits<{
@@ -316,10 +324,29 @@ const pinnedWidth = computed(() =>
   table.getStartVisibleLeafColumns().reduce((width, column) => width + column.getSize(), 0)
 )
 const centerColumns = computed(() => table.getCenterVisibleLeafColumns())
+/**
+ * Rows pinned under the heading, and the rows left to scroll under them.
+ *
+ * A pinned row is drawn in the heading (below its columns) and taken out of
+ * the body, so the window below runs over what remains: the heading's own
+ * height cancels the same way it does for the column heading, and the
+ * spacers keep the scroll box the size of the whole page. A pin names a row
+ * by its page position id, so the rows are kept in the page's order.
+ */
+const pinnedRowIds = computed(() => new Set(props.pinRows ? props.layout.pinnedRows : []))
+const pinnedRows = computed(() =>
+  table.getRowModel().rows.filter((row) => pinnedRowIds.value.has(row.id))
+)
+const remainingRows = computed(() =>
+  table
+    .getRowModel()
+    .rows.filter((row) => !pinnedRowIds.value.has(row.id))
+    .map((row) => ({ row, index: row.index }))
+)
 // The previous window is kept when the next one is the same, so scrolling
 // within a row or a column does not redraw the page.
 const rowRange = computed<VirtualWindow>((previous) =>
-  sameWindow(previous, rowWindow(props.rows.length, rowHeight.value, view.top, view.height))
+  sameWindow(previous, rowWindow(remainingRows.value.length, rowHeight.value, view.top, view.height))
 )
 const columnRange = computed<VirtualWindow>((previous) =>
   sameWindow(
@@ -352,10 +379,7 @@ const drawnCellCount = computed(
 )
 const drawnRows = computed(() => {
   const { start, end } = rowRange.value
-  return table
-    .getRowModel()
-    .rows.slice(start, end)
-    .map((row, index) => ({ row, index: start + index }))
+  return remainingRows.value.slice(start, end)
 })
 
 function sameWindow(previous: VirtualWindow | undefined, next: VirtualWindow): VirtualWindow {
@@ -448,15 +472,20 @@ function revealSelectionEnd() {
   const scroll = gridFocus.value
   const range = table.store.state.cellSelection?.at(-1)
   if (scroll === null || range === undefined) return
-  const rowIndex = props.rows.findIndex((row) => row.id === range.focusRowId)
-  if (rowIndex >= 0) {
-    scroll.scrollTop = revealOffset(
-      scroll.scrollTop,
-      scroll.clientHeight,
-      headHeight.value,
-      headHeight.value + rowIndex * rowHeight.value,
-      rowHeight.value
-    )
+  // A pinned row is already in view under the heading; the rows that scroll
+  // are placed by their place among what remains, under a heading whose
+  // measured height now includes the pinned rows.
+  if (!pinnedRowIds.value.has(range.focusRowId)) {
+    const remainingIndex = remainingRows.value.findIndex(({ row }) => row.id === range.focusRowId)
+    if (remainingIndex >= 0) {
+      scroll.scrollTop = revealOffset(
+        scroll.scrollTop,
+        scroll.clientHeight,
+        headHeight.value,
+        headHeight.value + remainingIndex * rowHeight.value,
+        rowHeight.value
+      )
+    }
   }
   const columnIndex = centerColumns.value.findIndex((column) => column.id === range.focusColumnId)
   if (columnIndex >= 0) {
@@ -547,6 +576,26 @@ function columnStyle(column: Column<GridFeatures, GridRow, unknown>): CSSPropert
 
 function togglePin(column: Column<GridFeatures, GridRow, unknown>) {
   column.pin(column.getIsPinned() === "start" ? false : "start")
+}
+
+function toggleRowPin(rowId: string) {
+  if (!props.pinRows) return
+  const pinned = pinnedRowIds.value.has(rowId)
+    ? props.layout.pinnedRows.filter((id) => id !== rowId)
+    : [...props.layout.pinnedRows, rowId]
+  changeLayout({ ...props.layout, pinnedRows: pinned })
+}
+
+function rowPinTooltip(rowId: string): string {
+  if (!props.pinRows) return t("grid.select.pin_row_unavailable")
+  return pinnedRowIds.value.has(rowId)
+    ? t("grid.select.unpin_row")
+    : t("grid.select.pin_row")
+}
+
+/** Where a pinned row sticks: under the column heading, then under each pin above it. */
+function pinnedRowTop(index: number): string {
+  return `calc(var(--dp-toolbar-height) + ${index * rowHeight.value}px)`
 }
 
 function hideColumn(column: Column<GridFeatures, GridRow, unknown>) {
@@ -1076,13 +1125,27 @@ watch(selectedRowIndexes, (indexes) => emit("selection", [...indexes]), {
 })
 watch(
   () => [props.rows, props.columns] as const,
-  () => {
+  ([rows], previous) => {
     rowAnchor = null
     // Row ids are positions (model.ts), so a re-read page puts a different
     // row under the id the focus was on: its commands would stay drawn on
     // a row nobody focused. The hovered row is the user's own, and stays.
     focusedRow.value = null
     table.resetCellSelection(true)
+    // For the same reason a pinned row does not survive a re-read: its id is
+    // a position, and the new page puts another row there. The first page
+    // after an empty one is the exception — pins restored from storage are
+    // applied to it, and only a replacement of a page already shown clears
+    // them (a new page, filter, sort or a re-read of the same question).
+    const shownRows = previous?.[0]
+    if (
+      shownRows !== undefined &&
+      shownRows.length > 0 &&
+      rows !== shownRows &&
+      props.layout.pinnedRows.length > 0
+    ) {
+      changeLayout({ ...props.layout, pinnedRows: [] })
+    }
   }
 )
 
@@ -1324,6 +1387,110 @@ defineExpose({
                 </th>
               </template>
             </tr>
+            <!--
+              A pinned row: drawn in the heading, under its columns, and
+              taken out of the body below. Its cells are the row's own cells,
+              so selection, editing and the full-value viewer work from here
+              exactly as they do in the body.
+            -->
+            <tr
+              v-for="(pinned, pinnedIndex) in pinnedRows"
+              :key="`pinned-${pinned.id}`"
+              class="data-grid__pinned-row"
+              :data-testid="`grid-pinned-row-${pinned.id}`"
+              @mouseenter="pointedRow = pinned.id"
+              @focusin="focusedRow = pinned.id"
+              @focusout="leaveRows"
+              @mouseleave="pointedRow = null"
+            >
+              <th
+                class="data-grid__selector data-grid__pinned-row-cell"
+                scope="row"
+                :style="{ top: pinnedRowTop(pinnedIndex) }"
+              >
+                <button
+                  type="button"
+                  class="data-grid__row-selector"
+                  :data-testid="`grid-select-row-${pinned.id}`"
+                  :aria-label="t('grid.select.row', { n: rowNumber(pinned.original, pinned.index) })"
+                  @click="selectRow(pinned.id, $event)"
+                >
+                  {{ rowNumber(pinned.original, pinned.index) }}
+                  <AppTooltip v-if="pointedRow === pinned.id">
+                    {{ t('grid.select.row_hint', { n: rowNumber(pinned.original, pinned.index), key: addKey }) }}
+                  </AppTooltip>
+                </button>
+                <span class="data-grid__row-extra data-grid__pinned-row-extra">
+                  <slot
+                    v-if="pointedRow === pinned.id || focusedRow === pinned.id"
+                    name="row-actions"
+                    :row="pinned.original"
+                  />
+                  <AppIconButton
+                    :icon="appIcons.pushPin"
+                    class="data-grid__pin--active"
+                    aria-pressed="true"
+                    :tooltip="rowPinTooltip(pinned.id)"
+                    compact
+                    :data-testid="`grid-pin-row-${pinned.id}`"
+                    @click="toggleRowPin(pinned.id)"
+                  />
+                </span>
+              </th>
+              <template
+                v-for="entry in drawnLine(pinned.getVisibleCells())"
+                :key="entry.key"
+              >
+                <th
+                  v-if="'gap' in entry"
+                  class="data-grid__gap data-grid__pinned-row-cell"
+                  aria-hidden="true"
+                  :style="{ width: `${entry.gap}px`, top: pinnedRowTop(pinnedIndex) }"
+                />
+                <th
+                  v-else
+                  scope="row"
+                  class="data-grid__pinned-row-cell"
+                  :data-testid="`grid-cell-${pinned.id}-${entry.item.column.id}`"
+                  :class="{
+                    'data-grid__pinned': entry.item.column.getIsPinned() === 'start',
+                    'data-grid__selected': entry.item.getIsSelected(),
+                    'data-grid__editable': cellIsEditable(entry.item),
+                  }"
+                  :style="{ ...columnStyle(entry.item.column), top: pinnedRowTop(pinnedIndex) }"
+                  @mousedown="startSelection(entry.item, $event)"
+                  @mouseenter="entry.item.getSelectionExtendHandler()($event)"
+                  @dblclick="openCell(entry.item)"
+                  @mouseover="pointCell(entry.item.id, $event)"
+                >
+                  <AppTooltip
+                    v-if="
+                      pointedRow === pinned.id &&
+                        pointedOverlay !== entry.item.id &&
+                        cellTitle(entry.item) !== undefined
+                    "
+                  >
+                    {{ cellTitle(entry.item) }}
+                  </AppTooltip>
+                  <span
+                    class="data-grid__value"
+                    :class="{
+                      'data-grid__null': presentCell(entry.item).tone === 'null',
+                      'data-grid__monospace': presentCell(entry.item).monospace === true,
+                    }"
+                  >{{ presentCell(entry.item).text }}</span>
+                  <span class="data-grid__overlay">
+                    <slot
+                      name="cell-overlay"
+                      :row="pinned.original"
+                      :column="sourceOf(entry.item.column.id)!"
+                      :value="cellValue(entry.item)"
+                      :visible-columns="visibleColumns"
+                    />
+                  </span>
+                </th>
+              </template>
+            </tr>
           </thead>
           <tbody
             @mouseleave="pointedRow = null"
@@ -1375,7 +1542,10 @@ defineExpose({
                      way in, not a fact about the row, and mounting its buttons
                      on every row was most of what scrolling a page cost. The
                      wrapper is this component's own so that its own rule
-                     about hovering applies to it. -->
+                     about hovering applies to it. The pin stands last, at the
+                     span's anchored end, so on a pinned row — where the pin
+                     is already visible — the commands appearing under the
+                     pointer grow to its left and never move it. -->
                 <span
                   v-if="pointedRow === row.id || focusedRow === row.id"
                   class="data-grid__row-extra"
@@ -1383,6 +1553,18 @@ defineExpose({
                   <slot
                     name="row-actions"
                     :row="row.original"
+                  />
+                  <AppIconButton
+                    :icon="appIcons.pushPin"
+                    :class="{
+                      'data-grid__pin--active': pinnedRowIds.has(row.id),
+                    }"
+                    :aria-pressed="pinnedRowIds.has(row.id)"
+                    :tooltip="rowPinTooltip(row.id)"
+                    :disable="!pinRows"
+                    compact
+                    :data-testid="`grid-pin-row-${row.id}`"
+                    @click="toggleRowPin(row.id)"
                   />
                 </span>
               </td>
@@ -1633,6 +1815,19 @@ defineExpose({
   z-index: var(--dp-layer-sticky);
   background: var(--dp-surface);
   box-shadow: var(--grid-pinned-lift);
+}
+
+/* A pinned row's cells are data cells drawn in the heading: one line at text
+   weight, not a heading's height and weight. */
+.data-grid__table thead th.data-grid__pinned-row-cell {
+  height: auto;
+  font-weight: 400;
+}
+
+/* Its pin is always there to press, not only under the pointer like a body's
+   row commands: it is the mark that the row is pinned at all. */
+.data-grid__pinned-row .data-grid__pinned-row-extra {
+  visibility: visible;
 }
 
 /* What stands in for the rows and columns that are not drawn: room, with no

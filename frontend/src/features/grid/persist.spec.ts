@@ -36,6 +36,7 @@ const STORED: StoredGridState = {
   columnVisibility: { id: false, name: true },
   columnSizing: { id: 120, name: 240 },
   pinnedLeft: ["name"],
+  pinnedRows: ["1", "4"],
   filters: [{ column: "name", op: "contains", value: "core" }],
   sort: [{ column: "name", descending: false }],
 }
@@ -103,6 +104,7 @@ describe("stored grid state", () => {
       columnVisibility: { id: false },
       columnSizing: { name: 240 },
       pinnedLeft: ["name"],
+      pinnedRows: ["1", "4"],
     })
   })
 
@@ -135,5 +137,15 @@ describe("stored grid state", () => {
 
   it("accepts the exact versioned envelope", () => {
     expect(parseGridState(envelope())).toEqual(STORED)
+  })
+
+  it("reads a state stored before row pinning existed, with no rows pinned", () => {
+    const legacy: Record<string, unknown> = { ...STORED }
+    delete legacy.pinnedRows
+
+    expect(parseGridState(JSON.stringify({ version: 1, state: legacy }))).toMatchObject({
+      pinnedLeft: ["name"],
+      pinnedRows: [],
+    })
   })
 })

@@ -47,7 +47,7 @@ describe("one server context per document", () => {
     firstDrafts.writeDraft("same-id", { body: "select 'alpha'", title: null, split: 0.6, wrap: false })
     const historyKey = firstHistory.searchHistoryKey("same-user", "same-connector")
     localStorage.setItem(historyKey, '["alpha query"]')
-    firstGrid.saveGridState("same-connector", "same-node", { columnOrder: ["alpha"], columnVisibility: {}, columnSizing: {}, pinnedLeft: [], filters: [], sort: [] })
+    firstGrid.saveGridState("same-connector", "same-node", { columnOrder: ["alpha"], columnVisibility: {}, columnSizing: {}, pinnedLeft: [], pinnedRows: [], filters: [], sort: [] })
 
     localStorage.setItem(PROFILES_KEY, JSON.stringify([beta]))
     sessionStorage.setItem(ACTIVE_SERVER_KEY, JSON.stringify(beta))

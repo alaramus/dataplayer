@@ -1,11 +1,14 @@
 import type { StoredGridState } from "./types"
 
-/** A layout orders, hides, sizes and pins columns by identity, never by label. */
+/**
+ * A layout orders, hides, sizes and pins columns by identity, never by label,
+ * and pins rows by the position id they carry on the page (see types.ts).
+ */
 type ColumnIdentity = { id: string }
 
 export type ColumnLayoutState = Pick<
   StoredGridState,
-  "columnOrder" | "columnVisibility" | "columnSizing" | "pinnedLeft"
+  "columnOrder" | "columnVisibility" | "columnSizing" | "pinnedLeft" | "pinnedRows"
 >
 
 export interface WidthLimits {
@@ -29,6 +32,7 @@ export function defaultColumnLayout(columns: readonly ColumnIdentity[]): ColumnL
     columnVisibility: {},
     columnSizing: {},
     pinnedLeft: [],
+    pinnedRows: [],
   }
 }
 

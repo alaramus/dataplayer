@@ -1007,6 +1007,7 @@ describe("the basic data grid", () => {
       columnVisibility: {},
       columnSizing: { name: 160 },
       pinnedLeft: [],
+      pinnedRows: [],
       filters: [],
       sort: [],
     })
@@ -1046,6 +1047,7 @@ describe("the basic data grid", () => {
       columnVisibility: { id: false },
       columnSizing: { name: 220 },
       pinnedLeft: ["name"],
+      pinnedRows: ["0"],
       filters: [],
       sort: [],
     }
@@ -1060,6 +1062,8 @@ describe("the basic data grid", () => {
       "--grid-column-1: 220px"
     )
     expect(wrapper.get('[data-testid="grid-column-name"]').classes()).toContain("data-grid__pinned")
+    // The stored row pin is restored the same way, under the heading.
+    expect(wrapper.find('[data-testid="grid-pinned-row-0"]').exists()).toBe(true)
   })
 
   it("keeps the pin icon visible while the column is pinned", async () => {
@@ -1358,6 +1362,7 @@ describe("the basic data grid", () => {
       columnVisibility: {},
       columnSizing: {},
       pinnedLeft: [],
+      pinnedRows: [],
       filters: [{ column: "id", op: "eq", value: "not accepted" }],
       sort: [],
     })
@@ -1431,6 +1436,7 @@ describe("the basic data grid", () => {
       columnVisibility: {},
       columnSizing: {},
       pinnedLeft: [],
+      pinnedRows: [],
       filters: [{ column: "owner", op: "eq", value: "ann" } as Filter, kept],
       sort: [{ column: "owner", descending: true }],
     })
@@ -1892,6 +1898,7 @@ describe("following a reference out of a row", () => {
       columnVisibility: {},
       columnSizing: {},
       pinnedLeft: [],
+      pinnedRows: [],
       filters: [{ column: "note", op: "eq", value: "remembered" }],
       sort: [],
     })

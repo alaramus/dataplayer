@@ -38,6 +38,9 @@ export function storedFromView(view: RowsView): StoredGridState {
     columnVisibility: { ...(view.column_visibility ?? {}) },
     columnSizing: { ...(view.column_sizing ?? {}) },
     pinnedLeft: [...(view.pinned_left ?? [])],
+    // A link carries no row pins: they name positions on one page, and the
+    // reader's page under the same query need not hold the same rows.
+    pinnedRows: [],
     filters: [...(view.filters ?? [])],
     sort: [...(view.sort ?? [])],
   }
