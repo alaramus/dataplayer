@@ -346,6 +346,30 @@ const handle = computed<"collapse" | "aside" | "none">(() => {
 })
 
 /**
+ * The handle an empty section will offer, drawn off.
+ *
+ * Read off its role the way `handle` reads a panel without one (above): a
+ * section the feature can name is put aside, one it cannot is narrowed. It
+ * is drawn rather than omitted so an empty head carries the same pair as a
+ * head with tabs — close-others, already off, and its handle — instead of
+ * the handle appearing only once a first tab opens and everything beside
+ * close-others moves. Pressing it does nothing: there is nothing to put
+ * aside yet.
+ */
+const emptyHandle = computed<"collapse" | "aside" | "none">(() => {
+  if (
+    !props.collapsible ||
+    props.leaf.panels.length > 0 ||
+    props.leaf.collapsed ||
+    props.leaf.minimized === true
+  ) {
+    return "none"
+  }
+  if (workspace.hideFirstCollapse && workspace.firstLeafId.value === props.leaf.id) return "none"
+  return workspace.sectionLookOf(props.leaf.accepts ?? null) === null ? "collapse" : "aside"
+})
+
+/**
  * Whether the head has any command at all. An empty box still takes the
  * strip's gap, and a head of the feature's own then stood two pixels narrower
  * than the same head drawn in another space.
@@ -543,6 +567,23 @@ const overlayStyle = computed((): CSSProperties => {
           :tooltip="asideTooltip"
           :data-testid="`workspace-aside-${leaf.id}`"
           @click="workspace.putAside(leaf.id)"
+        />
+
+        <!-- The handle an empty section will offer, drawn off: see
+             `emptyHandle`. -->
+        <AppIconButton
+          v-else-if="emptyHandle === 'collapse'"
+          :icon="appIcons.chevronLeft"
+          :tooltip="collapsedTitle"
+          disable
+          :data-testid="`workspace-collapse-${leaf.id}`"
+        />
+        <AppIconButton
+          v-else-if="emptyHandle === 'aside'"
+          :icon="appIcons.remove"
+          :tooltip="asideTooltip"
+          disable
+          :data-testid="`workspace-aside-${leaf.id}`"
         />
       </span>
     </div>

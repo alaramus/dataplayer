@@ -516,11 +516,19 @@ describe("an empty pinned section", () => {
     expect(wrapper.findAll('[data-testid^="workspace-tab-"]')).toHaveLength(0)
   })
 
-  it("offers no handle, because a column saying what goes in it is all there is", () => {
+  it("draws its handle off, because a head with tabs carries the pair", () => {
     // Putting this aside would take the one line that says what could be
-    // opened here off the screen and leave nothing in its place.
+    // opened here off the screen and leave nothing in its place, so the
+    // button presses nothing. It stands beside the already-off
+    // close-others, in the shape it will have once a tab is open, so that
+    // opening one does not move what stands at the end of the strip.
     const wrapper = mountEmpty()
+    const aside = wrapper.get('[data-testid="workspace-aside-navigate"]')
+    expect(aside.attributes("disabled")).toBeDefined()
     expect(wrapper.find('[data-testid="workspace-collapse-navigate"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="workspace-aside-navigate"]').exists()).toBe(false)
+    // The close-others beside it is off too: there is nothing to close.
+    expect(
+      wrapper.get('[data-testid="workspace-close-others-navigate"]').attributes("disabled"),
+    ).toBeDefined()
   })
 })

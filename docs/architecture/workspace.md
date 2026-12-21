@@ -154,8 +154,11 @@ Consequences:
   answer picks which of two gestures a section head offers: something worth forty
   pixels narrows to them, nothing worth them goes whole to the bar at the foot of
   the screen (D69), where the feature's name for its role stands for it and leads
-  back. A column holding nothing offers neither — it is on screen to say what can
-  be opened in it. A section on the bar keeps its panels, its active tab and its
+  back. A column holding nothing offers neither gesture — it is on screen to say
+  what can be opened in it — but its handle is still drawn, off, beside the
+  close-others it already carries: an empty head with that one greyed button
+  alone read as a different kind of head once a first tab opened. A section on
+  the bar keeps its panels, its active tab and its
   share of the row, and the engine reads it as holding nothing. Anything opened
   into a section brings it back, or opening a table into a column on the bar would
   do nothing anybody could see.
