@@ -60,12 +60,22 @@ describe("the column manager", () => {
   it("pins left and unpins the same column", async () => {
     const wrapper = mountManager()
 
-    await wrapper.get('[data-testid="grid-pin-name"]').trigger("click")
+    const pin = wrapper.get('[data-testid="grid-pin-name"]')
+    expect(pin.attributes("aria-pressed")).toBe("false")
+    expect(pin.classes()).not.toContain("column-manager__pin--active")
+
+    await pin.trigger("click")
     const pinned = first(wrapper.emitted("update:layout") ?? [])[0] as ColumnLayoutState
     expect(pinned).toMatchObject({ pinnedLeft: ["name"] })
 
     await wrapper.setProps({ layout: pinned })
-    await wrapper.get('[data-testid="grid-pin-name"]').trigger("click")
+    const unpin = wrapper.get('[data-testid="grid-pin-name"]')
+    // The heading's blue (TabularGrid's pin--active), not the kit's active
+    // green: the same column pinned in two places reads one way.
+    expect(unpin.attributes("aria-pressed")).toBe("true")
+    expect(unpin.classes()).toContain("column-manager__pin--active")
+
+    await unpin.trigger("click")
     expect(at(wrapper.emitted("update:layout") ?? [], 1)[0]).toMatchObject({ pinnedLeft: [] })
   })
 

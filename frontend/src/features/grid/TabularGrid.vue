@@ -1722,7 +1722,10 @@ defineExpose({
 .data-grid__column-actions :deep(.q-btn) {
   color: var(--dp-text-faint);
 }
-.data-grid__table th:is(:hover, :focus-within) .data-grid__column-actions :deep(.q-btn),
+/* An active pin is exempt: this rule outranks pin--active below (more
+   classes), so a pin pressed under the pointer stayed muted until the
+   pointer or focus left the heading. */
+.data-grid__table th:is(:hover, :focus-within) .data-grid__column-actions :deep(.q-btn:not(.data-grid__pin--active)),
 .data-grid__column-actions :deep(.q-btn[data-direction="asc"]),
 .data-grid__column-actions :deep(.q-btn[data-direction="desc"]) {
   color: var(--dp-text-muted);

@@ -75,7 +75,7 @@ function togglePin(columnName: string) {
         />
         <AppIconButton
           :icon="appIcons.pushPin"
-          :active="layout.pinnedLeft.includes(column.id)"
+          :class="{ 'column-manager__pin--active': layout.pinnedLeft.includes(column.id) }"
           :aria-pressed="layout.pinnedLeft.includes(column.id)"
           :tooltip="layout.pinnedLeft.includes(column.id) ? t('grid.columns.unpin', { column: column.label }) : t('grid.columns.pin', { column: column.label })"
           compact
@@ -138,5 +138,11 @@ function togglePin(columnName: string) {
   display: flex;
   flex: none;
   justify-content: flex-end;
+}
+/* Pinned is the grid's blue, as a pinned column's pin in the heading is
+   drawn (TabularGrid's pin--active), not the kit's active green. */
+:deep(.q-btn.column-manager__pin--active),
+.column-manager__pin--active {
+  color: var(--dp-link);
 }
 </style>
