@@ -410,6 +410,7 @@ test("opens, restores and manages the application agent space", async ({ page })
   await page.getByTestId("ai-messages").hover()
   await expect(page.getByTestId(`ai-pin-${id}`)).toBeHidden()
   await row.hover()
+  await expect(page.getByTestId(`ai-pin-${id}`)).toHaveAttribute("aria-pressed", "false")
   await page.getByTestId(`ai-pin-${id}`).click()
   // Into the Pinned folder at the top, which folds as a project does.
   const pinnedChats = page.getByTestId("ai-pinned-chats")
@@ -420,6 +421,8 @@ test("opens, restores and manages the application agent space", async ({ page })
   await expect(row).toHaveCount(0)
   await page.getByTestId("ai-pinned-toggle").click()
   await expect(row).toBeVisible()
+  await row.hover()
+  await expect(page.getByTestId(`ai-pin-${id}`)).toHaveAttribute("aria-pressed", "true")
   // A project is a folder and nothing else: the chat moves into it, hides with
   // it, and outlives it.
   await page.getByTestId("ai-new-project").click()

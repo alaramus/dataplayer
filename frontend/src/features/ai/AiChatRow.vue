@@ -97,7 +97,8 @@ function pick(name: string) {
         v-if="!chat.project_id"
         :icon="appIcons.pushPin"
         :tooltip="chat.pinned ? t('ai.row.unpin') : t('ai.row.pin')"
-        :active="chat.pinned"
+        :class="{ 'ai-chat-row__pin--active': chat.pinned }"
+        :aria-pressed="chat.pinned"
         compact
         :data-testid="`ai-pin-${chat.id}`"
         @click="onPin?.(!chat.pinned)"
@@ -162,6 +163,10 @@ function pick(name: string) {
 /* Quasar's focus helper shades the title button separately from its row. */
 .ai-chat-row__title :deep(.q-focus-helper) { display: none; }
 .ai-chat-row__actions { display: none; flex: none; }
+.ai-chat-row__actions :deep(.q-btn.ai-chat-row__pin--active),
+.ai-chat-row__pin--active {
+  color: var(--dp-link);
+}
 /* Pointed at, or reached by keyboard, and nothing else: the row of a selected
    chat carries no buttons either.
    Trap: display:none drops the buttons from the accessibility tree, so the
