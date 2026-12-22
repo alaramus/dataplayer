@@ -70,6 +70,7 @@ MESSAGES: dict[str, str] = {
     "A single move may carry at most {count} values": "يمكن لعملية نقل واحدة أن تحمل {count} قيمة على الأكثر",
     "An insert column may be supplied only once": "لا يمكن تحديد عمود إدراج إلا مرة واحدة",
     "A row may be deleted only once": "لا يمكن حذف الصف إلا مرة واحدة",
+    "A row may be moved only once": "لا يمكن نقل الصف إلا مرة واحدة",
     "{token} is not a JSON number": "{token} ليس عددًا بصيغة JSON",
     "No such node: {node}": "لا توجد عقدة كهذه: {node}",
     "Unknown row command: {name}": "أمر صف غير معروف: {name}",

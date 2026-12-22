@@ -73,6 +73,7 @@ MESSAGES: dict[str, str] = {
     "A single move may carry at most {count} values": "单次移动最多包含 {count} 个值",
     "An insert column may be supplied only once": "插入列只能提供一次",
     "A row may be deleted only once": "每行只能删除一次",
+    "A row may be moved only once": "每行只能移动一次",
     "{token} is not a JSON number": "{token} 不是 JSON 数字",
     "No such node: {node}": "找不到节点：{node}",
     "Unknown row command: {name}": "未知的行命令：{name}",

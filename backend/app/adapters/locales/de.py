@@ -73,6 +73,7 @@ MESSAGES: dict[str, str] = {
     "A single move may carry at most {count} values": "Ein einzelnes Verschieben darf höchstens {count} Werte umfassen",
     "An insert column may be supplied only once": "Eine Einfügespalte darf nur einmal angegeben werden",
     "A row may be deleted only once": "Eine Zeile darf nur einmal gelöscht werden",
+    "A row may be moved only once": "Eine Zeile darf nur einmal verschoben werden",
     "{token} is not a JSON number": "{token} ist keine JSON-Zahl",
     "No such node: {node}": "Kein solcher Knoten: {node}",
     "Unknown row command: {name}": "Unbekannter Zeilenbefehl: {name}",
