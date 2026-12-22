@@ -15,6 +15,7 @@
 export interface ConnectorListSettings {
   onlyActive: boolean
   groupByType: boolean
+  showDataNetwork: boolean
 }
 
 export interface ConnectorTypeGroup<T> {
@@ -30,7 +31,7 @@ export interface ConnectorTypeGroup<T> {
  */
 export function shownConnectors<T>(
   rows: readonly T[],
-  settings: ConnectorListSettings,
+  settings: Pick<ConnectorListSettings, "onlyActive" | "groupByType">,
   isActive: (connector: T) => boolean
 ): T[] {
   return settings.onlyActive ? rows.filter(isActive) : [...rows]

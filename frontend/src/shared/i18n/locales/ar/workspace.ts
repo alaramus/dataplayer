@@ -91,6 +91,7 @@ export const workspace: Messages["workspace"] = {
     settings: "إعدادات عرض الاتصالات",
     only_active: "الاتصالات النشطة فقط",
     group_by_type: "التجميع حسب النوع",
+    show_animated_background: "إظهار الخلفية المتحركة",
   },
   scene: {
     add_connection: "إضافة اتصال",

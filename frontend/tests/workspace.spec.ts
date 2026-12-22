@@ -504,6 +504,14 @@ test("the connections gear slides out settings that filter and group the list", 
   await expect(page.getByTestId("connector-group-file")).toBeVisible()
   await expect(connectorRow(page, name)).toBeVisible()
 
+  const background = page.getByTestId("connectors-show-data-network")
+  const scene = page.getByTestId("workspace-scene")
+  await expect(background).toHaveAttribute("aria-checked", "true")
+  await expect(scene.locator("canvas")).toHaveCount(1)
+  await background.click()
+  await expect(scene.locator("canvas")).toHaveCount(0)
+  await expect(scene.getByTestId("scene-keys")).toBeVisible()
+
   await page.getByTestId("connectors-settings-open").click()
   await expect(settings).toBeHidden()
 
@@ -511,8 +519,12 @@ test("the connections gear slides out settings that filter and group the list", 
   await page.reload()
   await page.getByTestId("connectors-settings-open").click()
   await expect(settings).toBeVisible()
-  await expect(page.getByTestId("connectors-group-by-type")).toBeChecked()
+  await expect(page.getByTestId("connectors-group-by-type")).toHaveAttribute("aria-checked", "true")
   await expect(page.getByTestId("connectors-only-active")).toHaveAttribute("aria-checked", "false")
+  await expect(background).toHaveAttribute("aria-checked", "false")
+  await expect(scene.locator("canvas")).toHaveCount(0)
+  await background.click()
+  await expect(scene.locator("canvas")).toHaveCount(1)
   await page.getByTestId("connectors-settings-open").click()
   await expect(settings).toBeHidden()
 

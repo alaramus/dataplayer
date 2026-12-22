@@ -89,6 +89,7 @@ export const workspace: Messages["workspace"] = {
     settings: "连接显示设置",
     only_active: "仅显示活动连接",
     group_by_type: "按类型分组",
+    show_animated_background: "显示动态背景",
   },
   scene: {
     add_connection: "添加连接",

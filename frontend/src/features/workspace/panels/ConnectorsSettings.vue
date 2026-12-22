@@ -3,7 +3,7 @@ import { inject, onBeforeUnmount, onMounted } from "vue"
 
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { t } from "@/shared/i18n"
-import { AppCheckbox, AppToggle } from "@/shared/ui"
+import { AppToggle } from "@/shared/ui"
 import { tabNamesKey } from "@/shared/workspace"
 
 /**
@@ -77,11 +77,17 @@ onBeforeUnmount(() => {
         data-testid="connectors-only-active"
         @update:model-value="workspace.connectorListSettings.value.onlyActive = $event"
       />
-      <AppCheckbox
+      <AppToggle
         :model-value="workspace.connectorListSettings.value.groupByType"
         :label="t('workspace.connectors.group_by_type')"
         data-testid="connectors-group-by-type"
         @update:model-value="workspace.connectorListSettings.value.groupByType = $event"
+      />
+      <AppToggle
+        :model-value="workspace.connectorListSettings.value.showDataNetwork"
+        :label="t('workspace.connectors.show_animated_background')"
+        data-testid="connectors-show-data-network"
+        @update:model-value="workspace.connectorListSettings.value.showDataNetwork = $event"
       />
       <AppToggle
         v-if="tabNames"

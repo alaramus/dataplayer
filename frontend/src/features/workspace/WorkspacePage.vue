@@ -171,7 +171,7 @@ const connectorNameFilter = ref("")
 const connectorFilterOpen = ref(false)
 const connectorSettingsOpen = ref(false)
 const connectorListSettings = ref<ConnectorListSettings>(
-  rememberedConnectorListSettings() ?? { onlyActive: false, groupByType: false }
+  rememberedConnectorListSettings() ?? { onlyActive: false, groupByType: false, showDataNetwork: true }
 )
 watch(
   connectorListSettings,

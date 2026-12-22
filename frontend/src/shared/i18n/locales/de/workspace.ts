@@ -90,6 +90,7 @@ export const workspace: Messages["workspace"] = {
     settings: "Anzeigeeinstellungen für Verbindungen",
     only_active: "Nur aktive Verbindungen",
     group_by_type: "Nach Typ gruppieren",
+    show_animated_background: "Animierten Hintergrund anzeigen",
   },
   scene: {
     add_connection: "Verbindung hinzufügen",

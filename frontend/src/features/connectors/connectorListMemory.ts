@@ -19,6 +19,7 @@ const storedSchema = z.strictObject({
   version: z.literal(VERSION),
   onlyActive: z.boolean(),
   groupByType: z.boolean(),
+  showDataNetwork: z.boolean().default(true),
 })
 
 function storageKey(): string {
@@ -38,7 +39,11 @@ export function rememberedConnectorListSettings(): ConnectorListSettings | undef
   try {
     const parsed = storedSchema.safeParse(JSON.parse(raw) as unknown)
     return parsed.success
-      ? { onlyActive: parsed.data.onlyActive, groupByType: parsed.data.groupByType }
+      ? {
+          onlyActive: parsed.data.onlyActive,
+          groupByType: parsed.data.groupByType,
+          showDataNetwork: parsed.data.showDataNetwork,
+        }
       : undefined
   } catch {
     return undefined
@@ -50,7 +55,12 @@ export function rememberConnectorListSettings(settings: ConnectorListSettings): 
   try {
     localStorage.setItem(
       storageKey(),
-      JSON.stringify({ version: VERSION, onlyActive: settings.onlyActive, groupByType: settings.groupByType })
+      JSON.stringify({
+        version: VERSION,
+        onlyActive: settings.onlyActive,
+        groupByType: settings.groupByType,
+        showDataNetwork: settings.showDataNetwork,
+      })
     )
   } catch {
     // Keep this session usable when browser storage is full or blocked.

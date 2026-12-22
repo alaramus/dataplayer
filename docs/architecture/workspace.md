@@ -18,8 +18,12 @@ it clears the filter and restores the head commands.
 Work may be rows, editable source, bounded media, read-only SQL, relation
 structure, what a node is, or a chart. Columns are resizable and bounded by the
 window so each scrolls inside itself, and the layout a user arrives at is the
-one they left. A column appears together with what goes in it; the right-hand
-one, while empty, lists the keys registered now and says nothing else (D205).
+one they left. A column appears together with what goes in it. The empty
+right-hand column lists the registered keyboard shortcuts over an animated
+network of nodes and links. The network fades near the text to keep it readable
+and uses the active theme's chart colours. The connection display settings can
+hide the network. It is shown by default and the choice is kept per browser
+and server. Reduced motion shows a still frame.
 
 The workspace sits inside one inset frame between a compact application toolbar
 and a status line. Its panels spend the same surface, border, tab height,
@@ -140,9 +144,8 @@ Consequences:
   left empty while the section split off it holds the work goes too. Column heads
   are one height whatever they hold, or the line under two columns reads as a
   broken layout rather than an empty one. Only the right-hand column has an empty
-  view, the scene, which lists the shortcuts registered now (D205): what it
-  cannot do is say in words what to do next, so adding a connection is the
-  plus in the connections column and, from the keyboard, its registered key.
+  view, the scene, which displays the shortcuts over the animated network. Adding a connection uses
+  the plus in the connections column or its registered keyboard shortcut.
 - **There are as many catalogs as were opened.** A connection's ordinary catalog
   opens once; its Duplicate command creates another panel immediately to its
   right, starting at the same level. Each copy has its own navigation, filter

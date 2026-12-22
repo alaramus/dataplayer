@@ -89,6 +89,7 @@ export const workspace: Messages["workspace"] = {
     settings: "कनेक्शन प्रदर्शन सेटिंग्स",
     only_active: "केवल सक्रिय कनेक्शन",
     group_by_type: "प्रकार के अनुसार समूहित करें",
+    show_animated_background: "एनिमेटेड पृष्ठभूमि दिखाएँ",
   },
   scene: {
     add_connection: "कनेक्शन जोड़ें",

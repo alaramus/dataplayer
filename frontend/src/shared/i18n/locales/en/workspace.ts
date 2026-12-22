@@ -87,6 +87,7 @@ export const workspace = {
     settings: "Connection display settings",
     only_active: "Only active connections",
     group_by_type: "Group by type",
+    show_animated_background: "Show animated background",
   },
   scene: {
     add_connection: "Add connection",

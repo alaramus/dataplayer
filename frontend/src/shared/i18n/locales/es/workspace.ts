@@ -89,6 +89,7 @@ export const workspace: Messages["workspace"] = {
     settings: "Ajustes de visualización de conexiones",
     only_active: "Solo conexiones activas",
     group_by_type: "Agrupar por tipo",
+    show_animated_background: "Mostrar el fondo animado",
   },
   scene: {
     add_connection: "Añadir conexión",
