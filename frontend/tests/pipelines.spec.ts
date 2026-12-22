@@ -585,11 +585,18 @@ test("the connections settings answer in Pipelines after Data, and in Data again
   await expect(page.getByTestId("connectors-settings")).toBeVisible()
   await page.getByTestId("connectors-only-active").click()
   await expect(page.getByTestId("connectors-settings")).toBeVisible()
+  const fullNames = page.getByTestId("connectors-settings").getByTestId("workspace-expand-tabs")
+  await expect(fullNames).toBeEnabled()
+  await fullNames.click()
+  await expect(fullNames).toHaveAttribute("aria-checked", "true")
 
   // And back in Data, where the Pipelines copy is the dormant one.
   await page.getByTestId("space-data").click()
   await page.getByTestId("connectors-settings-open").click()
   await expect(page.getByTestId("connectors-settings")).toBeVisible()
+  await expect(fullNames).toHaveAttribute("aria-checked", "true")
+  await fullNames.click()
+  await expect(fullNames).toHaveAttribute("aria-checked", "false")
   await page.getByTestId("connectors-only-active").click()
   await expect(page.getByTestId("connectors-settings")).toBeVisible()
   await page.getByTestId("connectors-settings-open").click()

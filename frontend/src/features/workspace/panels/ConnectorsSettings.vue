@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from "vue"
+import { inject, onBeforeUnmount, onMounted } from "vue"
 
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { t } from "@/shared/i18n"
 import { AppCheckbox, AppToggle } from "@/shared/ui"
+import { tabNamesKey } from "@/shared/workspace"
 
 /**
  * The list of connections' own settings, in a strip the gear in its head
@@ -16,6 +17,13 @@ import { AppCheckbox, AppToggle } from "@/shared/ui"
  * one Pipelines stands on — are different components sharing this state.
  */
 const workspace = useWorkspaceActions()
+const tabNames = inject(tabNamesKey)
+
+function setExpandedTabs(expanded: boolean) {
+  if (tabNames && tabNames.expanded.value !== expanded) {
+    tabNames.toggleExpanded()
+  }
+}
 
 /*
  * Pressing anywhere outside the strip closes it, as the activity sheet
@@ -74,6 +82,13 @@ onBeforeUnmount(() => {
         :label="t('workspace.connectors.group_by_type')"
         data-testid="connectors-group-by-type"
         @update:model-value="workspace.connectorListSettings.value.groupByType = $event"
+      />
+      <AppToggle
+        v-if="tabNames"
+        :model-value="tabNames.expanded.value"
+        :label="t('workspace.page.show_full_tab_names')"
+        data-testid="workspace-expand-tabs"
+        @update:model-value="setExpandedTabs"
       />
     </div>
   </Transition>

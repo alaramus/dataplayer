@@ -16,7 +16,8 @@
     // These run under vitest with the rest of `src`, but read the disk;
     // excluded from tsconfig.build.json for the reason given there.
     "src/shared/ui/declared.spec.ts",
-    "src/shared/ui/contrast.spec.ts"
+    "src/shared/ui/contrast.spec.ts",
+    "src/shared/ui/typography.spec.ts"
   ],
   "compilerOptions": {
     "composite": true,
@@ -27,6 +28,6 @@
     "lib": ["ES2023", "DOM"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "types": ["node"]
+    "types": ["node", "vite/client"]
   }
 }

@@ -2,11 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 
 import { serverStorageKey } from "@/shared/servers/context"
 
-import {
-  expandTabsBlock,
-  rememberExpandedTabs,
-  storedExpandedTabs,
-} from "./expandedTabs"
+import { rememberExpandedTabs, storedExpandedTabs } from "./expandedTabs"
 
 const KEY = serverStorageKey("dataplayer-tab-names-expanded")
 
@@ -23,15 +19,6 @@ describe("remembered expanded tabs", () => {
 
     rememberExpandedTabs(false)
     expect(storedExpandedTabs()).toBe(false)
-  })
-
-  it("is off only outside Data", () => {
-    expect(expandTabsBlock("dashboards")).toBe("data")
-    expect(expandTabsBlock("ai")).toBe("data")
-    expect(expandTabsBlock("pipelines")).toBe("data")
-    // In Data it is always pressed, both ways: neither direction waits on
-    // a strip having shrunk tabs to their icons first.
-    expect(expandTabsBlock("data")).toBeNull()
   })
 
   it("reads anything else as collapsed", () => {

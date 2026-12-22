@@ -123,8 +123,7 @@ async function logout() {
       <q-toolbar class="app-layout__toolbar">
         <!-- Whatever the page puts first — on the workspace, the button that
              collapses the first panel of the space being shown. Whatever it
-             puts last, beside the fullscreen toggle: on the workspace, the
-             expand-all-tabs button of Data. The fullscreen toggle and the
+             puts last, beside the fullscreen toggle. The fullscreen toggle and the
              user menu on the right. Workspace commands live on the side tool
              rails, and the theme switch in the user preferences. -->
         <q-toolbar-title

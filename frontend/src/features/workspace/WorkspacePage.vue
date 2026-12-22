@@ -74,11 +74,7 @@ import PairWaiting from "@/features/workspace/PairWaiting.vue"
 import PairWindows from "@/features/workspace/PairWindows.vue"
 import { usePairs } from "@/features/workspace/usePairs"
 import { useTabGroups } from "@/features/workspace/useTabGroups"
-import {
-  expandTabsBlock,
-  rememberExpandedTabs,
-  storedExpandedTabs,
-} from "@/features/workspace/expandedTabs"
+import { rememberExpandedTabs, storedExpandedTabs } from "@/features/workspace/expandedTabs"
 import {
   catalogPanelId,
   chartPanelId,
@@ -279,21 +275,6 @@ function toggleFirstPanel() {
  */
 const tabNames = createTabNamesControl(storedExpandedTabs(), rememberExpandedTabs)
 provide(tabNamesKey, tabNames)
-// Always there, greyed with its reason where it cannot be pressed — the
-// shape the tab-group buttons take on the rails (D94). In Data it is always
-// pressed, both ways: expanded hands the names back to the fit.
-const expandTabsReason = computed(() =>
-  expandTabsBlock(space.current) === "data" ? t("workspace.page.tabs_only_in_data") : null,
-)
-const expandTabsTip = computed(() => {
-  const label = tabNames.expanded.value
-    ? t("workspace.page.collapse_tabs")
-    : t("workspace.page.expand_tabs")
-  return expandTabsReason.value === null
-    ? label
-    : t("workspace.page.expand_tabs_unavailable", { label, reason: expandTabsReason.value })
-})
-
 /**
  * Where what is being opened goes, when it is opened from elsewhere: what the
  * agent or the search opens while another space is shown floats over that
@@ -1532,19 +1513,6 @@ for (const choice of spaceShortcuts) {
         :keyshortcuts="searchKeyshortcuts"
         data-testid="search-button"
         @click="openSearchField"
-      />
-    </template>
-    <template #header-end>
-      <!-- Beside the fullscreen toggle, in every space: greyed with its
-           reason outside Data, pressed to expand them all and pressed
-           again to hand the names back to the fit. -->
-      <AppIconButton
-        :icon="tabNames.expanded.value ? appIcons.unfoldLess : appIcons.unfoldMore"
-        :aria-pressed="tabNames.expanded.value"
-        :tooltip="expandTabsTip"
-        :disable="expandTabsReason !== null"
-        data-testid="workspace-expand-tabs"
-        @click="tabNames.toggleExpanded()"
       />
     </template>
     <template #status>

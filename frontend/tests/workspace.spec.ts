@@ -522,6 +522,23 @@ test("the connections gear slides out settings that filter and group the list", 
   await deleteConnector(page, name)
 })
 
+test("tab names are expanded from connection display settings", async ({ page }) => {
+  await login(page)
+  await freshLayout(page)
+  await expect(page.getByTestId("workspace-expand-tabs")).toHaveCount(0)
+  await page.getByTestId("connectors-settings-open").click()
+  const settings = page.getByTestId("connectors-settings")
+  const expand = settings.getByTestId("workspace-expand-tabs")
+  await expect(expand).toHaveAttribute("aria-checked", "false")
+  await expand.click()
+  await expect(expand).toHaveAttribute("aria-checked", "true")
+  await page.reload()
+  await page.getByTestId("connectors-settings-open").click()
+  await expect(expand).toHaveAttribute("aria-checked", "true")
+  await expand.click()
+  await expect(expand).toHaveAttribute("aria-checked", "false")
+})
+
 test("a catalog copy opens beside its source and keeps an independent filter", async ({ page }) => {
   const name = `e2e-catalog-copy-${Date.now()}`
   await login(page)

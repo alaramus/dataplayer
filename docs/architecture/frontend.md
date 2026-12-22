@@ -329,19 +329,15 @@ opens the connection form with editable values the source supplied.
 
 **Connections.** A connection is a row of its type's icon, carrying the dot of
 the last check, and its name; everything else lives in the window the icon opens.
-The gear in the connections head lays the list's own settings over the first
+The gear in the connections head lays the display settings over the first
 rows, so opening it moves no row, and pressing anywhere outside it (or
-Escape) closes it: whether only active connections stand on the list — ones
-the last check answered; switched off, failed, or not checked yet are all
-inactive — and whether rows are grouped under their type's heading
-(`adapter_type`, so every card of one type stands together). They are the
-panel's view only — nothing here is saved on a connection or on the account;
-they are remembered in this browser for this server, like the catalog's
-groupings, and the strip itself starts shut. Pipelines
-stands on this same column — one component draws the head's list, its filter
-and its settings strip for both spaces — so its settings are the same ones,
-as its filter already was. A type is titled from the adapter registry; while
-that has not loaded, it stands under its own name.
+Escape) closes it. The settings show only active connections — ones the last
+check answered; switched off, failed, or not checked yet are all inactive —
+group rows under their type's heading (`adapter_type`), and expand all tab
+names. These choices affect the interface only. They are remembered in this
+browser for this server, and the strip itself starts shut. Pipelines stands
+on this same column and shares its settings and filter. A type is titled from
+the adapter registry; while that has not loaded, it stands under its own name.
 
 A connection that belongs to somebody else arrives with `access`, so its window
 shows options disabled, names who shared it and drops Apply, Delete and Share.

@@ -203,15 +203,11 @@ Consequences:
   of its own; turning every tab into an icon at once left half the strip empty.
   The order is the section's `recent`, written by
   `activatePanel` and `addPanel` and stored with the layout, so it survives a
-  reload. The connections column, which holds one tab, is left alone. On Data
-  the strip may instead keep every name: a button beside the fullscreen
-  toggle expands them all and the strips wrap onto new lines from the start;
-  pressed again it hands the names back to the fit above. The button stands
-  in every space, greyed with its reason outside Data — the shape the
-  tab-group buttons take (D94). In Data it is always pressed, both ways:
-  expanding with nothing shrunk still turns the mode on, and expanded hands
-  the names back. The
-  choice is remembered per browser and server, like the space.
+  reload. The connections column, which holds one tab, is left alone. The
+  Show full tab names switch in connection display settings keeps every name and
+  makes strips wrap onto new lines from the start. Switching it off hands the
+  names back to the fit above. Expanding with nothing shrunk still turns the
+  mode on. The choice is remembered per browser and server, like the space.
 - **A strip of tabs says that it is one.** The engine draws a `tablist` whose tabs
   say which of them is showing, and the arrows walk it. As a row of buttons it
   said nothing about what it was, nothing about which tab the screen was showing,
