@@ -26,10 +26,14 @@ headings, row selectors and pinned columns. Moving it into a floating window
 does not expose the window's raised background through ordinary cells.
 
 Data rows use one text line with compact vertical padding. Row actions float
-above the number of the pointed or keyboard-focused row, with its pointer
-centred on the number. The number stays visible and the row height unchanged.
+beside the number of the pointed or keyboard-focused row. The bubble opens
+to the left, over neighbouring panels, with its edge at the first 15% of the
+number cell and clear of the digits. When
+there is no room on the left of the browser it opens to the right. The number
+stays visible and the row height unchanged.
 Clicking a row does not keep the actions
-open after the pointer leaves. A pinned row keeps its pin beside the number.
+open after the pointer leaves. A pinned row's number uses the pin colour.
+Its unpin command is in the bubble.
 The whole number cell selects the row and, where moving rows is supported,
 starts a drag. The floating commands retain their own presses.
 The column header uses the shared toolbar height and the same button size as

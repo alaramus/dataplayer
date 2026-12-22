@@ -24,7 +24,18 @@ test("reads one row downwards and walks to the next", async ({ page }) => {
 
   // The way in is on the row, and appears when the row is pointed at.
   await page.getByTestId("grid-row-0").hover()
-  await page.getByTestId("grid-open-row-0").click()
+  const openRow = page.getByTestId("grid-open-row-0")
+  await openRow.hover()
+  const label = await openRow.getAttribute("aria-label")
+  if (label === null) throw new Error("The row command has no label")
+  const tooltip = page.getByRole("tooltip").filter({ hasText: label })
+  await expect(tooltip).toBeVisible()
+  await expect(tooltip).toHaveCSS("text-transform", "none")
+  const tooltipSize = await tooltip.evaluate((element) =>
+    getComputedStyle(element).getPropertyValue("--dp-font-size-sm").trim()
+  )
+  await expect(tooltip).toHaveCSS("font-size", tooltipSize)
+  await openRow.click()
 
   const view = page.getByTestId("record-view")
   await expect(view).toBeVisible()

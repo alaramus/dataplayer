@@ -248,7 +248,7 @@ describe("the controlled tabular grid", () => {
     expect(wrapper.get('[data-testid="grid-cell-row-c-1"]').text()).toBe("c2")
   })
 
-  it("keeps a pinned row's pin where it was when its commands appear", async () => {
+  it("offers the pinned row's unpin command in its bubble", async () => {
     const wrapper = mount(TabularGrid, {
       props: {
         columns: COLUMNS,
@@ -270,12 +270,14 @@ describe("the controlled tabular grid", () => {
       global: { plugins: [Quasar] },
     })
 
-    // The pin is visible before the pointer arrives, so the row's commands
-    // appearing under it must grow to its left, not take its place.
     const pinned = wrapper.get('[data-testid="grid-pinned-row-row-a"]')
-    const pin = wrapper.get('[data-testid="grid-pin-row-row-a"]')
-    expect(pin.attributes("aria-label")).toBe("Unpin row")
+    expect(pinned.find('[data-testid="grid-pin-row-row-a"]').exists()).toBe(false)
     await pinned.trigger("mouseenter")
+    const pin = pinned.get('[data-testid="grid-pin-row-row-a"]')
+    expect(pin.attributes("aria-label")).toBe("Unpin row")
+    expect(
+      pinned.get('[data-testid="grid-row-actions-row-a"]').element.contains(pin.element)
+    ).toBe(true)
     expect(pinned.get('[data-testid="grid-row-number-row-a"]').text()).toBe("1")
     expect(
       pinned
@@ -285,6 +287,8 @@ describe("the controlled tabular grid", () => {
     expect(
       pinned.findAll("button").map((button) => button.attributes("data-testid")),
     ).toEqual(["grid-select-row-row-a", "row-record-row-a", "grid-pin-row-row-a"])
+    await pin.trigger("click")
+    expect(wrapper.emitted("update:layout")?.at(-1)?.[0]).toMatchObject({ pinnedRows: [] })
 
     await wrapper.get('[data-testid="grid-row-row-b"]').trigger("mouseenter")
     expect(wrapper.get('[data-testid="grid-row-number-row-b"]').text()).toBe("2")
@@ -565,9 +569,9 @@ describe("the controlled tabular grid", () => {
       editable.element.dispatchEvent(new PointerEvent("pointerenter"))
       await vi.advanceTimersByTimeAsync(500)
       await flushPromises()
-      expect(document.body.querySelector(".q-tooltip")?.textContent).toBe(
-        "Double-click to edit"
-      )
+      expect(
+        Array.from(document.body.querySelectorAll(".q-tooltip"), (tip) => tip.textContent)
+      ).toContain("Double-click to edit")
       wrapper.unmount()
     } finally {
       document.body.innerHTML = ""

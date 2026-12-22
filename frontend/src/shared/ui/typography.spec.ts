@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
 /**
@@ -46,7 +47,7 @@ const lines = styles.flatMap(({ path, css }) =>
    1.6, 1.65 and 20px beside the tokens. `1` sits a glyph on its own box, and
    `normal` hands a third-party layout (KaTeX) its own. */
 const ALLOWED_LINE = /^(?:var\(--dp-(?:line-height(?:-[a-z]+)?|prose-[a-z-]*line-height)\)|1|normal|inherit)$/
-const ALLOWED_WEIGHT = /^(?:400|500|600|normal|inherit)$/
+const ALLOWED_WEIGHT = /^(?:400|500|600|normal|inherit|var\(--dp-font-weight-regular\))$/
 
 describe("the sizes and weights of text", () => {
   it("are declared in many places, so this test has something to read", () => {
@@ -69,6 +70,8 @@ describe("the sizes and weights of text", () => {
   })
 
   it("keep to the three weights", () => {
+    const metrics = readFileSync("src/shared/ui/metrics.css", "utf-8")
+    expect(metrics).toMatch(/--dp-font-weight-regular:\s*400\s*;/)
     const off = weights.filter((use) => !ALLOWED_WEIGHT.test(use.value))
     expect(off.map((use) => `${use.path}: font-weight: ${use.value}`)).toEqual([])
   })

@@ -50,6 +50,7 @@ import type { DragSpan } from "./dragMove"
 import GridHeader from "./GridHeader.vue"
 import { cellPresentation, dateTimeKindOnPage, shouldOpenViewer, type DateTimeColumnKind } from "./model"
 import RenderScope from "./RenderScope.vue"
+import RowActionsPopover from "./RowActionsPopover.vue"
 import { selectedWholeRowIndexes, selectionMatrix } from "./selection"
 import type { VisibleGridColumn } from "./selection"
 import { toggleMultiSort, toggleSingleSort } from "./sortModel"
@@ -1439,18 +1440,16 @@ defineExpose({
                     {{ t('grid.select.row_hint', { n: rowNumber(pinned.original, pinned.index), key: addKey }) }}
                   </AppTooltip>
                 </button>
-                <span
+                <RowActionsPopover
                   v-if="pointedRow === pinned.id || focusedRow === pinned.id"
-                  class="data-grid__row-extra"
                   :data-testid="`grid-row-actions-${pinned.id}`"
                 >
                   <slot
                     name="row-actions"
                     :row="pinned.original"
                   />
-                </span>
-                <span v-if="pinRows" class="data-grid__pinned-row-mark">
                   <AppIconButton
+                    v-if="pinRows"
                     :icon="appIcons.pushPin"
                     class="data-grid__pin--active"
                     aria-pressed="true"
@@ -1459,7 +1458,7 @@ defineExpose({
                     :data-testid="`grid-pin-row-${pinned.id}`"
                     @click="toggleRowPin(pinned.id)"
                   />
-                </span>
+                </RowActionsPopover>
               </th>
               <template
                 v-for="entry in drawnLine(pinned.getVisibleCells())"
@@ -1570,9 +1569,8 @@ defineExpose({
                   </AppTooltip>
                 </button>
                 <!-- Mount commands only for the pointed or focused row. -->
-                <span
+                <RowActionsPopover
                   v-if="pointedRow === row.id || focusedRow === row.id"
-                  class="data-grid__row-extra"
                   :data-testid="`grid-row-actions-${row.id}`"
                 >
                   <slot
@@ -1591,7 +1589,7 @@ defineExpose({
                     :data-testid="`grid-pin-row-${row.id}`"
                     @click="toggleRowPin(row.id)"
                   />
-                </span>
+                </RowActionsPopover>
               </td>
               <template
                 v-for="entry in drawnLine(row.getVisibleCells())"
@@ -1872,51 +1870,9 @@ defineExpose({
   background: var(--dp-separator-active);
 }
 
-.data-grid__row-extra {
-  position: absolute;
-  inset-inline-start: var(--grid-row-action-center, 50%);
-  inset-block-end: calc(100% - var(--dp-space-1));
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--dp-space-half);
-  padding: var(--dp-space-half);
-  border: 1px solid var(--dp-border-faint);
-  border-radius: var(--dp-radius-panel);
-  background: var(--dp-surface-raised);
-  box-shadow: 0 2px 8px var(--dp-shadow-soft);
-  white-space: nowrap;
-}
-
-.data-grid__row-extra:empty {
-  display: none;
-}
-
-.data-grid__row-extra::after {
-  content: "";
-  position: absolute;
-  inset-inline-start: 50%;
-  inset-block-end: calc(-1 * var(--dp-space-1));
-  width: var(--dp-space-2);
-  height: var(--dp-space-2);
-  background: var(--dp-surface-raised);
-  border-inline-end: 1px solid var(--dp-border-faint);
-  border-block-end: 1px solid var(--dp-border-faint);
-  transform: translateX(-50%) rotate(45deg);
-  pointer-events: none;
-}
-
 /* The plate overlaps its row so the pointer can reach it. */
 .data-grid__table .data-grid__selector:has(.data-grid__row-extra) {
   z-index: var(--dp-layer-overlay);
-}
-
-.data-grid__pinned-row-mark {
-  position: absolute;
-  inset-inline-end: var(--dp-space-1);
-  inset-block-start: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
 }
 
 .data-grid__selector {
@@ -2005,13 +1961,8 @@ defineExpose({
   padding: 0;
 }
 
-.data-grid__pinned-row-cell .data-grid__row-selector {
-  padding-inline-start: 0;
-  padding-inline-end: var(--dp-space-5);
-}
-
-.data-grid__pinned-row-cell {
-  --grid-row-action-center: calc(50% - var(--dp-space-3));
+.data-grid__pinned-row-cell .data-grid__row-number {
+  color: var(--dp-link);
 }
 
 .data-grid__selected {

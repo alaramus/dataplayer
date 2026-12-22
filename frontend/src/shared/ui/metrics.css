@@ -12,6 +12,7 @@
      to whatever else elsewhere, and widths tuned on one machine truncated on
      the next. quasar-variables.sass repeats the stack for Quasar. */
   --dp-font-ui: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --dp-font-weight-regular: 400;
   /* Code, a value read character by character, a log. The terminal sets
      the same stack as a string, because xterm takes one. */
   --dp-font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;

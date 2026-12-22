@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import {
   getCurrentInstance,
+  inject,
   onBeforeUnmount,
   onDeactivated,
   onMounted,
   ref,
   useTemplateRef,
 } from "vue"
+
+import { topLayerTooltips } from "./tooltipLayer"
 
 // One delay for every tooltip in the application. Instant tooltips flicker as
 // the pointer crosses a row of icon buttons.
@@ -17,6 +20,35 @@ const DELAY_MS = 250
  * used is stated here rather than the whole Quasar component type imported.
  */
 const tip = useTemplateRef<{ show: () => void; hide: () => void }>("tip")
+const nativeTip = useTemplateRef<HTMLElement>("nativeTip")
+const inTopLayer = inject(topLayerTooltips, false)
+let nativeAnchor: Element | null = null
+
+function hideNative() {
+  clearTimeout(pending)
+  if (nativeTip.value?.matches(":popover-open")) nativeTip.value.hidePopover()
+}
+
+function showNative() {
+  clearTimeout(pending)
+  pending = setTimeout(() => {
+    const element = nativeTip.value
+    if (element === null || nativeAnchor === null || typeof element.showPopover !== "function") return
+    if (!element.matches(":popover-open")) element.showPopover()
+    const anchor = nativeAnchor.getBoundingClientRect()
+    const box = element.getBoundingClientRect()
+    const left = Math.max(4, Math.min(anchor.left + (anchor.width - box.width) / 2, window.innerWidth - box.width - 4))
+    const top = anchor.bottom + box.height + 8 <= window.innerHeight
+      ? anchor.bottom + 4
+      : Math.max(4, anchor.top - box.height - 4)
+    element.style.left = `${left}px`
+    element.style.top = `${top}px`
+  }, DELAY_MS)
+}
+
+function nativeKey(event: Event) {
+  if (event instanceof KeyboardEvent && event.key === "Escape") hideNative()
+}
 
 withDefaults(
   defineProps<{
@@ -42,6 +74,7 @@ withDefaults(
  */
 onDeactivated(() => {
   tip.value?.hide()
+  if (inTopLayer) hideNative()
 })
 
 /**
@@ -52,13 +85,38 @@ onDeactivated(() => {
 const instance = getCurrentInstance()
 let pending: ReturnType<typeof setTimeout> | undefined
 onMounted(() => {
+  if (inTopLayer) {
+    nativeAnchor = nativeTip.value?.parentElement?.closest("button, [role=button]") ??
+      nativeTip.value?.parentElement ?? null
+    nativeAnchor?.addEventListener("mouseenter", showNative)
+    nativeAnchor?.addEventListener("mouseleave", hideNative)
+    nativeAnchor?.addEventListener("focusin", showNative)
+    nativeAnchor?.addEventListener("focusout", hideNative)
+    nativeAnchor?.addEventListener("keydown", nativeKey)
+    window.addEventListener("scroll", hideNative, true)
+    window.addEventListener("resize", hideNative)
+    if (nativeAnchor?.matches(":hover")) showNative()
+    return
+  }
   const anchor = (instance?.proxy?.$el as Node | null | undefined)?.parentElement
   if (!anchor?.matches(":hover")) return
   pending = setTimeout(() => {
     if (anchor.matches(":hover")) tip.value?.show()
   }, DELAY_MS)
 })
-onBeforeUnmount(() => clearTimeout(pending))
+onBeforeUnmount(() => {
+  clearTimeout(pending)
+  if (inTopLayer) {
+    hideNative()
+    nativeAnchor?.removeEventListener("mouseenter", showNative)
+    nativeAnchor?.removeEventListener("mouseleave", hideNative)
+    nativeAnchor?.removeEventListener("focusin", showNative)
+    nativeAnchor?.removeEventListener("focusout", hideNative)
+    nativeAnchor?.removeEventListener("keydown", nativeKey)
+    window.removeEventListener("scroll", hideNative, true)
+    window.removeEventListener("resize", hideNative)
+  }
+})
 
 const dismissed = ref(false)
 
@@ -75,13 +133,22 @@ const dismissed = ref(false)
 function dismiss(): void {
   dismissed.value = true
   tip.value?.hide()
+  if (inTopLayer) hideNative()
 }
 
 defineExpose({ dismiss })
 </script>
 
 <template>
+  <span
+    v-if="inTopLayer"
+    ref="nativeTip"
+    class="q-tooltip app-tooltip app-tooltip--top-layer"
+    popover="manual"
+    role="tooltip"
+  ><slot /></span>
   <q-tooltip
+    v-else
     ref="tip"
     :delay="DELAY_MS"
     class="app-tooltip"
@@ -105,6 +172,11 @@ defineExpose({ dismiss })
   border: 1px solid var(--dp-border);
   border-radius: var(--dp-radius-control);
   font-size: var(--dp-font-size-sm);
+  font-family: var(--dp-font-ui);
+  font-weight: var(--dp-font-weight-regular);
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: start;
   line-height: var(--dp-line-height-sm);
   padding: var(--dp-space-1) var(--dp-space-2);
   box-shadow: 0 2px 8px var(--dp-shadow-soft);
@@ -116,6 +188,20 @@ defineExpose({ dismiss })
 /* Two classes, to outweigh Quasar's transition classes on the same element. */
 .q-tooltip.app-tooltip--dismissed {
   visibility: hidden;
+}
+
+/* Quasar's tooltip portal sits below native popovers. Put these tooltips in
+   the browser's top layer as well, above the popover that owns the button. */
+.q-tooltip.app-tooltip--top-layer {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  transform: none;
+  pointer-events: none;
+}
+
+.q-tooltip.app-tooltip--top-layer:not(:popover-open) {
+  display: none;
 }
 
 /* Trap: a tooltip that does not fit below its anchor — every one over the bar

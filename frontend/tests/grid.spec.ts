@@ -164,9 +164,8 @@ test("keeps rows compact and follows a column drag before release", async ({ pag
     const number = page.getByTestId(`grid-row-number-${row}`)
     const selectorBefore = (await selector.boundingBox())!
     await dataRow.hover()
-    // While the row's commands are shown its number is hidden rather than
-    // moved aside, and the press that selects the row stays where it was.
-    await expect(number).toBeHidden()
+    // The bubble leaves the number and its selection target visible.
+    await expect(number).toBeVisible()
     const selectorAfter = (await selector.boundingBox())!
     expect(selectorAfter.x).toBeCloseTo(selectorBefore.x, 0)
     expect(selectorAfter.width).toBeCloseTo(selectorBefore.width, 0)
@@ -175,8 +174,8 @@ test("keeps rows compact and follows a column drag before release", async ({ pag
     const action = page.getByTestId(`grid-open-row-${row}`)
     await expect(action).toBeVisible()
     const button = (await action.boundingBox())!
-    expect(button.y).toBeGreaterThanOrEqual(before.y)
-    expect(button.y + button.height).toBeLessThanOrEqual(before.y + before.height)
+    const numberBox = (await number.boundingBox())!
+    expect(button.x + button.width <= numberBox.x || button.x >= numberBox.x + numberBox.width).toBe(true)
     await page.getByTestId("grid-header").hover()
     await expect(number).toBeVisible()
     expect((await dataRow.boundingBox())!.height).toBe(before.height)
