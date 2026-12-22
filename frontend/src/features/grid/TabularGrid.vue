@@ -94,9 +94,12 @@ const props = withDefaults(
     moveColumns?: boolean
     /**
      * Whether a row can be pinned under the heading, from the controller's
-     * answer for this page. Absent is no: a page the source re-reads as it
-     * changes (live_refresh) takes no pins, because a row here is named by
-     * its position and the next answer puts another row there.
+     * answer for this page. Absent is no, and no pin button is drawn at
+     * all: a page the source re-reads as it changes (live_refresh) takes
+     * no pins, and neither does one whose source withdrew pinning
+     * (pin_rows_supported), because a row here is named by its position
+     * and the next answer puts another row there — a button for a pin the
+     * next re-read clears only takes room among the row's commands.
      */
     pinRows?: boolean
   }>(),
@@ -587,7 +590,6 @@ function toggleRowPin(rowId: string) {
 }
 
 function rowPinTooltip(rowId: string): string {
-  if (!props.pinRows) return t("grid.select.pin_row_unavailable")
   return pinnedRowIds.value.has(rowId)
     ? t("grid.select.unpin_row")
     : t("grid.select.pin_row")
@@ -1415,7 +1417,10 @@ defineExpose({
                   :aria-label="t('grid.select.row', { n: rowNumber(pinned.original, pinned.index) })"
                   @click="selectRow(pinned.id, $event)"
                 >
-                  {{ rowNumber(pinned.original, pinned.index) }}
+                  <span
+                    class="data-grid__row-number"
+                    :data-testid="`grid-row-number-${pinned.id}`"
+                  >{{ rowNumber(pinned.original, pinned.index) }}</span>
                   <AppTooltip v-if="pointedRow === pinned.id">
                     {{ t('grid.select.row_hint', { n: rowNumber(pinned.original, pinned.index), key: addKey }) }}
                   </AppTooltip>
@@ -1427,6 +1432,7 @@ defineExpose({
                     :row="pinned.original"
                   />
                   <AppIconButton
+                    v-if="pinRows"
                     :icon="appIcons.pushPin"
                     class="data-grid__pin--active"
                     aria-pressed="true"
@@ -1532,7 +1538,10 @@ defineExpose({
                   @click="selectRow(row.id, $event)"
                   @pointerdown="beginRowDrag($event, rowIndex)"
                 >
-                  {{ rowNumber(row.original, rowIndex) }}
+                  <span
+                    class="data-grid__row-number"
+                    :data-testid="`grid-row-number-${row.id}`"
+                  >{{ rowNumber(row.original, rowIndex) }}</span>
                   <AppTooltip v-if="pointedRow === row.id">
                     {{ t('grid.select.row_hint', { n: rowNumber(row.original, rowIndex), key: addKey }) }}
                   </AppTooltip>
@@ -1555,13 +1564,13 @@ defineExpose({
                     :row="row.original"
                   />
                   <AppIconButton
+                    v-if="pinRows"
                     :icon="appIcons.pushPin"
                     :class="{
                       'data-grid__pin--active': pinnedRowIds.has(row.id),
                     }"
                     :aria-pressed="pinnedRowIds.has(row.id)"
                     :tooltip="rowPinTooltip(row.id)"
-                    :disable="!pinRows"
                     compact
                     :data-testid="`grid-pin-row-${row.id}`"
                     @click="toggleRowPin(row.id)"
@@ -1966,15 +1975,14 @@ defineExpose({
 }
 
 /* The row's commands stand at the end of this cell, over where the number
-   stands centred, so a row shown with its commands had its number covered
-   and unpressable — the very press that selects the row. While the commands
-   are shown the number gives way toward the start, clear of the plate: the
-   plate stays where it was anchored, and both presses keep their own
-   ground. Logical, so the number gives way toward the start in a
-   right-to-left grid too. */
-.data-grid__table tr:hover .data-grid__row-selector,
-.data-grid__table tr:focus-within .data-grid__row-selector {
-  margin-inline-start: -24px;
+   stands centred. While they are shown the number is hidden rather than
+   moved aside: moving it on every hover made the column jump, and a number
+   beside its own commands is rarely the thing being read. Only the number
+   goes — the button under it keeps its place and its press, which selects
+   the row and starts its drag, and the plate's own commands keep theirs. */
+.data-grid__table tr:hover .data-grid__row-number,
+.data-grid__table tr:focus-within .data-grid__row-number {
+  visibility: hidden;
 }
 
 .data-grid__selected {

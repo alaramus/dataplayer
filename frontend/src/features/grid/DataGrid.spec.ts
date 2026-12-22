@@ -242,6 +242,23 @@ describe("the basic data grid", () => {
     expect(String(icon?.props("tooltip"))).toContain("updated as they change")
   })
 
+  it("draws no row pin where the source withdrew pinning", async () => {
+    // A page re-read on a timer clears its pins (D24), so its source says
+    // pinning is withdrawn on the page itself — PostgreSQL's processes,
+    // read again every five seconds, are the one that does. No pin button
+    // is drawn on such a page at all, here or on one the source re-reads
+    // as it changes alike.
+    vi.spyOn(ConnectorsService, "fetchRows").mockResolvedValue({
+      data: { ...result(0, 2), pin_rows_supported: false },
+    } as never)
+    const wrapper = mountGrid({ canQuery: true })
+    await flushPromises()
+
+    await wrapper.get('[data-testid="grid-row-0"]').trigger("mouseenter")
+    expect(wrapper.find('[data-testid="grid-pin-row-0"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid^="grid-pinned-row-"]').exists()).toBe(false)
+  })
+
   it("says why a withdrawn command cannot be used", async () => {
     // The reason is read off the prop: a tooltip is drawn only once something
     // hovers it, and nothing hovers in jsdom. That it opens over a disabled

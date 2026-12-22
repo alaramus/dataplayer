@@ -165,6 +165,9 @@ class RelationFetchInfo:
     page_commands: list[PageCommand] = field(
         default_factory=lambda: list(PAGE_COMMANDS)
     )
+    # Whether a row can be pinned under the heading (D24), as the report
+    # that produced this page decided.
+    pin_rows_supported: bool = True
 
 
 @dataclass(frozen=True)
@@ -317,6 +320,7 @@ class PostgresFetch:
             record_supported=info.record_supported,
             record_reason=info.record_reason,
             refresh_seconds=info.refresh_seconds,
+            pin_rows_supported=info.pin_rows_supported,
             page_commands=info.page_commands,
         )
 
@@ -410,6 +414,7 @@ class PostgresFetch:
             # table made out of that would be a copy of a moment nobody can
             # refresh (D72).
             page_commands=["download", "chart", "share", "query"],
+            pin_rows_supported=report.pin_rows_supported,
         )
 
     async def _types_by_oid(self, oids: list[int]) -> dict[int, dict[str, Any]]:

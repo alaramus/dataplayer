@@ -1151,6 +1151,18 @@ const refreshSeconds = ref<RefreshSeconds | null>(
  * so rather than being spent or erased here.
  */
 const liveRefresh = computed(() => result.value?.live_refresh === true)
+/**
+ * Whether a row can be pinned under the heading on this page.
+ *
+ * No on a page the source re-reads as it changes (liveRefresh above), and
+ * no where the source withdrew pinning because its own re-read would clear
+ * a pin at the next tick — PostgreSQL's processes, read again every five
+ * seconds. The source says so on the page (D24) rather than the grid
+ * knowing its node ids.
+ */
+const pinRows = computed(
+  () => !liveRefresh.value && result.value?.pin_rows_supported !== false
+)
 /** Whether this panel is the one its section is showing. */
 const panelShown = ref(true)
 /** Whether the browser window is showing this document at all. */
@@ -1485,7 +1497,7 @@ defineExpose({
     :error="rowsQuery.isError.value ? messageOf(rowsQuery.error.value, t('grid.read_failed')) : ''"
     :empty-text="insertOpen ? '' : t('grid.no_rows')"
     :update-reason="result?.update_reason ?? ''"
-    :pin-rows="!liveRefresh"
+    :pin-rows="pinRows"
     :move-rows="canMoveRows"
     :move-columns="canMoveColumns"
     :editable-row-ids="editableRowIds"

@@ -160,7 +160,16 @@ test("keeps rows compact and follows a column drag before release", async ({ pag
   expect(shown).toBeGreaterThan(1)
   for (let row = 0; row < shown; row += 1) {
     const dataRow = page.getByTestId(`grid-row-${row}`)
+    const selector = page.getByTestId(`grid-select-row-${row}`)
+    const number = page.getByTestId(`grid-row-number-${row}`)
+    const selectorBefore = (await selector.boundingBox())!
     await dataRow.hover()
+    // While the row's commands are shown its number is hidden rather than
+    // moved aside, and the press that selects the row stays where it was.
+    await expect(number).toBeHidden()
+    const selectorAfter = (await selector.boundingBox())!
+    expect(selectorAfter.x).toBeCloseTo(selectorBefore.x, 0)
+    expect(selectorAfter.width).toBeCloseTo(selectorBefore.width, 0)
     const before = (await dataRow.boundingBox())!
     expect(before.height).toBeLessThanOrEqual(28)
     const action = page.getByTestId(`grid-open-row-${row}`)
@@ -169,6 +178,7 @@ test("keeps rows compact and follows a column drag before release", async ({ pag
     expect(button.y).toBeGreaterThanOrEqual(before.y)
     expect(button.y + button.height).toBeLessThanOrEqual(before.y + before.height)
     await page.getByTestId("grid-header").hover()
+    await expect(number).toBeVisible()
     expect((await dataRow.boundingBox())!.height).toBe(before.height)
   }
 

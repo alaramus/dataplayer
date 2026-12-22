@@ -114,6 +114,11 @@ async def test_the_report_asks_to_be_read_again_and_others_do_not() -> None:
 
     assert processes.refresh_seconds == 5
     assert settings.refresh_seconds is None
+    # Processes is re-read every five seconds, and a re-read clears pins
+    # (D24): the report withdraws pinning rather than offering a pin the
+    # next tick takes away. A report nobody re-reads keeps it.
+    assert processes.pin_rows_supported is False
+    assert settings.pin_rows_supported is True
 
 
 async def test_a_report_withdraws_only_what_a_picture_cannot_be() -> None:

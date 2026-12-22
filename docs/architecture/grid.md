@@ -126,8 +126,13 @@ reload or an auto-refresh tick) clears the pins rather than following a
 position to whatever row now stands there; pins restored from storage apply
 to the first page shown. A page the source re-reads as it changes
 (`live_refresh`, such as a container's logs) offers no pin: rows there are
-named by position while the next answer is already on its way, so the pin
-button stays greyed, saying why.
+named by position while the next answer is already on its way, so no pin
+button is drawn on such a page at all: a pin the next re-read clears would
+only take room among the row's commands. A source may withdraw pinning
+for the same reason on a page it does not push: PostgreSQL's processes are
+re-read every five seconds, so a pin there would be cleared at the next
+tick, and `pin_rows_supported` on the page says so rather than the grid
+knowing the node.
 
 A cell whose column stands in a foreign key carries an arrow out of the row, on
 the first of that key's columns that is on screen — one arrow per key, so a

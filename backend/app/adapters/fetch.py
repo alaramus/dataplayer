@@ -204,6 +204,11 @@ class FetchResult(BaseModel):
     # governs it, so the grid offers none and `refresh_seconds` has no say
     # while this is set.
     live_refresh: bool = False
+    # Whether a row of this page can be pinned under the heading (D24). A
+    # re-read clears pins, so a page that is only ever the current moment
+    # (PostgreSQL's processes, re-read every five seconds) withdraws
+    # pinning rather than offering a pin the next tick takes away.
+    pin_rows_supported: bool = True
     # What may be done with this page beyond reading it. Everything, unless
     # the source says otherwise: a page is ordinarily somebody's own data, and
     # only a source knows when it is not (D72).

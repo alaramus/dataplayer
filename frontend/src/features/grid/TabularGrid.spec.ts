@@ -317,14 +317,14 @@ describe("the controlled tabular grid", () => {
     expect(wrapper.emitted("update:layout")?.at(-1)?.[0]).toMatchObject({ pinnedRows: [] })
   })
 
-  it("greys the row pin, with its reason, where rows cannot be pinned", async () => {
+  it("draws no row pin where rows cannot be pinned", async () => {
     const wrapper = mountGrid()
 
     await wrapper.get('[data-testid="grid-row-row-a"]').trigger("mouseenter")
-    const pin = wrapper.get('[data-testid="grid-pin-row-row-a"]')
 
-    expect(pin.attributes("disabled")).toBeDefined()
-    await pin.trigger("click")
+    // Not greyed with a reason: a pin the next re-read would clear takes
+    // room among the row's commands for nothing, so it is not drawn.
+    expect(wrapper.find('[data-testid="grid-pin-row-row-a"]').exists()).toBe(false)
     expect(wrapper.emitted("update:layout")).toBeUndefined()
   })
 
@@ -515,6 +515,7 @@ describe("the controlled tabular grid", () => {
           sort: [],
           layout: defaultColumnLayout(COLUMNS),
           editableRowIds: ["row-a", "row-b"],
+          pinRows: true,
         },
         attachTo: document.body,
         global: { plugins: [Quasar] },

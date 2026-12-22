@@ -47,6 +47,9 @@ class SystemReport:
     stable_order: tuple[str, ...] = ()
     # How its rows are laid out as cards, and whether it opens as them (D543).
     card: CardLayout | None = None
+    # Whether a row can be pinned under the heading (D24). Processes alone
+    # withdraws it: the next five-second re-read would clear the pin.
+    pin_rows_supported: bool = True
 
     @property
     def node_id(self) -> str:
@@ -63,6 +66,7 @@ REPORTS: tuple[SystemReport, ...] = (
         # Five, because a page of it read every second is a page nobody can
         # read, and a minute is long enough for the statement to have finished.
         refresh_seconds=5,
+        pin_rows_supported=False,
         statement=sql.SQL("""
             SELECT pid,
                    datname AS database,

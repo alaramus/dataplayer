@@ -6777,6 +6777,10 @@ export type FetchResult = {
    */
   live_refresh?: boolean
   /**
+   * Pin Rows Supported
+   */
+  pin_rows_supported?: boolean
+  /**
    * Page Commands
    */
   page_commands?: Array<"download" | "chart" | "share" | "create_relation" | "query">
