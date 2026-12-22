@@ -1869,6 +1869,14 @@ defineExpose({
      part of the number they overlap, not as the row's commands. */
   background: var(--dp-surface-raised);
   box-shadow: 0 2px 8px var(--dp-shadow-soft);
+  /* The plate itself takes no click: a press on its padding or gap falls
+     through to the row number under it, as a press on the number does. Only
+     its commands are pressed targets. */
+  pointer-events: none;
+}
+
+.data-grid__row-extra > * {
+  pointer-events: auto;
 }
 
 .data-grid__table tr:hover .data-grid__row-extra,
@@ -1955,6 +1963,18 @@ defineExpose({
   color: var(--dp-text-muted);
   font: inherit;
   cursor: pointer;
+}
+
+/* The row's commands stand at the end of this cell, over where the number
+   stands centred, so a row shown with its commands had its number covered
+   and unpressable — the very press that selects the row. While the commands
+   are shown the number gives way toward the start, clear of the plate: the
+   plate stays where it was anchored, and both presses keep their own
+   ground. Logical, so the number gives way toward the start in a
+   right-to-left grid too. */
+.data-grid__table tr:hover .data-grid__row-selector,
+.data-grid__table tr:focus-within .data-grid__row-selector {
+  margin-inline-start: -24px;
 }
 
 .data-grid__selected {
