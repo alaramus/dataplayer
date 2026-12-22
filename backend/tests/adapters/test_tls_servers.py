@@ -38,6 +38,13 @@ def _verified() -> dict[str, Any]:
     return {"tls_mode": "verify_full", "tls_trust": "certificate", "tls_ca_certificate": _read("ca.crt")}
 
 
+def _postgres_verified() -> dict[str, Any]:
+    # The server is asked for before its CA is read: `_postgres(**_verified())`
+    # read the certificate first, so a checkout the server had never run on
+    # failed with a missing file where a missing server is a skip.
+    return {**_postgres(), **_verified()}
+
+
 async def _encrypted(session: PostgresSession) -> bool:
     rows = await session.query("SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()")
     return bool(rows[0]["ssl"])
@@ -45,7 +52,7 @@ async def _encrypted(session: PostgresSession) -> bool:
 
 async def test_a_password_goes_over_verified_tls() -> None:
     options = PostgresUserPassword(
-        **_postgres(**_verified()), user="postgres", password=SecretStr("dataplayer")
+        **_postgres_verified(), user="postgres", password=SecretStr("dataplayer")
     )
     session = PostgresSession(options)
 
@@ -55,7 +62,7 @@ async def test_a_password_goes_over_verified_tls() -> None:
 
 async def test_a_client_certificate_is_the_identity() -> None:
     options = PostgresNoAuth(
-        **_postgres(**_verified()),
+        **_postgres_verified(),
         auth_method="no_auth",
         user="certuser",
         tls_client_certificate=_read("client.crt"),
@@ -69,7 +76,7 @@ async def test_a_client_certificate_is_the_identity() -> None:
 
 async def test_an_encrypted_client_key_is_opened_by_its_passphrase() -> None:
     options = PostgresNoAuth(
-        **_postgres(**_verified()),
+        **_postgres_verified(),
         auth_method="no_auth",
         user="certuser",
         tls_client_certificate=_read("client.crt"),
@@ -83,7 +90,7 @@ async def test_an_encrypted_client_key_is_opened_by_its_passphrase() -> None:
 async def test_a_wrong_passphrase_is_refused_by_the_form() -> None:
     with pytest.raises(ValueError, match="passphrase does not open"):
         PostgresNoAuth(
-            **_postgres(**_verified()),
+            **_postgres_verified(),
             auth_method="no_auth",
             user="certuser",
             tls_client_certificate=_read("client.crt"),
@@ -93,7 +100,7 @@ async def test_a_wrong_passphrase_is_refused_by_the_form() -> None:
 
 
 async def test_without_the_certificate_the_role_is_refused() -> None:
-    options = PostgresNoAuth(**_postgres(**_verified()), auth_method="no_auth", user="certuser")
+    options = PostgresNoAuth(**_postgres_verified(), auth_method="no_auth", user="certuser")
 
     result = await PostgresSession(options).check()
 
@@ -137,7 +144,7 @@ async def test_a_pool_keeps_its_key_files_until_it_closes() -> None:
     """libpq reads them at every connect, so they live with the pool (D447)."""
     store = ResourceStore(max_entries=4, max_idle_seconds=300.0)
     options = PostgresNoAuth(
-        **_postgres(**_verified()),
+        **_postgres_verified(),
         auth_method="no_auth",
         user="certuser",
         tls_client_certificate=_read("client.crt"),
@@ -164,9 +171,13 @@ def _redis(**block: Any) -> dict[str, Any]:
     return {"host": parts.hostname, "port": parts.port, **block}
 
 
+def _redis_verified() -> dict[str, Any]:
+    return {**_redis(), **_verified()}
+
+
 async def test_redis_over_tls_signs_in_as_an_acl_user() -> None:
     options = RedisPassword(
-        **_redis(**_verified()),
+        **_redis_verified(),
         auth_method="password",
         user="reader",
         password=SecretStr("dataplayer"),
@@ -180,7 +191,7 @@ async def test_redis_over_tls_signs_in_as_an_acl_user() -> None:
 
 
 async def test_redis_refuses_the_default_user_it_switched_off() -> None:
-    options = RedisNoAuth(**_redis(**_verified()), auth_method="no_auth")
+    options = RedisNoAuth(**_redis_verified(), auth_method="no_auth")
 
     result = await RedisAdapter(options).check_connection()
 
