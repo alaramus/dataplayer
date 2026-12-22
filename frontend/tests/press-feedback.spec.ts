@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { catalogAction, catalogCheck, openNode, pickSchema } from "./utils/catalog"
+import { catalogAction, catalogCheck, openNode, showOnlySchema } from "./utils/catalog"
 import { createFileConnector, createPostgresConnector } from "./utils/connectors"
 import { login } from "./utils/login"
 import { deleteConnector, openConnector, rowsTabs } from "./utils/workspace"
@@ -33,7 +33,7 @@ test("Open as query opens the console at once, and Run says it is starting from 
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
 
   await hold(page, "**/api/v1/queries/connectors/*/generate")
@@ -113,7 +113,7 @@ test("following a key opens the tab it leads to at once and fills it when the so
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
   await expect(page.getByTestId("grid-cell-0-organization_id")).toBeVisible()
 

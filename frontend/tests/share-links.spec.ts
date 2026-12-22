@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { addFilter, openNode, pickSchema, sortColumn } from "./utils/catalog"
+import { addFilter, openNode, showOnlySchema, sortColumn } from "./utils/catalog"
 import { createPostgresConnector, openPermissions } from "./utils/connectors"
 import { login } from "./utils/login"
 import {
@@ -291,6 +291,6 @@ test("a link that does not exist says so", async ({ page }) => {
 
 async function openProjects(page: Page, name: string) {
   await connectorRow(page, name).click()
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
 }

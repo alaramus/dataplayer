@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { openNode, pickSchema } from "./utils/catalog"
+import { openNode, showOnlySchema } from "./utils/catalog"
 import { createPostgresConnector } from "./utils/connectors"
 import { login } from "./utils/login"
 import { deleteConnector, openConnector, rowsTabs } from "./utils/workspace"
@@ -26,7 +26,7 @@ test("opens the referenced relation showing only the rows the key names", async 
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
   await expect(page.getByTestId("grid-cell-0-organization_id")).toBeVisible()
 
@@ -54,7 +54,7 @@ test("draws no way out of a cell with nothing in it", async ({ page }) => {
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "teams")
   await expect(page.getByTestId("grid-cell-0-parent_team_id")).toBeVisible()
 
@@ -79,7 +79,7 @@ test("keeps a key's corner mark under the column pinned over it", async ({
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
   await expect(
     page.getByTestId("grid-follow-0-organization_id")

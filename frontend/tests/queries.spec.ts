@@ -1,7 +1,14 @@
 import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
-import { catalogAction, catalogCheck, catalogRow, openNode, pickSchema } from "./utils/catalog"
+import {
+  catalogAction,
+  catalogCheck,
+  catalogRow,
+  openNode,
+  pickSchema,
+  showOnlySchema,
+} from "./utils/catalog"
 import {
   choosePolicy,
   chooseTabColor,
@@ -404,7 +411,7 @@ test("the source writes the first query, completes the next and formats both", a
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
 
   // --- the source writes a bounded SELECT about its own table --------------
@@ -454,7 +461,7 @@ test("frees the row once the connection is read", async ({
   await page.setViewportSize({ width: 1440, height: 720 })
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
 
   // Hold the read of what the connection holds open, so the note the console

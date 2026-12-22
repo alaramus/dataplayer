@@ -5,7 +5,6 @@ import {
   catalogCheck,
   catalogRow,
   openNode,
-  pickSchema,
   showOnlySchema,
 } from "./utils/catalog"
 import {
@@ -34,7 +33,7 @@ test("saves a database table as a CSV file in a folder of another connection", a
   // A table can be copied out and never cut: pasting it elsewhere does not
   // remove it (D165).
   await openConnector(page, database)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await catalogCheck(page, "projects").click()
   await page.getByTestId("catalog-actions").click()
   await expect(page.getByTestId("menu-item-client:copy")).not.toHaveAttribute(
@@ -86,7 +85,7 @@ test("saves several tables as one CSV file each, and asks once about taken names
   await expect(catalogRow(page, folder)).toBeVisible()
 
   await openConnector(page, database)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await catalogCheck(page, "projects").click()
   await catalogCheck(page, "teams").click()
   await catalogAction(page, "client:copy")

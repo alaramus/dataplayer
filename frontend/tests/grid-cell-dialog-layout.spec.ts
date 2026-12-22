@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 import { createPostgresConnector } from "./utils/connectors"
-import { openNode, pickSchema } from "./utils/catalog"
+import { openNode, showOnlySchema } from "./utils/catalog"
 import { login } from "./utils/login"
 import { deleteConnector, openConnector } from "./utils/workspace"
 
@@ -15,7 +15,7 @@ for (const theme of ["light", "dark"] as const) {
       .getByRole("button", { name: "Dismiss", exact: true }).click()
     try {
       await openConnector(page, name)
-      await pickSchema(page, "demo_lab")
+      await showOnlySchema(page, "demo_lab")
       await openNode(page, "audit_events")
 
       // An editable JSON cell opens the code editor on a plain double-click

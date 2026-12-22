@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
-import { catalogAction, catalogCheck, pickSchema, showNoSchemas } from "./utils/catalog"
+import { catalogAction, catalogCheck, showNoSchemas, showOnlySchema } from "./utils/catalog"
 import { createPostgresConnector } from "./utils/connectors"
 import { login } from "./utils/login"
 import { chooseTheme } from "./utils/theme"
@@ -37,7 +37,7 @@ async function openDiagram(page: Page, name: string) {
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await catalogCheck(page, "projects").click()
   await catalogCheck(page, "organizations").click()
   // A line of the one actions menu, beside Details rather than an icon of its

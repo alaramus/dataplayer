@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { openNode, pickSchema } from "./utils/catalog"
+import { openNode, showOnlySchema } from "./utils/catalog"
 import { createPostgresConnector } from "./utils/connectors"
 import { login } from "./utils/login"
 import { dismissToast } from "./utils/notices"
@@ -11,7 +11,7 @@ async function openDownload(page: Page, name: string) {
   await createPostgresConnector(page, name)
   await dismissToast(page, "Connection saved")
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
   await page.getByTestId("grid-download").click()
   const content = page.getByTestId("grid-download-dialog")

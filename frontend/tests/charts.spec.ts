@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { openNode, pickSchema } from "./utils/catalog"
+import { openNode, showOnlySchema } from "./utils/catalog"
 import { createFileConnector, createPostgresConnector } from "./utils/connectors"
 import { login } from "./utils/login"
 import { deleteConnector, openConnector } from "./utils/workspace"
@@ -10,7 +10,7 @@ test("opens a bounded chart beside the current table page", async ({ page }) => 
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
   await expect(page.getByTestId("grid-cell-0-budget")).toBeVisible()
 

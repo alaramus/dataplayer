@@ -7,6 +7,7 @@ import {
   pinColumn,
   resizeColumn,
   selectRange,
+  showOnlySchema,
   sortColumn,
 } from "./utils/catalog"
 import { createFileConnector, createPostgresConnector } from "./utils/connectors"
@@ -23,7 +24,7 @@ test("groups the commands, keeps them all, and says why a greyed one is off", as
   await login(page)
   await createPostgresConnector(page, table)
   await openConnector(page, table)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "tags")
   await expect(page.getByTestId("grid-page-range")).toContainText("Rows")
 
@@ -110,7 +111,7 @@ test("keeps the controls of a new row inside their own cell", async ({ page }) =
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
   await page.getByTestId("grid-insert").click()
 
@@ -134,7 +135,7 @@ test("keeps rows compact and follows a column drag before release", async ({ pag
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
   const cell = page.getByTestId("grid-cell-0-name")
   await expect(cell).toBeVisible()
@@ -216,7 +217,7 @@ test("explores a relation and restores its view", async ({ page, context }) => {
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
 
   await addFilter(page, "status", "equals", "active")
@@ -264,7 +265,7 @@ test("streams every matching row into a CSV download", async ({ page }) => {
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
 
   await addFilter(page, "status", "equals", "active")
@@ -296,7 +297,7 @@ test("recovers from a rejected query without restoring it", async ({ page }) => 
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
   await expect(page.getByTestId("grid-cell-0-name")).toBeVisible()
 
@@ -367,7 +368,7 @@ test("corrects a value the source refused where it was typed", async ({ page }) 
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "tasks")
   await expect(page.getByTestId("grid-cell-0-title")).toBeVisible()
 
@@ -401,7 +402,7 @@ test("opens a complete JSON value in the code editor", async ({ page }) => {
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "audit_events")
 
   // An editable complex cell opens its editor on a plain double-click (D24),
@@ -425,7 +426,7 @@ test("edits one PostgreSQL cell and can write SQL NULL", async ({ page }) => {
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
 
   await addFilter(page, "name", "equals", "Signal Research")
@@ -457,7 +458,7 @@ test("picks a day for a timestamp and a date cell in their own spelling", async 
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
   await addFilter(page, "name", "equals", "Core Platform")
 
@@ -532,7 +533,7 @@ test("inserts and deletes a PostgreSQL row", async ({ page }) => {
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "tags")
 
   await addFilter(page, "label", "equals", label, false)
@@ -638,7 +639,7 @@ test("keeps the grid legible in the dark theme", async ({ page }) => {
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
 
   await chooseTheme(page, "dark")
@@ -655,7 +656,7 @@ test("keeps a narrow grid header, rows and pager separate", async ({ page }) => 
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
 
   const header = await page.getByTestId("grid-header").boundingBox()
@@ -710,7 +711,7 @@ test("pastes a block of cells and refuses one the column cannot read", async ({
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "tags")
 
   await addFilter(page, "label", "contains", label, false)
@@ -756,7 +757,7 @@ test("keeps a row in its place when one of its cells is edited", async ({ page }
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "app_users")
 
   // Two rows are enough to tell an order from an accident.
@@ -792,7 +793,7 @@ test("copies a whole row and fills a new one from it", async ({ page, context })
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "tags")
 
   // One row of our own to copy, so nothing in the fixture is duplicated.
@@ -847,7 +848,7 @@ test("brings rows in from a file in personal storage", async ({ page }) => {
   await createPostgresConnector(page, target)
   await createFileConnector(page, source)
   await openConnector(page, target)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "tags")
 
   // Nothing of ours is there yet. By label, because the two the file carries
@@ -922,7 +923,7 @@ test("brings rows in from a table through another database connection", async ({
   await createPostgresConnector(page, target)
   await createPostgresConnector(page, source)
   await openConnector(page, target)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "tags")
 
   await addFilter(page, "label", "equals", "Northstar Labs", false)
@@ -974,7 +975,7 @@ test("re-reads a relation on a timer, and stops when told to", async ({ page }) 
   await login(page)
   await createPostgresConnector(page, name)
   await openConnector(page, name)
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
   await expect(page.getByTestId("grid-page-range")).toContainText("Rows 1")
 

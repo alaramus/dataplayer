@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { openNode, pickSchema } from "./utils/catalog"
+import { openNode, showOnlySchema } from "./utils/catalog"
 import { createFileConnector, createPostgresConnector } from "./utils/connectors"
 import { login } from "./utils/login"
 import { toast } from "./utils/notices"
@@ -103,7 +103,7 @@ test("stops offering a request whose connection has gone", async ({ page, browse
   await createColleague(page, email)
   await createPostgresConnector(page, name)
   await connectorRow(page, name).click()
-  await pickSchema(page, "demo_lab")
+  await showOnlySchema(page, "demo_lab")
   await openNode(page, "projects")
   await page.getByTestId("grid-share").click()
   const link = await page.getByTestId("share-link").inputValue()
