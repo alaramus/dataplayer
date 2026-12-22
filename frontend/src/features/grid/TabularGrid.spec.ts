@@ -118,7 +118,7 @@ describe("the controlled tabular grid", () => {
       global: { plugins: [Quasar] },
     })
 
-    await wrapper.get('[data-testid="grid-select-row-row-a"]').trigger("click")
+    await wrapper.get('[data-testid="grid-row-row-a"]').get("td").trigger("click")
     expect(wrapper.get('[data-testid="controller-command"]').text()).toBe("0")
 
     await wrapper.get('[data-testid="controller-command"]').trigger("click")
@@ -276,11 +276,23 @@ describe("the controlled tabular grid", () => {
     const pin = wrapper.get('[data-testid="grid-pin-row-row-a"]')
     expect(pin.attributes("aria-label")).toBe("Unpin row")
     await pinned.trigger("mouseenter")
+    expect(pinned.get('[data-testid="grid-row-number-row-a"]').text()).toBe("1")
+    expect(
+      pinned
+        .get('[data-testid="grid-row-actions-row-a"]')
+        .element.contains(pinned.get('[data-testid="row-record-row-a"]').element)
+    ).toBe(true)
     expect(
       pinned.findAll("button").map((button) => button.attributes("data-testid")),
     ).toEqual(["grid-select-row-row-a", "row-record-row-a", "grid-pin-row-row-a"])
 
     await wrapper.get('[data-testid="grid-row-row-b"]').trigger("mouseenter")
+    expect(wrapper.get('[data-testid="grid-row-number-row-b"]').text()).toBe("2")
+    expect(
+      wrapper
+        .get('[data-testid="grid-row-actions-row-b"]')
+        .element.contains(wrapper.get('[data-testid="row-record-row-b"]').element)
+    ).toBe(true)
     expect(wrapper.get('[data-testid="grid-pin-row-row-b"]').attributes("aria-label")).toBe(
       "Pin row",
     )
@@ -346,7 +358,7 @@ describe("the controlled tabular grid", () => {
     }
   })
 
-  it("emits one row's move for a selector dragged down the page", async () => {
+  it("emits one row's move for its selector cell dragged down the page", async () => {
     const wrapper = mountGrid({
       moveRows: true,
       rows: [
@@ -357,7 +369,7 @@ describe("the controlled tabular grid", () => {
     })
     const restore = stubDrawnRects(wrapper.element)
     try {
-      const selector = wrapper.get('[data-testid="grid-select-row-row-b"]').element
+      const selector = wrapper.get('[data-testid="grid-row-row-b"]').get("td").element
       selector.dispatchEvent(pointerAt("pointerdown", 10, 25))
       window.dispatchEvent(pointerAt("pointermove", 10, 55))
       window.dispatchEvent(pointerAt("pointerup", 10, 55))
@@ -431,6 +443,18 @@ describe("the controlled tabular grid", () => {
     } finally {
       restore()
     }
+  })
+
+  it("does not keep row commands open after a pointer selection", async () => {
+    const wrapper = mountGrid({ pinRows: true })
+    const row = wrapper.get('[data-testid="grid-row-row-a"]')
+    await row.trigger("mouseenter")
+    await wrapper.get('[data-testid="grid-select-row-row-a"]').trigger("pointerdown")
+    await row.trigger("focusin")
+    expect(wrapper.find('[data-testid="grid-row-actions-row-a"]').exists()).toBe(true)
+
+    await wrapper.get("tbody").trigger("mouseleave")
+    expect(wrapper.find('[data-testid="grid-row-actions-row-a"]').exists()).toBe(false)
   })
 
   it("lets go of the focused row's commands when the page is re-read", async () => {

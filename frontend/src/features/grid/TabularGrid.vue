@@ -675,6 +675,16 @@ watch(selectedRowIndexes, (indexes) => {
 const pointedRow = ref<string | null>(null)
 /** The row the keyboard is in: its commands are drawn too, so Tab reaches them. */
 const focusedRow = ref<string | null>(null)
+// Mouse clicks also focus buttons. Only keyboard focus keeps commands open
+// after the pointer leaves the row.
+let keyboardFocus = true
+function usePointerFocus() {
+  keyboardFocus = false
+  focusedRow.value = null
+}
+function focusRow(id: string) {
+  if (keyboardFocus) focusedRow.value = id
+}
 function leaveRows(event: FocusEvent) {
   const body = event.currentTarget as Element | null
   if (!(event.relatedTarget instanceof Node) || body?.contains(event.relatedTarget) !== true) {
@@ -1265,6 +1275,8 @@ defineExpose({
       role="grid"
       tabindex="0"
       data-testid="grid-focus"
+      @pointerdown.capture="usePointerFocus"
+      @keydown.capture="keyboardFocus = true"
       @keydown="handleGridKey"
       @paste="handleNativePaste"
       @scroll.passive="readView"
@@ -1401,7 +1413,8 @@ defineExpose({
               class="data-grid__pinned-row"
               :data-testid="`grid-pinned-row-${pinned.id}`"
               @mouseenter="pointedRow = pinned.id"
-              @focusin="focusedRow = pinned.id"
+              @focusin="focusRow(pinned.id)"
+              @keydown.capture="focusRow(pinned.id)"
               @focusout="leaveRows"
               @mouseleave="pointedRow = null"
             >
@@ -1409,6 +1422,7 @@ defineExpose({
                 class="data-grid__selector data-grid__pinned-row-cell"
                 scope="row"
                 :style="{ top: pinnedRowTop(pinnedIndex) }"
+                @click.self="selectRow(pinned.id, $event)"
               >
                 <button
                   type="button"
@@ -1425,14 +1439,18 @@ defineExpose({
                     {{ t('grid.select.row_hint', { n: rowNumber(pinned.original, pinned.index), key: addKey }) }}
                   </AppTooltip>
                 </button>
-                <span class="data-grid__row-extra data-grid__pinned-row-extra">
+                <span
+                  v-if="pointedRow === pinned.id || focusedRow === pinned.id"
+                  class="data-grid__row-extra"
+                  :data-testid="`grid-row-actions-${pinned.id}`"
+                >
                   <slot
-                    v-if="pointedRow === pinned.id || focusedRow === pinned.id"
                     name="row-actions"
                     :row="pinned.original"
                   />
+                </span>
+                <span v-if="pinRows" class="data-grid__pinned-row-mark">
                   <AppIconButton
-                    v-if="pinRows"
                     :icon="appIcons.pushPin"
                     class="data-grid__pin--active"
                     aria-pressed="true"
@@ -1527,9 +1545,14 @@ defineExpose({
               }"
               :data-testid="`grid-row-${row.id}`"
               @mouseenter="pointedRow = row.id"
-              @focusin="focusedRow = row.id"
+              @focusin="focusRow(row.id)"
+              @keydown.capture="focusRow(row.id)"
             >
-              <td class="data-grid__selector">
+              <td
+                class="data-grid__selector"
+                @click.self="selectRow(row.id, $event)"
+                @pointerdown.self="beginRowDrag($event, rowIndex)"
+              >
                 <button
                   type="button"
                   class="data-grid__row-selector"
@@ -1546,18 +1569,11 @@ defineExpose({
                     {{ t('grid.select.row_hint', { n: rowNumber(row.original, rowIndex), key: addKey }) }}
                   </AppTooltip>
                 </button>
-                <!-- Whatever the screen offers about a whole row. Drawn on the
-                     row under the pointer or holding the focus only: it is a
-                     way in, not a fact about the row, and mounting its buttons
-                     on every row was most of what scrolling a page cost. The
-                     wrapper is this component's own so that its own rule
-                     about hovering applies to it. The pin stands last, at the
-                     span's anchored end, so on a pinned row — where the pin
-                     is already visible — the commands appearing under the
-                     pointer grow to its left and never move it. -->
+                <!-- Mount commands only for the pointed or focused row. -->
                 <span
                   v-if="pointedRow === row.id || focusedRow === row.id"
                   class="data-grid__row-extra"
+                  :data-testid="`grid-row-actions-${row.id}`"
                 >
                   <slot
                     name="row-actions"
@@ -1833,12 +1849,6 @@ defineExpose({
   font-weight: 400;
 }
 
-/* Its pin is always there to press, not only under the pointer like a body's
-   row commands: it is the mark that the row is pinned at all. */
-.data-grid__pinned-row .data-grid__pinned-row-extra {
-  visibility: visible;
-}
-
 /* What stands in for the rows and columns that are not drawn: room, with no
    edges of its own to draw. */
 .data-grid__table .data-grid__gap,
@@ -1863,34 +1873,50 @@ defineExpose({
 }
 
 .data-grid__row-extra {
-  visibility: hidden;
   position: absolute;
-  inset-inline-end: 4px;
-  inset-block-start: 50%;
-  transform: translateY(-50%);
+  inset-inline-start: var(--grid-row-action-center, 50%);
+  inset-block-end: calc(100% - var(--dp-space-1));
+  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   gap: var(--dp-space-half);
   padding: var(--dp-space-half);
   border: 1px solid var(--dp-border-faint);
-  border-radius: var(--dp-radius-control);
-  /* An opaque backing: over a three-digit row number the bare icons read as
-     part of the number they overlap, not as the row's commands. */
+  border-radius: var(--dp-radius-panel);
   background: var(--dp-surface-raised);
   box-shadow: 0 2px 8px var(--dp-shadow-soft);
-  /* The plate itself takes no click: a press on its padding or gap falls
-     through to the row number under it, as a press on the number does. Only
-     its commands are pressed targets. */
+  white-space: nowrap;
+}
+
+.data-grid__row-extra:empty {
+  display: none;
+}
+
+.data-grid__row-extra::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: calc(-1 * var(--dp-space-1));
+  width: var(--dp-space-2);
+  height: var(--dp-space-2);
+  background: var(--dp-surface-raised);
+  border-inline-end: 1px solid var(--dp-border-faint);
+  border-block-end: 1px solid var(--dp-border-faint);
+  transform: translateX(-50%) rotate(45deg);
   pointer-events: none;
 }
 
-.data-grid__row-extra > * {
-  pointer-events: auto;
+/* The plate overlaps its row so the pointer can reach it. */
+.data-grid__table .data-grid__selector:has(.data-grid__row-extra) {
+  z-index: var(--dp-layer-overlay);
 }
 
-.data-grid__table tr:hover .data-grid__row-extra,
-.data-grid__table tr:focus-within .data-grid__row-extra {
-  visibility: visible;
+.data-grid__pinned-row-mark {
+  position: absolute;
+  inset-inline-end: var(--dp-space-1);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
 }
 
 .data-grid__selector {
@@ -1965,8 +1991,9 @@ defineExpose({
 
 .data-grid__row-selector {
   display: block;
-  width: calc(100% - 20px);
-  padding: 0;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--dp-space-half) var(--dp-space-2);
   border: 0;
   background: transparent;
   color: var(--dp-text-muted);
@@ -1974,15 +2001,17 @@ defineExpose({
   cursor: pointer;
 }
 
-/* The row's commands stand at the end of this cell, over where the number
-   stands centred. While they are shown the number is hidden rather than
-   moved aside: moving it on every hover made the column jump, and a number
-   beside its own commands is rarely the thing being read. Only the number
-   goes — the button under it keeps its place and its press, which selects
-   the row and starts its drag, and the plate's own commands keep theirs. */
-.data-grid__table tr:hover .data-grid__row-number,
-.data-grid__table tr:focus-within .data-grid__row-number {
-  visibility: hidden;
+.data-grid__table :is(td, th.data-grid__pinned-row-cell).data-grid__selector {
+  padding: 0;
+}
+
+.data-grid__pinned-row-cell .data-grid__row-selector {
+  padding-inline-start: 0;
+  padding-inline-end: var(--dp-space-5);
+}
+
+.data-grid__pinned-row-cell {
+  --grid-row-action-center: calc(50% - var(--dp-space-3));
 }
 
 .data-grid__selected {
