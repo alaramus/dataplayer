@@ -11223,6 +11223,86 @@ export type NodeTarget = {
 }
 
 /**
+ * NotePublic
+ */
+export type NotePublic = {
+  /**
+   * Id
+   */
+  id: string
+  /**
+   * Title
+   */
+  title: string
+  /**
+   * Body
+   */
+  body: string
+  /**
+   * Revision
+   */
+  revision: number
+  /**
+   * Created At
+   */
+  created_at: string
+  /**
+   * Updated At
+   */
+  updated_at: string
+}
+
+/**
+ * NoteSave
+ *
+ * Revision zero creates a note with the supplied id.
+ */
+export type NoteSave = {
+  /**
+   * Title
+   */
+  title?: string
+  /**
+   * Body
+   */
+  body?: string
+  /**
+   * Revision
+   */
+  revision: number
+}
+
+/**
+ * NotesDelete
+ */
+export type NotesDelete = {
+  /**
+   * Ids
+   */
+  ids: Array<string>
+}
+
+/**
+ * NotesDeleted
+ */
+export type NotesDeleted = {
+  /**
+   * Deleted
+   */
+  deleted: number
+}
+
+/**
+ * NotesPublic
+ */
+export type NotesPublic = {
+  /**
+   * Items
+   */
+  items: Array<NotePublic>
+}
+
+/**
  * NoticeBlock
  *
  * A sentence the source wants read.
@@ -12772,6 +12852,8 @@ export type ProblemDetail = {
     | "users.administrator_stays"
     | "users.cannot_become_administrator"
     | "copies.not_found"
+    | "notes.not_found"
+    | "notes.changed"
     | "connectors.not_found"
     | "connectors.disabled"
     | "connectors.tunnel_in_use"
@@ -20606,6 +20688,86 @@ export type copiesDeleteCopiesResponses = {
 
 export type copiesDeleteCopiesResponse =
   copiesDeleteCopiesResponses[keyof copiesDeleteCopiesResponses]
+
+export type notesListNotesData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/v1/notes/"
+}
+
+export type notesListNotesErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type notesListNotesError = notesListNotesErrors[keyof notesListNotesErrors]
+
+export type notesListNotesResponses = {
+  /**
+   * Successful Response
+   */
+  200: NotesPublic
+}
+
+export type notesListNotesResponse = notesListNotesResponses[keyof notesListNotesResponses]
+
+export type notesSaveNoteData = {
+  body: NoteSave
+  path: {
+    /**
+     * Note Id
+     */
+    note_id: string
+  }
+  query?: never
+  url: "/api/v1/notes/{note_id}"
+}
+
+export type notesSaveNoteErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type notesSaveNoteError = notesSaveNoteErrors[keyof notesSaveNoteErrors]
+
+export type notesSaveNoteResponses = {
+  /**
+   * Successful Response
+   */
+  200: NotePublic
+}
+
+export type notesSaveNoteResponse = notesSaveNoteResponses[keyof notesSaveNoteResponses]
+
+export type notesDeleteNotesData = {
+  body: NotesDelete
+  path?: never
+  query?: never
+  url: "/api/v1/notes/delete"
+}
+
+export type notesDeleteNotesErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type notesDeleteNotesError = notesDeleteNotesErrors[keyof notesDeleteNotesErrors]
+
+export type notesDeleteNotesResponses = {
+  /**
+   * Successful Response
+   */
+  200: NotesDeleted
+}
+
+export type notesDeleteNotesResponse = notesDeleteNotesResponses[keyof notesDeleteNotesResponses]
 
 export type utilsTestEmailData = {
   body?: never

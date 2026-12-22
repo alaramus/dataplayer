@@ -44,6 +44,35 @@ its place beside the block it belongs with. The blocks are one registry,
 Terminals, Queries, Search index and, for a superuser, Logs blocks switch tools
 in the panel at the foot of the screen (D143, D184, D212).
 
+The Notes block starts on the right-bottom rail. Its window follows the Help
+Center's two-column layout, with the note list on the left and the editor on
+the right. Long names are truncated within the list column. Each row has a
+checkbox for selecting notes independently of the open editor. The list's
+toolbar creates notes, opens the name filter, sorts the list and deletes checked
+notes after confirmation. The filter replaces the toolbar commands while open
+and clears when closed. The select-all checkbox applies to visible notes.
+Filtering clears checks on notes that leave the list.
+The toolbar also sorts the list by displayed name or modification time in
+either direction. The default is most recently modified first.
+The note body uses the same CodeMirror editor as file content, with line
+wrapping and a separate editor history for each note. The title row offers
+read aloud, dictation at the editor caret and the shared editor text size
+controls. Switching notes stops dictation and reading.
+
+Notes belong to the signed-in user and are stored in PostgreSQL. The list
+loads when the window opens. An empty draft stays local until the user writes
+something. Edits are saved after a short delay, and switching notes or closing
+the window flushes pending edits. The browser warns before leaving with
+unsaved changes. The displayed modification time comes from the server after
+saving. Saving uses a revision number to detect concurrent edits. A conflict
+offers the server version after confirmation, while a failed request can be
+retried. Deletion applies to the checked notes after confirmation.
+
+The notes API lists the user's notes, saves one note by UUID and revision,
+and deletes a batch of UUIDs. Revision zero creates a note. Repeating a save
+with the same contents is safe when a response was lost. Titles are limited to
+255 characters and bodies to 1,000,000 characters.
+
 ```
 frontend/src/shared/workspace/
               the panel engine: a layout tree, tabs, drag and drop, sections

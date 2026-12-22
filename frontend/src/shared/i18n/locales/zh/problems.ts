@@ -2,6 +2,8 @@ import type { ProblemCode } from "@/shared/i18n/problems"
 
 /** 服务器按代码给出的拒绝信息（D225）。 */
 export const problems: Record<ProblemCode, string> = {
+  "notes.not_found": "找不到笔记",
+  "notes.changed": "此笔记已在其他地方修改",
   "auth.wrong_credentials": "电子邮件或密码不正确",
   "auth.inactive_user": "账户已停用",
   "auth.invalid_token": "链接无效",

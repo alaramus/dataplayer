@@ -2,6 +2,8 @@ import type { ProblemCode } from "@/shared/i18n/problems"
 
 /** Rechazos del servidor por código (D225). */
 export const problems: Record<ProblemCode, string> = {
+  "notes.not_found": "Nota no encontrada",
+  "notes.changed": "Esta nota cambió en otro lugar",
   "auth.wrong_credentials": "El correo electrónico o la contraseña son incorrectos",
   "auth.inactive_user": "La cuenta está inactiva",
   "auth.invalid_token": "El enlace no es válido",

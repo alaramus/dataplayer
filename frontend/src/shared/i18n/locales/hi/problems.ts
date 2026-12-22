@@ -2,6 +2,8 @@ import type { ProblemCode } from "@/shared/i18n/problems"
 
 /** सर्वर द्वारा कोड के अनुसार दिए गए इनकार (D225)। */
 export const problems: Record<ProblemCode, string> = {
+  "notes.not_found": "नोट नहीं मिला",
+  "notes.changed": "यह नोट कहीं और बदला गया है",
   "auth.wrong_credentials": "ईमेल या पासवर्ड गलत है",
   "auth.inactive_user": "खाता निष्क्रिय है",
   "auth.invalid_token": "लिंक अमान्य है",

@@ -2,6 +2,8 @@ import type { ProblemDetail } from "@/client"
 
 /** A refusal the server codes, in Arabic (D225). */
 export const problems: Record<ProblemDetail["code"], string> = {
+  "notes.not_found": "لم يتم العثور على الملاحظة",
+  "notes.changed": "تم تعديل هذه الملاحظة في مكان آخر",
   "auth.wrong_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
   "auth.inactive_user": "المستخدم غير مفعّل",
   "auth.invalid_token": "الرمز غير صالح",

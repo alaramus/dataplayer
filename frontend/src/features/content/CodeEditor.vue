@@ -9,7 +9,7 @@ import type {
 } from "@codemirror/autocomplete"
 import { type Diagnostic, linter } from "@codemirror/lint"
 import { Compartment, EditorState, type Extension, Prec, Transaction } from "@codemirror/state"
-import { EditorView, keymap } from "@codemirror/view"
+import { EditorView, keymap, placeholder as editorPlaceholder } from "@codemirror/view"
 import { isolateHistory } from "@codemirror/commands"
 import { basicSetup } from "codemirror"
 import { onBeforeUnmount, onMounted, ref, watch } from "vue"
@@ -28,6 +28,10 @@ const props = withDefaults(
     languageHint?: string | null
     validation?: "json" | "jsonl" | null
     readonly?: boolean
+    /** Text shown while the document is empty. */
+    placeholder?: string
+    /** An accessible name for editors that do not represent a file. */
+    ariaLabel?: string
     /** Whether a line too long for the width continues on the next one. */
     wrap?: boolean
     /**
@@ -51,6 +55,8 @@ const props = withDefaults(
     languageHint: null,
     validation: null,
     readonly: false,
+    placeholder: "",
+    ariaLabel: undefined,
     wrap: false,
     suggestions: () => [],
     marks: () => [],
@@ -88,6 +94,7 @@ const completionSlot = new Compartment()
 const marksSlot = new Compartment()
 const lineBreakSlot = new Compartment()
 const fontSlot = new Compartment()
+const placeholderSlot = new Compartment()
 
 function lineBreakExtension(text: string): Extension {
   const lineBreak = lineBreakOf(text)
@@ -137,6 +144,10 @@ function jsonLinesDiagnostics(editor: EditorView): Diagnostic[] {
 
 function wrapExtension(): Extension {
   return props.wrap ? EditorView.lineWrapping : []
+}
+
+function placeholderExtension(): Extension {
+  return props.placeholder ? editorPlaceholder(props.placeholder) : []
 }
 
 /** The size of the text, and the line it stands on with it. */
@@ -298,8 +309,9 @@ onMounted(() => {
         marksSlot.of(marksExtension()),
         lineBreakSlot.of(lineBreakExtension(props.modelValue)),
         fontSlot.of(fontExtension()),
+        placeholderSlot.of(placeholderExtension()),
         EditorView.contentAttributes.of({
-          "aria-label": t("content.editor.source_aria", { name: props.filename }),
+          "aria-label": props.ariaLabel ?? t("content.editor.source_aria", { name: props.filename }),
           spellcheck: "false",
           // Code is read left to right in every language (D281).
           dir: "ltr",
@@ -481,6 +493,11 @@ watch(
 watch(
   () => props.wrap,
   () => view?.dispatch({ effects: wrapSlot.reconfigure(wrapExtension()) })
+)
+
+watch(
+  () => props.placeholder,
+  () => view?.dispatch({ effects: placeholderSlot.reconfigure(placeholderExtension()) })
 )
 
 watch(

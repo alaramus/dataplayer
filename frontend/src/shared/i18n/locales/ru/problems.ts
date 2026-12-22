@@ -2,6 +2,8 @@ import type { ProblemCode } from "@/shared/i18n/problems"
 
 /** The server's refusals in Russian, by code (D225). */
 export const problems: Record<ProblemCode, string> = {
+  "notes.not_found": "Заметка не найдена",
+  "notes.changed": "Эта заметка была изменена в другом месте",
   "auth.wrong_credentials": "Неверный адрес эл. почты или пароль",
   "auth.inactive_user": "Учётная запись отключена",
   "auth.invalid_token": "Ссылка недействительна",

@@ -18,9 +18,10 @@ const props = withDefaults(
     /** Markdown loses its marks before it is spoken; plain sources do not. */
     stripMarkdown?: boolean
     listenLabel?: string
+    disable?: boolean
     testid?: string
   }>(),
-  { stripMarkdown: false, listenLabel: "", testid: "read-aloud" }
+  { stripMarkdown: false, listenLabel: "", disable: false, testid: "read-aloud" }
 )
 // Not a prop default: that would be fixed in the language of the first render.
 const listen = computed(() => props.listenLabel || t("onboarding.speech.listen"))
@@ -47,6 +48,7 @@ onBeforeUnmount(() => {
   <AppIconButton
     v-if="supported"
     :live="speaking"
+    :disable="disable && !speaking"
     :icon="speaking ? appIcons.stopCircle : appIcons.volumeUp"
     :tooltip="speaking ? t('onboarding.speech.stop') : `${listen}. ${t('onboarding.speech.voice_hint')}`"
     :aria-label="speaking ? t('onboarding.speech.stop') : listen"

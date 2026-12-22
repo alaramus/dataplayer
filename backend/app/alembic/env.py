@@ -36,6 +36,7 @@ from app.connectors.cloud_accounts import CloudAccount  # noqa
 from app.connectors.bookmarks import ReadingBookmark  # noqa
 from app.shares.models import AccessRequest, Share, ShareOpen  # noqa
 from app.queries.models import QueryDocument  # noqa
+from app.notes.models import Note  # noqa
 from app.queries.runs import ExecutionRun, StatementRun  # noqa
 from app.queries.history import QueryRetention  # noqa
 from app.jobs.models import Job, JobWorker  # noqa

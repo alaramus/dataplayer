@@ -54,6 +54,8 @@ const props = withDefaults(
      * error icon stays off, so the box does not change.
      */
     compact?: boolean
+    /** Draw a compact input in the same box as a form field. */
+    framed?: boolean
     /** Offer a cross that empties the field. A search is the reason it exists:
         a query with no way back is a query the user has to erase by hand. */
     clearable?: boolean
@@ -83,6 +85,7 @@ const props = withDefaults(
     placeholder: undefined,
     disable: false,
     compact: false,
+    framed: false,
     clearable: false,
     prependIcon: undefined,
     grow: false,
@@ -135,9 +138,10 @@ function report(value: string | number | null) {
       'app-input--monospace': monospace,
       'app-input--masked': masked,
       'app-input--compact': toolbar,
-      'dp-toolbar-field': toolbar,
+      'app-input--framed': toolbar && framed,
+      'dp-toolbar-field': toolbar && !framed,
     }"
-    v-bind="{ ...attrs, ...fieldLook(formLayout, compact) }"
+    v-bind="{ ...attrs, ...fieldLook(formLayout, compact, framed) }"
     :model-value="modelValue"
     :label="formLayout || toolbar ? undefined : label"
     :aria-label="attrs['aria-label'] ?? (formLayout || toolbar ? label : undefined)"
@@ -197,6 +201,14 @@ function report(value: string | number | null) {
 }
 .app-input--masked :deep(textarea.q-field__native) {
   -webkit-text-security: disc;
+}
+/* The same field box used by framed selects and forms. */
+.app-input--framed :deep(.q-field__control) {
+  border-radius: var(--dp-radius-control);
+  background: var(--dp-field-surface);
+}
+.app-input--framed :deep(.q-field__control::before) {
+  border-color: var(--dp-field-border);
 }
 /* A toolbar field is a control of the toolbar's height, whatever holds it
    says that height is (--dp-field-height: a card head's strip). Trap: Quasar

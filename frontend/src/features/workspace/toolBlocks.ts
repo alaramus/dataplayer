@@ -4,6 +4,7 @@ import QuickChatCommand from "@/features/ai/QuickChatCommand.vue"
 import CopiesCommand from "@/features/copies/CopiesCommand.vue"
 import SpaceSwitch from "@/features/dashboards/SpaceSwitch.vue"
 import LogsCommand from "@/features/logs/LogsCommand.vue"
+import NotesCommand from "@/features/notes/NotesCommand.vue"
 import QueriesCommand from "@/features/queries/QueriesCommand.vue"
 import SearchIndexCommand from "@/features/searchIndex/SearchIndexCommand.vue"
 import ServicesCommand from "@/features/services/ServicesCommand.vue"
@@ -97,4 +98,5 @@ export const TOOL_BLOCKS: readonly ToolBlock[] = [
     component: CopiesCommand,
     props: () => ({ iconOnly: true }),
   },
+  { id: "notes", home: "right-bottom", component: NotesCommand, props: () => ({}) },
 ]

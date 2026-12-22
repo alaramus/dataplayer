@@ -21,6 +21,7 @@ from app.guide.routes import router as guide_router
 from app.jobs.routes import router as jobs_router
 from app.metrics import live as metrics_live
 from app.metrics.routes import router as metrics_router
+from app.notes.routes import router as notes_router
 from app.pipelines.routes import router as pipelines_router
 from app.queries.routes import router as queries_router
 from app.realtime.routes import router as realtime_router
@@ -52,6 +53,7 @@ api_router.include_router(auth_router)
 api_router.include_router(setup_router)
 api_router.include_router(users_router)
 api_router.include_router(copies_router)
+api_router.include_router(notes_router)
 api_router.include_router(utils_router)
 api_router.include_router(logs_router)
 api_router.include_router(installation_router)

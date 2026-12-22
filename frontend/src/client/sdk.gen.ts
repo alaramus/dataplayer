@@ -633,6 +633,15 @@ import type {
   metricsWriteDashboardGrantData,
   metricsWriteDashboardGrantErrors,
   metricsWriteDashboardGrantResponses,
+  notesDeleteNotesData,
+  notesDeleteNotesErrors,
+  notesDeleteNotesResponses,
+  notesListNotesData,
+  notesListNotesErrors,
+  notesListNotesResponses,
+  notesSaveNoteData,
+  notesSaveNoteErrors,
+  notesSaveNoteResponses,
   pipelinesCreatePipelineData,
   pipelinesCreatePipelineErrors,
   pipelinesCreatePipelineResponses,
@@ -1632,6 +1641,70 @@ export class CopiesService {
       responseType: "json",
       security: [{ scheme: "bearer", type: "http" }],
       url: "/api/v1/copies/delete",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+}
+
+export class NotesService {
+  /**
+   * List Notes
+   */
+  public static listNotes<ThrowOnError extends boolean = true>(
+    options?: Options<notesListNotesData, ThrowOnError>
+  ) {
+    return (options?.client ?? client).get<
+      notesListNotesResponses,
+      notesListNotesErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/notes/",
+      ...options,
+    })
+  }
+
+  /**
+   * Save Note
+   */
+  public static saveNote<ThrowOnError extends boolean = true>(
+    options: Options<notesSaveNoteData, ThrowOnError>
+  ) {
+    return (options.client ?? client).put<
+      notesSaveNoteResponses,
+      notesSaveNoteErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/notes/{note_id}",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+
+  /**
+   * Delete Notes
+   */
+  public static deleteNotes<ThrowOnError extends boolean = true>(
+    options: Options<notesDeleteNotesData, ThrowOnError>
+  ) {
+    return (options.client ?? client).post<
+      notesDeleteNotesResponses,
+      notesDeleteNotesErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/notes/delete",
       ...options,
       headers: {
         "Content-Type": "application/json",
