@@ -109,7 +109,7 @@ describe("AppSelect", () => {
     expect(mountSelect({ modelValue: "file", options: LABELLED }).text()).toContain("Files")
   })
 
-  // The quick chat showed `openai:gpt-6.2-astra` until the model list landed.
+  // The quick chat showed `openai:gpt-6.3-astra` until the model list landed.
   it("keeps a value blank while the options that name it are still loading", async () => {
     const wrapper = mountSelect({ modelValue: "s3", options: LABELLED, loading: true })
     expect(wrapper.text()).not.toContain("s3")

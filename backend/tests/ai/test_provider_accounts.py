@@ -40,7 +40,7 @@ from tests.utils.user import authentication_token_from_email
 from tests.utils.utils import random_email
 
 ACCOUNTS = f"{settings.API_V1_STR}/cloud-accounts"
-GEMINI = "gemini:gemini-4-argon"
+GEMINI = "gemini:gemini-4-carbon"
 PROJECT = "trial-project-1"
 SERVICE_KEY = (
     '{"type": "service_account", "client_email": "agent@trial-project-1.iam.gserviceaccount.com",'

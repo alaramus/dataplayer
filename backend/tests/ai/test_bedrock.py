@@ -31,11 +31,11 @@ from tests.utils.utils import random_email
 
 ACCOUNTS = f"{settings.API_V1_STR}/cloud-accounts"
 OFFERED = (
-    "anthropic.claude-sonnet-5-5-20261101-v1:0",
-    "eu.anthropic.claude-sonnet-5-5-20261101-v1:0",
-    "global.anthropic.claude-sonnet-5-5-20261101-v1:0",
+    "anthropic.claude-sonnet-5-6-20261101-v1:0",
+    "eu.anthropic.claude-sonnet-5-6-20261101-v1:0",
+    "global.anthropic.claude-sonnet-5-6-20261101-v1:0",
     "us.anthropic.claude-haiku-5-5-20261101-v1:0",
-    "anthropic.claude-sonnet-5-5-1-20261201-v1:0",
+    "anthropic.claude-sonnet-5-6-1-20261201-v1:0",
 )
 
 
@@ -104,17 +104,17 @@ def _claude(settings_: dict[str, Any]) -> dict[str, Any]:
 
 
 def test_the_global_profile_wins_then_the_geography_then_the_model() -> None:
-    assert bedrock_id("claude-sonnet-5-5", OFFERED, "eu-west-1") == "global.anthropic.claude-sonnet-5-5-20261101-v1:0"
+    assert bedrock_id("claude-sonnet-5-6", OFFERED, "eu-west-1") == "global.anthropic.claude-sonnet-5-6-20261101-v1:0"
     without_global = tuple(one for one in OFFERED if not one.startswith("global."))
-    assert bedrock_id("claude-sonnet-5-5", without_global, "eu-west-1") == "eu.anthropic.claude-sonnet-5-5-20261101-v1:0"
-    assert bedrock_id("claude-sonnet-5-5", without_global, "ap-south-1") == "anthropic.claude-sonnet-5-5-20261101-v1:0"
+    assert bedrock_id("claude-sonnet-5-6", without_global, "eu-west-1") == "eu.anthropic.claude-sonnet-5-6-20261101-v1:0"
+    assert bedrock_id("claude-sonnet-5-6", without_global, "ap-south-1") == "anthropic.claude-sonnet-5-6-20261101-v1:0"
     # Another geography's profile is not called from here.
     assert bedrock_id("claude-haiku-5-5", OFFERED, "eu-west-1") is None
     assert bedrock_id("claude-haiku-5-5", OFFERED, "us-east-2") == "us.anthropic.claude-haiku-5-5-20261101-v1:0"
-    assert bedrock_id("claude-opus-5-5", OFFERED, "us-east-1") is None
+    assert bedrock_id("claude-opus-5-6", OFFERED, "us-east-1") is None
 
 
-def _model(model_id: str = "claude-sonnet-5-5") -> ModelInfo:
+def _model(model_id: str = "claude-sonnet-5-6") -> ModelInfo:
     return ModelInfo(
         provider="anthropic",
         id=model_id,
@@ -135,14 +135,14 @@ def _access() -> AwsBedrockAccess:
 def test_a_bedrock_model_is_signed_with_the_account_s_keys_in_its_region() -> None:
     chat: Any = AnthropicModels().build(_model(), _access(), max_output_tokens=1024)
 
-    assert chat.model == "global.anthropic.claude-sonnet-5-5-20261101-v1:0"
+    assert chat.model == "global.anthropic.claude-sonnet-5-6-20261101-v1:0"
     client = chat._async_client
     assert isinstance(client, anthropic.AsyncAnthropicBedrock)
     assert client.aws_region == "eu-west-1"
     assert "bedrock-runtime.eu-west-1" in str(client.base_url)
     assert "secret" not in repr(_access())
     with pytest.raises(ValueError, match="Bedrock offers no Claude"):
-        AnthropicModels().build(_model("claude-opus-5-5"), _access(), max_output_tokens=1024)
+        AnthropicModels().build(_model("claude-opus-5-6"), _access(), max_output_tokens=1024)
 
 
 def test_bedrock_refusing_the_model_is_said_as_the_account_s() -> None:

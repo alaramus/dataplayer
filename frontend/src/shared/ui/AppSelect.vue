@@ -212,7 +212,7 @@ const single = computed(() =>
 
 /**
  * A single value the options still loading do not name yet. QSelect would
- * draw the bare value — a model's key, `openai:gpt-6.2-astra`, for a moment —
+ * draw the bare value — a model's key, `openai:gpt-6.3-astra`, for a moment —
  * so the field stays blank beside its spinner until the label arrives.
  */
 const awaitingLabel = computed(() => {

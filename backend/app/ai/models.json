@@ -1,8 +1,8 @@
 [
   {
     "provider": "anthropic",
-    "id": "claude-opus-5-5",
-    "name": "Claude Opus 5.5",
+    "id": "claude-opus-5-6",
+    "name": "Claude Opus 5.6",
     "context_window": 1000000,
     "max_output_tokens": 128000,
     "reasoning": true,
@@ -19,8 +19,8 @@
   },
   {
     "provider": "anthropic",
-    "id": "claude-sonnet-5-5",
-    "name": "Claude Sonnet 5.5",
+    "id": "claude-sonnet-5-6",
+    "name": "Claude Sonnet 5.6",
     "context_window": 1000000,
     "max_output_tokens": 128000,
     "reasoning": true,
@@ -37,8 +37,8 @@
   },
   {
     "provider": "openai",
-    "id": "gpt-6.2-astra",
-    "name": "GPT-6.2 Astra",
+    "id": "gpt-6.3-astra",
+    "name": "GPT-6.3 Astra",
     "context_window": 1050000,
     "max_output_tokens": 128000,
     "reasoning": true,
@@ -82,8 +82,17 @@
   },
   {
     "provider": "gemini",
-    "id": "gemini-4-argon",
-    "name": "Gemini 4 Argon",
+    "id": "gemini-4-neon",
+    "name": "Gemini 4 Neon",
+    "context_window": 1048576,
+    "max_output_tokens": 65536,
+    "reasoning": true,
+    "image_input": true
+  },
+  {
+    "provider": "gemini",
+    "id": "gemini-helium",
+    "name": "Gemini Helium",
     "context_window": 1048576,
     "max_output_tokens": 65536,
     "reasoning": true,

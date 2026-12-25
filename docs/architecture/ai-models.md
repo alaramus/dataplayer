@@ -54,9 +54,15 @@ and conversation choices to that ID. Historical run records retain the ID
 they actually used. The November 2026 update replaces Claude Fable 5.1 with
 5.2, GPT-6 Astra and Sol with GPT-6.2 Astra and Sol, and Gemini 3.1 Pro
 Preview with Gemini 4 Carbon, moving saved choices the same way; it adds
-GPT-6.1 Terra and Gemini 4 Hydrogen. Gemini 4 Neon is left out: Vertex AI
-(D502) does not serve it. The catalog keeps older active models so an existing
-selection remains usable. Model IDs, limits and image support were checked
+GPT-6.1 Terra and Gemini 4 Hydrogen. Gemini 4 Neon was left out: Vertex AI
+(D502) did not serve it. The December 2026 update replaces Claude Opus 5.5
+and Sonnet 5.5 with 5.6, GPT-6.2 Astra with GPT-6.3 Astra, and Gemini 4 Argon
+with Gemini 4 Carbon — Argon was deprecated on 15 December 2026 and Google
+routes its requests to Carbon — moving saved choices the same way; it adds
+Gemini 4 Neon, which Vertex AI now serves, and Gemini Helium. DeepSeek's IDs
+are unchanged: `deepseek-flash` has been served by V4.1-Flash-1214 since
+14 December 2026, and the catalog name already says V4.1 Flash. The catalog
+keeps older active models so an existing selection remains usable. Model IDs, limits and image support were checked
 against the [OpenAI model catalog](https://developers.openai.com/api/docs/models),
 [Claude models](https://platform.claude.com/docs/en/models/overview),
 [Gemini models](https://ai.google.dev/gemini-api/docs/models) and
