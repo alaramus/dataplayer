@@ -208,7 +208,7 @@ describe("one console", () => {
       await flushPromises()
 
       const listen = wrapper.get('[data-testid="query-listen"]')
-      expect(listen.attributes("aria-label")).toBe("Listen to SQL")
+      expect(listen.element.closest('[aria-disabled="true"]')).not.toBeNull()
       // Reading stands with dictation, before it, as in the file editor.
       const order = wrapper.findAll("[data-testid]").map((node) => node.attributes("data-testid"))
       expect(order.indexOf("query-listen")).toBeLessThan(order.indexOf("query-dictate"))

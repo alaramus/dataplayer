@@ -220,6 +220,8 @@ export const onboarding = {
     },
   },
   speech: {
+    unsupported: "No voice is available for this language in your browser",
+    unknown: "The language of this text could not be determined",
     listen: "Listen",
     stop: "Stop reading aloud",
     automatic: "Automatic",

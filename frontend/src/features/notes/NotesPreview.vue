@@ -7,6 +7,7 @@ import { useEditorFontSize } from "@/features/content/useEditorFontSize"
 import DictateButton from "@/features/speech/DictateButton.vue"
 import ReadAloudButton from "@/features/speech/ReadAloudButton.vue"
 import { useDictation } from "@/features/speech/dictation"
+import TranslateButton from "@/features/translate/TranslateButton.vue"
 import { newId } from "@/shared/ids"
 import { currentLanguage, t } from "@/shared/i18n"
 import { formatDateTime } from "@/shared/i18n/format"
@@ -33,6 +34,20 @@ function startDictation() {
   dictationNoteId = draft.value?.id ?? null
   code.value?.startSpeech()
 }
+
+/** The selection CodeMirror holds, for the translate button (D556). */
+function selectedText(): string {
+  return code.value?.selectedText?.() ?? ""
+}
+
+/** The same selection, as the editor reports it. */
+const editorSelection = ref({ from: 0, to: 0 })
+const bodySelected = computed(() => {
+  const text = draft.value?.body ?? ""
+  const from = Math.min(editorSelection.value.from, text.length)
+  const to = Math.min(editorSelection.value.to, text.length)
+  return from <= to ? text.slice(from, to) : ""
+})
 
 watch(() => draft.value?.id, () => {
   dictationNoteId = null
@@ -391,6 +406,11 @@ async function reloadFailed() {
                 testid="notes-dictate"
                 @start="startDictation"
               />
+              <TranslateButton
+                :get-selection="selectedText"
+                :selection="bodySelected"
+                testid="notes-translate"
+              />
               <AppToolbarRule />
               <AppIconButton
                 :icon="appIcons.textDecrease"
@@ -422,6 +442,7 @@ async function reloadFailed() {
             class="notes-preview__text"
             data-testid="notes-body"
             @update:model-value="changeBody"
+            @update:selection="editorSelection = $event"
           />
         </div>
       </template>

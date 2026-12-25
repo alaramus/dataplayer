@@ -15,6 +15,7 @@ export const problems: Record<ProblemCode, string> = {
   "users.email_taken": "Пользователь с таким адресом эл. почты уже есть",
   "users.not_found": "Пользователь не найден",
   "copies.not_found": "Такой копии нет",
+  "translations.not_found": "Такого перевода нет",
   "users.wrong_password": "Неверный пароль",
   "users.same_password": "Новый пароль должен отличаться от текущего",
   "users.superuser_cannot_delete_self": "Суперпользователь не может удалить сам себя",

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { appIcons } from "@/shared/ui"
-import { computed } from "vue"
+import { computed, ref } from "vue"
 
 import type { ContentRequest } from "@/client"
 import CodeEditor from "@/features/content/CodeEditor.vue"
@@ -8,6 +8,7 @@ import { useContent } from "@/features/content/api"
 import { MAX_EDITOR_FONT_SIZE, MIN_EDITOR_FONT_SIZE } from "@/features/content/editorFontSize"
 import { useEditorFontSize } from "@/features/content/useEditorFontSize"
 import ReadAloudButton from "@/features/speech/ReadAloudButton.vue"
+import TranslateButton from "@/features/translate/TranslateButton.vue"
 import SourceErrorBanner from "@/features/sshKeys/SourceErrorBanner.vue"
 import PanelCommands from "@/features/workspace/PanelCommands.vue"
 import { useReloadable } from "@/features/workspace/reloadable"
@@ -34,9 +35,23 @@ const request = computed<ContentRequest>(() => ({
 const content = useContent(connectorId, request)
 const errorKind = computed(() => errorKindOf(content.error.value))
 const workspace = useWorkspaceActions()
+/** The editor itself, read for its selection (D556). */
+const code = ref<InstanceType<typeof CodeEditor> | null>(null)
+
+function selectedText(): string {
+  return code.value?.selectedText?.() ?? ""
+}
 /** The reader's text size, every other editor's own (D48): read-only here too. */
 const { editorFontSize, largerText, smallerText } = useEditorFontSize()
 const ddl = computed(() => (content.data.value?.kind === "sql" ? content.data.value : null))
+/** The selection as the editor reports it, for the translate button (D556). */
+const editorSelection = ref({ from: 0, to: 0 })
+const selected = computed(() => {
+  const text = ddl.value?.text ?? ""
+  const from = Math.min(editorSelection.value.from, text.length)
+  const to = Math.min(editorSelection.value.to, text.length)
+  return from <= to ? text.slice(from, to) : ""
+})
 const error = computed(() =>
   content.isError.value ? messageOf(content.error.value, t("content.sql.could_not_read")) : ""
 )
@@ -67,6 +82,12 @@ function showTable() {
           :text="ddl.text"
           :listen-label="t('content.sql.listen')"
           testid="sql-listen"
+        />
+        <TranslateButton
+          v-if="ddl"
+          :get-selection="selectedText"
+          :selection="selected"
+          testid="sql-translate"
         />
         <AppToolbarRule v-if="ddl" />
         <AppIconButton
@@ -124,6 +145,7 @@ function showTable() {
         {{ ddl.notice }}
       </AppBanner>
       <CodeEditor
+        ref="code"
         :model-value="ddl.text"
         :filename="`${title}.sql`"
         :font-size="editorFontSize"
@@ -132,6 +154,7 @@ function showTable() {
         bare
         class="sql-panel__editor dp-panel-scroll"
         data-testid="sql-editor"
+        @update:selection="editorSelection = $event"
       />
     </div>
   </div>

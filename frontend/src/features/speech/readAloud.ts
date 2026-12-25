@@ -1,11 +1,10 @@
 import { ref } from "vue"
 
-import { currentLanguage } from "@/shared/i18n"
 import { useVoiceStore } from "@/stores/voice"
 
-import { detectLanguage } from "./languages"
+import { detectLanguage, voiceLanguage } from "./languages"
 import { plainSpeechText } from "./speechText"
-import { availableVoices, pickVoice, voiceLanguages } from "./voices"
+import { availableVoices, pickVoice, speechSupported } from "./voices"
 
 /**
  * Reading text aloud. One voice for the whole browser, so one state for
@@ -19,42 +18,62 @@ import { availableVoices, pickVoice, voiceLanguages } from "./voices"
  */
 const speaking = ref<unknown>(null)
 
-/**
- * The voice of the text's own language: found from the text among the
- * languages this browser can read, else the interface's language. Undefined
- * leaves the browser to its default.
- */
-async function voiceForText(text: string): Promise<SpeechSynthesisVoice | undefined> {
-  const voices = availableVoices()
-  const languages = voiceLanguages(voices)
-  const language = (await detectLanguage(text, languages)) ?? currentLanguage()
-  return pickVoice(voices, language, useVoiceStore().voiceFor(language))
+export type SpeechVoice =
+  | { state: "ready"; voice: SpeechSynthesisVoice }
+  | { state: "unsupported" }
+  | { state: "unknown" }
+
+/** Identify the language before checking which voices the browser offers. */
+export async function voiceForText(
+  text: string,
+  voices: readonly SpeechSynthesisVoice[],
+  language?: string
+): Promise<SpeechVoice> {
+  let found: string | null
+  try {
+    found = language && language !== "auto" ? voiceLanguage(language) : await detectLanguage(text)
+  } catch {
+    return { state: "unknown" }
+  }
+  if (!found) return { state: "unknown" }
+  if (pickVoice(voices, found, "") === undefined) return { state: "unsupported" }
+  const voice = pickVoice(voices, found, useVoiceStore().voiceFor(found))
+  return voice === undefined ? { state: "unsupported" } : { state: "ready", voice }
 }
 
 export function useReadAloud() {
   function stop() {
-    window.speechSynthesis.cancel()
+    // A browser without synthesis has nothing to cancel, and stopping is
+    // still stopping: callers close windows on it unconditionally.
+    if (speechSupported()) window.speechSynthesis.cancel()
     speaking.value = null
   }
 
-  async function listen(reader: unknown, text: string, options?: { stripMarkdown?: boolean }) {
+  async function listen(
+    reader: unknown,
+    text: string,
+    options?: { stripMarkdown?: boolean; language?: string }
+  ) {
     if (speaking.value === reader) {
       stop()
       return
     }
+    if (!speechSupported()) return
     window.speechSynthesis.cancel()
     const plain = options?.stripMarkdown === true ? plainSpeechText(text) : text.trim()
     if (!plain) return
     // Said at once, so the button turns to Stop while the language is found.
     speaking.value = reader
-    const voice = await voiceForText(plain)
+    const result = await voiceForText(plain, availableVoices(), options?.language)
     // Stopped, or another reader started, while the language was found.
     if (speaking.value !== reader) return
-    const utterance = new SpeechSynthesisUtterance(plain)
-    if (voice) {
-      utterance.voice = voice
-      utterance.lang = voice.lang
+    if (result.state !== "ready") {
+      speaking.value = null
+      return
     }
+    const utterance = new SpeechSynthesisUtterance(plain)
+    utterance.voice = result.voice
+    utterance.lang = result.voice.lang
     utterance.onend = () => { if (speaking.value === reader) speaking.value = null }
     utterance.onerror = () => { if (speaking.value === reader) speaking.value = null }
     window.speechSynthesis.speak(utterance)

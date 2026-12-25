@@ -13,6 +13,8 @@ import type { DocumentBlock, RichDocumentBlock } from "@/features/content/markdo
 import ProseBlock from "@/features/content/markdown/ProseBlock.vue"
 import RichBlock from "@/features/content/markdown/RichBlock.vue"
 import ReadAloudButton from "@/features/speech/ReadAloudButton.vue"
+import { documentSelection } from "@/features/translate/selection"
+import TranslateButton from "@/features/translate/TranslateButton.vue"
 import {
   createHtmlFileName,
   createRenderedHtml,
@@ -67,6 +69,11 @@ const toast = useToast()
 const allowRemoteImages = ref(false)
 const outlineOpen = ref(true)
 const article = ref<HTMLElement | null>(null)
+
+/** The document's own selection, for the translate button (D556). */
+function selectedText(): string {
+  return documentSelection(article.value)
+}
 const searchOpen = ref(false)
 const searchQuery = ref("")
 const activeSearchIndex = ref(-1)
@@ -596,6 +603,10 @@ onBeforeUnmount(() => {
             strip-markdown
             :listen-label="t('content.markdown.listen')"
             testid="markdown-listen"
+          />
+          <TranslateButton
+            :get-selection="selectedText"
+            testid="markdown-translate"
           />
           <AppButton
             variant="quiet"

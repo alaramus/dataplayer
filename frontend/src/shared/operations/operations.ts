@@ -13,6 +13,8 @@ export interface Operation {
   total: number
   completed: number
   transfer: { loaded: number; total: number } | null
+  /** A fraction measured in neither items nor bytes (a model download, D556). */
+  progress: number | null
   createdAt: number
   canPause: boolean
   canStop: boolean
@@ -36,7 +38,7 @@ export function createOperations() {
     const id = newId()
     let current: Operation = {
       id, label, detail: t("notifications.operations.starting"), state: "running", total, completed: 0,
-      transfer: null, createdAt: Date.now(), canPause: total > 1, canStop: total > 1,
+      transfer: null, progress: null, createdAt: Date.now(), canPause: total > 1, canStop: total > 1,
     }
     let inFlight = false
     let paused = false
@@ -74,7 +76,7 @@ export function createOperations() {
     controls.set(id, control)
 
     function settle(state: "succeeded" | "failed" | "cancelled", detail: string) {
-      update({ state, detail, transfer: null, canPause: false, canStop: false })
+      update({ state, detail, transfer: null, progress: null, canPause: false, canStop: false })
       controls.delete(id)
       // Retention follows completion, not start time: a long-running job
       // must not disappear as soon as it finishes behind fifty short ones.
@@ -89,13 +91,13 @@ export function createOperations() {
       /** A checkpoint before dispatch, never cancellation of a sent request. */
       async next(detail: string): Promise<boolean> {
         if (paused && !stopped) {
-          update({ state: "paused", detail: t("notifications.operations.waiting_to_resume"), transfer: null })
+          update({ state: "paused", detail: t("notifications.operations.waiting_to_resume"), transfer: null, progress: null })
           await new Promise<void>((resolve) => { wake = resolve })
           wake = undefined
         }
         if (stopped) return false
         inFlight = true
-        update({ detail, transfer: null, canPause: remaining() > 0, canStop: remaining() > 0 })
+        update({ detail, transfer: null, progress: null, canPause: remaining() > 0, canStop: remaining() > 0 })
         return true
       },
       transfer(loaded: number, totalBytes: number | undefined) {
@@ -105,12 +107,23 @@ export function createOperations() {
         const sent = Math.min(totalBytes, Math.max(0, loaded))
         update({
           transfer: { loaded: sent, total: totalBytes },
+          progress: null,
           ...(sent >= totalBytes ? { detail: t("notifications.operations.upload_sent") } : {}),
         })
       },
       complete() {
         inFlight = false
-        update({ completed: current.completed + 1, transfer: null })
+        update({ completed: current.completed + 1, transfer: null, progress: null })
+      },
+      /**
+       * A fraction of this one item, where the work is neither a queue of
+       * items nor a counted transfer — a browser model downloading is the
+       * case (D556). It stands beside the counts in Activity's row, and a
+       * dispatch or a completion clears it like the transfer it is not.
+       */
+      setProgress(fraction: number) {
+        if (!inFlight || !isActive(current) || !Number.isFinite(fraction)) return
+        update({ progress: Math.min(1, Math.max(0, fraction)) })
       },
       finish(detail: string, failed = false) {
         const state = stopped && current.completed < total ? "cancelled" : failed ? "failed" : "succeeded"

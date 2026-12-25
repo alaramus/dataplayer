@@ -221,6 +221,8 @@ export const onboarding: Messages["onboarding"] = {
     },
   },
   speech: {
+    unsupported: "इस भाषा के लिए ब्राउज़र में कोई आवाज़ उपलब्ध नहीं है",
+    unknown: "पाठ की भाषा पहचानी नहीं जा सकी",
     listen: "सुनें",
     stop: "ज़ोर से पढ़ना बंद करें",
     automatic: "स्वचालित",

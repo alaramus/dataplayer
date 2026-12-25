@@ -97,6 +97,7 @@ documentation.
 | The first-visit welcome, the tours, a control or a mutation a tour waits for | [tour.md](docs/architecture/tour.md) |
 | The copy history, a copy button and whether what it copies is a secret, the window on the right rail | [copies.md](docs/architecture/copies.md) |
 | Any text a person reads, a language, the way it reads, a refusal a route sends | [localization.md](docs/architecture/localization.md) |
+| Translating text in the browser, either translator window, the translation history | [translation.md](docs/architecture/translation.md) |
 | The component kit, colours, layers, a size of text, a weight, a height, an icon size, a theme, a press that waits for the server | [design-system.md](docs/architecture/design-system.md) |
 | A page of rows: the grid, downloads, charts | [grid.md](docs/architecture/grid.md) |
 | Layout, tabs, dragging | [workspace.md](docs/architecture/workspace.md) |
@@ -184,6 +185,7 @@ file; `D247–D262` is every number between, all in that file.
 | [search](docs/architecture/search.md) | D197–D205 |
 | [search-kept](docs/architecture/search-kept.md) | D212–D222 |
 | [localization](docs/architecture/localization.md) | D224–D227, D281 |
+| [translation](docs/architecture/translation.md) | D556 |
 | [sources/mysql](docs/architecture/sources/mysql.md) | D228–D245 |
 | [sources/sqlite](docs/architecture/sources/sqlite.md) | D247–D263 |
 | [sources/clickhouse](docs/architecture/sources/clickhouse.md) | D267–D280 |

@@ -5,6 +5,8 @@ export const preferences = {
   sections: {
     general: "General",
     general_summary: "Language, theme and reading voice",
+    translation: "Translation",
+    translation_summary: "The languages the translator starts from",
     connections: "Connections",
     connections_summary: "How often connections are checked while a workspace is open",
     ssh_keys: "SSH keys",
@@ -24,6 +26,12 @@ export const preferences = {
   voice: "Reading voice",
   voice_summary:
     "Each text is read in a voice of its own language, found from the text. Here a language can be given a voice of its own. Voices are this browser's own. Kept in this browser.",
+  translation_source: "Translation source language",
+  translation_source_summary:
+    "Detected from the text automatically, or one language always. Kept with the account, so it follows it to any browser. A language chosen in a translator window lasts only for that translation.",
+  translation_target: "Translation target language",
+  translation_target_summary:
+    "The interface's language until another is chosen here, the browser's language, or one language always. Kept with the account, so it follows it to any browser. A language chosen in a translator window lasts only for that translation.",
   storage: "Personal storage",
   storage_summary: "Your own files on this server, against the limit an administrator set",
   storage_used: "{used} of {limit} in use",

@@ -48,9 +48,10 @@ import { structure } from "./structure"
 import { summary } from "./summary"
 import { table_design } from "./table_design"
 import { terminals } from "./terminals"
+import { translate } from "./translate"
 import { windows } from "./windows"
 import { workspace } from "./workspace"
 
-export const en = { common, language, auth, theme, preferences, workspace, layout, catalog, kit, grid, dashboards, ai, content, queries, connectors, servers, ssh_keys, cloud_accounts, table_design, hypertable_design, structure, pipelines, services, search, search_index, activity, notifications, shares, terminals, admin, logs, onboarding, charts, summary, relationships, declared, dictation, record, graph, windows, freshness, schema_form, shell, mail, copies, notes }
+export const en = { common, language, auth, theme, preferences, workspace, layout, catalog, kit, grid, dashboards, ai, content, queries, connectors, servers, ssh_keys, cloud_accounts, table_design, hypertable_design, structure, pipelines, services, search, search_index, activity, notifications, shares, terminals, admin, logs, onboarding, charts, summary, relationships, declared, dictation, record, graph, windows, freshness, schema_form, shell, mail, copies, notes, translate }
 
 export type Messages = typeof en

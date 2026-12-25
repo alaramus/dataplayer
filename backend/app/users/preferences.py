@@ -46,6 +46,36 @@ Theme = Literal["light", "paper-light", "classic", "dark", "paper", "midnight", 
 THEMES: tuple[Theme, ...] = get_args(Theme)
 
 
+# What the browser translator starts from (D556): "auto" lets the browser
+# detect the source language, a concrete code pins it. The target is the
+# interface's language, the browser's language, or a concrete code. Both are
+# account preferences like the interface language (D224), so they follow the
+# person to any browser; choosing a language inside a translator window does
+# not write here.
+TranslationSource = Literal["auto", "en", "ru", "de", "fr", "zh", "hi", "es", "ar"]
+TranslationTarget = Literal["interface", "browser", "en", "ru", "de", "fr", "zh", "hi", "es", "ar"]
+TRANSLATION_SOURCES: tuple[TranslationSource, ...] = get_args(TranslationSource)
+TRANSLATION_TARGETS: tuple[TranslationTarget, ...] = get_args(TranslationTarget)
+DEFAULT_TRANSLATION_SOURCE: TranslationSource = "auto"
+DEFAULT_TRANSLATION_TARGET: TranslationTarget = "interface"
+
+
+def as_translation_source(value: str | None) -> TranslationSource:
+    """A stored translation source read back: an unknown one is "auto"."""
+    for choice in TRANSLATION_SOURCES:
+        if choice == value:
+            return choice
+    return DEFAULT_TRANSLATION_SOURCE
+
+
+def as_translation_target(value: str | None) -> TranslationTarget:
+    """A stored translation target read back: an unknown one is "interface"."""
+    for choice in TRANSLATION_TARGETS:
+        if choice == value:
+            return choice
+    return DEFAULT_TRANSLATION_TARGET
+
+
 # The short tours a person can take after the welcome (D356), as the frontend
 # names them. The welcome's own tour stays `welcome_tour_done`.
 TourId = Literal["views", "pipeline", "dashboards", "agent"]
@@ -102,6 +132,8 @@ class UserPreferences(SQLModel, table=True):
     )
     language: str | None = Field(default=None, max_length=8)
     theme: str | None = Field(default=None, max_length=16)
+    translation_source: str = Field(default=DEFAULT_TRANSLATION_SOURCE, max_length=16)
+    translation_target: str = Field(default=DEFAULT_TRANSLATION_TARGET, max_length=16)
 
 
 class PreferencesPublic(BaseModel):
@@ -112,6 +144,8 @@ class PreferencesPublic(BaseModel):
     tours_done: list[TourId]
     language: Language | None
     theme: Theme | None
+    translation_source: TranslationSource
+    translation_target: TranslationTarget
 
 
 class PreferencesUpdate(BaseModel):
@@ -133,6 +167,9 @@ class PreferencesUpdate(BaseModel):
     language: Language | None = None
     # Absent leaves it alone; null says "the system's".
     theme: Theme | None = None
+    # Absent leaves it alone; there is no "unset" beyond the defaults.
+    translation_source: TranslationSource | None = None
+    translation_target: TranslationTarget | None = None
 
 
 def _public(stored: UserPreferences | None) -> PreferencesPublic:
@@ -143,6 +180,8 @@ def _public(stored: UserPreferences | None) -> PreferencesPublic:
             tours_done=[],
             language=None,
             theme=None,
+            translation_source=DEFAULT_TRANSLATION_SOURCE,
+            translation_target=DEFAULT_TRANSLATION_TARGET,
         )
     return PreferencesPublic(
         connector_checks=as_interval(stored.connector_checks),
@@ -150,6 +189,8 @@ def _public(stored: UserPreferences | None) -> PreferencesPublic:
         tours_done=as_tours(stored.tours_done),
         language=as_language(stored.language),
         theme=as_theme(stored.theme),
+        translation_source=as_translation_source(stored.translation_source),
+        translation_target=as_translation_target(stored.translation_target),
     )
 
 
@@ -182,6 +223,10 @@ async def set_for(
         stored.language = update.language
     if "theme" in update.model_fields_set:
         stored.theme = update.theme
+    if update.translation_source is not None:
+        stored.translation_source = update.translation_source
+    if update.translation_target is not None:
+        stored.translation_target = update.translation_target
     session.add(stored)
     await session.commit()
     return _public(stored)

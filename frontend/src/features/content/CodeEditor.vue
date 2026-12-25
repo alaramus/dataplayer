@@ -278,7 +278,19 @@ function writeSpeech(heard: string) {
   }
 }
 
-defineExpose({ startSpeech, writeSpeech })
+/**
+ * What is selected, through the editor's own state: the selection the
+ * browser reports is the editor's rendering of it, while the document is
+ * the text a translation is made from (D556).
+ */
+function selectedText(): string {
+  const editor = view
+  if (!editor) return ""
+  const range = editor.state.selection.main
+  return editor.state.sliceDoc(range.from, range.to)
+}
+
+defineExpose({ startSpeech, writeSpeech, selectedText })
 
 async function loadLanguage() {
   const editor = view
@@ -381,10 +393,15 @@ onMounted(() => {
           "&.cm-editor .cm-content ::selection": {
             background: "var(--dp-text-selection)",
           },
-          // Another occurrence of whatever is selected, which is drawn over
-          // the selection and has to stay legible against it.
+          // Every other occurrence of whatever is selected, uncoloured: the
+          // basic setup marks them, and selecting half a word lit the whole
+          // document with false copies of the selection. The extension that
+          // does it is not exported by @codemirror/view in this version, so
+          // it cannot be filtered out of basicSetup; its marks are drawn
+          // transparent instead. The selection itself still stands on its
+          // own background above.
           ".cm-selectionMatch": {
-            backgroundColor: "var(--dp-selected)",
+            backgroundColor: "transparent",
           },
           // What a search found, in the colour a match has in a rendered
           // document: the same word looks the same in the source and in the

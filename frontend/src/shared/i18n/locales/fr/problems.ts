@@ -15,6 +15,7 @@ export const problems: Record<ProblemCode, string> = {
   "users.email_taken": "Un utilisateur avec cette adresse e-mail existe déjà",
   "users.not_found": "Utilisateur introuvable",
   "copies.not_found": "Copie introuvable",
+  "translations.not_found": "Traduction introuvable",
   "users.wrong_password": "Mot de passe incorrect",
   "users.same_password": "Le nouveau mot de passe doit être différent de l'actuel",
   "users.superuser_cannot_delete_self": "Un superutilisateur ne peut pas se supprimer lui-même",

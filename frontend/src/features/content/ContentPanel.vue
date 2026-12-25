@@ -8,6 +8,7 @@ import { useEditorContent, useUpdateContent } from "@/features/content/api"
 import { MAX_EDITOR_FONT_SIZE, MIN_EDITOR_FONT_SIZE } from "@/features/content/editorFontSize"
 import { useEditorFontSize } from "@/features/content/useEditorFontSize"
 import DictateButton from "@/features/speech/DictateButton.vue"
+import TranslateButton from "@/features/translate/TranslateButton.vue"
 import ReadAloudButton from "@/features/speech/ReadAloudButton.vue"
 import { useDictation } from "@/features/speech/dictation"
 import SourceErrorBanner from "@/features/sshKeys/SourceErrorBanner.vue"
@@ -58,6 +59,24 @@ const saveConflict = ref(false)
 const code = ref<InstanceType<typeof CodeEditor> | null>(null)
 const dictation = useDictation((heard) => code.value?.writeSpeech(heard))
 onBeforeUnmount(() => dictation.stop())
+
+/** The selection CodeMirror holds, for the translate button beside Listen (D556). */
+function selectedText(): string {
+  return code.value?.selectedText?.() ?? ""
+}
+
+/**
+ * The same selection as the editor reports it (its own state, on the change):
+ * the button's enabled state follows it without waiting for the document's
+ * selection event, whose order against the editor's own sync is not ours
+ * to rely on.
+ */
+const editorSelection = ref({ from: 0, to: 0 })
+const selected = computed(() => {
+  const from = Math.min(editorSelection.value.from, draft.value.length)
+  const to = Math.min(editorSelection.value.to, draft.value.length)
+  return from <= to ? draft.value.slice(from, to) : ""
+})
 
 const dirty = computed(() => draft.value !== baseline.value)
 useClosable(props.panelId, async () => {
@@ -213,6 +232,12 @@ watch(
           testid="content-dictate"
           @start="code?.startSpeech()"
         />
+        <TranslateButton
+          v-if="editor.data.value"
+          :get-selection="selectedText"
+          :selection="selected"
+          testid="content-translate"
+        />
         <AppToolbarRule v-if="editor.data.value" />
         <AppIconButton
           v-if="editor.data.value"
@@ -307,6 +332,7 @@ watch(
         :readonly="!writable"
         :font-size="editorFontSize"
         data-testid="content-editor"
+        @update:selection="editorSelection = $event"
       />
     </div>
   </div>

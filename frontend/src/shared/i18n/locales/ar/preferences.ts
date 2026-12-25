@@ -8,6 +8,8 @@ export const preferences: Messages["preferences"] = {
   sections: {
     general: "عام",
     general_summary: "اللغة والسمة وصوت القراءة",
+    translation: "الترجمة",
+    translation_summary: "اللغات التي يبدأ منها المترجم",
     connections: "الاتصالات",
     connections_summary: "عدد مرات فحص الاتصالات أثناء فتح مساحة عمل",
     ssh_keys: "مفاتيح SSH",
@@ -27,6 +29,12 @@ export const preferences: Messages["preferences"] = {
   voice: "صوت القراءة",
   voice_summary:
     "يُقرأ كل نص بصوت من لغته، وتُعرف اللغة من النص نفسه. يمكن هنا اختيار صوت خاص لكل لغة. الأصوات خاصة بهذا المتصفح. تُحفظ في هذا المتصفح.",
+  translation_source: "لغة مصدر الترجمة",
+  translation_source_summary:
+    "تُكتشف تلقائياً من النص، أو لغة واحدة دائماً. تُحفظ مع الحساب فتتبعه في أي متصفح. اللغة المختارة في نافذة المترجم تسري على تلك الترجمة فقط.",
+  translation_target: "لغة هدف الترجمة",
+  translation_target_summary:
+    "لغة الواجهة حتى يُختار غيرها هنا، أو لغة المتصفح، أو لغة واحدة دائماً. تُحفظ مع الحساب فتتبعه في أي متصفح. اللغة المختارة في نافذة المترجم تسري على تلك الترجمة فقط.",
   storage: "التخزين الشخصي",
   storage_summary: "ملفاتك على هذا الخادم والحد الذي وضعه المسؤول",
   storage_used: "{used} مستخدمة من {limit}",

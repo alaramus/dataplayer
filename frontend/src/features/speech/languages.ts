@@ -1,5 +1,5 @@
 /**
- * Which language a text is in, as the voices of this browser name it.
+ * Identify a text's language and match it to the language of a browser voice.
  *
  * A language is the primary subtag of a voice's `lang` ("ru" of "ru-RU"),
  * since a reader wants a voice of the text's language and any region of it
@@ -21,10 +21,6 @@ const FROM_FRANC: Record<string, string> = {
   zul: "zu", zyb: "za",
 }
 
-const TO_FRANC: Record<string, string> = Object.fromEntries(
-  Object.entries(FROM_FRANC).map(([franc, language]) => [language, franc])
-)
-
 /** Subtags browsers use for a language that is spelt otherwise above. */
 const ALIASES: Record<string, string> = {
   tl: "fil", cmn: "zh", iw: "he", in: "id", zsm: "ms", nb: "no",
@@ -36,21 +32,10 @@ export function voiceLanguage(lang: string): string {
   return ALIASES[primary] ?? primary
 }
 
-/**
- * The language of `text`, chosen only among `candidates` — the languages
- * this browser has a voice for, so a guess never lands where nothing can
- * read it. Null when the text is too short or reads as none of them.
- *
- * The detector is a chunk of its own, loaded on the first reading.
- */
-export async function detectLanguage(
-  text: string,
-  candidates: readonly string[]
-): Promise<string | null> {
-  const only = candidates.flatMap((language) => TO_FRANC[language] ?? [])
-  // An empty `only` means every language to franc, not none.
-  if (only.length === 0) return null
+/** Identify the text before checking voices, so an unsupported language is
+ * never mistaken for a similar language that has a voice. */
+export async function detectLanguage(text: string): Promise<string | null> {
   const { franc } = await import("franc-min")
-  const found = franc(text, { only })
-  return FROM_FRANC[found] ?? null
+  const found = franc(text)
+  return found === "und" ? null : (FROM_FRANC[found] ?? found)
 }

@@ -15,6 +15,7 @@ export const problems: Record<ProblemCode, string> = {
   "users.email_taken": "इस ईमेल पते वाला उपयोगकर्ता पहले से मौजूद है",
   "users.not_found": "उपयोगकर्ता नहीं मिला",
   "copies.not_found": "ऐसी कोई कॉपी नहीं है",
+  "translations.not_found": "ऐसा कोई अनुवाद नहीं है",
   "users.wrong_password": "पासवर्ड गलत है",
   "users.same_password": "नया पासवर्ड वर्तमान पासवर्ड से अलग होना चाहिए",
   "users.superuser_cannot_delete_self": "सुपरयूज़र स्वयं को हटा नहीं सकता",

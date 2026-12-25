@@ -20,6 +20,7 @@ import { cloneText, documentId } from "@/features/content/jsonTree"
 import { useOpenLinkedNode } from "@/features/content/view/openNode"
 import { loadGridState } from "@/features/grid/persist"
 import DictateButton from "@/features/speech/DictateButton.vue"
+import TranslateButton from "@/features/translate/TranslateButton.vue"
 import { useDictation } from "@/features/speech/dictation"
 import SourceErrorBanner from "@/features/sshKeys/SourceErrorBanner.vue"
 import PanelCommands from "@/features/workspace/PanelCommands.vue"
@@ -131,6 +132,18 @@ function setDocumentEditor(editor: Element | ComponentPublicInstance | null) {
   documentEditor.value = editor as InstanceType<typeof CodeEditor> | null
 }
 const dictation = useDictation((heard) => documentEditor.value?.writeSpeech(heard))
+/** The selection CodeMirror holds, for the translate button (D556). */
+function selectedText(): string {
+  return documentEditor.value?.selectedText?.() ?? ""
+}
+
+/** The same selection, as the editing editor reports it. */
+const editorSelection = ref({ from: 0, to: 0 })
+const selected = computed(() => {
+  const from = Math.min(editorSelection.value.from, draft.value.length)
+  const to = Math.min(editorSelection.value.to, draft.value.length)
+  return from <= to ? draft.value.slice(from, to) : ""
+})
 // A document nobody is editing is not dictated into.
 watch(editing, () => dictation.stop())
 onBeforeUnmount(() => dictation.stop())
@@ -450,6 +463,7 @@ useClosable(props.panelId, leaveEdit)
               v-model="draft"
               filename="document.json"
               validation="json"
+              @update:selection="editorSelection = $event"
             />
           </div>
           <div class="documents-panel__edit-actions">
@@ -457,6 +471,11 @@ useClosable(props.panelId, leaveEdit)
               :dictation="dictation"
               testid="document-dictate"
               @start="documentEditor?.startSpeech()"
+            />
+            <TranslateButton
+              :get-selection="selectedText"
+              :selection="selected"
+              testid="document-translate"
             />
             <AppButton
               variant="quiet"

@@ -220,6 +220,8 @@ export const onboarding: Messages["onboarding"] = {
     },
   },
   speech: {
+    unsupported: "В браузере нет голоса для этого языка",
+    unknown: "Не удалось определить язык текста",
     listen: "Прослушать",
     stop: "Остановить чтение вслух",
     automatic: "Автоматически",

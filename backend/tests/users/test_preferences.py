@@ -7,9 +7,13 @@ from app.core.config import settings
 from app.users.preferences import (
     CHECK_SECONDS,
     DEFAULT_CHECK_INTERVAL,
+    DEFAULT_TRANSLATION_SOURCE,
+    DEFAULT_TRANSLATION_TARGET,
     as_interval,
     as_language,
     as_theme,
+    as_translation_source,
+    as_translation_target,
     check_seconds,
 )
 from tests.utils.user import authentication_token_from_email
@@ -101,6 +105,8 @@ async def test_the_welcome_tour_is_seen_once_per_account(
         "tours_done": [],
         "language": None,
         "theme": None,
+        "translation_source": DEFAULT_TRANSLATION_SOURCE,
+        "translation_target": DEFAULT_TRANSLATION_TARGET,
     }
     read_back = await client.get(PREFERENCES, headers=headers)
     assert read_back.json()["welcome_tour_done"] is True
@@ -189,6 +195,61 @@ def test_a_stored_theme_this_version_no_longer_draws_reads_as_the_systems() -> N
     assert as_theme("sepia") is None
     assert as_theme(None) is None
 
+
+
+async def test_the_translation_languages_are_kept_on_the_account(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """D556: the translator's own languages, following the account like the
+    interface's (D224). Defaults are automatic source and the interface's
+    language as target; leaving a field out leaves it alone."""
+    before = await client.get(PREFERENCES, headers=normal_user_token_headers)
+    assert before.json()["translation_source"] == "auto"
+    assert before.json()["translation_target"] == "interface"
+
+    chosen = await client.patch(
+        PREFERENCES,
+        headers=normal_user_token_headers,
+        json={"translation_source": "de", "translation_target": "browser"},
+    )
+    untouched = await client.patch(
+        PREFERENCES, headers=normal_user_token_headers, json={"translation_target": "es"}
+    )
+    back = await client.patch(
+        PREFERENCES,
+        headers=normal_user_token_headers,
+        json={"translation_source": "auto", "translation_target": "interface"},
+    )
+
+    assert chosen.json()["translation_source"] == "de"
+    assert chosen.json()["translation_target"] == "browser"
+    assert untouched.json()["translation_source"] == "de"
+    assert untouched.json()["translation_target"] == "es"
+    assert back.json()["translation_source"] == "auto"
+    assert back.json()["translation_target"] == "interface"
+
+
+async def test_a_translation_language_nobody_offers_is_refused(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    for body in (
+        {"translation_source": "ja"},
+        {"translation_target": "auto"},
+        {"translation_source": "every fortnight"},
+    ):
+        response = await client.patch(
+            PREFERENCES, headers=normal_user_token_headers, json=body
+        )
+        assert response.status_code == 422, body
+
+
+def test_a_stored_translation_choice_this_version_does_not_offer_reads_as_the_default() -> None:
+    assert as_translation_source("ru") == "ru"
+    assert as_translation_source("sepia") == "auto"
+    assert as_translation_source(None) == "auto"
+    assert as_translation_target("browser") == "browser"
+    assert as_translation_target("sepia") == "interface"
+    assert as_translation_target(None) == "interface"
 
 
 async def test_a_short_tour_taken_is_added_to_those_taken(

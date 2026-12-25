@@ -235,7 +235,9 @@ test("note audio, dictation, and text size use the editor controls", async ({ pa
     Object.defineProperty(window, "speechSynthesis", {
       configurable: true,
       value: {
-        getVoices: () => [],
+        getVoices: () => [{ name: "English", lang: "en-US", voiceURI: "english", default: true }],
+        addEventListener: () => {},
+        removeEventListener: () => {},
         cancel: () => {},
         speak: (utterance: { text: string }) => { document.documentElement.dataset.spokenNote = utterance.text },
       },
@@ -246,7 +248,7 @@ test("note audio, dictation, and text size use the editor controls", async ({ pa
   const panel = page.getByTestId("window-personal-notes")
   await panel.getByTestId("notes-new").click()
   const body = panel.getByTestId("notes-body").locator(".cm-content")
-  await body.fill("Written text")
+  await body.fill("Written text in the note")
   const fontSize = () => body.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))
   const size = await fontSize()
   await panel.getByTestId("notes-text-larger").click()
@@ -254,7 +256,7 @@ test("note audio, dictation, and text size use the editor controls", async ({ pa
   await panel.getByTestId("notes-text-smaller").click()
   await expect.poll(fontSize).toBe(size)
   await panel.getByTestId("notes-listen").click()
-  await expect(page.locator("html")).toHaveAttribute("data-spoken-note", "Written text")
+  await expect(page.locator("html")).toHaveAttribute("data-spoken-note", "Written text in the note")
   await panel.getByTestId("notes-dictate").click()
   await page.evaluate(() => window.dispatchEvent(new Event("test-note-speech")))
   await expect(body).toContainText("Spoken words")

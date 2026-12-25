@@ -42,6 +42,7 @@ from app.users.copy_routes import router as copies_router
 from app.users.private_routes import router as private_router
 from app.users.routes import router as users_router
 from app.users.setup_routes import router as setup_router
+from app.users.translation_routes import router as translations_router
 
 # Every route may refuse with a coded problem (D225). Declared here once so the
 # schema and its closed set of codes reach the generated client, whose
@@ -53,6 +54,7 @@ api_router.include_router(auth_router)
 api_router.include_router(setup_router)
 api_router.include_router(users_router)
 api_router.include_router(copies_router)
+api_router.include_router(translations_router)
 api_router.include_router(notes_router)
 api_router.include_router(utils_router)
 api_router.include_router(logs_router)

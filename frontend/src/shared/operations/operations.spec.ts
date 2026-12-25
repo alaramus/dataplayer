@@ -52,6 +52,20 @@ describe("local operation checkpoints", () => {
     expect(registry.items.value[0]?.state).toBe("failed")
   })
 
+  it("carries a fraction that is neither items nor bytes, clamped and cleared", async () => {
+    const registry = createOperations()
+    const task = registry.start("Download the language model", 1)
+    task.setProgress(0.5)
+    expect(registry.items.value[0]?.progress).toBeNull()
+    expect(await task.next("Downloading English to Russian")).toBe(true)
+    task.setProgress(0.42)
+    expect(registry.items.value[0]?.progress).toBe(0.42)
+    task.setProgress(1.7)
+    expect(registry.items.value[0]?.progress).toBe(1)
+    task.complete()
+    expect(registry.items.value[0]?.progress).toBeNull()
+  })
+
   it("clears session history and releases paused queues without resurrecting them", async () => {
     const registry = createOperations()
     const task = registry.start("Copy", 2)

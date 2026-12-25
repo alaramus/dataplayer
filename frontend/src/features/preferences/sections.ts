@@ -12,6 +12,12 @@ export const PREFERENCE_SECTIONS = [
     icon: appIcons.settings,
   },
   {
+    id: "translation",
+    get title() { return t("preferences.sections.translation") },
+    get summary() { return t("preferences.sections.translation_summary") },
+    icon: appIcons.translate,
+  },
+  {
     id: "connections",
     get title() { return t("preferences.sections.connections") },
     get summary() { return t("preferences.sections.connections_summary") },

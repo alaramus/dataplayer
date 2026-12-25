@@ -17,6 +17,7 @@ export const copies: Messages["copies"] = {
     log: "Registro",
     record: "Fila",
     key: "Clave SSH",
+    translation: "Traducción",
     other: "Otro",
   },
   window: {

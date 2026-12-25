@@ -7,6 +7,8 @@ export const preferences: Messages["preferences"] = {
   sections: {
     general: "常规",
     general_summary: "语言、主题和朗读语音",
+    translation: "翻译",
+    translation_summary: "翻译器起始使用的语言",
     connections: "连接",
     connections_summary: "工作区打开时检查连接的频率",
     ssh_keys: "SSH 密钥",
@@ -26,6 +28,12 @@ export const preferences: Messages["preferences"] = {
   voice: "朗读语音",
   voice_summary:
     "每段文本都用其自身语言的语音朗读，语言根据文本识别。可在此为某种语言指定语音。语音来自此浏览器本身。该设置保存在此浏览器中。",
+  translation_source: "翻译源语言",
+  translation_source_summary:
+    "根据文本自动检测，或始终使用一种语言。随账户保存，因此在任何浏览器中都有效。在翻译窗口中选择的语言仅对该次翻译有效。",
+  translation_target: "翻译目标语言",
+  translation_target_summary:
+    "在另行选择之前使用界面语言，也可选择浏览器语言，或始终使用一种语言。随账户保存，因此在任何浏览器中都有效。在翻译窗口中选择的语言仅对该次翻译有效。",
   storage: "个人存储",
   storage_summary: "您在此服务器上的文件，以及管理员设定的上限",
   storage_used: "已使用 {used}，共 {limit}",

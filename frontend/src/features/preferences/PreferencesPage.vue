@@ -10,14 +10,15 @@ import { AppButton, AppLayout, AppPageHeader, AppSectionsLayout, sectionOf } fro
 import ConnectionsSection from "./ConnectionsSection.vue"
 import GeneralSection from "./GeneralSection.vue"
 import McpSection from "./McpSection.vue"
+import TranslationSection from "./TranslationSection.vue"
 import ToursSection from "./ToursSection.vue"
 import { PREFERENCE_SECTIONS } from "./sections"
 import type { PreferenceSectionId } from "./sections"
 
 /**
  * What this account chose for itself: a list of sections beside what one of
- * them shows, the way Administration reads. There are six sections today,
- * and what comes next arrives as an entry in `sections.ts` rather than as a
+ * them shows, the way Administration reads. What comes next arrives as an
+ * entry in `sections.ts` rather than as a
  * rearrangement of this screen.
  *
  * The address names the section, so a link into one is a link and the back
@@ -34,6 +35,7 @@ const current = computed(() =>
     table in this repository is one: a second section is a line. */
 const BODIES: Record<PreferenceSectionId, typeof GeneralSection> = {
   general: GeneralSection,
+  translation: TranslationSection,
   connections: ConnectionsSection,
   "ssh-keys": SshKeysSection,
   "cloud-accounts": CloudAccountsSection,

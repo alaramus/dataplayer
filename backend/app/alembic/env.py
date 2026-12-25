@@ -29,6 +29,7 @@ from app.core.installation import InstallationSetting  # noqa
 from app.users.models import User  # noqa
 from app.users.preferences import UserPreferences  # noqa
 from app.users.copies import CopiedText  # noqa
+from app.users.translations import TranslationHistory  # noqa
 from app.connectors.models import Connector, ConnectorGrant  # noqa
 from app.connectors.declared import DeclaredReference  # noqa
 from app.connectors.ssh_keys import SshKey  # noqa

@@ -119,7 +119,7 @@ frontend/src/features/speech/
 ├── ReadAloudButton.vue the listen button of chats, documents and files
 ├── VoiceSelect.vue     a voice for each language, in Preferences and AI settings
 ├── dictation.ts        the browser's recogniser, and where the words it hears stand
-├── languages.ts        the language of a text, among those the browser has voices for
+├── languages.ts        the language of a text and the language of a browser voice
 ├── readAloud.ts        the one voice of the browser, shared by every reader and keyed by it
 ├── speechText.ts       prose without the marks around it, for Markdown only
 └── voices.ts           the browser's voices, arriving after the page
@@ -287,10 +287,11 @@ the transcript. In the file, mail, query and document editors, speech starts at
 the caret and revises its unsettled words in place; typing takes that place
 over, and later speech continues from the new caret with only words not already
 written. A browser with no recogniser says so on a microphone that stays off.
-A text is read in a voice of its own language. The language is found from the
-text by franc-min, loaded on the first reading and asked to choose only among
-the languages this browser has a voice for; a text too short to tell reads in
-the interface's language. Which voice reads a language is the person's choice,
+A text is read in a voice of its own language. The language is supplied by the
+caller where known, or identified by franc-min independently of the browser's
+voices. If no voice is available for that language, or the language cannot be
+identified, the listen button is disabled and its tooltip explains why. The
+button updates when the browser's voice list changes. Which voice reads a language is the person's choice,
 kept in this browser and chosen in Preferences or AI settings — one store
 serves both controls, so either one is the choice everywhere; without one the
 language's first voice reads, the browser's default where it speaks the

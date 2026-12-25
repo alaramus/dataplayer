@@ -153,6 +153,7 @@ export const appIcons = {
   textIncrease: "text_increase",
   textDecrease: "text_decrease",
   toc: "toc",
+  translate: "translate",
   unarchive: "unarchive",
   unfoldLess: "unfold_less",
   unfoldMore: "unfold_more",

@@ -16,6 +16,7 @@ export const copies = {
     log: "Log",
     record: "Record",
     key: "SSH key",
+    translation: "Translation",
     other: "Other",
   },
   window: {

@@ -4239,6 +4239,7 @@ export type CopyBrief = {
     | "log"
     | "record"
     | "key"
+    | "translation"
     | "other"
   /**
    * Detail
@@ -4273,6 +4274,7 @@ export type CopyCreate = {
     | "log"
     | "record"
     | "key"
+    | "translation"
     | "other"
   /**
    * Detail
@@ -4358,6 +4360,7 @@ export type CopyPublic = {
     | "log"
     | "record"
     | "key"
+    | "translation"
     | "other"
   /**
    * Detail
@@ -12647,6 +12650,15 @@ export type PreferencesPublic = {
     | "dark-blue"
     | "dark-purple"
     | null
+  /**
+   * Translation Source
+   */
+  translation_source: "auto" | "en" | "ru" | "de" | "fr" | "zh" | "hi" | "es" | "ar"
+  /**
+   * Translation Target
+   */
+  translation_target:
+    "interface" | "browser" | "en" | "ru" | "de" | "fr" | "zh" | "hi" | "es" | "ar"
 }
 
 /**
@@ -12688,6 +12700,15 @@ export type PreferencesUpdate = {
     | "dark-blue"
     | "dark-purple"
     | null
+  /**
+   * Translation Source
+   */
+  translation_source?: "auto" | "en" | "ru" | "de" | "fr" | "zh" | "hi" | "es" | "ar" | null
+  /**
+   * Translation Target
+   */
+  translation_target?:
+    "interface" | "browser" | "en" | "ru" | "de" | "fr" | "zh" | "hi" | "es" | "ar" | null
 }
 
 /**
@@ -12852,6 +12873,7 @@ export type ProblemDetail = {
     | "users.administrator_stays"
     | "users.cannot_become_administrator"
     | "copies.not_found"
+    | "translations.not_found"
     | "notes.not_found"
     | "notes.changed"
     | "connectors.not_found"
@@ -18539,6 +18561,116 @@ export type TransactionState = {
 }
 
 /**
+ * TranslationBrief
+ *
+ * One entry as the list shows it: the start of its source text.
+ */
+export type TranslationBrief = {
+  /**
+   * Id
+   */
+  id: string
+  /**
+   * Preview
+   */
+  preview: string
+  /**
+   * Length
+   */
+  length: number
+  /**
+   * Source Language
+   */
+  source_language: string
+  /**
+   * Translated At
+   */
+  translated_at: string
+}
+
+/**
+ * TranslationCreate
+ */
+export type TranslationCreate = {
+  /**
+   * Id
+   */
+  id?: string | null
+  /**
+   * Text
+   */
+  text: string
+  /**
+   * Source Language
+   */
+  source_language: string
+}
+
+/**
+ * TranslationPublic
+ */
+export type TranslationPublic = {
+  /**
+   * Id
+   */
+  id: string
+  /**
+   * Preview
+   */
+  preview: string
+  /**
+   * Length
+   */
+  length: number
+  /**
+   * Source Language
+   */
+  source_language: string
+  /**
+   * Translated At
+   */
+  translated_at: string
+  /**
+   * Text
+   */
+  text: string
+}
+
+/**
+ * TranslationsDelete
+ */
+export type TranslationsDelete = {
+  /**
+   * Ids
+   */
+  ids: Array<string>
+}
+
+/**
+ * TranslationsDeleted
+ */
+export type TranslationsDeleted = {
+  /**
+   * Deleted
+   */
+  deleted: number
+}
+
+/**
+ * TranslationsPublic
+ */
+export type TranslationsPublic = {
+  /**
+   * Items
+   */
+  items: Array<TranslationBrief>
+  /**
+   * Total
+   */
+  total: number
+}
+
+/**
  * TunnelTarget
  *
  * Somewhere a connection that carries others can lead (D479): the host a
@@ -20688,6 +20820,146 @@ export type copiesDeleteCopiesResponses = {
 
 export type copiesDeleteCopiesResponse =
   copiesDeleteCopiesResponses[keyof copiesDeleteCopiesResponses]
+
+export type translationsClearTranslationsData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/v1/translations/"
+}
+
+export type translationsClearTranslationsErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type translationsClearTranslationsError =
+  translationsClearTranslationsErrors[keyof translationsClearTranslationsErrors]
+
+export type translationsClearTranslationsResponses = {
+  /**
+   * Successful Response
+   */
+  200: TranslationsDeleted
+}
+
+export type translationsClearTranslationsResponse =
+  translationsClearTranslationsResponses[keyof translationsClearTranslationsResponses]
+
+export type translationsReadTranslationsData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/v1/translations/"
+}
+
+export type translationsReadTranslationsErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type translationsReadTranslationsError =
+  translationsReadTranslationsErrors[keyof translationsReadTranslationsErrors]
+
+export type translationsReadTranslationsResponses = {
+  /**
+   * Successful Response
+   */
+  200: TranslationsPublic
+}
+
+export type translationsReadTranslationsResponse =
+  translationsReadTranslationsResponses[keyof translationsReadTranslationsResponses]
+
+export type translationsRecordTranslationData = {
+  body: TranslationCreate
+  path?: never
+  query?: never
+  url: "/api/v1/translations/"
+}
+
+export type translationsRecordTranslationErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type translationsRecordTranslationError =
+  translationsRecordTranslationErrors[keyof translationsRecordTranslationErrors]
+
+export type translationsRecordTranslationResponses = {
+  /**
+   * Successful Response
+   */
+  200: TranslationBrief
+}
+
+export type translationsRecordTranslationResponse =
+  translationsRecordTranslationResponses[keyof translationsRecordTranslationResponses]
+
+export type translationsReadTranslationData = {
+  body?: never
+  path: {
+    /**
+     * Entry Id
+     */
+    entry_id: string
+  }
+  query?: never
+  url: "/api/v1/translations/{entry_id}"
+}
+
+export type translationsReadTranslationErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type translationsReadTranslationError =
+  translationsReadTranslationErrors[keyof translationsReadTranslationErrors]
+
+export type translationsReadTranslationResponses = {
+  /**
+   * Successful Response
+   */
+  200: TranslationPublic
+}
+
+export type translationsReadTranslationResponse =
+  translationsReadTranslationResponses[keyof translationsReadTranslationResponses]
+
+export type translationsDeleteTranslationsData = {
+  body: TranslationsDelete
+  path?: never
+  query?: never
+  url: "/api/v1/translations/delete"
+}
+
+export type translationsDeleteTranslationsErrors = {
+  /**
+   * A coded refusal
+   */
+  "4XX": ProblemResponse
+}
+
+export type translationsDeleteTranslationsError =
+  translationsDeleteTranslationsErrors[keyof translationsDeleteTranslationsErrors]
+
+export type translationsDeleteTranslationsResponses = {
+  /**
+   * Successful Response
+   */
+  200: TranslationsDeleted
+}
+
+export type translationsDeleteTranslationsResponse =
+  translationsDeleteTranslationsResponses[keyof translationsDeleteTranslationsResponses]
 
 export type notesListNotesData = {
   body?: never

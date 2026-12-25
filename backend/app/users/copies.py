@@ -21,7 +21,7 @@ from app.core.schemas import get_datetime_utc
 # words it in the person's language, which a stored sentence could not follow.
 CopySource = Literal[
     "grid", "agent", "catalog", "code", "connection", "document", "view",
-    "link", "log", "record", "key", "other",
+    "link", "log", "record", "key", "translation", "other",
 ]
 SOURCES: tuple[CopySource, ...] = get_args(CopySource)
 

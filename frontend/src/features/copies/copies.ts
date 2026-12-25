@@ -37,6 +37,7 @@ const SOURCES: Record<CopyBrief["source"], MessageKey> = {
   log: "copies.source.log",
   record: "copies.source.record",
   key: "copies.source.key",
+  translation: "copies.source.translation",
   other: "copies.source.other",
 }
 

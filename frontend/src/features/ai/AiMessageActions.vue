@@ -4,6 +4,8 @@ import { copyText } from "@/shared/clipboard"
 import { t } from "@/shared/i18n"
 
 import ReadAloudButton from "@/features/speech/ReadAloudButton.vue"
+import { documentSelection } from "@/features/translate/selection"
+import TranslateButton from "@/features/translate/TranslateButton.vue"
 
 /**
  * Copy and read aloud, under a message of either chat. The parent decides
@@ -38,6 +40,10 @@ async function copy() {
       strip-markdown
       :listen-label="role === 'user' ? t('ai.message.listen_message') : t('ai.message.listen_answer')"
       testid="ai-message-listen"
+    />
+    <TranslateButton
+      :get-selection="() => documentSelection()"
+      testid="ai-message-translate"
     />
   </div>
 </template>

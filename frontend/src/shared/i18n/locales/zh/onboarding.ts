@@ -221,6 +221,8 @@ export const onboarding: Messages["onboarding"] = {
     },
   },
   speech: {
+    unsupported: "浏览器没有可用于此语言的语音",
+    unknown: "无法识别文本的语言",
     listen: "朗读",
     stop: "停止朗读",
     automatic: "自动",

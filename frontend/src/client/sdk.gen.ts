@@ -906,6 +906,21 @@ import type {
   sshKeysUnlockSshKeyData,
   sshKeysUnlockSshKeyErrors,
   sshKeysUnlockSshKeyResponses,
+  translationsClearTranslationsData,
+  translationsClearTranslationsErrors,
+  translationsClearTranslationsResponses,
+  translationsDeleteTranslationsData,
+  translationsDeleteTranslationsErrors,
+  translationsDeleteTranslationsResponses,
+  translationsReadTranslationData,
+  translationsReadTranslationErrors,
+  translationsReadTranslationResponses,
+  translationsReadTranslationsData,
+  translationsReadTranslationsErrors,
+  translationsReadTranslationsResponses,
+  translationsRecordTranslationData,
+  translationsRecordTranslationErrors,
+  translationsRecordTranslationResponses,
   usersCreateUserData,
   usersCreateUserErrors,
   usersCreateUserResponses,
@@ -1641,6 +1656,117 @@ export class CopiesService {
       responseType: "json",
       security: [{ scheme: "bearer", type: "http" }],
       url: "/api/v1/copies/delete",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+}
+
+export class TranslationsService {
+  /**
+   * Clear Translations
+   *
+   * Delete every entry this person has.
+   */
+  public static clearTranslations<ThrowOnError extends boolean = true>(
+    options?: Options<translationsClearTranslationsData, ThrowOnError>
+  ) {
+    return (options?.client ?? client).delete<
+      translationsClearTranslationsResponses,
+      translationsClearTranslationsErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/translations/",
+      ...options,
+    })
+  }
+
+  /**
+   * Read Translations
+   *
+   * This person's translation history, newest first.
+   */
+  public static readTranslations<ThrowOnError extends boolean = true>(
+    options?: Options<translationsReadTranslationsData, ThrowOnError>
+  ) {
+    return (options?.client ?? client).get<
+      translationsReadTranslationsResponses,
+      translationsReadTranslationsErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/translations/",
+      ...options,
+    })
+  }
+
+  /**
+   * Record Translation
+   *
+   * Keep a source text, or continue the entry it is being edited in.
+   */
+  public static recordTranslation<ThrowOnError extends boolean = true>(
+    options: Options<translationsRecordTranslationData, ThrowOnError>
+  ) {
+    return (options.client ?? client).post<
+      translationsRecordTranslationResponses,
+      translationsRecordTranslationErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/translations/",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    })
+  }
+
+  /**
+   * Read Translation
+   *
+   * One entry with its whole source text, to be restored.
+   */
+  public static readTranslation<ThrowOnError extends boolean = true>(
+    options: Options<translationsReadTranslationData, ThrowOnError>
+  ) {
+    return (options.client ?? client).get<
+      translationsReadTranslationResponses,
+      translationsReadTranslationErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/translations/{entry_id}",
+      ...options,
+    })
+  }
+
+  /**
+   * Delete Translations
+   *
+   * Delete the entries named. A POST, because a DELETE with a body is one
+   * proxies and clients are free to drop.
+   */
+  public static deleteTranslations<ThrowOnError extends boolean = true>(
+    options: Options<translationsDeleteTranslationsData, ThrowOnError>
+  ) {
+    return (options.client ?? client).post<
+      translationsDeleteTranslationsResponses,
+      translationsDeleteTranslationsErrors,
+      ThrowOnError
+    >({
+      responseType: "json",
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/api/v1/translations/delete",
       ...options,
       headers: {
         "Content-Type": "application/json",

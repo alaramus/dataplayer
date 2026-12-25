@@ -7,6 +7,8 @@ export const preferences: Messages["preferences"] = {
   sections: {
     general: "Allgemein",
     general_summary: "Sprache, Design und Lesestimme",
+    translation: "Übersetzung",
+    translation_summary: "Die Sprachen, mit denen der Übersetzer beginnt",
     connections: "Verbindungen",
     connections_summary: "Wie oft Verbindungen geprüft werden, solange ein Arbeitsbereich geöffnet ist",
     ssh_keys: "SSH-Schlüssel",
@@ -26,6 +28,12 @@ export const preferences: Messages["preferences"] = {
   voice: "Lesestimme",
   voice_summary:
     "Jeder Text wird mit einer Stimme seiner eigenen Sprache gelesen, die am Text selbst erkannt wird. Hier lässt sich einer Sprache eine eigene Stimme geben. Stimmen gehören diesem Browser. Wird in diesem Browser gespeichert.",
+  translation_source: "Ausgangssprache der Übersetzung",
+  translation_source_summary:
+    "Automatisch aus dem Text erkannt oder immer eine Sprache. Wird mit dem Konto gespeichert, gilt also in jedem Browser. Eine im Übersetzerfenster gewählte Sprache gilt nur für diese Übersetzung.",
+  translation_target: "Zielsprache der Übersetzung",
+  translation_target_summary:
+    "Die Sprache der Oberfläche, bis hier eine andere gewählt wird, die Sprache des Browsers oder immer eine Sprache. Wird mit dem Konto gespeichert, gilt also in jedem Browser. Eine im Übersetzerfenster gewählte Sprache gilt nur für diese Übersetzung.",
   storage: "Persönlicher Speicher",
   storage_summary: "Ihre eigenen Dateien auf diesem Server und das vom Administrator gesetzte Limit",
   storage_used: "{used} von {limit} belegt",

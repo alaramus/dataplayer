@@ -5,6 +5,8 @@ import { t } from "@/shared/i18n"
 import { createOperations, isActive, operationsKey } from "@/shared/operations"
 import ServerBoundary from "@/features/servers/ServerBoundary.vue"
 import QuickChatWindow from "@/features/ai/QuickChatWindow.vue"
+import SelectionTranslateWindow from "@/features/translate/SelectionTranslateWindow.vue"
+import TranslatorWindow from "@/features/translate/TranslatorWindow.vue"
 import AccountPreferences from "@/features/preferences/AccountPreferences.vue"
 import { useHelpCenter } from "@/features/guide/helpCenter"
 import { useServerLeaveGuard } from "@/shared/servers/leaving"
@@ -43,6 +45,8 @@ useServerLeaveGuard(async () => {
     <router-view />
   </ServerBoundary>
   <QuickChatWindow v-if="auth.token" />
+  <TranslatorWindow v-if="auth.token" />
+  <SelectionTranslateWindow v-if="auth.token" />
   <AccountPreferences v-if="auth.token" />
   <WindowHost :context="windows.context" />
 </template>

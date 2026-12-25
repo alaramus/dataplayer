@@ -3,6 +3,7 @@ import { formatSize } from "@/features/catalog/nodes"
 import { isWorking, progressOf } from "@/features/services/jobs"
 import { contentsCounts, contentsMeasure } from "@/features/search/contents"
 import { t } from "@/shared/i18n"
+import { formatNumber } from "@/shared/i18n/format"
 import type { MessageKey } from "@/shared/i18n"
 import { isActive } from "@/shared/operations"
 import type { Operation } from "@/shared/operations"
@@ -98,9 +99,11 @@ export function localRow(item: Operation): ProcessRow {
     status: statusOf(item.state), tone: toneOf(item.state), active,
     paused: item.state === "paused", createdAt: item.createdAt,
     progress: transferring && measured !== null ? measured.loaded / measured.total
+      : item.progress !== null ? item.progress
       : item.state === "succeeded" ? 1 : batch ? item.completed / item.total : null,
     measurement: transferring && measured !== null
       ? `${t("activity.rows.sent", { loaded: formatSize(measured.loaded), total: formatSize(measured.total) })}${batch ? ` · ${count}` : ""}`
+      : item.progress !== null ? `${formatNumber(item.progress, { style: "percent", maximumFractionDigits: 0 })}${batch ? ` · ${count}` : ""}`
       : batch ? count : "",
     canPause: item.canPause, canResume: item.state === "paused" || item.state === "pausing",
     canStop: item.canStop,

@@ -78,6 +78,7 @@ import PanelCommands from "@/features/workspace/PanelCommands.vue"
 import DictateButton from "@/features/speech/DictateButton.vue"
 import ReadAloudButton from "@/features/speech/ReadAloudButton.vue"
 import { useDictation } from "@/features/speech/dictation"
+import TranslateButton from "@/features/translate/TranslateButton.vue"
 import { useClosable } from "@/features/workspace/closable"
 import { useWorkspaceActions } from "@/features/workspace/state"
 import { messageOf, statusOf } from "@/shared/api/errors"
@@ -169,6 +170,18 @@ const frame = useTemplateRef<HTMLElement>("frame")
 /** The editor itself, which is where words spoken go (D138). */
 const code = useTemplateRef<InstanceType<typeof CodeEditor>>("code")
 const dictation = useDictation((heard) => code.value?.writeSpeech(heard))
+/** The selection CodeMirror holds, for the translate button (D556). */
+function selectedText(): string {
+  return code.value?.selectedText?.() ?? ""
+}
+
+/** The same selection, as this panel already tracks it for formatting. */
+const selected = computed(() => {
+  const text = draft.value.body
+  const from = Math.min(selection.value.from, text.length)
+  const to = Math.min(selection.value.to, text.length)
+  return from <= to ? text.slice(from, to) : ""
+})
 /** The reader's text size, the file editor's own (D48): one choice for all. */
 const { editorFontSize, largerText, smallerText } = useEditorFontSize()
 
@@ -1207,6 +1220,12 @@ onBeforeUnmount(() => {
           :disable="going"
           testid="query-dictate"
           @start="code?.startSpeech()"
+        />
+        <TranslateButton
+          :get-selection="selectedText"
+          :selection="selected"
+          :disable="going"
+          testid="query-translate"
         />
 
         <AppToolbarRule />

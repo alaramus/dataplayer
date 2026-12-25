@@ -9,6 +9,7 @@ import QueriesCommand from "@/features/queries/QueriesCommand.vue"
 import SearchIndexCommand from "@/features/searchIndex/SearchIndexCommand.vue"
 import ServicesCommand from "@/features/services/ServicesCommand.vue"
 import TerminalCommand from "@/features/terminals/TerminalCommand.vue"
+import TranslatorCommand from "@/features/translate/TranslatorCommand.vue"
 
 import TabGroupList from "./TabGroupList.vue"
 import TabGroupSave from "./TabGroupSave.vue"
@@ -96,6 +97,13 @@ export const TOOL_BLOCKS: readonly ToolBlock[] = [
     home: "right-top",
     beside: "groups-list",
     component: CopiesCommand,
+    props: () => ({ iconOnly: true }),
+  },
+  {
+    id: "translator",
+    home: "right-top",
+    beside: "copies",
+    component: TranslatorCommand,
     props: () => ({ iconOnly: true }),
   },
   { id: "notes", home: "right-bottom", component: NotesCommand, props: () => ({}) },

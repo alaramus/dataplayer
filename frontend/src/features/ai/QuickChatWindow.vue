@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useQuery, useQueryClient } from "@tanstack/vue-query"
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from "vue"
 
 import { AiService } from "@/client"
 import type { QuickChatPublic } from "@/client"
@@ -11,6 +11,8 @@ import { AppBanner, AppButton, AppInput, AppProgress, AppSpinner, appIcons, useT
 import { WindowDialog } from "@/shared/windows"
 import DictateButton from "@/features/speech/DictateButton.vue"
 import { useDictation } from "@/features/speech/dictation"
+import { fieldSelection } from "@/features/translate/selection"
+import TranslateButton from "@/features/translate/TranslateButton.vue"
 
 import AiMessageActions from "./AiMessageActions.vue"
 import AiModelSelect from "./AiModelSelect.vue"
@@ -40,10 +42,16 @@ watch(deletedQuickChat, (id) => {
 const busy = ref(false)
 const scroller = ref<HTMLElement | null>(null)
 const spokenInto = ref("")
+/** The quick chat's own field, read for its selection (D556). */
+const draftField = useTemplateRef<InstanceType<typeof AppInput>>("draftField")
 const dictation = useDictation((heard) => { draft.value = `${spokenInto.value}${heard}` })
 function startDictation() {
   const typed = draft.value.trimEnd()
   spokenInto.value = typed ? `${typed} ` : ""
+}
+/** The quick chat's own selection, for the translate button (D556). */
+function selectedDraft(): string {
+  return fieldSelection(draftField.value?.nativeElement?.() ?? null)
 }
 watch(open, (value) => { if (!value) dictation.stop() })
 onBeforeUnmount(() => dictation.stop())
@@ -397,6 +405,7 @@ function editorKeydown(event: KeyboardEvent) {
           </AppBanner>
           <div class="quick-chat__composer">
             <AppInput
+              ref="draftField"
               v-model="draft"
               type="textarea"
               grow
@@ -424,6 +433,11 @@ function editorKeydown(event: KeyboardEvent) {
                 :disable="busy"
                 testid="quick-chat-dictate"
                 @start="startDictation"
+              />
+              <TranslateButton
+                :get-selection="selectedDraft"
+                :disable="busy"
+                testid="quick-chat-translate"
               />
               <span class="quick-chat__gap" />
               <AppButton

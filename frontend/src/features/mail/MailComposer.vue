@@ -4,6 +4,8 @@ import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue"
 import { formatSize } from "@/features/catalog/nodes"
 import DictateButton from "@/features/speech/DictateButton.vue"
 import { SpeechWriter, useDictation } from "@/features/speech/dictation"
+import { fieldSelection } from "@/features/translate/selection"
+import TranslateButton from "@/features/translate/TranslateButton.vue"
 import { messageOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
 import {
@@ -67,6 +69,11 @@ function startSpeech() {
   if (!(area instanceof HTMLTextAreaElement)) return
   area.focus()
   speech.begin({ from: area.selectionStart, to: area.selectionEnd })
+}
+
+/** The letter body's own selection, for the translate button (D556). */
+function selectedText(): string {
+  return fieldSelection(textField.value?.nativeElement?.() ?? null)
 }
 
 function writeSpeech(heard: string) {
@@ -262,6 +269,11 @@ async function submit() {
             :disable="busy"
             testid="mail-dictate"
             @start="startSpeech"
+          />
+          <TranslateButton
+            :get-selection="selectedText"
+            :disable="busy"
+            testid="mail-translate"
           />
         </template>
       </AppInput>
