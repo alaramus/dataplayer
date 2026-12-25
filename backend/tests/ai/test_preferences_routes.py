@@ -253,7 +253,7 @@ async def test_checking_a_key_calls_the_model_with_a_tool(
 
     response = await client.post(f"{AI}/keys/anthropic/check", headers=headers)
 
-    assert response.json() == {"ok": True, "message": "The key works with Claude Sonnet 5.5"}
+    assert response.json() == {"ok": True, "message": "The key works with Claude Sonnet 5.6"}
     assert script.built[-1][:2] == (MODEL_KEY, KEY)
 
 
