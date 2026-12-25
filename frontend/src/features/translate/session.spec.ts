@@ -280,7 +280,7 @@ describe("a translation session", () => {
     expect(session.status.value).toBe("done")
     const item = operations.items.value[0]
     expect(item?.label).toContain("English")
-    expect(item?.label).toContain("Русский")
+    expect(item?.label).toContain("Russian")
     expect(item?.state).toBe("succeeded")
   })
 

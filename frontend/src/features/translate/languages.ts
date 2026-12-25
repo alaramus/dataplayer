@@ -1,15 +1,61 @@
-import { currentLanguage, LANGUAGES, languageName } from "@/shared/i18n"
+import { currentLanguage } from "@/shared/i18n"
 
 /**
  * The languages translation offers, and what a choice means (D556).
  *
- * The list starts as the interface's own languages (D224) but is this
- * feature's list, not `LANGUAGES` itself: a language Chrome translates to
- * or from joins here without becoming an interface language. A concrete
- * language anywhere below is a BCP 47 tag, because the browser's detector
- * and the browser's own language answer in tags this list may not hold.
+ * Every language Chrome's on-device Translator supports: the interface's
+ * own eight (D224) first, in their order, then the rest of Chrome's in
+ * alphabetical order. This is the feature's list, not `LANGUAGES`
+ * itself: a language here need not become an interface language, and
+ * its name comes from `Intl` below. Chrome publishes no way to list
+ * its pairs (every pair reads `downloadable` until one is created),
+ * so the list is curated here and mirrored in the backend's matching
+ * `Literal` preferences; a code added in one place only is offered
+ * and then refused. A concrete language anywhere below is a BCP 47
+ * tag, because the browser's detector and the browser's own language
+ * answer in tags this list may not hold.
  */
-export const TRANSLATION_LANGUAGES: readonly string[] = [...LANGUAGES]
+export const TRANSLATION_LANGUAGES: readonly string[] = [
+  "en",
+  "ru",
+  "de",
+  "fr",
+  "zh",
+  "hi",
+  "es",
+  "ar",
+  "bg",
+  "bn",
+  "cs",
+  "da",
+  "el",
+  "fi",
+  "he",
+  "hr",
+  "hu",
+  "id",
+  "it",
+  "ja",
+  "kn",
+  "ko",
+  "lt",
+  "mr",
+  "nl",
+  "no",
+  "pl",
+  "pt",
+  "ro",
+  "sk",
+  "sl",
+  "sv",
+  "ta",
+  "te",
+  "th",
+  "tr",
+  "uk",
+  "vi",
+  "zh-Hant",
+]
 
 /** The source choice that asks the browser to tell the language itself. */
 export const AUTO_SOURCE = "auto"
@@ -34,13 +80,19 @@ const ALIASES: Record<string, string> = {
   nn: "no",
 }
 
-/** A tag as Chrome names languages: "zh-TW" is Chinese here, "iw" Hebrew. */
+/**
+ * A tag as Chrome names languages: "zh-TW" is Chinese here, "iw" Hebrew.
+ * Traditional Chinese is its own pair ("zh-Hant"), so its script is the
+ * one part of a tag normalization keeps; every other region or script
+ * is dropped, and a detector answering "zh-Hant-TW" settles on it too.
+ */
 export function normalizeLanguage(tag: string): string {
   // A browser answer in a shape this build does not expect reads as no
   // language rather than throwing its way into a failed translation.
   if (typeof tag !== "string") return ""
   const cleaned = tag.trim().toLowerCase().replaceAll("_", "-")
   if (cleaned === "") return ""
+  if (cleaned === "zh-hant" || cleaned.startsWith("zh-hant-")) return "zh-Hant"
   if (cleaned.startsWith("zh-")) return "zh"
   const [primary = ""] = cleaned.split("-")
   return ALIASES[primary] ?? primary
@@ -51,21 +103,29 @@ export function primaryLanguage(tag: string): string {
   return normalizeLanguage(tag).split("-")[0] ?? ""
 }
 
-/** Whether two tags name the same language, region aside. */
+/**
+ * Whether two tags name the same language, region aside. Compared after
+ * normalization, so "zh" and "zh-Hant" stay different languages — Chrome
+ * translates between them — while "en" and "en-GB" are one.
+ */
 export function sameLanguage(a: string, b: string): boolean {
-  return primaryLanguage(a) !== "" && primaryLanguage(a) === primaryLanguage(b)
+  const first = normalizeLanguage(a)
+  return first !== "" && first === normalizeLanguage(b)
 }
 
 export function isTranslationLanguage(tag: string): boolean {
   return TRANSLATION_LANGUAGES.includes(normalizeLanguage(tag))
 }
 
-/** A language by its own name where the interface has one, else by `Intl`. */
+/**
+ * A language named in the interface's language, every language alike (D556):
+ * the translator is read in that language already, unlike the interface
+ * picker, whose names are their own so a language can be found from one
+ * the reader may not know. The browser's `Intl` data names languages
+ * Chrome pairs that no locale file here translates.
+ */
 export function translationLanguageName(tag: string): string {
   const code = normalizeLanguage(tag)
-  if (code !== "" && (LANGUAGES as readonly string[]).includes(code)) {
-    return languageName(code as (typeof LANGUAGES)[number])
-  }
   try {
     return new Intl.DisplayNames([currentLanguage()], { type: "language" }).of(code) ?? code
   } catch {

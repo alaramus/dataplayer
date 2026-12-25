@@ -15,6 +15,7 @@ vi.mock("@/features/preferences/api", () => ({
   }),
 }))
 
+import { TRANSLATION_LANGUAGES } from "./languages"
 import { useTranslationPreferences } from "./preferences"
 
 function mountChoice() {
@@ -42,15 +43,9 @@ describe("the translation preferences", () => {
     expect(choice.targetOptions.value.map((one) => one.value)).toEqual([
       "interface",
       "browser",
-      "en",
-      "ru",
-      "de",
-      "fr",
-      "zh",
-      "hi",
-      "es",
-      "ar",
+      ...TRANSLATION_LANGUAGES,
     ])
+    expect(choice.sourceOptions.value.map((one) => one.value)).toContain("zh-Hant")
   })
 
   it("saves a choice on the account, and leaves an unchanged one alone", async () => {

@@ -17,31 +17,82 @@ import {
 } from "./languages"
 
 describe("translation languages", () => {
-  it("starts as the interface's languages, its own list to extend", () => {
-    expect(TRANSLATION_LANGUAGES).toEqual(["en", "ru", "de", "fr", "zh", "hi", "es", "ar"])
+  it("offers every language Chrome translates, the interface's first", () => {
+    expect(TRANSLATION_LANGUAGES).toEqual([
+      "en",
+      "ru",
+      "de",
+      "fr",
+      "zh",
+      "hi",
+      "es",
+      "ar",
+      "bg",
+      "bn",
+      "cs",
+      "da",
+      "el",
+      "fi",
+      "he",
+      "hr",
+      "hu",
+      "id",
+      "it",
+      "ja",
+      "kn",
+      "ko",
+      "lt",
+      "mr",
+      "nl",
+      "no",
+      "pl",
+      "pt",
+      "ro",
+      "sk",
+      "sl",
+      "sv",
+      "ta",
+      "te",
+      "th",
+      "tr",
+      "uk",
+      "vi",
+      "zh-Hant",
+    ])
     expect(isTranslationLanguage("ru-RU")).toBe(true)
-    expect(isTranslationLanguage("ja")).toBe(false)
+    expect(isTranslationLanguage("ja")).toBe(true)
+    expect(isTranslationLanguage("zh-Hant")).toBe(true)
+    expect(isTranslationLanguage("fil")).toBe(false)
   })
 
   it("normalizes the tags browsers answer in", () => {
     expect(normalizeLanguage("en-US")).toBe("en")
     expect(normalizeLanguage("zh-TW")).toBe("zh")
+    expect(normalizeLanguage("zh-Hant")).toBe("zh-Hant")
+    expect(normalizeLanguage("zh-Hant-TW")).toBe("zh-Hant")
     expect(normalizeLanguage("cmn")).toBe("zh")
     expect(normalizeLanguage("iw-IL")).toBe("he")
+    expect(normalizeLanguage("nb-NO")).toBe("no")
     expect(normalizeLanguage("")).toBe("")
     expect(primaryLanguage("de-DE")).toBe("de")
+    expect(primaryLanguage("zh-Hant")).toBe("zh")
   })
 
-  it("tells the same language apart by its primary tag", () => {
+  it("tells the same language apart after normalization", () => {
     expect(sameLanguage("en", "en-GB")).toBe(true)
     expect(sameLanguage("en", "ru")).toBe(false)
+    // Chrome translates between the two Chineses, so they are not one.
+    expect(sameLanguage("zh", "zh-Hant")).toBe(false)
+    expect(sameLanguage("zh-Hant", "zh-Hant-TW")).toBe(true)
     expect(sameLanguage("", "")).toBe(false)
   })
 
-  it("names a language by its own name where the interface has one", () => {
+  it("names every language in the interface's language", () => {
     expect(translationLanguageName("en")).toBe("English")
-    expect(translationLanguageName("ar")).toBe("العربية")
+    expect(translationLanguageName("ar")).toBe("Arabic")
+    expect(translationLanguageName("ru")).toBe("Russian")
     expect(translationLanguageName("ja")).toBe("Japanese")
+    expect(translationLanguageName("zh-Hant")).toBe("Traditional Chinese")
   })
 
   it("marks Arabic and its fellow RTL languages", () => {
@@ -55,7 +106,7 @@ describe("translation languages", () => {
     expect(resolveTarget(INTERFACE_TARGET, "ru", "en-US")).toBe("ru")
     expect(resolveTarget(BROWSER_TARGET, "ru", "de-DE")).toBe("de")
     // The browser's own language, even one the list does not offer.
-    expect(resolveTarget(BROWSER_TARGET, "ru", "ja-JP")).toBe("ja")
+    expect(resolveTarget(BROWSER_TARGET, "ru", "fil-PH")).toBe("fil")
     expect(resolveTarget(BROWSER_TARGET, "ru", "")).toBe("en")
     expect(resolveTarget("fr", "ru", "en")).toBe("fr")
   })
@@ -69,7 +120,7 @@ describe("translation languages", () => {
   it("swaps the languages in play, detected included", () => {
     expect(swappedChoices("de", "en", null)).toEqual({ source: "en", target: "de" })
     expect(swappedChoices(AUTO_SOURCE, "en", "de")).toEqual({ source: "en", target: "de" })
-    // A detected language the list does not offer goes back to automatic.
-    expect(swappedChoices(AUTO_SOURCE, "en", "ja")).toEqual({ source: "en", target: "ja" })
+    // A detected language the list does not offer still becomes the target.
+    expect(swappedChoices(AUTO_SOURCE, "en", "fil")).toEqual({ source: "en", target: "fil" })
   })
 })

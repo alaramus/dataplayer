@@ -117,11 +117,20 @@ frontend/src/features/translate/
   concrete language. Both are account preferences (D224). A language
   chosen inside a window lasts for that window's translation and is lost
   on reopening, which starts from the preferences again.
-- **The offered languages are this feature's list.** It starts as the
-  interface's eight (D224) because those are the readers there are, and it
-  is not `LANGUAGES` itself: a language joins translation without becoming
-  an interface language. Arabic text is set right to left in its panels;
-  code surfaces keep their own direction (D281).
+- **The offered languages are this feature's list.** It is every language
+  Chrome's on-device Translator supports — the interface's eight (D224)
+  first, then the rest of Chrome's — and is not `LANGUAGES` itself: a
+  language joins translation without becoming an interface language, and
+  every offered language is named in the interface's language from
+  `Intl` — unlike the interface picker, whose names are their own — so
+  no interface translation is owed for a new one.
+  Chrome publishes no way to enumerate its pairs (every pair reads
+  downloadable until one is created), so the list is curated in
+  `languages.ts` and mirrored in the backend's `Literal` preferences; a
+  code in one place only is offered and then refused. `zh-Hant` is a pair
+  of its own, so script survives normalization for Chinese alone. Arabic
+  text is set right to left in its panels; code surfaces keep their own
+  direction (D281).
 - **Speech reuses the reader, in the languages in play.** The original is
   read in its source language and the translation in its target, through
   `useReadAloud` with the language named; a second press stops, and

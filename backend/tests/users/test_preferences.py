@@ -229,11 +229,34 @@ async def test_the_translation_languages_are_kept_on_the_account(
     assert back.json()["translation_target"] == "interface"
 
 
+async def test_a_translation_language_chrome_supports_is_kept(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """D556 as extended: the codes are Chrome Translator's, the interface's
+    eight (D224) no longer the whole set — Tagalog below is a real language
+    Chrome does not pair, so it stays refused."""
+    chosen = await client.patch(
+        PREFERENCES,
+        headers=normal_user_token_headers,
+        json={"translation_source": "ja", "translation_target": "zh-Hant"},
+    )
+
+    assert chosen.status_code == 200
+    assert chosen.json()["translation_source"] == "ja"
+    assert chosen.json()["translation_target"] == "zh-Hant"
+
+    await client.patch(
+        PREFERENCES,
+        headers=normal_user_token_headers,
+        json={"translation_source": "auto", "translation_target": "interface"},
+    )
+
+
 async def test_a_translation_language_nobody_offers_is_refused(
     client: AsyncClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     for body in (
-        {"translation_source": "ja"},
+        {"translation_source": "fil"},
         {"translation_target": "auto"},
         {"translation_source": "every fortnight"},
     ):
@@ -245,6 +268,8 @@ async def test_a_translation_language_nobody_offers_is_refused(
 
 def test_a_stored_translation_choice_this_version_does_not_offer_reads_as_the_default() -> None:
     assert as_translation_source("ru") == "ru"
+    assert as_translation_source("uk") == "uk"
+    assert as_translation_target("zh-Hant") == "zh-Hant"
     assert as_translation_source("sepia") == "auto"
     assert as_translation_source(None) == "auto"
     assert as_translation_target("browser") == "browser"

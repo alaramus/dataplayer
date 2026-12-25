@@ -51,9 +51,26 @@ THEMES: tuple[Theme, ...] = get_args(Theme)
 # interface's language, the browser's language, or a concrete code. Both are
 # account preferences like the interface language (D224), so they follow the
 # person to any browser; choosing a language inside a translator window does
-# not write here.
-TranslationSource = Literal["auto", "en", "ru", "de", "fr", "zh", "hi", "es", "ar"]
-TranslationTarget = Literal["interface", "browser", "en", "ru", "de", "fr", "zh", "hi", "es", "ar"]
+# not write here. The concrete codes are every language Chrome's on-device
+# Translator supports — the interface's eight first, then the rest — and
+# mirror `TRANSLATION_LANGUAGES` on the frontend, which offers them; a code
+# present here but not there could be saved and never chosen.
+TranslationSource = Literal[
+    "auto",
+    "en", "ru", "de", "fr", "zh", "hi", "es", "ar",
+    "bg", "bn", "cs", "da", "el", "fi", "he", "hr",
+    "hu", "id", "it", "ja", "kn", "ko", "lt", "mr",
+    "nl", "no", "pl", "pt", "ro", "sk", "sl", "sv",
+    "ta", "te", "th", "tr", "uk", "vi", "zh-Hant",
+]
+TranslationTarget = Literal[
+    "interface", "browser",
+    "en", "ru", "de", "fr", "zh", "hi", "es", "ar",
+    "bg", "bn", "cs", "da", "el", "fi", "he", "hr",
+    "hu", "id", "it", "ja", "kn", "ko", "lt", "mr",
+    "nl", "no", "pl", "pt", "ro", "sk", "sl", "sv",
+    "ta", "te", "th", "tr", "uk", "vi", "zh-Hant",
+]
 TRANSLATION_SOURCES: tuple[TranslationSource, ...] = get_args(TranslationSource)
 TRANSLATION_TARGETS: tuple[TranslationTarget, ...] = get_args(TranslationTarget)
 DEFAULT_TRANSLATION_SOURCE: TranslationSource = "auto"
