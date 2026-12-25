@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { appIcons } from "@/shared/ui"
-import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 
 import { AiService } from "@/client"
 import type { AgentRunPublic, ConversationMessagePublic, ConversationUpdate, ScreenContext } from "@/client"
@@ -12,8 +12,6 @@ import { useNow } from "@/shared/freshness/useNow"
 import { serverStorageKey } from "@/shared/servers/context"
 import DictateButton from "@/features/speech/DictateButton.vue"
 import { useDictation } from "@/features/speech/dictation"
-import { fieldSelection } from "@/features/translate/selection"
-import TranslateButton from "@/features/translate/TranslateButton.vue"
 
 import ChatMarkdown from "./ChatMarkdown.vue"
 import { acceptFor, admit, kindOf } from "./attachments"
@@ -462,16 +460,10 @@ async function answerQuestion(choice: string) {
 // What was typed before the microphone was pressed. Everything heard is kept
 // beside it, so speaking adds to a half-written message instead of erasing it.
 const spokenInto = ref("")
-/** The composer's own field, read for its selection (D556). */
-const draftField = useTemplateRef<InstanceType<typeof AppInput>>("draftField")
 const dictation = useDictation((heard) => { draft.value = `${spokenInto.value}${heard}` })
 function startDictation() {
   const typed = draft.value.trimEnd()
   spokenInto.value = typed ? `${typed} ` : ""
-}
-/** The composer's own selection, for the translate button (D556). */
-function selectedDraft(): string {
-  return fieldSelection(draftField.value?.nativeElement?.() ?? null)
 }
 /** What a run that ended without an answer says, when it gave no reason. */
 function endedWords(run: AgentRunPublic): string {
@@ -782,7 +774,6 @@ onBeforeUnmount(() => {
                 />
               </div>
               <AppInput
-                ref="draftField"
                 v-model="draft"
                 type="textarea"
                 grow
@@ -854,6 +845,7 @@ onBeforeUnmount(() => {
                   data-testid="ai-chat-model"
                   @update:model-value="chooseModel"
                 />
+                <span class="ai-conversation__gap" />
                 <DictateButton
                   :dictation="dictation"
                   :label="t('ai.composer.dictate')"
@@ -861,12 +853,6 @@ onBeforeUnmount(() => {
                   testid="ai-dictate"
                   @start="startDictation"
                 />
-                <TranslateButton
-                  :get-selection="selectedDraft"
-                  :disable="activeRun !== null"
-                  testid="ai-translate"
-                />
-                <span class="ai-conversation__gap" />
                 <AppButton
                   v-if="activeRun"
                   variant="danger-quiet"
