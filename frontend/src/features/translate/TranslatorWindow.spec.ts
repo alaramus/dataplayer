@@ -3,6 +3,7 @@ import { Quasar } from "quasar"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { computed, ref } from "vue"
 
+import type { RecognitionEvent } from "@/features/speech/dictation"
 import { createOperations, operationsKey } from "@/shared/operations"
 import { withWindowHost } from "@/shared/testing/windows"
 
@@ -212,10 +213,7 @@ describe("the translator window", () => {
     const engines: Array<{
       lang: string
       start: ReturnType<typeof vi.fn>
-      onresult: ((event: {
-        resultIndex: number
-        results: { length: number; 0: { transcript: string; isFinal: boolean } }
-      }) => void) | null
+      onresult: ((event: RecognitionEvent) => void) | null
     }> = []
     class FakeRecognition {
       lang = ""

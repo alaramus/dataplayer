@@ -121,10 +121,12 @@ describe("the read-aloud button", () => {
       global: { plugins: [Quasar] },
     })
     await flushPromises()
-    expect(wrapper.get('[role="button"][aria-disabled="true"]').exists()).toBe(true)
-    expect(wrapper.findComponent(AppIconButton).props("tooltip")).toBe(
-      "No voice is available for this language in your browser"
-    )
+    await vi.waitFor(() => {
+      expect(wrapper.findComponent(AppIconButton).props("tooltip")).toBe(
+        "No voice is available for this language in your browser"
+      )
+    })
+    expect(wrapper.find('[role="button"][aria-disabled="true"]').exists()).toBe(true)
     await listenButton(wrapper).trigger("click")
     expect(spoken).toHaveLength(0)
     wrapper.unmount()
@@ -136,10 +138,12 @@ describe("the read-aloud button", () => {
       global: { plugins: [Quasar] },
     })
     await flushPromises()
-    expect(wrapper.get('[role="button"][aria-disabled="true"]').exists()).toBe(true)
-    expect(wrapper.findComponent(AppIconButton).props("tooltip")).toBe(
-      "The language of this text could not be determined"
-    )
+    await vi.waitFor(() => {
+      expect(wrapper.findComponent(AppIconButton).props("tooltip")).toBe(
+        "The language of this text could not be determined"
+      )
+    })
+    expect(wrapper.find('[role="button"][aria-disabled="true"]').exists()).toBe(true)
     wrapper.unmount()
   })
 
