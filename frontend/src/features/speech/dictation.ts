@@ -91,7 +91,11 @@ export interface Dictation {
  */
 export function useDictation(
   write: (heard: string) => void,
-  create: RecognitionSource = browserRecognition
+  create: RecognitionSource = browserRecognition,
+  // The language spoken into, asked again at every start: the browser's own
+  // by default, the one its owner speaks to it in; a caller whose text has
+  // a language of its own (a translator's source) names that instead.
+  language: () => string = () => navigator.language
 ): Dictation {
   const engine = create()
   const listening = ref(false)
@@ -100,8 +104,7 @@ export function useDictation(
   if (engine !== null) {
     engine.continuous = true
     engine.interimResults = true
-    // The browser's own language, which is the one its owner speaks to it in.
-    engine.lang = navigator.language
+    engine.lang = language()
     engine.onresult = (event) => {
       const heard = transcriptOf(event)
       if (heard !== "") write(heard)
@@ -122,6 +125,7 @@ export function useDictation(
   function toggle() {
     if (engine === null) return
     if (listening.value) { stop(); return }
+    engine.lang = language()
     listening.value = true
     try { engine.start() }
     catch { listening.value = false }

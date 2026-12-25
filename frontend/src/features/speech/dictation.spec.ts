@@ -89,6 +89,20 @@ describe("dictation", () => {
     expect(dictation.listening.value).toBe(false)
   })
 
+  it("listens in the language the caller names, asked again each start", () => {
+    const engine = fake()
+    let spoken = "en-US"
+    const dictation = useDictation(() => {}, () => engine, () => spoken)
+
+    dictation.toggle()
+    expect(engine.lang).toBe("en-US")
+
+    dictation.toggle()
+    spoken = "de"
+    dictation.toggle()
+    expect(engine.lang).toBe("de")
+  })
+
   it("reports a refused microphone but not a silence", () => {
     const engine = fake()
     const dictation = useDictation(() => {}, () => engine)

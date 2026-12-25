@@ -134,7 +134,12 @@ frontend/src/features/translate/
 - **Speech reuses the reader, in the languages in play.** The original is
   read in its source language and the translation in its target, through
   `useReadAloud` with the language named; a second press stops, and
-  closing a window stops what it started, as every reader does. Copying a
+  closing a window stops what it started, as every reader does. The
+  general window's source can also be dictated into (D138), beside its
+  listen button: words go where the caret stands, in the source language
+  in play — chosen or detected, the browser's while still automatic —
+  and closing stops the listener as it stops the reader. The selection
+  window's original stays the fixed text it snapshots. Copying a
   translation goes through `copyText` with the `translation` source
   (D460), so it is kept in the copy history as what it is.
 

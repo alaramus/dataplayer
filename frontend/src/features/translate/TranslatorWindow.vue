@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from "vue"
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from "vue"
 
 import type { TranslationBrief } from "@/client"
 import { copyText } from "@/shared/clipboard"
@@ -18,7 +18,9 @@ import {
   useToast,
 } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
+import DictateButton from "@/features/speech/DictateButton.vue"
 import ReadAloudButton from "@/features/speech/ReadAloudButton.vue"
+import { SpeechWriter, useDictation } from "@/features/speech/dictation"
 import { useReadAloud } from "@/features/speech/readAloud"
 
 import { useDeleteTranslations, useRecordTranslation, useTranslationItems, wholeTranslation } from "./api"
@@ -96,11 +98,63 @@ const session = useTranslationSession({
   ...(props.engine === undefined ? {} : { engine: props.engine }),
 })
 
+const sourceLanguage = computed(
+  () => session.effectiveSource.value ?? (sourceChoice.value === AUTO_SOURCE ? undefined : sourceChoice.value)
+)
+
+const field = useTemplateRef<InstanceType<typeof AppInput>>("field")
+
+/**
+ * Words spoken into the source (D138, D556): the field's caret is where
+ * they go, revised in place until somebody types something of their own,
+ * and heard in the source language in play — the chosen or detected one
+ * where there is one, the browser's where the source is still automatic.
+ */
+const speech = new SpeechWriter()
+/** Whether the change going through is this window's own dictation. */
+let speechWriting = false
+const dictation = useDictation(
+  (heard) => writeSpeech(heard),
+  undefined,
+  () => sourceLanguage.value ?? navigator.language
+)
+onBeforeUnmount(() => dictation.stop())
+
+function startSpeech() {
+  const area = field.value?.nativeElement()
+  if (!(area instanceof HTMLTextAreaElement)) return
+  area.focus()
+  speech.begin({ from: area.selectionStart, to: area.selectionEnd })
+}
+
+function writeSpeech(heard: string) {
+  const area = field.value?.nativeElement()
+  if (!(area instanceof HTMLTextAreaElement)) return
+  const edit = speech.write(area.value.length, area.selectionStart, heard)
+  speechWriting = true
+  try {
+    area.setRangeText(edit.text, edit.from, edit.to, "end")
+    // The field's own event is what v-model hears, and setRangeText says nothing.
+    area.dispatchEvent(new Event("input", { bubbles: true }))
+  } finally {
+    speechWriting = false
+  }
+}
+
+/** Typing of one's own takes over the place dictation had. */
+function onSourceText(value: string) {
+  if (!speechWriting) speech.interrupt()
+  sourceText.value = value
+}
+
+// Below the dictation on purpose: the immediate run reads `dictation`, which
+// does not exist yet above its declaration (D556).
 watch(
   () => translatorWindow.open.value,
   (open) => {
     if (!open) {
       voice.stop()
+      dictation.stop()
       historyOpen.value = false
       // A closed translator starts empty next time: the text, its result
       // and the history entry it belonged to all go with the window, and
@@ -117,12 +171,6 @@ watch(
   },
   { immediate: true }
 )
-
-const sourceLanguage = computed(
-  () => session.effectiveSource.value ?? (sourceChoice.value === AUTO_SOURCE ? undefined : sourceChoice.value)
-)
-
-const field = useTemplateRef<InstanceType<typeof AppInput>>("field")
 
 /** Clearing the field ends the entry: the next text is a new one (D556). */
 function clearText() {
@@ -154,6 +202,7 @@ async function copyTranslation() {
 
 function close() {
   voice.stop()
+  dictation.stop()
   translatorWindow.close()
 }
 
@@ -232,13 +281,14 @@ async function clearHistory() {
           />
           <AppInput
             ref="field"
-            v-model="sourceText"
+            :model-value="sourceText"
             type="textarea"
             compact
             :dir="sourceLanguage !== undefined && isRtlLanguage(sourceLanguage) ? 'rtl' : 'auto'"
             :placeholder="t('translate.window.source_placeholder')"
             :aria-label="t('translate.window.original')"
             data-testid="translator-source"
+            @update:model-value="onSourceText"
           />
           <div class="translator__tools">
             <ReadAloudButton
@@ -247,6 +297,11 @@ async function clearHistory() {
               :listen-label="t('translate.window.listen_original')"
               :disable="sourceText.trim() === ''"
               testid="translator-listen-original"
+            />
+            <DictateButton
+              :dictation="dictation"
+              testid="translator-dictate"
+              @start="startSpeech"
             />
             <AppIconButton
               :icon="appIcons.delete"

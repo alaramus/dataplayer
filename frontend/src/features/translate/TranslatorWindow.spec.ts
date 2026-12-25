@@ -72,6 +72,16 @@ function mountWindow() {
   })
 }
 
+function mountClosedWindow() {
+  useTranslatorWindow().close()
+  return mount(withWindowHost(TranslatorWindow, { engine: fakeEngine() }), {
+    global: {
+      plugins: [Quasar],
+      provide: { [operationsKey as symbol]: createOperations() },
+    },
+  })
+}
+
 // WindowDialog's content is drawn by WindowHost, teleported to the body:
 // the wrapper holds only the lifecycle anchor, so fields are read and
 // pressed where they stand, as the other window specs do.
@@ -106,6 +116,7 @@ beforeEach(() => {
 
 afterEach(() => {
   useTranslatorWindow().close()
+  vi.unstubAllGlobals()
 })
 
 describe("the translator window", () => {
@@ -116,6 +127,18 @@ describe("the translator window", () => {
     click("translator-close")
     await flushPromises()
     expect(useTranslatorWindow().open.value).toBe(false)
+    wrapper.unmount()
+  })
+
+  it("mounts closed as the app mounts it, and opens from there", async () => {
+    // Mounted shut, the immediate watch runs its closed branch during setup:
+    // whatever it stops has to exist by then.
+    const wrapper = mountClosedWindow()
+    await flushPromises()
+    useTranslatorWindow().open.value = true
+    await flushPromises()
+    await wrapper.vm.$nextTick()
+    expect(field("translator-source")).toBeTruthy()
     wrapper.unmount()
   })
 
@@ -182,6 +205,50 @@ describe("the translator window", () => {
     expect(record).not.toHaveBeenCalledWith(
       expect.objectContaining({ text: "Hallo Welt aus einem langen Test mit vielen Worten" })
     )
+    wrapper.unmount()
+  })
+
+  it("dictates into the source and translates what was heard", async () => {
+    const engines: Array<{
+      lang: string
+      start: ReturnType<typeof vi.fn>
+      onresult: ((event: {
+        resultIndex: number
+        results: { length: number; 0: { transcript: string; isFinal: boolean } }
+      }) => void) | null
+    }> = []
+    class FakeRecognition {
+      lang = ""
+      continuous = false
+      interimResults = false
+      onresult: (typeof engines)[number]["onresult"] = null
+      onerror: ((event: { error: string }) => void) | null = null
+      onend: (() => void) | null = null
+      start = vi.fn()
+      stop = vi.fn()
+      constructor() {
+        engines.push(this)
+      }
+    }
+    vi.stubGlobal("SpeechRecognition", FakeRecognition)
+
+    const wrapper = mountWindow()
+    await flushPromises()
+
+    click("translator-dictate")
+    expect(engines[0]?.start).toHaveBeenCalled()
+    expect(engines[0]?.lang).toBe(navigator.language)
+
+    engines[0]?.onresult?.({
+      resultIndex: 0,
+      results: { length: 1, 0: { length: 1, isFinal: false, 0: { transcript: "Hallo Welt" } } },
+    })
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    await flushPromises()
+    await wrapper.vm.$nextTick()
+
+    expect(field("translator-source").value).toBe("Hallo Welt")
+    expect(field("translator-result").value).toBe("EN:Hallo Welt")
     wrapper.unmount()
   })
 
