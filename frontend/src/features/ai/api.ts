@@ -163,6 +163,7 @@ export function useUpdateAiConversation() {
     onSuccess: async (changed, change) => {
       // The server keeps a chat's model as the person's choice as well (D140).
       if (change.model_key) await queryClient.invalidateQueries({ queryKey: aiSettingsKey })
+      if ("effort" in change) await queryClient.invalidateQueries({ queryKey: aiSettingsKey })
       await invalidate(changed.id)
     },
   })

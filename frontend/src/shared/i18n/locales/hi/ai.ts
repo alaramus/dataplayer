@@ -132,6 +132,16 @@ export const ai: Messages["ai"] = {
     dont_show: "फिर न दिखाएँ",
     remember_failed: "ब्राउज़र यह प्राथमिकता याद नहीं रख सका।",
   },
+  effort: {
+    label: "प्रयास",
+    default: "प्रदाता का डिफ़ॉल्ट",
+    low: "कम",
+    medium: "मध्यम",
+    high: "उच्च",
+    xhigh: "अति उच्च",
+    max: "अधिकतम",
+    failed: "प्रयास सहेजा नहीं जा सका",
+  },
   browser: {
     heading: "यह ब्राउज़र",
     unsupported: "डेस्कटॉप कंप्यूटर पर Chrome आवश्यक है",

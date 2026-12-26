@@ -132,6 +132,16 @@ export const ai: Messages["ai"] = {
     dont_show: "不再显示",
     remember_failed: "浏览器无法记住此偏好设置。",
   },
+  effort: {
+    label: "推理强度",
+    default: "提供商默认",
+    low: "低",
+    medium: "中",
+    high: "高",
+    xhigh: "极高",
+    max: "最大",
+    failed: "无法保存推理强度",
+  },
   browser: {
     heading: "此浏览器",
     unsupported: "需要在桌面电脑上使用 Chrome",

@@ -7,12 +7,13 @@ import { useCurrentUser } from "@/shared/auth/currentUser"
 import { t } from "@/shared/i18n"
 import { serverStorageKey } from "@/shared/servers/context"
 
+import AiEffortSelect from "./AiEffortSelect.vue"
 import AiKeyDialog from "./AiKeyDialog.vue"
 import AiModelHint from "./AiModelHint.vue"
 import { useAiModels, useAiSettings } from "./api"
 import { browserModelOptions, useBrowserModel } from "./browserModel"
 import { AUTO_ALL_VALUE, JEV_PROVIDER, groupedModelOptions, jevProviderLabel, providerLabel } from "./modelOptions"
-import type { ModelOption, Provider } from "./modelOptions"
+import type { ModelOption, Provider, ReasoningEffort } from "./modelOptions"
 
 /**
  * Choosing a model, and the provider key that makes it usable.
@@ -45,8 +46,12 @@ const props = withDefaults(
     pending?: boolean
     /** Also offer the model Chrome runs on this computer (D223). */
     browserModel?: boolean
+    /** The effort beside the model, where the caller governs one (D140). */
+    effortValue?: ReasoningEffort | null
     /** Declared, so the field holds the choice while the caller keeps it (D537). */
     "onUpdate:modelValue"?: ((value: string) => unknown) | ((value: string) => unknown)[]
+    /** Declared, so the effort field holds its choice while the caller keeps it (D537). */
+    "onUpdate:effortValue"?: ((value: ReasoningEffort | null) => unknown) | ((value: ReasoningEffort | null) => unknown)[]
   }>(),
   {
     compact: false,
@@ -56,7 +61,9 @@ const props = withDefaults(
     hint: true,
     pending: false,
     browserModel: false,
+    effortValue: undefined,
     "onUpdate:modelValue": undefined,
+    "onUpdate:effortValue": undefined,
   }
 )
 
@@ -173,6 +180,9 @@ async function choose(value: unknown) {
   }
   await forward(props["onUpdate:modelValue"], value)
 }
+async function chooseEffort(value: ReasoningEffort | null) {
+  await forward(props["onUpdate:effortValue"], value)
+}
 </script>
 
 <template>
@@ -208,6 +218,14 @@ async function choose(value: unknown) {
         />
       </template>
     </AppSelect>
+    <AiEffortSelect
+      v-if="effortValue !== undefined"
+      class="ai-model-select__effort"
+      :model-value="effortValue"
+      :compact="compact"
+      :disable="disable || selectedModel?.reasoning === false"
+      @update:model-value="chooseEffort"
+    />
     <AiKeyDialog
       v-if="dialogProvider"
       v-model="keyDialogOpen"
@@ -225,6 +243,9 @@ async function choose(value: unknown) {
 </template>
 
 <style scoped>
-.ai-model-select { display: flex; min-width: 0; }
+.ai-model-select { display: flex; gap: var(--dp-space-1); min-width: 0; }
 .ai-model-select .q-field { flex: 1; min-width: 0; }
+/* The effort's short names beside the model's: a fixed narrow place, so the
+   model field is the one that gives way when the row is short. */
+.ai-model-select .ai-model-select__effort { flex: 0 1 160px; min-width: 120px; }
 </style>

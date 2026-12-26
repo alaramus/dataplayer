@@ -9,7 +9,7 @@ from langchain_anthropic import ChatAnthropic
 from langchain_core.language_models import BaseChatModel
 from pydantic import PrivateAttr, SecretStr
 
-from app.ai.catalog import ModelInfo
+from app.ai.catalog import ModelInfo, ReasoningEffort
 from app.ai.providers.credentials import ApiKey, AwsBedrockAccess, Credential
 from app.ai.providers.failures import FailureKind, from_parts
 from app.core.translation import say
@@ -71,8 +71,15 @@ class _BedrockClaude(ChatAnthropic):
 
 class AnthropicModels:
     def build(
-        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
+        self,
+        model: ModelInfo,
+        credential: Credential,
+        *,
+        max_output_tokens: int,
+        effort: ReasoningEffort | None = None,
     ) -> BaseChatModel:
+        # `effort` is the integration's field for Anthropic's
+        # `output_config.effort`; it rides beside the adaptive thinking.
         if isinstance(credential, AwsBedrockAccess):
             found = bedrock_id(model.id, credential.models, credential.region)
             if found is None:
@@ -85,6 +92,7 @@ class AnthropicModels:
                 api_key=SecretStr("bedrock"),
                 max_tokens_to_sample=max_output_tokens,
                 thinking=_thinking(model),
+                effort=effort if model.reasoning else None,
                 output_version="v1",
                 timeout=None,
                 stop=None,
@@ -96,6 +104,7 @@ class AnthropicModels:
             api_key=SecretStr(_key(credential)),
             max_tokens_to_sample=max_output_tokens,
             thinking=_thinking(model),
+            effort=effort if model.reasoning else None,
             output_version="v1",
             # Stated because the aliased fields read as required to mypy; the
             # run's own timeout bounds an answer (D137).

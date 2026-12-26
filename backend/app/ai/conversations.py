@@ -19,7 +19,7 @@ from sqlmodel import col, delete, select, update
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.ai.attachments import NewAttachment
-from app.ai.catalog import AutoProvider, auto_provider_of
+from app.ai.catalog import AutoProvider, ReasoningEffort, auto_provider_of, effort_of
 from app.ai.content import opened, sealed, sealed_bytes
 from app.ai.models import (
     MAX_TITLE_CHARS,
@@ -114,6 +114,7 @@ def summary_of(conversation: Conversation, latest: str | None) -> ConversationSu
         archived=conversation.archived,
         model_key=conversation.model_key,
         auto_provider=auto_provider_of(conversation.auto_provider),
+        effort=effort_of(conversation.effort),
         change_policy=policy_of(conversation.change_policy),
         project_id=conversation.project_id,
         mcp_servers_off=servers_off(conversation),
@@ -241,6 +242,8 @@ async def change(
     model_key: str | None = None,
     auto_provider: AutoProvider | None = None,
     set_auto_provider: bool = False,
+    effort: ReasoningEffort | None = None,
+    set_effort: bool = False,
     change_policy: ChangePolicy | None = None,
     mcp_servers_off: list[uuid.UUID] | None = None,
     project_id: uuid.UUID | None = None,
@@ -262,6 +265,10 @@ async def change(
         conversation.model_key = model_key
     if set_auto_provider:
         conversation.auto_provider = auto_provider
+    # Said apart from the value, like the folder below: taking the effort
+    # back to nothing is a change, and it is `None` like leaving it alone.
+    if set_effort:
+        conversation.effort = effort
     if change_policy is not None:
         conversation.change_policy = change_policy
     if mcp_servers_off is not None:
@@ -505,9 +512,10 @@ async def record_run(
     conversation_id: uuid.UUID,
     owner_id: uuid.UUID,
     model_key: str,
+    effort: ReasoningEffort | None = None,
 ) -> AgentRun:
     run = AgentRun(
-        conversation_id=conversation_id, owner_id=owner_id, model_key=model_key
+        conversation_id=conversation_id, owner_id=owner_id, model_key=model_key, effort=effort
     )
     session.add(run)
     await session.commit()
@@ -710,6 +718,7 @@ async def run_public(
         conversation_id=run.conversation_id,
         status=run.status,  # type: ignore[arg-type]  # the column holds the union
         model_key=run.model_key,
+        effort=effort_of(run.effort),
         error=run.error,
         input_tokens=run.input_tokens,
         output_tokens=run.output_tokens,
@@ -748,6 +757,7 @@ async def conversation_public(
         title_is_custom=conversation.title_is_custom,
         model_key=conversation.model_key,
         auto_provider=auto_provider_of(conversation.auto_provider),
+        effort=effort_of(conversation.effort),
         change_policy=policy_of(conversation.change_policy),
         mcp_servers_off=servers_off(conversation),
         created_at=conversation.created_at,

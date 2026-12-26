@@ -3,6 +3,7 @@
 import asyncio
 import threading
 from datetime import UTC, datetime
+from typing import Literal
 
 from google.auth.credentials import Credentials
 from google.auth.exceptions import RefreshError
@@ -12,7 +13,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import SecretStr
 
-from app.ai.catalog import ModelInfo
+from app.ai.catalog import ModelInfo, ReasoningEffort
 from app.ai.providers.credentials import (
     ApiKey,
     Credential,
@@ -29,9 +30,28 @@ RENEW_SECONDS = 30.0
 _VERTEX_HINTS = ("aiplatform", "vertex ai")
 
 
+def _thinking_level(
+    effort: ReasoningEffort | None,
+) -> Literal["minimal", "low", "medium", "high"] | None:
+    # The installed integration accepts minimal..high only, so the scale's
+    # xhigh and max are Gemini's high here; nothing above high is sent.
+    match effort:
+        case "low" | "medium" | "high":
+            return effort
+        case "xhigh" | "max":
+            return "high"
+        case None:
+            return None
+
+
 class GeminiModels:
     def build(
-        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
+        self,
+        model: ModelInfo,
+        credential: Credential,
+        *,
+        max_output_tokens: int,
+        effort: ReasoningEffort | None = None,
     ) -> BaseChatModel:
         # Thought summaries only arrive when asked for; thought signatures go
         # back inside a tool loop through the message the checkpointer stores.
@@ -41,6 +61,7 @@ class GeminiModels:
                 google_api_key=SecretStr(credential.value),
                 max_output_tokens=max_output_tokens,
                 include_thoughts=model.reasoning,
+                reasoning_effort=_thinking_level(effort) if model.reasoning else None,
                 output_version="v1",
             )
         if not isinstance(credential, GoogleCloudAccess):
@@ -53,6 +74,7 @@ class GeminiModels:
             credentials=_AccountCredentials(credential, asyncio.get_running_loop()),
             max_output_tokens=max_output_tokens,
             include_thoughts=model.reasoning,
+            reasoning_effort=_thinking_level(effort) if model.reasoning else None,
             output_version="v1",
         )
 

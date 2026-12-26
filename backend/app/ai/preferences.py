@@ -32,7 +32,9 @@ from app.ai.catalog import (
     ModelCatalog,
     ModelInfo,
     Provider,
+    ReasoningEffort,
     auto_provider_of,
+    effort_of,
 )
 from app.ai.models import (
     AgentModelPublic,
@@ -273,6 +275,7 @@ async def settings_of(
     return AgentSettingsPublic(
         model_key=chosen.key if chosen else None,
         auto_provider=auto_provider_of(stored.auto_provider) if chosen else None,
+        effort=effort_of(stored.effort),
         model_missing=stored.model_key is not None and chosen is None,
         allow_all_changes=stored.allow_all_changes,
         keys=[
@@ -351,6 +354,8 @@ async def update_settings(
                 models.find(update.model_key or stored.model_key),
             )
         stored.auto_provider = update.auto_provider
+    if "effort" in update.model_fields_set:
+        stored.effort = update.effort
     if update.allow_all_changes is not None:
         stored.allow_all_changes = update.allow_all_changes
     session.add(stored)
@@ -370,6 +375,19 @@ async def remember_model(
     stored = await _stored(session, user_id)
     stored.model_key = model_key
     stored.auto_provider = auto_provider
+    session.add(stored)
+
+
+async def remember_effort(
+    session: AsyncSession, user_id: uuid.UUID, effort: ReasoningEffort | None
+) -> None:
+    """An effort chosen in a chat is the person's too (D140).
+
+    Staged and not committed, like `remember_model`: the conversation's own
+    change commits both.
+    """
+    stored = await _stored(session, user_id)
+    stored.effort = effort
     session.add(stored)
 
 
@@ -394,6 +412,27 @@ async def model_for(
     return models.find(conversation.model_key) or await chosen_model(
         session, user_id, models
     )
+
+
+async def effort_for(
+    session: AsyncSession, user_id: uuid.UUID, conversation: Conversation
+) -> ReasoningEffort | None:
+    """The effort a conversation is answered with (D140).
+
+    Its own when it names one; otherwise the person's. None sends no
+    effort, and the model answers at its own default.
+    """
+    own = effort_of(conversation.effort)
+    if own is not None:
+        return own
+    return effort_of((await _stored(session, user_id)).effort)
+
+
+async def default_effort(
+    session: AsyncSession, user_id: uuid.UUID
+) -> ReasoningEffort | None:
+    """The person's effort, for a chat that names no model of its own."""
+    return effort_of((await _stored(session, user_id)).effort)
 
 
 async def auto_provider_for(

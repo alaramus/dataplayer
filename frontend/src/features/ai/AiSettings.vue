@@ -8,6 +8,7 @@ import { AppBanner, AppButton, AppEmptyState, AppForm, AppIconButton, AppSpinner
 import { messageOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
 
+import AiEffortSelect from "./AiEffortSelect.vue"
 import AiModelSelect from "./AiModelSelect.vue"
 import McpServersSection from "./McpServersSection.vue"
 import AiKeyDialog from "./AiKeyDialog.vue"
@@ -27,6 +28,7 @@ import {
   useUpdateAiSettings,
 } from "./api"
 import { AUTO_ALL_VALUE, JEV_PROVIDER, autoModelValue, fallbackForAll, fallbackModel, jevProviderLabel, keyedProviders } from "./modelOptions"
+import type { ReasoningEffort } from "./modelOptions"
 
 const settings = useAiSettings()
 const models = useAiModels()
@@ -70,6 +72,12 @@ async function chooseModel(value: string) {
   if (provider && !fallback) return
   try { await update.mutateAsync({ model_key: fallback?.key ?? value, auto_provider: provider ?? null }) }
   catch (cause) { toast.error(messageOf(cause, t("ai.settings.model_failed"))) }
+}
+const effortValue = computed(() => settings.data.value?.effort ?? null)
+async function chooseEffort(value: ReasoningEffort | null) {
+  if (value === effortValue.value) return
+  try { await update.mutateAsync({ effort: value }) }
+  catch (cause) { toast.error(messageOf(cause, t("ai.effort.failed"))) }
 }
 async function setAllowAll(value: boolean) {
   try { await update.mutateAsync({ allow_all_changes: value }) }
@@ -132,6 +140,10 @@ async function removeAll() {
             :hint="false"
             data-testid="ai-model"
             @update:model-value="chooseModel"
+          />
+          <AiEffortSelect
+            :model-value="effortValue"
+            @update:model-value="chooseEffort"
           />
           <VoiceSelect v-if="speechOk" />
         </AppForm>

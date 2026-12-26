@@ -11,7 +11,7 @@ may carry the request it failed on (D2c).
 import importlib
 from typing import TYPE_CHECKING, Protocol
 
-from app.ai.catalog import ChatProvider, ModelInfo
+from app.ai.catalog import ChatProvider, ModelInfo, ReasoningEffort
 from app.ai.providers.credentials import Credential
 from app.ai.providers.failures import SENTENCES, UNKNOWN_FAILURE, FailureKind
 
@@ -23,7 +23,12 @@ class ProviderModels(Protocol):
     """What one provider module offers."""
 
     def build(
-        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
+        self,
+        model: ModelInfo,
+        credential: Credential,
+        *,
+        max_output_tokens: int,
+        effort: ReasoningEffort | None = None,
     ) -> BaseChatModel: ...
 
     def failure(self, error: BaseException) -> FailureKind | None: ...
@@ -33,7 +38,12 @@ class ChatModels(Protocol):
     """The factory the runner is handed, so a test can hand it another."""
 
     def build(
-        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
+        self,
+        model: ModelInfo,
+        credential: Credential,
+        *,
+        max_output_tokens: int,
+        effort: ReasoningEffort | None = None,
     ) -> BaseChatModel: ...
 
     def sentence(self, model: ModelInfo, error: BaseException) -> str: ...
@@ -61,10 +71,15 @@ class ProviderChatModels:
     """The real factory: the catalog's provider picks the module."""
 
     def build(
-        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
+        self,
+        model: ModelInfo,
+        credential: Credential,
+        *,
+        max_output_tokens: int,
+        effort: ReasoningEffort | None = None,
     ) -> BaseChatModel:
         return _provider(model.provider).build(
-            model, credential, max_output_tokens=max_output_tokens
+            model, credential, max_output_tokens=max_output_tokens, effort=effort
         )
 
     def sentence(self, model: ModelInfo, error: BaseException) -> str:

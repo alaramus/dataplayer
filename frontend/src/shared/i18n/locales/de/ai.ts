@@ -132,6 +132,16 @@ export const ai: Messages["ai"] = {
     dont_show: "Nicht mehr anzeigen",
     remember_failed: "Der Browser konnte diese Einstellung nicht merken.",
   },
+  effort: {
+    label: "Aufwand",
+    default: "Standard des Anbieters",
+    low: "Niedrig",
+    medium: "Mittel",
+    high: "Hoch",
+    xhigh: "Sehr hoch",
+    max: "Maximal",
+    failed: "Der Aufwand konnte nicht gespeichert werden",
+  },
   browser: {
     heading: "Dieser Browser",
     unsupported: "Benötigt Chrome auf einem Desktop-Computer",

@@ -705,6 +705,10 @@ export type AgentRunPublic = {
    */
   model_key: string
   /**
+   * Effort
+   */
+  effort?: "low" | "medium" | "high" | "xhigh" | "max" | null
+  /**
    * Error
    */
   error?: string | null
@@ -748,6 +752,10 @@ export type AgentSettingsPublic = {
    */
   auto_provider: "openai" | "anthropic" | "deepseek" | "gemini" | "all" | null
   /**
+   * Effort
+   */
+  effort?: "low" | "medium" | "high" | "xhigh" | "max" | null
+  /**
    * Model Missing
    */
   model_missing: boolean
@@ -776,6 +784,10 @@ export type AgentSettingsUpdate = {
    * Auto Provider
    */
   auto_provider?: "openai" | "anthropic" | "deepseek" | "gemini" | "all" | null
+  /**
+   * Effort
+   */
+  effort?: "low" | "medium" | "high" | "xhigh" | "max" | null
   /**
    * Allow All Changes
    */
@@ -3996,6 +4008,10 @@ export type ConversationPublic = {
    */
   auto_provider?: "openai" | "anthropic" | "deepseek" | "gemini" | "all" | null
   /**
+   * Effort
+   */
+  effort?: "low" | "medium" | "high" | "xhigh" | "max" | null
+  /**
    * Change Policy
    */
   change_policy?: "read_only" | "ask" | "allow" | "jev"
@@ -4066,6 +4082,10 @@ export type ConversationSummary = {
    */
   auto_provider?: "openai" | "anthropic" | "deepseek" | "gemini" | "all" | null
   /**
+   * Effort
+   */
+  effort?: "low" | "medium" | "high" | "xhigh" | "max" | null
+  /**
    * Change Policy
    */
   change_policy?: "read_only" | "ask" | "allow" | "jev"
@@ -4108,6 +4128,10 @@ export type ConversationUpdate = {
    * Auto Provider
    */
   auto_provider?: "openai" | "anthropic" | "deepseek" | "gemini" | "all" | null
+  /**
+   * Effort
+   */
+  effort?: "low" | "medium" | "high" | "xhigh" | "max" | null
   /**
    * Change Policy
    */

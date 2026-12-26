@@ -47,6 +47,18 @@ naming a model the list no longer has falls back to the settings' choice
 rather than refusing to answer. Each provider's reasoning must be
 carried back inside a tool loop, and a test per provider proves it.
 
+An effort choice rides with the model choice: one scale — low, medium, high,
+xhigh, max, or nothing chosen — stored on the person's settings and on a
+conversation that names its own, chosen in the same field as the model and
+remembered the same way, and recorded on each run so a paused answer resumes
+with the effort it paused at. Each provider module maps the scale to its own
+parameter: OpenAI's reasoning effort, Anthropic's `output_config` effort
+beside its adaptive thinking, Gemini's thinking level (the installed
+integration sends its high for xhigh and max), and DeepSeek's low/high/max
+buckets (its medium and xhigh are its high). Nothing chosen sends nothing on
+any of them. The quick chat answers with the person's effort; a key check
+and a conversation title spend none.
+
 The September 2026 catalog update adds GPT-6 Astra, Sol and Luna, Claude
 Opus 5.5, and Gemini 3.7 and 3.8 Flash. It replaces the retired DeepSeek V4
 Flash API ID with `deepseek-flash` (V4.1 Flash) and migrates saved settings

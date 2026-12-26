@@ -26,7 +26,7 @@ from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResu
 from langchain_core.runnables import Runnable
 from pydantic import ConfigDict
 
-from app.ai.catalog import ModelInfo
+from app.ai.catalog import ModelInfo, ReasoningEffort
 from app.ai.providers.credentials import ApiKey, AwsBedrockAccess, Credential
 from app.ai.runner import AgentRunner
 from app.core.config import settings
@@ -65,7 +65,7 @@ def reasoning(value: str) -> dict[str, Any]:
 class Script:
     turns: list[Turn] = field(default_factory=list)
     calls: list[list[BaseMessage]] = field(default_factory=list)
-    built: list[tuple[str, str, int]] = field(default_factory=list)
+    built: list[tuple[str, str, int, ReasoningEffort | None]] = field(default_factory=list)
     # The names of the tools the model was offered, per binding.
     bound: list[list[str]] = field(default_factory=list)
 
@@ -162,7 +162,12 @@ class ScriptedModels:
         self.script = script
 
     def build(
-        self, model: ModelInfo, credential: Credential, *, max_output_tokens: int
+        self,
+        model: ModelInfo,
+        credential: Credential,
+        *,
+        max_output_tokens: int,
+        effort: ReasoningEffort | None = None,
     ) -> BaseChatModel:
         # A key is recorded as itself, an account's token by its project and
         # location, an AWS account's keys by region (D509), so a test reads which way
@@ -173,7 +178,7 @@ class ScriptedModels:
             called = f"bedrock:{credential.region}:{credential.access_key}:{','.join(credential.models)}"
         else:
             called = f"vertex:{credential.project}:{credential.location}:{credential.token.value}"
-        self.script.built.append((model.key, called, max_output_tokens))
+        self.script.built.append((model.key, called, max_output_tokens, effort))
         return ScriptedChatModel(script=self.script)
 
     def sentence(self, model: ModelInfo, error: BaseException) -> str:

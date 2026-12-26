@@ -50,6 +50,12 @@ ACCOUNT_PROVIDERS: frozenset[Provider] = frozenset(ACCOUNT_KINDS)
 # than a migration of the column's type.
 AutoProvider = ChatProvider | Literal["all"]
 
+# How hard a model works before it answers: one scale over every provider's
+# own parameter, chosen beside the model (D140). Nothing chosen sends
+# nothing, and the provider's own default stands.
+ReasoningEffort = Literal["low", "medium", "high", "xhigh", "max"]
+EFFORTS: tuple[ReasoningEffort, ...] = ("low", "medium", "high", "xhigh", "max")
+
 
 def chat_provider_of(value: str | None) -> ChatProvider | None:
     return next((provider for provider in CHAT_PROVIDERS if provider == value), None)
@@ -59,6 +65,12 @@ def auto_provider_of(value: str | None) -> AutoProvider | None:
     if value == "all":
         return "all"
     return chat_provider_of(value)
+
+
+def effort_of(value: str | None) -> ReasoningEffort | None:
+    """The stored text as the closed set it is, like `auto_provider_of`:
+    a level a later release stopped offering reads as no choice held."""
+    return next((effort for effort in EFFORTS if effort == value), None)
 
 
 CATALOG_FILE = Path(__file__).with_name("models.json")

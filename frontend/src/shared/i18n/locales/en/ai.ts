@@ -130,6 +130,16 @@ export const ai = {
     dont_show: "Don't show again",
     remember_failed: "The browser could not remember this preference.",
   },
+  effort: {
+    label: "Effort",
+    default: "Provider default",
+    low: "Low",
+    medium: "Medium",
+    high: "High",
+    xhigh: "Extra high",
+    max: "Max",
+    failed: "The effort could not be saved",
+  },
   browser: {
     heading: "This browser",
     unsupported: "Needs Chrome on a desktop computer",

@@ -39,6 +39,7 @@ import AiMessageFiles from "./AiMessageFiles.vue"
 import AiMessageActions from "./AiMessageActions.vue"
 import AiModelSelect from "./AiModelSelect.vue"
 import { AUTO_ALL_VALUE, JEV_PROVIDER, autoModelValue, fallbackForAll, fallbackModel, jevProviderLabel, keyedProviders } from "./modelOptions"
+import type { ReasoningEffort } from "./modelOptions"
 import { openQuickChat, quoteSelection } from "./quickChatLauncher"
 import { newId } from "@/shared/ids"
 
@@ -254,6 +255,8 @@ const EVERY_CHAT = "every"
 const pendingPolicy = ref<ConversationUpdate["change_policy"]>("ask")
 const pendingModelKey = ref<string | null>(null)
 const pendingAutoProvider = ref<ConversationUpdate["auto_provider"]>(null)
+const pendingEffort = ref<ReasoningEffort | null>(null)
+const pendingEffortSet = ref(false)
 const keyed = computed(() => keyedProviders(settings.data.value?.keys ?? []))
 const jevKeySet = computed(() => keyed.value.has(JEV_PROVIDER))
 const policyOptions = computed<SelectOption[]>(() => [
@@ -335,6 +338,26 @@ async function chooseModel(value: string) {
   }
   catch (cause) { toast.error(messageOf(cause, t("ai.composer.model_failed"))) }
 }
+// How hard this chat's model works: its own choice, else the person's, else
+// the provider's default (D140). Chosen here, it is also the person's.
+const chatEffort = computed<ReasoningEffort | null>(() =>
+  conversation.data.value?.effort
+    ?? (pendingEffortSet.value ? pendingEffort.value : settings.data.value?.effort)
+    ?? null
+)
+async function chooseEffort(value: ReasoningEffort | null) {
+  if (value === chatEffort.value) return
+  try {
+    const id = currentId.value
+    if (id) await updateConversation.mutateAsync({ id, effort: value })
+    else {
+      pendingEffort.value = value
+      pendingEffortSet.value = true
+      await updateSettings.mutateAsync({ effort: value })
+    }
+  }
+  catch (cause) { toast.error(messageOf(cause, t("ai.effort.failed"))) }
+}
 
 // The contents of the conversation, down the edge of it: one mark per
 // question, and the one being read is the last one above the top of the view.
@@ -404,6 +427,7 @@ async function submit() {
         ...(pendingServersOff.value.length ? { mcp_servers_off: pendingServersOff.value } : {}),
         ...(props.projectId ? { project_id: props.projectId } : {}),
         ...(pendingModelKey.value ? { model_key: pendingModelKey.value, auto_provider: pendingAutoProvider.value } : {}),
+        ...(pendingEffortSet.value ? { effort: pendingEffort.value } : {}),
       })
     }
     await send.mutateAsync({
@@ -840,10 +864,12 @@ onBeforeUnmount(() => {
                   class="ai-conversation__model"
                   compact
                   :model-value="chatModel"
+                  :effort-value="chatEffort"
                   :pending="currentId !== null && conversation.isPending.value"
                   :disable="activeRun !== null"
                   data-testid="ai-chat-model"
                   @update:model-value="chooseModel"
+                  @update:effort-value="chooseEffort"
                 />
                 <span class="ai-conversation__gap" />
                 <DictateButton
@@ -972,6 +998,8 @@ onBeforeUnmount(() => {
 /* Wide enough for the name beside the value as well as the value. */
 .ai-conversation__model, .ai-conversation__policy { flex: 0 1 260px; min-width: 120px; }
 .ai-conversation__policy { flex-basis: 304px; }
+/* The model field and the effort beside it share this place. */
+.ai-conversation__model { flex-basis: 420px; }
 .ai-context-chip { display: inline-flex; align-items: center; max-width: 100%; gap: var(--dp-space-1); padding-inline-start: var(--dp-space-2); border: 1px solid var(--dp-border); border-radius: var(--dp-radius-control); background: var(--dp-surface); color: var(--dp-text); }
 .ai-context-chip__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The box is one line until there is more to hold, and stops at eight of them

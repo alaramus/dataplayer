@@ -83,6 +83,39 @@ async def test_an_answer_streams_is_written_down_and_names_the_conversation(
     assert script.built[0][1] == KEY
 
 
+async def test_a_chat_answers_with_its_effort_and_the_run_records_it(
+    client: AsyncClient, headers: dict[str, str], script: Script
+) -> None:
+    """The person's effort stands until a chat names its own (D140)."""
+    inherited = await client.patch(f"{AI}/settings", headers=headers, json={"effort": "low"})
+    assert inherited.status_code == 200, inherited.text
+    conversation_id = await new_conversation(client, headers)
+    named = await client.patch(
+        f"{AI}/conversations/{conversation_id}", headers=headers, json={"title": "Effort chat"}
+    )
+    assert named.status_code == 200, named.text
+    script.turns += [Turn(pieces=[text("First")]), Turn(pieces=[text("Second")])]
+
+    first_run = await send(client, headers, conversation_id, "First question")
+    first = await settled(client, headers, first_run["id"])
+    assert first["effort"] == "low"
+    assert script.built[0][3] == "low"
+
+    chosen = await client.patch(
+        f"{AI}/conversations/{conversation_id}", headers=headers, json={"effort": "xhigh"}
+    )
+    assert chosen.status_code == 200, chosen.text
+    assert chosen.json()["effort"] == "xhigh"
+    # Chosen in a chat, the effort is the person's too (D140).
+    settings = (await client.get(f"{AI}/settings", headers=headers)).json()
+    assert settings["effort"] == "xhigh"
+
+    second_run = await send(client, headers, conversation_id, "Second question")
+    second = await settled(client, headers, second_run["id"])
+    assert second["effort"] == "xhigh"
+    assert script.built[-1][3] == "xhigh"
+
+
 async def test_jev_selects_within_the_provider_and_records_the_actual_model(
     client: AsyncClient,
     headers: dict[str, str],

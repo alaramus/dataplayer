@@ -1,4 +1,4 @@
-import type { AgentModelPublic, ProviderKeyState } from "@/client"
+import type { AgentModelPublic, AgentSettingsUpdate, ProviderKeyState } from "@/client"
 import type { SelectOption } from "@/shared/ui"
 import { appIcons } from "@/shared/ui/icons"
 import { t } from "@/shared/i18n"
@@ -22,6 +22,20 @@ export function autoModelValue(provider: string): string {
 
 /** Jev routes among the models of every provider with a configured key. */
 export const AUTO_ALL_VALUE = autoModelValue("all")
+
+/** How hard a model works before it answers: one scale over every provider (D140). */
+export type ReasoningEffort = NonNullable<AgentSettingsUpdate["effort"]>
+export const EFFORTS: readonly ReasoningEffort[] = ["low", "medium", "high", "xhigh", "max"]
+/** The select's value for no effort chosen: the provider's own default stands. */
+export const EFFORT_DEFAULT = ""
+
+/** The effort choices, the provider's default first. */
+export function effortOptions(): SelectOption[] {
+  return [
+    { label: t("ai.effort.default"), value: EFFORT_DEFAULT },
+    ...EFFORTS.map((effort) => ({ label: t(`ai.effort.${effort}`), value: effort })),
+  ]
+}
 
 /** The providers this person has a key for. */
 export function keyedProviders(keys: readonly KeyState[]): ReadonlySet<Provider> {

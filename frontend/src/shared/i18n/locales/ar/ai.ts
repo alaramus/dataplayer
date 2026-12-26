@@ -133,6 +133,16 @@ export const ai: Messages["ai"] = {
     dont_show: "عدم الإظهار مجددًا",
     remember_failed: "تعذّر على المتصفح تذكّر هذا التفضيل.",
   },
+  effort: {
+    label: "الجهد",
+    default: "الافتراضي لدى المزود",
+    low: "منخفض",
+    medium: "متوسط",
+    high: "مرتفع",
+    xhigh: "مرتفع جداً",
+    max: "الأقصى",
+    failed: "تعذّر حفظ الجهد",
+  },
   browser: {
     heading: "هذا المتصفح",
     unsupported: "يتطلب Chrome على حاسوب مكتبي",

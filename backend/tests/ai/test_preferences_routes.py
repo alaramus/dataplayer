@@ -241,6 +241,21 @@ async def test_allowing_every_change_is_a_setting_that_can_be_taken_back(
     assert withdrawn.json()["allow_all_changes"] is False
 
 
+async def test_the_effort_is_a_setting_that_can_be_taken_back(
+    client: AsyncClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    headers = normal_user_token_headers
+
+    refused = await client.patch(f"{AI}/settings", headers=headers, json={"effort": "ultra"})
+    chosen = await client.patch(f"{AI}/settings", headers=headers, json={"effort": "high"})
+    withdrawn = await client.patch(f"{AI}/settings", headers=headers, json={"effort": None})
+
+    assert refused.status_code == 422
+    assert chosen.status_code == 200
+    assert chosen.json()["effort"] == "high"
+    assert withdrawn.json()["effort"] is None
+
+
 async def test_checking_a_key_calls_the_model_with_a_tool(
     client: AsyncClient, normal_user_token_headers: dict[str, str], script: Script
 ) -> None:

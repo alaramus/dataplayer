@@ -473,6 +473,8 @@ async def update_conversation(
         await preferences.remember_model(
             session, current_user.id, model_key, body.auto_provider
         )
+    if "effort" in body.model_fields_set:
+        await preferences.remember_effort(session, current_user.id, body.effort)
     changed = await conversations.change(
         session,
         conversation,
@@ -484,6 +486,8 @@ async def update_conversation(
         set_auto_provider=(
             "auto_provider" in body.model_fields_set or model_key is not None
         ),
+        effort=body.effort,
+        set_effort="effort" in body.model_fields_set,
         change_policy=body.change_policy,
         mcp_servers_off=body.mcp_servers_off,
         project_id=place.project_id,

@@ -31,6 +31,8 @@ from app.ai.catalog import (
     ModelCatalog,
     ModelInfo,
     Provider,
+    ReasoningEffort,
+    effort_of,
 )
 from app.ai.mcp_tools import build_mcp_tools
 from app.ai.model_routing import choose as choose_model
@@ -201,6 +203,7 @@ class AgentRunner:
         )
         if model is None:
             raise RunRefused(409, say("Choose a model in the agent settings first"))
+        effort = await preferences.effort_for(session, owner_id, conversation)
         if await conversations.active_run(session, conversation.id) is not None:
             raise RunRefused(409, say("This conversation is already being answered"))
         route_note = ""
@@ -260,6 +263,7 @@ class AgentRunner:
                 conversation_id=conversation.id,
                 owner_id=owner_id,
                 model_key=model.key,
+                effort=effort,
             )
             await conversations.add_message(
                 session, conversation.id, "user", text, run.id, attachments
@@ -268,6 +272,7 @@ class AgentRunner:
                 self._carry_out(
                     run.id, owner_id, conversation.id, model, credential, text, contexts, first,
                     route_note=route_note,
+                    effort=effort,
                     attachments=attachments,
                     language=current_language.get(),
                 )
@@ -356,6 +361,9 @@ class AgentRunner:
                     first,
                     resume_answer=answer,
                     reasoning_seed=reasoning,
+                    # A paused run resumes with the effort it paused at,
+                    # like the model it pauses on (D157).
+                    effort=effort_of(run.effort),
                     initial_tokens=(run.input_tokens, run.output_tokens),
                     language=current_language.get(),
                 )
@@ -410,6 +418,7 @@ class AgentRunner:
         contexts: list[ScreenContext],
         first: bool,
         route_note: str = "",
+        effort: ReasoningEffort | None = None,
         resume_answer: str | None = None,
         reasoning_seed: str = "",
         initial_tokens: tuple[int, int] = (0, 0),
@@ -451,7 +460,7 @@ class AgentRunner:
                             )
                         ),
                         answer=active.answer, reasoning=reasoning, tokens=tokens,
-                        language=language,
+                        effort=effort, language=language,
                         attached=tuple(
                             dict.fromkeys(
                                 one.connector_id for one in contexts if one.connector_id is not None
@@ -533,6 +542,7 @@ class AgentRunner:
         answer: list[str],
         reasoning: list[str],
         tokens: list[int],
+        effort: ReasoningEffort | None = None,
         language: Language = "en",
         attached: tuple[uuid.UUID, ...] = (),
     ) -> None:
@@ -540,6 +550,7 @@ class AgentRunner:
             model,
             credential,
             max_output_tokens=min(model.max_output_tokens, settings.AI_MAX_OUTPUT_TOKENS),
+            effort=effort,
         )
         async with async_session_maker() as session:
             calls = await conversations.last_step_ordinal(session, run_id)

@@ -21,7 +21,7 @@ from sqlmodel import Field, SQLModel
 
 from app.adapters.catalog import NodeView
 from app.adapters.content import NodeRepresentation
-from app.ai.catalog import AutoProvider, ChatProvider, Provider
+from app.ai.catalog import AutoProvider, ChatProvider, Provider, ReasoningEffort
 from app.core.schemas import get_datetime_utc
 
 # The lifecycle of one answer, and no state outside it. `awaiting_answer` is a
@@ -98,6 +98,9 @@ class AgentPreferences(SQLModel, table=True):
     # changes with a release, and a stored choice it dropped reads as none.
     model_key: str | None = Field(default=None, max_length=160)
     auto_provider: str | None = Field(default=None, max_length=16)
+    # How hard the model works, or empty for the provider's own default
+    # (D140). Text like the choices above: a level added later is a release.
+    effort: str | None = Field(default=None, max_length=16)
     # Every change in every conversation proceeds without asking, within what
     # the owner of each connection allows (D136).
     allow_all_changes: bool = Field(
@@ -168,6 +171,8 @@ class Conversation(SQLModel, table=True):
     model_key: str | None = Field(default=None, max_length=160)
     # Empty means this conversation uses its named model directly.
     auto_provider: str | None = Field(default=None, max_length=16)
+    # Its own effort, or empty to inherit the person's settings (D140).
+    effort: str | None = Field(default=None, max_length=16)
     # The folder it was put in, if any. Deleting the folder empties this rather
     # than taking the conversation with it.
     project_id: uuid.UUID | None = Field(
@@ -194,6 +199,9 @@ class AgentRun(SQLModel, table=True):
         foreign_key="user.id", nullable=False, ondelete="CASCADE", index=True
     )
     model_key: str = Field(max_length=160)
+    # The effort this answer was written with, so a pause resumed later
+    # keeps it (D140, like the model above).
+    effort: str | None = Field(default=None, max_length=16)
     status: str = Field(default="running", max_length=16, index=True)
     # A safe sentence, never a provider's own text (D2c).
     error: str | None = Field(default=None, max_length=500)
@@ -332,6 +340,8 @@ class AttachmentRules(BaseModel):
 class AgentSettingsPublic(BaseModel):
     model_key: str | None
     auto_provider: AutoProvider | None
+    # Empty sends no effort: the model answers at its own default (D140).
+    effort: ReasoningEffort | None = None
     # A stored choice the catalog no longer lists. The settings ask for a new
     # one rather than showing a model that cannot be used.
     model_missing: bool
@@ -347,6 +357,7 @@ class AgentSettingsUpdate(BaseModel):
 
     model_key: str | None = None
     auto_provider: AutoProvider | None = None
+    effort: ReasoningEffort | None = None
     allow_all_changes: bool | None = None
 
 
@@ -405,6 +416,8 @@ class ConversationSummary(BaseModel):
     # Empty means the model chosen in the settings.
     model_key: str | None = None
     auto_provider: AutoProvider | None = None
+    # This chat's own effort; empty inherits the person's settings (D140).
+    effort: ReasoningEffort | None = None
     change_policy: ChangePolicy = "ask"
     project_id: uuid.UUID | None = None
     mcp_servers_off: list[uuid.UUID] = PydanticField(default_factory=list)
@@ -454,6 +467,8 @@ class ConversationUpdate(BaseModel):
     # whatever it had; there is no command that takes a chosen model away.
     model_key: str | None = PydanticField(default=None, max_length=160)
     auto_provider: AutoProvider | None = None
+    # Sent as null, this chat goes back to the person's effort (D140).
+    effort: ReasoningEffort | None = None
     change_policy: ChangePolicy | None = None
     # The outside MCP servers switched off in this chat, all of them (D361).
     mcp_servers_off: list[uuid.UUID] | None = PydanticField(default=None, max_length=100)
@@ -563,6 +578,7 @@ class AgentRunPublic(BaseModel):
     conversation_id: uuid.UUID
     status: RunStatus
     model_key: str
+    effort: ReasoningEffort | None = None
     error: str | None = None
     input_tokens: int = 0
     output_tokens: int = 0
@@ -598,6 +614,7 @@ class ConversationPublic(BaseModel):
     title_is_custom: bool
     model_key: str | None = None
     auto_provider: AutoProvider | None = None
+    effort: ReasoningEffort | None = None
     change_policy: ChangePolicy = "ask"
     mcp_servers_off: list[uuid.UUID] = PydanticField(default_factory=list)
     created_at: datetime | None
