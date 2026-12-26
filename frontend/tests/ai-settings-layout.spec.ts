@@ -21,7 +21,7 @@ for (const theme of ["light", "dark"] as const) {
     await expect.poll(() => page.getByTestId("ai-model").evaluate((el) =>
       el.querySelector(".q-field")?.classList.contains("q-field--outlined") ?? false
     )).toBe(true)
-    await expect(settings.locator(".app-form")).toHaveCount(2)
+    await expect(settings.locator(".app-form")).toHaveCount(3)
     await expect(page.getByTestId("ai-allow-all")).toBeVisible()
     const archived = settings.locator('[data-testid^="ai-archived-"]')
     await expect(archived).toHaveCount(2)

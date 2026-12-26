@@ -145,7 +145,17 @@ async function removeAll() {
             :model-value="effortValue"
             @update:model-value="chooseEffort"
           />
-          <VoiceSelect v-if="speechOk" />
+        </AppForm>
+      </section>
+      <section
+        v-if="speechOk"
+        class="ai-settings__group"
+      >
+        <AppForm
+          layout="section"
+          class="ai-settings__form"
+        >
+          <VoiceSelect />
         </AppForm>
       </section>
       <section class="ai-settings__group">
@@ -160,14 +170,14 @@ async function removeAll() {
             data-testid="ai-allow-all"
             @update:model-value="setAllowAll"
           />
+        </AppForm>
+        <div class="ai-settings__jev-row">
           <AppButton
-            class="ai-settings__jev"
-            variant="quiet"
             :label="jevKeySet ? t('ai.settings.manage_jev') : t('ai.settings.set_jev')"
             data-testid="ai-jev-key"
             @click="jevDialogOpen = true"
           />
-        </AppForm>
+        </div>
       </section>
       <section class="ai-settings__group">
         <McpServersSection />
@@ -239,9 +249,8 @@ async function removeAll() {
 .ai-settings h3 { font-weight: 600; }
 .ai-settings__group { border-bottom: 1px solid var(--dp-border-faint); }
 .ai-settings__form { max-width: var(--dp-width-text); }
-/* A command under a toggle starts where the toggle does; stretched across
-   the form, its label stood alone in the middle. */
-.ai-settings__jev { align-self: flex-start; }
+/* The Jev key command under its hairline, where a form field would stand. */
+.ai-settings__jev-row { border-top: 1px solid var(--dp-border-faint); padding: var(--dp-space-4); }
 .ai-settings__archive { display: flex; flex-direction: column; gap: var(--dp-space-3); max-width: var(--dp-width-text); padding: var(--dp-space-4); }
 .ai-settings__archived-list { display: flex; flex-direction: column; }
 .ai-settings__delete-all { align-self: flex-start; }
