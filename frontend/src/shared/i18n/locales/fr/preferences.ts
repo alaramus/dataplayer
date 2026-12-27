@@ -22,6 +22,7 @@ export const preferences: Messages["preferences"] = {
     mcp: "Accès MCP",
     mcp_summary: "Les jetons avec lesquels un agent IA extérieur à DataPlayer se connecte",
   },
+  animated_background_summary: "Le fond animé dans l'espace de travail tant que rien n'est ouvert",
   language_summary:
     "La langue de toute l'interface. Elle est conservée avec le compte et le suit dans chaque navigateur ; tant qu'aucune n'est choisie, celle du navigateur est utilisée.",
   appearance: "Apparence",

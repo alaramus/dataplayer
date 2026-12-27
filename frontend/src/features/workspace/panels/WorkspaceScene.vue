@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
-import { useWorkspaceActions } from "@/features/workspace/state"
 import { shortcutList } from "@/shared/keys/shortcuts"
+import { useThemeStore } from "@/stores/theme"
 import { attachNetwork } from "./network/renderer"
 
 /**
@@ -11,8 +11,8 @@ import { attachNetwork } from "./network/renderer"
  */
 const canvas = ref<HTMLCanvasElement>()
 const shortcuts = shortcutList
-const workspace = useWorkspaceActions()
-const showNetwork = computed(() => workspace.connectorListSettings.value.showDataNetwork)
+const theme = useThemeStore()
+const showNetwork = computed(() => theme.animatedBackground)
 
 watch(canvas, (element, _previous, onCleanup) => {
   if (element) onCleanup(attachNetwork(element))

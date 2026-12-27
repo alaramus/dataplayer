@@ -37,13 +37,13 @@ function mountSettings(open: boolean, settings: ConnectorListSettings) {
 
 describe("the settings strip of the list of connections", () => {
   it("is not there while the gear has not slid it out", () => {
-    const wrapper = mountSettings(false, { onlyActive: false, groupByType: false, showDataNetwork: true })
+    const wrapper = mountSettings(false, { onlyActive: false, groupByType: false })
 
     expect(wrapper.find('[data-testid="connectors-settings"]').exists()).toBe(false)
   })
 
   it("asks for active connections only, and for grouping by type", async () => {
-    const settings: ConnectorListSettings = { onlyActive: false, groupByType: false, showDataNetwork: true }
+    const settings: ConnectorListSettings = { onlyActive: false, groupByType: false }
     const wrapper = mountSettings(true, settings)
 
     const strip = wrapper.get('[data-testid="connectors-settings"]')
@@ -57,8 +57,5 @@ describe("the settings strip of the list of connections", () => {
 
     await strip.get('[data-testid="connectors-group-by-type"]').trigger("click")
     expect(settings.groupByType).toBe(true)
-
-    await strip.get('[data-testid="connectors-show-data-network"]').trigger("click")
-    expect(settings.showDataNetwork).toBe(false)
   })
 })

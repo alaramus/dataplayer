@@ -20,6 +20,7 @@ export const preferences = {
     mcp: "MCP access",
     mcp_summary: "Tokens an AI agent outside DataPlayer connects with",
   },
+  animated_background_summary: "The animated background in the work area while nothing is open",
   language_summary:
     "The language of the whole interface. Kept with the account, so it follows it to any browser; until one is chosen, the browser's own is used.",
   appearance: "Appearance",

@@ -22,6 +22,7 @@ export const preferences: Messages["preferences"] = {
     mcp: "MCP-Zugriff",
     mcp_summary: "Tokens, mit denen sich ein KI-Agent außerhalb von DataPlayer verbindet",
   },
+  animated_background_summary: "Der animierte Hintergrund im Arbeitsbereich, solange nichts geöffnet ist",
   language_summary:
     "Die Sprache der gesamten Oberfläche. Sie wird im Konto gespeichert und folgt ihm in jeden Browser; bis eine gewählt ist, wird die des Browsers verwendet.",
   appearance: "Erscheinungsbild",

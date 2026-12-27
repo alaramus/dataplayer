@@ -3,8 +3,10 @@ import { Dark } from "quasar"
 import { computed, ref, watch } from "vue"
 
 import { t } from "@/shared/i18n"
+import { serverStorageKey } from "@/shared/servers/context"
 
 export const THEME_KEY = "dataplayer-theme"
+export const ANIMATED_BACKGROUND_KEY = "dataplayer-animated-background"
 /** The last light and the last dark theme chosen, which the toggle returns to. */
 export const LIGHT_THEME_KEY = "dataplayer-theme-light"
 export const DARK_THEME_KEY = "dataplayer-theme-dark"
@@ -115,6 +117,24 @@ function chosen(): ThemeMode {
   return themeOf(localStorage.getItem(THEME_KEY))?.value ?? "system"
 }
 
+/**
+ * Whether the workspace's empty scene draws its animated network. Shown
+ * unless switched off here, under Appearance in Preferences: the choice
+ * used to live in the connections list's own settings strip, and is seeded
+ * from there once so switching it off there is not forgotten in the move.
+ */
+function animatedChosen(): boolean {
+  const stored = localStorage.getItem(ANIMATED_BACKGROUND_KEY)
+  if (stored !== null) return stored !== "off"
+  try {
+    const raw = localStorage.getItem(serverStorageKey("dataplayer:connector-list-settings"))
+    const parsed = raw === null ? null : JSON.parse(raw) as { showDataNetwork?: unknown }
+    return parsed?.showDataNetwork !== false
+  } catch {
+    return true
+  }
+}
+
 /** The last theme of one polarity chosen here, or the plain one. */
 function last(dark: boolean): ThemeName {
   const found = themeOf(localStorage.getItem(dark ? DARK_THEME_KEY : LIGHT_THEME_KEY))
@@ -123,6 +143,7 @@ function last(dark: boolean): ThemeName {
 
 export const useThemeStore = defineStore("theme", () => {
   const mode = ref<ThemeMode>(chosen())
+  const animatedBackground = ref(animatedChosen())
   const systemDark = ref(systemPrefersDark())
   const dark = computed(() =>
     mode.value === "system" ? systemDark.value : (themeOf(mode.value)?.dark ?? false)
@@ -169,6 +190,12 @@ export const useThemeStore = defineStore("theme", () => {
     localStorage.setItem(themeOf(value)?.dark ? DARK_THEME_KEY : LIGHT_THEME_KEY, value)
   }
 
+  /** The animated background, kept beside the theme it is drawn in. */
+  function setAnimatedBackground(value: boolean) {
+    animatedBackground.value = value
+    localStorage.setItem(ANIMATED_BACKGROUND_KEY, value ? "on" : "off")
+  }
+
   /** Where the toggle goes: the last theme of the other polarity. */
   const opposite = computed(() => {
     const value = last(!dark.value)
@@ -184,5 +211,5 @@ export const useThemeStore = defineStore("theme", () => {
     set(opposite.value.value)
   }
 
-  return { mode, dark, variant, opposite, apply, set, toggle }
+  return { mode, dark, variant, opposite, animatedBackground, apply, set, setAnimatedBackground, toggle }
 })

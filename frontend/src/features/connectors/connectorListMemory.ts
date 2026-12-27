@@ -15,11 +15,13 @@ import type { ConnectorListSettings } from "./connectorListSettings"
  */
 const VERSION = 1
 
-const storedSchema = z.strictObject({
+// Not strict: settings saved by an older version carry places for choices
+// that have since moved elsewhere (the animated background is the theme
+// store's now), and those must still parse — with the moved choice dropped.
+const storedSchema = z.object({
   version: z.literal(VERSION),
   onlyActive: z.boolean(),
   groupByType: z.boolean(),
-  showDataNetwork: z.boolean().default(true),
 })
 
 function storageKey(): string {
@@ -42,7 +44,6 @@ export function rememberedConnectorListSettings(): ConnectorListSettings | undef
       ? {
           onlyActive: parsed.data.onlyActive,
           groupByType: parsed.data.groupByType,
-          showDataNetwork: parsed.data.showDataNetwork,
         }
       : undefined
   } catch {
@@ -59,7 +60,6 @@ export function rememberConnectorListSettings(settings: ConnectorListSettings): 
         version: VERSION,
         onlyActive: settings.onlyActive,
         groupByType: settings.groupByType,
-        showDataNetwork: settings.showDataNetwork,
       })
     )
   } catch {

@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import page from "../../index.html?raw"
 
-import { THEME_KEY, THEMES, useThemeStore } from "./theme"
+import { serverStorageKey } from "@/shared/servers/context"
+
+import { ANIMATED_BACKGROUND_KEY, THEME_KEY, THEMES, useThemeStore } from "./theme"
 
 /**
  * What the browser would answer, and a way to change its mind the way the
@@ -74,6 +76,29 @@ describe("theme store", () => {
 
     expect(theme.dark).toBe(true)
     expect(localStorage.getItem(THEME_KEY)).toBe("dark")
+  })
+
+  it("shows the animated background unless it was switched off, and keeps that choice", () => {
+    systemSays(false)
+    const theme = useThemeStore()
+
+    expect(theme.animatedBackground).toBe(true)
+
+    theme.setAnimatedBackground(false)
+
+    expect(theme.animatedBackground).toBe(false)
+    expect(localStorage.getItem(ANIMATED_BACKGROUND_KEY)).toBe("off")
+    expect(useThemeStore().animatedBackground).toBe(false)
+  })
+
+  it("seeds the animated background from the connections list settings it moved out of", () => {
+    systemSays(false)
+    localStorage.setItem(
+      serverStorageKey("dataplayer:connector-list-settings"),
+      JSON.stringify({ version: 1, onlyActive: false, groupByType: false, showDataNetwork: false })
+    )
+
+    expect(useThemeStore().animatedBackground).toBe(false)
   })
 
   it("goes back to the system by forgetting the choice", () => {

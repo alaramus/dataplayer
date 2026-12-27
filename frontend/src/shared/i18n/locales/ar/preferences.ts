@@ -23,6 +23,7 @@ export const preferences: Messages["preferences"] = {
     mcp: "الوصول عبر MCP",
     mcp_summary: "الرموز التي يتصل بها وكيل ذكاء اصطناعي من خارج DataPlayer",
   },
+  animated_background_summary: "الخلفية المتحركة في مساحة العمل عندما لا يكون هناك شيء مفتوح",
   language_summary:
     "لغة الواجهة بأكملها. تُحفظ مع الحساب، فتتبعه إلى أي متصفح؛ وإلى أن تُختار لغة، تُستخدم لغة المتصفح.",
   appearance: "المظهر",

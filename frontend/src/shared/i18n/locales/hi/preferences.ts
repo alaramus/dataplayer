@@ -22,6 +22,7 @@ export const preferences: Messages["preferences"] = {
     mcp: "MCP पहुँच",
     mcp_summary: "वे टोकन जिनसे DataPlayer के बाहर का AI एजेंट जुड़ता है",
   },
+  animated_background_summary: "जब कुछ भी खुला न हो तो कार्य क्षेत्र में एनिमेटेड पृष्ठभूमि",
   language_summary:
     "पूरे इंटरफ़ेस की भाषा। खाते के साथ रखी जाती है, इसलिए यह किसी भी ब्राउज़र में खाते के साथ जाती है; कोई चुनी जाने तक ब्राउज़र की अपनी भाषा उपयोग होती है।",
   appearance: "रूप",

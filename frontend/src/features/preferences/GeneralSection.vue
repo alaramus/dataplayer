@@ -7,7 +7,7 @@ import { storageWording } from "@/features/preferences/storage"
 import VoiceSelect from "@/features/speech/VoiceSelect.vue"
 import { speechSupported } from "@/features/speech/voices"
 import { t } from "@/shared/i18n"
-import { AppForm, AppProgress, AppSelect, AppSettingRow } from "@/shared/ui"
+import { AppForm, AppProgress, AppSelect, AppSettingRow, AppToggle } from "@/shared/ui"
 import { THEME_CHOICES, useThemeStore } from "@/stores/theme"
 import type { ThemeMode } from "@/stores/theme"
 
@@ -15,7 +15,8 @@ import type { ThemeMode } from "@/stores/theme"
 // The language and the theme are the account's, so they follow the person to
 // any browser (D224); AccountPreferences keeps the theme on the account.
 // The voice reading aloud is this browser's: voices are the browser's own.
-// Nowhere to choose it where there is nothing to synthesise.
+// Nowhere to choose it where there is nothing to synthesise. The animated
+// background under the theme is this browser's too, kept with the theme.
 const theme = useThemeStore()
 const speechOk = speechSupported()
 
@@ -46,6 +47,7 @@ const storageShown = computed(() => storage.data.value ? storageWording(storage.
     <AppSettingRow
       :title="t('preferences.appearance')"
       :summary="t('preferences.appearance_summary')"
+      :divided="false"
     >
       <AppForm>
         <AppSelect
@@ -56,6 +58,20 @@ const storageShown = computed(() => storage.data.value ? storageWording(storage.
           @update:model-value="theme.set($event as ThemeMode)"
         />
       </AppForm>
+    </AppSettingRow>
+    <!-- A row of its own under Appearance, but with no line over it: both
+         are how the page is drawn, and the line under this row closes
+         the pair. -->
+    <AppSettingRow
+      :title="t('workspace.connectors.show_animated_background')"
+      :summary="t('preferences.animated_background_summary')"
+    >
+      <AppToggle
+        :model-value="theme.animatedBackground"
+        :aria-label="t('workspace.connectors.show_animated_background')"
+        data-testid="preference-animated-background"
+        @update:model-value="theme.setAnimatedBackground"
+      />
     </AppSettingRow>
     <AppSettingRow
       v-if="speechOk"

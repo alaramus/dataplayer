@@ -22,6 +22,7 @@ export const preferences: Messages["preferences"] = {
     mcp: "MCP 访问",
     mcp_summary: "DataPlayer 之外的 AI 代理用来连接的令牌",
   },
+  animated_background_summary: "未打开任何内容时工作区中的动态背景",
   language_summary:
     "整个界面的语言。该设置保存在账户中，因此会随账户在任何浏览器中生效；在未选择之前，使用浏览器自身的语言。",
   appearance: "外观",

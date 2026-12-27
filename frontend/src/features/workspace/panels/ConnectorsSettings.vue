@@ -84,12 +84,6 @@ onBeforeUnmount(() => {
         @update:model-value="workspace.connectorListSettings.value.groupByType = $event"
       />
       <AppToggle
-        :model-value="workspace.connectorListSettings.value.showDataNetwork"
-        :label="t('workspace.connectors.show_animated_background')"
-        data-testid="connectors-show-data-network"
-        @update:model-value="workspace.connectorListSettings.value.showDataNetwork = $event"
-      />
-      <AppToggle
         v-if="tabNames"
         :model-value="tabNames.expanded.value"
         :label="t('workspace.page.show_full_tab_names')"

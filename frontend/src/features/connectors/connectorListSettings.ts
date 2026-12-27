@@ -15,7 +15,6 @@
 export interface ConnectorListSettings {
   onlyActive: boolean
   groupByType: boolean
-  showDataNetwork: boolean
 }
 
 export interface ConnectorTypeGroup<T> {

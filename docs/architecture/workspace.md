@@ -21,9 +21,9 @@ window so each scrolls inside itself, and the layout a user arrives at is the
 one they left. A column appears together with what goes in it. The empty
 right-hand column lists the registered keyboard shortcuts over an animated
 network of nodes and links. The network fades near the text to keep it readable
-and uses the active theme's chart colours. The connection display settings can
-hide the network. It is shown by default and the choice is kept per browser
-and server. Reduced motion shows a still frame.
+and uses the active theme's chart colours. Preferences → General, under
+Appearance, can hide the network. It is shown by default and the choice is
+kept with the theme in this browser. Reduced motion shows a still frame.
 
 The workspace sits inside one inset frame between a compact application toolbar
 and a status line. Its panels spend the same surface, border, tab height,

@@ -98,3 +98,16 @@ test("keeps how often connections are checked", async ({ page }) => {
   await page.getByTestId("back-to-workspace").click()
   await page.waitForURL("/")
 })
+
+test("the animated background is switched under Appearance", async ({ page }) => {
+  await login(page)
+  await openPreferences(page)
+  const background = page.getByTestId("preference-animated-background")
+  await expect(background).toBeVisible()
+  await expect(background).toHaveAttribute("aria-checked", "true")
+  await background.click()
+  await expect(background).toHaveAttribute("aria-checked", "false")
+
+  await page.reload()
+  await expect(page.getByTestId("preference-animated-background")).toHaveAttribute("aria-checked", "false")
+})

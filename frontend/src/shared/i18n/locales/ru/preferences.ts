@@ -22,6 +22,7 @@ export const preferences: Messages["preferences"] = {
     mcp: "Доступ по MCP",
     mcp_summary: "Токены, с которыми к DataPlayer подключается внешний ИИ-агент",
   },
+  animated_background_summary: "Анимированный фон в рабочей области, пока ничего не открыто",
   language_summary:
     "Язык всего интерфейса. Хранится в учётной записи и действует в любом браузере; пока он не выбран, используется язык браузера.",
   appearance: "Оформление",
