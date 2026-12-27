@@ -77,7 +77,6 @@ function show(id: string, part?: string) {
       <AppPageHeader :title="t('admin.title')">
         <template #actions>
           <AppButton
-            variant="quiet"
             :label="t('common.back_to_workspace')"
             data-testid="back-to-workspace"
             @click="router.push({ name: 'workspace' })"
