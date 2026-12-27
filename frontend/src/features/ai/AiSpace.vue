@@ -2,6 +2,7 @@
 import { appIcons } from "@/shared/ui"
 import { useQueryClient } from "@tanstack/vue-query"
 import { computed, nextTick, onScopeDispose, ref, watch } from "vue"
+import { useRouter } from "vue-router"
 
 import type { AgentRunPublic, AgentStepPublic, ConversationPublic, ConversationsPublic, ConversationSummary, QuickChatSummary } from "@/client"
 import {
@@ -26,7 +27,6 @@ import { useSideRail } from "@/shared/workspace/useSideRail"
 
 import AiChatRow from "./AiChatRow.vue"
 import AiConversation from "./AiConversation.vue"
-import AiSettings from "./AiSettings.vue"
 import {
   aiConversationKey,
   aiConversationsKey,
@@ -75,7 +75,7 @@ const confirm = useConfirm()
 const toast = useToast()
 const newDraftOpen = ref(hasAiDraft(serverStorageKey("new-agent-chat")))
 const selected = ref<string | null>(newDraftOpen.value ? null : rememberedAiConversation())
-const settingsShown = ref(false)
+const router = useRouter()
 const spaceElement = ref<HTMLElement | null>(null)
 const {
   narrow: collapsed,
@@ -289,7 +289,6 @@ watch(requestedAiConversation, (id) => {
   if (id === null) return
   newDraftOpen.value = false
   selected.value = id
-  settingsShown.value = false
   requestedAiConversation.value = null
 }, { immediate: true })
 // A project the search found, once the projects are known: its folder
@@ -320,9 +319,11 @@ watch([projectInView, historyLoading], ([id, loading]) => {
   folder.scrollIntoView({ block: "nearest" })
 }, { flush: "post", immediate: true })
 
-// Settings cover the conversation rather than replacing it: pressing the entry
-// again puts back the chat that was open, which is still the selected one.
-function toggleSettings() { settingsShown.value = !settingsShown.value }
+// The agent's settings are one section of Preferences, parts under it
+// (D141); the gear opens its first part.
+function openSettings() {
+  void router.push({ name: "preferences", params: { section: "ai", part: "models" } })
+}
 
 /** The project the open draft will be made in, while it still exists. */
 const draftProjectId = ref<string | null>(null)
@@ -332,7 +333,6 @@ function makeConversation() {
   if (newDraftOpen.value) return
   newDraftOpen.value = true
   selected.value = null
-  settingsShown.value = false
 }
 /** A draft made from a project's row, opened so the chat is seen landing in it. */
 function makeConversationIn(projectId: string) {
@@ -355,10 +355,9 @@ watch(requestedAiDraft, (words) => {
   requestedAiDraft.value = null
   setAiDraft(serverStorageKey("new-agent-chat"), words)
   makeConversation()
-  settingsShown.value = false
   draftGeneration.value += 1
 }, { immediate: true })
-function select(id: string) { newDraftOpen.value = false; selected.value = id; settingsShown.value = false }
+function select(id: string) { newDraftOpen.value = false; selected.value = id }
 function startedConversation(id: string) {
   newDraftOpen.value = false
   selected.value = id
@@ -504,6 +503,12 @@ onScopeDispose(stop)
             @click="openChatFilter"
           />
           <AppIconButton
+            :icon="appIcons.settings"
+            :tooltip="t('ai.common.settings')"
+            data-testid="ai-open-settings"
+            @click="openSettings"
+          />
+          <AppIconButton
             :icon="appIcons.createNewFolder"
             :tooltip="t('ai.common.new_project')"
             data-testid="ai-new-project"
@@ -613,7 +618,7 @@ onScopeDispose(stop)
                 v-for="entry in group.chats"
                 :key="`${entry.kind}-${entry.chat.id}`"
                 :chat="entry.chat"
-                :active="entry.kind === 'agent' && selected === entry.chat.id && !settingsShown"
+                :active="entry.kind === 'agent' && selected === entry.chat.id"
                 :projects="projects"
                 @select="selectHistory(entry)"
                 @pin="pinHistory(entry, $event)"
@@ -624,26 +629,6 @@ onScopeDispose(stop)
             </div>
           </div>
         </template>
-      </div>
-      <div class="ai-window__rail-foot">
-        <AppButton
-          v-if="!collapsed"
-          variant="quiet"
-          layout="navigation"
-          :icon="appIcons.settings"
-          :label="t('ai.common.settings')"
-          :aria-pressed="settingsShown"
-          data-testid="ai-open-settings"
-          @click="toggleSettings"
-        />
-        <AppIconButton
-          v-else
-          :icon="appIcons.settings"
-          :tooltip="t('ai.common.settings')"
-          :aria-pressed="settingsShown"
-          data-testid="ai-open-settings"
-          @click="toggleSettings"
-        />
       </div>
     </AppCardFrame>
     <WorkspaceSeparator
@@ -656,14 +641,10 @@ onScopeDispose(stop)
       class="ai-window__main"
       data-testid="ai-conversation-card"
     >
-      <AppCardHead
-        v-if="settingsShown"
-        :title="t('ai.common.settings')"
-      />
       <!-- The open chat is named where the eye already is, and renamed from
            the pencil beside the name, as a dashboard is. -->
       <AppCardHead
-        v-else-if="selectedChat !== null"
+        v-if="selectedChat !== null"
         class="ai-window__head"
         data-testid="ai-chat-head"
       >
@@ -685,9 +666,8 @@ onScopeDispose(stop)
         data-testid="ai-draft-head"
       />
       <AppCardHead v-else />
-      <AiSettings v-if="settingsShown" />
       <AiConversation
-        v-else-if="selected || newDraftOpen"
+        v-if="selected || newDraftOpen"
         :key="selected ?? `new-agent-chat-${draftGeneration}`"
         :conversation-id="selected"
         :contexts="contexts"
@@ -779,14 +759,6 @@ onScopeDispose(stop)
 .ai-window__rail { flex-grow: 0; flex-shrink: 0; }
 /* Centred rather than padded like a head with a title, as ConnectorRail's. */
 .ai-window__rail .ai-window__rail-head { justify-content: center; padding: 0; }
-/* At the foot with or without the history above it, so collapsing the rail
-   does not lift Settings up under the head. */
-.ai-window__rail-foot { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: var(--dp-space-1); margin-top: auto; padding: var(--dp-space-2); border-top: 1px solid var(--dp-border); }
-/* The entry says it is the screen being shown, the way a chat row does. */
-.ai-window__rail-foot :deep(.q-btn[aria-pressed="true"]) { background: var(--dp-active); }
-/* The collapsed rail takes the same forty pixels a collapsed workspace column
-   or the dashboards rail does; the wide rail's padding would push past it. */
-.ai-window__rail--collapsed .ai-window__rail-foot { align-items: center; padding-inline-end: 0; padding-inline-start: 0; }
 .ai-window__history { flex: 1; min-height: 0; overflow: auto; padding: var(--dp-space-1) 0; }
 /* The history's own top padding makes up the rest of the space-2 that connections and dashboards leave above their empty line. */
 .ai-window__empty { padding: var(--dp-space-1) var(--dp-space-2); }

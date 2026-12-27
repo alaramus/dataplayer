@@ -25,7 +25,11 @@ import { useDeleteMcpServer, useMcpServerTools, useMcpServers, useUpdateMcpServe
  * Outside MCP servers whose tools the agent may call (D360, D361). A server's
  * tools are read when asked for, which is also how a person learns that it
  * answers; each can be switched off.
+ *
+ * `bare` drops its own heading where the card's head already names the
+ * section (D141).
  */
+withDefaults(defineProps<{ bare?: boolean }>(), { bare: false })
 const servers = useMcpServers()
 const update = useUpdateMcpServer()
 const remove = useDeleteMcpServer()
@@ -90,7 +94,10 @@ async function drop(server: McpServerPublic) {
   >
     <div class="mcp-servers__head">
       <div class="mcp-servers__what">
-        <h3 class="mcp-servers__title">
+        <h3
+          v-if="!bare"
+          class="mcp-servers__title"
+        >
           {{ t('ai.mcp_servers.title') }}
         </h3>
         <span class="dp-helper">{{ t('ai.mcp_servers.hint') }}</span>
@@ -200,18 +207,20 @@ async function drop(server: McpServerPublic) {
 </template>
 
 <style scoped>
-/* A group of the agent's settings: as wide as the forms above it. */
+/* A group of the agent's settings, across the panel like the other
+   sections of Preferences. */
 .mcp-servers {
   display: flex;
   flex-direction: column;
-  max-width: var(--dp-width-text);
-  padding: var(--dp-space-4);
+  padding: var(--dp-space-4) 0;
 }
+/* The add command begins in the column every other control on this page
+   begins in, as in McpSection's head. */
 .mcp-servers__head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--dp-space-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--dp-side-column-width);
+  gap: var(--dp-space-5);
+  align-items: start;
   padding-bottom: var(--dp-space-3);
 }
 .mcp-servers__what,

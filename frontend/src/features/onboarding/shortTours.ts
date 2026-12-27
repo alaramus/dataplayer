@@ -324,13 +324,10 @@ export const AGENT_TOUR: TourDefinition = {
       id: "agent-chat",
       title: say("onboarding.tours.agent.chat.title"),
       targets: [
+        // The settings are a page of their own now (D141): the way back to
+        // the chats is that page's way back to the workspace.
+        { locate: () => testId("back-to-workspace"), hint: say("onboarding.tours.agent.chat.close") },
         { locate: () => testId("ai-new-chat"), hint: say("onboarding.tours.agent.chat.hint") },
-        // The settings fill the space a chat would take.
-        {
-          locate: () => testId("ai-open-settings"),
-          hint: say("onboarding.tours.agent.chat.close"),
-          ready: (_, find) => find(testId("ai-settings")) !== null,
-        },
       ],
       done: { kind: "shown", locate: () => testId("ai-composer") },
     },

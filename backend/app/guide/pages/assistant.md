@@ -108,8 +108,8 @@ nothing leaves it. Quick chats appear in the same history as the agent's chats.
 The agent can also call the tools of MCP servers you add: an issue tracker, a
 wiki, a service of your own.
 
-1. Open the AI space and **Settings**, then **Add server** under
-   **Outside MCP servers**.
+1. Open the AI space and **Settings**, then **MCP servers** under the
+   **AI agent** section of Preferences, and **Add server**.
 2. Give it a name and its Streamable HTTP address, such as
    `https://mcp.example.com/mcp`. A **Bearer token** and **Other headers** are
    sent with every request; once saved they are never shown again, and an
@@ -133,7 +133,7 @@ wiki, a service of your own.
 An agent outside DataPlayer — Claude Code, Cursor, Codex and others — can
 work with your connections through DataPlayer's MCP address.
 
-1. **Preferences**, from the user menu, then **MCP access**.
+1. **Preferences**, from the user menu, then **AI agent**, then **MCP access**.
 2. **New token**: a name, **Read only** or **Full access**, and when it
    expires. **Read only** reads catalogs, rows and queries and refuses every
    change; **Full access** changes data and runs actions without asking.

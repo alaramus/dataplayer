@@ -17,6 +17,8 @@ export const preferences: Messages["preferences"] = {
     cloud_accounts_summary: "इस खाते के कनेक्शन पासवर्ड और टोकन कहाँ से पाते हैं",
     tours: "टूर",
     tours_summary: "स्वागत टूर और हर भाग के छोटे टूर, जब चाहें",
+    ai: "AI एजेंट",
+    ai_summary: "मॉडल, पुष्टियाँ, MCP और आर्काइव",
     mcp: "MCP पहुँच",
     mcp_summary: "वे टोकन जिनसे DataPlayer के बाहर का AI एजेंट जुड़ता है",
   },

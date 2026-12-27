@@ -17,6 +17,8 @@ export const preferences: Messages["preferences"] = {
     cloud_accounts_summary: "此账户的连接从何处获取密码和令牌",
     tours: "导览",
     tours_summary: "欢迎导览以及各部分的简短导览，随时可进行",
+    ai: "AI 代理",
+    ai_summary: "模型、确认、MCP 与归档",
     mcp: "MCP 访问",
     mcp_summary: "DataPlayer 之外的 AI 代理用来连接的令牌",
   },

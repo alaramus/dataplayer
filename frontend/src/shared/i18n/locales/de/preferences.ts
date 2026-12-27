@@ -17,6 +17,8 @@ export const preferences: Messages["preferences"] = {
     cloud_accounts_summary: "Woher die Verbindungen dieses Kontos Passwörter und Tokens bekommen",
     tours: "Touren",
     tours_summary: "Die Willkommenstour und kurze Touren durch jeden Teil, wann immer Sie möchten",
+    ai: "KI-Agent",
+    ai_summary: "Modelle, Bestätigungen, MCP und Archiv",
     mcp: "MCP-Zugriff",
     mcp_summary: "Tokens, mit denen sich ein KI-Agent außerhalb von DataPlayer verbindet",
   },

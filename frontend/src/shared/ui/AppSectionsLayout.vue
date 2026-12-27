@@ -1,12 +1,18 @@
 <script setup lang="ts">
+import { computed } from "vue"
+
 import type { PageSection } from "./sections"
 
 /**
  * A page made of sections: the list of them beside what the current one
  * shows. The list is the page's own navigation — the address names the
  * section — so choosing one is the caller's to route.
+ *
+ * The list carries titles only. What a section (or a part of it) is for is
+ * said once, at the head of the body it opens, where the eye is already
+ * going: its title, and its summary under it when it has one.
  */
-defineProps<{
+const props = defineProps<{
   sections: readonly PageSection[]
   current: string
   /** The part of the current section shown, when it has parts. */
@@ -17,6 +23,15 @@ defineProps<{
 
 /** A section, or one of its parts; the section alone opens its first part. */
 const emit = defineEmits<{ select: [id: string, part?: string] }>()
+
+const shown = computed(() => props.sections.find((section) => section.id === props.current))
+const shownPart = computed(() =>
+  shown.value?.children?.find((part) => part.id === props.currentPart)
+)
+const heading = computed(() => shownPart.value?.title ?? shown.value?.title ?? "")
+const subtitle = computed(() =>
+  shownPart.value ? shownPart.value.summary : shown.value?.summary
+)
 </script>
 
 <template>
@@ -44,10 +59,7 @@ const emit = defineEmits<{ select: [id: string, part?: string] }>()
             :name="section.icon"
             size="var(--dp-icon-sm)"
           />
-          <span class="app-sections__text">
-            <span class="app-sections__title">{{ section.title }}</span>
-            <span class="dp-helper">{{ section.summary }}</span>
-          </span>
+          <span class="app-sections__title">{{ section.title }}</span>
         </button>
         <!-- The parts of the open section, under it: a long section split
              into screens without a second list somewhere else. -->
@@ -72,6 +84,17 @@ const emit = defineEmits<{ select: [id: string, part?: string] }>()
     </nav>
 
     <section class="app-sections__body">
+      <div class="app-sections__head">
+        <h2 class="dp-page-title app-sections__heading">
+          {{ heading }}
+        </h2>
+        <p
+          v-if="subtitle"
+          class="dp-helper"
+        >
+          {{ subtitle }}
+        </p>
+      </div>
       <slot />
     </section>
   </div>
@@ -81,8 +104,7 @@ const emit = defineEmits<{ select: [id: string, part?: string] }>()
 .app-sections {
   display: grid;
   grid-template-columns: var(--dp-side-column-width) 1fr;
-  gap: var(--dp-space-5);
-  align-items: start;
+  /* Stretched, so the line on the body runs the row's whole height. */
   min-height: 0;
 }
 .app-sections__list {
@@ -90,10 +112,11 @@ const emit = defineEmits<{ select: [id: string, part?: string] }>()
   flex-direction: column;
   gap: var(--dp-space-1);
   min-width: 0;
+  padding-inline-end: var(--dp-space-5);
 }
 .app-sections__entry {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--dp-space-2);
   padding: var(--dp-space-2) var(--dp-space-3);
   border: 0;
@@ -135,22 +158,44 @@ const emit = defineEmits<{ select: [id: string, part?: string] }>()
   background: var(--dp-tab-current);
   font-weight: 500;
 }
-.app-sections__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--dp-space-half);
-  min-width: 0;
-}
 .app-sections__title {
   font-weight: 500;
 }
+/* The list and what it opens are divided by a line, as the page's head is
+   from both by its own. */
 .app-sections__body {
   min-width: 0;
+  border-inline-start: 1px solid var(--dp-border);
+  padding-inline-start: var(--dp-space-5);
 }
-/* A narrow window puts the list above what it opens rather than beside it. */
+/* Centred over the body, and drawn larger than any setting in it, so it
+   reads as the body's name rather than as one more row of the body. */
+.app-sections__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dp-space-half);
+  margin-bottom: var(--dp-space-5);
+  text-align: center;
+}
+.app-sections__heading {
+  font-size: var(--dp-font-size-display);
+  font-weight: 600;
+}
+/* A narrow window puts the list above what it opens rather than beside it,
+   and the line between them turns with it. */
 @media (max-width: 900px) {
   .app-sections {
     grid-template-columns: 1fr;
+  }
+  .app-sections__list {
+    padding-inline-end: 0;
+  }
+  .app-sections__body {
+    border-inline-start: 0;
+    border-top: 1px solid var(--dp-border);
+    padding-inline-start: 0;
+    padding-top: var(--dp-space-5);
   }
 }
 </style>

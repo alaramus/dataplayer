@@ -102,7 +102,7 @@ frontend/src/features/ai/
 ├── AiFileChip.vue      one file of a message, before and after it is sent
 ├── AiMessageActions.vue copy and read aloud under a message, in either chat
 ├── AiMessageFiles.vue  the files a sent message carried, read with the person's token
-├── AiSettings.vue      provider keys, model, confirmations and the archive
+├── AiSettings.vue      the agent's settings in Preferences: models, confirmations, MCP and the archive
 ├── ChatMarkdown.vue    the D50 renderer in streaming mode
 ├── attention.ts        a waiting conversation as a Needs-you item (D113)
 ├── api.ts              vue-query ownership of server state
@@ -117,7 +117,7 @@ frontend/src/features/ai/
 frontend/src/features/speech/
 ├── DictateButton.vue   the microphone of every text a person writes (D138)
 ├── ReadAloudButton.vue the listen button of chats, documents and files
-├── VoiceSelect.vue     a voice for each language, in Preferences and AI settings
+├── VoiceSelect.vue     a voice for each language, in Preferences
 ├── dictation.ts        the browser's recogniser, and where the words it hears stand
 ├── languages.ts        the language of a text and the language of a browser voice
 ├── readAloud.ts        the one voice of the browser, shared by every reader and keyed by it
@@ -292,8 +292,8 @@ caller where known, or identified by franc-min independently of the browser's
 voices. If no voice is available for that language, or the language cannot be
 identified, the listen button is disabled and its tooltip explains why. The
 button updates when the browser's voice list changes. Which voice reads a language is the person's choice,
-kept in this browser and chosen in Preferences or AI settings — one store
-serves both controls, so either one is the choice everywhere; without one the
+kept in this browser and chosen in Preferences — one store
+serves every control, so it is the choice everywhere; without one the
 language's first voice reads, the browser's default where it speaks the
 language. The button has no menu of voices: its tooltip says that they are
 chosen in Preferences. The same button reads a Markdown document and whatever
@@ -349,8 +349,14 @@ Spec: [The application agent](../decisions/2026-09-14-application-agent-design.m
 AI is the third application space beside Data and Dashboards, reached from the
 status-bar space switch. Data panels remain mounted,
 and detached panels remain visible, by the same covering contract as
-Dashboards. Left column: New chat, history, Settings; settings replace the
-conversation on the right. Its head can become a name filter for chats and
+Dashboards. Left column: New chat and history. The settings gear stands in
+its head third, after the new chat and the filter and before the new project,
+and is drawn only while the column is expanded; pressed, it opens
+Preferences at its AI agent section — one entry of that page, with Models,
+Confirmations, MCP access, MCP servers and Archive as parts under it, the way
+Administration's server settings are split, Models first in the address. The
+reading voice is not among them: Preferences' General section already offers
+it. Its head can become a name filter for chats and
 projects without changing the open conversation. New chat opens a local draft;
 the conversation enters history when its first message is sent. Closing an
 untouched draft leaves no history entry. When the active agent history is empty,
@@ -372,8 +378,8 @@ Down the left edge of a conversation with more than
 one question is its contents: a mark per question, named by its first line,
 which scrolls to it, and the one being read is drawn apart from the rest. The two cards have the ordinary draggable workspace
 separator; the left card is remembered, collapsible and capped at 40% of the
-space. Collapsed, it keeps New chat alone in its head and Settings at its foot. Keys, Model, Confirmations and the archive live here, not on
-`/preferences`. Titles are written by the chosen model and renamed from the
+space. Collapsed, it keeps New chat alone in its head. Keys, Model, Confirmations and the archive live
+in Preferences' AI agent section, not here. Titles are written by the chosen model and renamed from the
 pencil beside the name above the conversation, in a window, as a dashboard is.
 A dot before each name in the history is read off the chat's newest run: an
 empty ring, grey and pulsing while the agent works, yellow while it waits for

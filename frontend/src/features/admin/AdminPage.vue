@@ -72,9 +72,8 @@ function show(id: string, part?: string) {
       class="app-layout__surface"
       data-testid="admin-page-surface"
     >
-      <!-- The heading names the page and the list names the section: a header
-           that repeated the section would be saying it twice, and AppPageHeader
-           takes a title and nothing else. -->
+      <!-- The heading names the page; the body under it names the section
+           it shows and what it is for. -->
       <AppPageHeader :title="t('admin.title')">
         <template #actions>
           <AppButton

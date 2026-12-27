@@ -4,16 +4,16 @@ import { computed, ref } from "vue"
 
 import type { ConversationSummary, QuickChatSummary } from "@/client"
 
-import { AppBanner, AppButton, AppEmptyState, AppForm, AppIconButton, AppSpinner, AppToggle, AppTooltip, useConfirm, useToast } from "@/shared/ui"
+import { AppBanner, AppButton, AppEmptyState, AppIconButton, AppInput, AppSettingRow, AppSpinner, AppToggle, AppTooltip, useConfirm, useToast } from "@/shared/ui"
 import { messageOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
+
+import McpSection from "@/features/preferences/McpSection.vue"
 
 import AiEffortSelect from "./AiEffortSelect.vue"
 import AiModelSelect from "./AiModelSelect.vue"
 import McpServersSection from "./McpServersSection.vue"
 import AiKeyDialog from "./AiKeyDialog.vue"
-import VoiceSelect from "@/features/speech/VoiceSelect.vue"
-import { speechSupported } from "@/features/speech/voices"
 import {
   useAiSettings,
   useAiModels,
@@ -28,14 +28,25 @@ import {
   useUpdateAiSettings,
 } from "./api"
 import { AUTO_ALL_VALUE, JEV_PROVIDER, autoModelValue, fallbackForAll, fallbackModel, jevProviderLabel, keyedProviders } from "./modelOptions"
+import { AI_SETTINGS_PARTS } from "./settingsSections"
+import type { AiSettingsPartId } from "./settingsSections"
 import type { ReasoningEffort } from "./modelOptions"
+
+/**
+ * One part of the agent's section in Preferences at a time (D141): the
+ * section list names the parts and this shows the open one, as
+ * Administration's server settings do. An address naming none opens Models.
+ * The reading voice is Preferences' General section's, so it is not offered
+ * again here.
+ */
+const props = defineProps<{ part?: string }>()
+const shown = computed<AiSettingsPartId>(() =>
+  AI_SETTINGS_PARTS.find((part) => part.id === props.part)?.id ?? AI_SETTINGS_PARTS[0].id
+)
 
 const settings = useAiSettings()
 const models = useAiModels()
 const update = useUpdateAiSettings()
-// The voice reading aloud, chosen here as in Preferences: voices are this
-// browser's own, and one store serves both controls.
-const speechOk = speechSupported()
 const archive = useArchivedAiConversations()
 const quickArchive = useArchivedQuickChats()
 const updateConversation = useUpdateAiConversation()
@@ -49,6 +60,10 @@ const toast = useToast()
 const modelValue = computed(() => settings.data.value?.auto_provider
   ? autoModelValue(settings.data.value.auto_provider)
   : settings.data.value?.model_key ?? null)
+/** The concrete model chosen, when one is: an effort it cannot use is not offered (D140). */
+const selectedModel = computed(() =>
+  models.data.value?.find((one) => one.key === modelValue.value) ?? null
+)
 const allowAll = computed(() => settings.data.value?.allow_all_changes ?? false)
 const keyed = computed(() => keyedProviders(settings.data.value?.keys ?? []))
 const jevKeySet = computed(() => keyed.value.has(JEV_PROVIDER))
@@ -58,6 +73,14 @@ const archived = computed<ArchivedChat[]>(() => [
   ...(archive.data.value?.data ?? []).map((chat): ArchivedChat => ({ kind: "agent", chat })),
   ...(quickArchive.data.value ?? []).map((chat): ArchivedChat => ({ kind: "quick", chat })),
 ].sort((a, b) => (b.chat.updated_at ?? "").localeCompare(a.chat.updated_at ?? "")))
+/** The archive narrowed by its search: by title, as the history filter narrows chats. */
+const archiveQuery = ref("")
+const shownArchived = computed(() => {
+  const query = (archiveQuery.value ?? "").trim().toLowerCase()
+  return query
+    ? archived.value.filter((entry) => entry.chat.title.toLowerCase().includes(query))
+    : archived.value
+})
 
 async function chooseModel(value: string) {
   if (value === AUTO_ALL_VALUE) {
@@ -111,7 +134,18 @@ async function removeAll() {
 </script>
 
 <template>
+  <!-- The tokens an outside agent enters with, made in Preferences before
+       (D357): a part of this section now, and neither part waits on the
+       agent's own settings loading. -->
+  <McpSection v-if="shown === 'mcp-access'" />
+  <section
+    v-else-if="shown === 'mcp-servers'"
+    class="ai-settings__group"
+  >
+    <McpServersSection bare />
+  </section>
   <div
+    v-else
     class="ai-settings"
     data-testid="ai-settings"
   >
@@ -123,73 +157,70 @@ async function removeAll() {
       {{ t('ai.settings.load_failed') }}
     </AppBanner>
     <template v-else>
-      <section class="ai-settings__group">
-        <AppForm
-          layout="section"
-          class="ai-settings__form"
+      <!-- Settings rows as everywhere in Preferences: the name on the
+           left, its control in the one column on the right, so every
+           control begins at the same place. -->
+      <section v-if="shown === 'models'">
+        <AppBanner
+          v-if="settings.data.value?.model_missing"
+          tone="warning"
+          class="ai-settings__banner"
         >
-          <AppBanner
-            v-if="settings.data.value?.model_missing"
-            tone="warning"
-          >
-            {{ t('ai.settings.model_missing') }}
-          </AppBanner>
+          {{ t('ai.settings.model_missing') }}
+        </AppBanner>
+        <!-- No line under the model: the effort under it is the model's own
+             setting, and the two read as one group. -->
+        <AppSettingRow
+          :title="t('ai.model.label')"
+          :summary="t('ai.settings.model_summary')"
+          :divided="false"
+        >
           <AiModelSelect
             :model-value="modelValue"
+            compact
             key-button
             :hint="false"
             data-testid="ai-model"
             @update:model-value="chooseModel"
           />
+        </AppSettingRow>
+        <AppSettingRow
+          :title="t('ai.effort.label')"
+          :summary="t('ai.settings.effort_summary')"
+        >
           <AiEffortSelect
             :model-value="effortValue"
+            compact
+            :disable="selectedModel?.reasoning === false"
             @update:model-value="chooseEffort"
           />
-        </AppForm>
-      </section>
-      <section
-        v-if="speechOk"
-        class="ai-settings__group"
-      >
-        <AppForm
-          layout="section"
-          class="ai-settings__form"
+        </AppSettingRow>
+        <AppSettingRow
+          :title="jevKeySet ? t('ai.settings.manage_jev') : t('ai.settings.set_jev')"
+          :summary="t('ai.settings.jev_summary')"
         >
-          <VoiceSelect />
-        </AppForm>
-      </section>
-      <section class="ai-settings__group">
-        <AppForm
-          layout="section"
-          class="ai-settings__form"
-        >
-          <h3>{{ t('ai.settings.confirmations') }}</h3>
-          <AppToggle
-            :model-value="allowAll"
-            :label="t('ai.settings.allow_all')"
-            data-testid="ai-allow-all"
-            @update:model-value="setAllowAll"
-          />
-        </AppForm>
-        <div class="ai-settings__jev-row">
           <AppButton
-            :label="jevKeySet ? t('ai.settings.manage_jev') : t('ai.settings.set_jev')"
+            size="sm"
+            :label="t('ai.key.label')"
             data-testid="ai-jev-key"
             @click="jevDialogOpen = true"
           />
-        </div>
+        </AppSettingRow>
       </section>
-      <section class="ai-settings__group">
-        <McpServersSection />
+      <section v-else-if="shown === 'confirmations'">
+        <AppSettingRow :title="t('ai.settings.allow_all')">
+          <AppToggle
+            :model-value="allowAll"
+            :aria-label="t('ai.settings.allow_all')"
+            data-testid="ai-allow-all"
+            @update:model-value="setAllowAll"
+          />
+        </AppSettingRow>
       </section>
-      <AiKeyDialog
-        v-model="jevDialogOpen"
-        :provider="JEV_PROVIDER"
-        :provider-label="jevProviderLabel"
-        :key-set="jevKeySet"
-      />
-      <section class="ai-settings__archive">
-        <h3>{{ t('ai.settings.archive') }}</h3>
+      <section
+        v-else-if="shown === 'archive'"
+        class="ai-settings__archive"
+      >
         <AppSpinner v-if="archive.isPending.value || quickArchive.isPending.value" />
         <AppBanner
           v-else-if="archive.isError.value || quickArchive.isError.value"
@@ -203,9 +234,37 @@ async function removeAll() {
           :text="t('ai.settings.archive_empty')"
         />
         <template v-else>
-          <div class="ai-settings__archived-list">
+          <div class="ai-settings__archive-head">
+            <AppInput
+              v-model="archiveQuery"
+              compact
+              clearable
+              autocomplete="off"
+              class="ai-settings__archive-search"
+              :prepend-icon="appIcons.search"
+              :placeholder="t('ai.settings.archive_search_placeholder')"
+              :aria-label="t('ai.settings.archive_search_placeholder')"
+              data-testid="ai-archive-search"
+            />
+            <AppButton
+              variant="danger-quiet"
+              size="sm"
+              :label="t('ai.common.delete_all')"
+              data-testid="ai-delete-all"
+              @click="removeAll"
+            />
+          </div>
+          <AppEmptyState
+            v-if="!shownArchived.length"
+            icon="archive"
+            :text="t('ai.settings.archive_no_match')"
+          />
+          <div
+            v-else
+            class="ai-settings__archived-list"
+          >
             <div
-              v-for="entry in archived"
+              v-for="entry in shownArchived"
               :key="`${entry.kind}-${entry.chat.id}`"
               class="ai-archived"
               :data-testid="`ai-archived-${entry.chat.id}`"
@@ -229,32 +288,29 @@ async function removeAll() {
               />
             </div>
           </div>
-          <AppButton
-            class="ai-settings__delete-all"
-            variant="danger-quiet"
-            size="sm"
-            :label="t('ai.common.delete_all')"
-            data-testid="ai-delete-all"
-            @click="removeAll"
-          />
         </template>
       </section>
+      <AiKeyDialog
+        v-model="jevDialogOpen"
+        :provider="JEV_PROVIDER"
+        :provider-label="jevProviderLabel"
+        :key-set="jevKeySet"
+      />
     </template>
   </div>
 </template>
 
 <style scoped>
-/* Under the card's head, which names it. */
 .ai-settings { flex: 1; min-height: 0; overflow: auto; }
-.ai-settings h3 { font-weight: 600; }
 .ai-settings__group { border-bottom: 1px solid var(--dp-border-faint); }
-.ai-settings__form { max-width: var(--dp-width-text); }
-/* The Jev key command under its hairline, where a form field would stand. */
-.ai-settings__jev-row { border-top: 1px solid var(--dp-border-faint); padding: var(--dp-space-4); }
-.ai-settings__archive { display: flex; flex-direction: column; gap: var(--dp-space-3); max-width: var(--dp-width-text); padding: var(--dp-space-4); }
-.ai-settings__archived-list { display: flex; flex-direction: column; }
-.ai-settings__delete-all { align-self: flex-start; }
-.ai-archived { display: flex; align-items: center; gap: var(--dp-space-1); min-width: 0; padding: var(--dp-space-2) 0; }
+.ai-settings__banner { margin-top: var(--dp-space-4); }
+/* Centred in the panel, not pressed to its left edge. */
+.ai-settings__archive { display: flex; flex-direction: column; gap: var(--dp-space-3); width: 100%; max-width: var(--dp-width-text); margin-inline: auto; padding: var(--dp-space-4); }
+.ai-settings__archive-head { display: flex; align-items: center; gap: var(--dp-space-3); }
+.ai-settings__archive-search { flex: 1; min-width: 0; }
+/* One framed list, its rows divided, rather than lines floating on the page. */
+.ai-settings__archived-list { display: flex; flex-direction: column; border: 1px solid var(--dp-border-faint); border-radius: var(--dp-radius-panel); overflow: hidden; }
+.ai-archived { display: flex; align-items: center; gap: var(--dp-space-1); min-width: 0; padding: var(--dp-space-2) var(--dp-space-3); }
 .ai-archived + .ai-archived { border-top: 1px solid var(--dp-border-faint); }
 .ai-archived__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

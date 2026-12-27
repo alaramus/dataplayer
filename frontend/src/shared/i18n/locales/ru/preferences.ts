@@ -17,6 +17,8 @@ export const preferences: Messages["preferences"] = {
     cloud_accounts_summary: "Откуда подключения этой учётной записи получают пароли и токены",
     tours: "Туры",
     tours_summary: "Вводный тур и короткие туры по разделам — когда захотите",
+    ai: "ИИ-агент",
+    ai_summary: "Модели, подтверждения, MCP и архив",
     mcp: "Доступ по MCP",
     mcp_summary: "Токены, с которыми к DataPlayer подключается внешний ИИ-агент",
   },

@@ -18,6 +18,8 @@ export const preferences: Messages["preferences"] = {
     cloud_accounts_summary: "من أين تحصل اتصالات هذا الحساب على كلمات المرور والرموز",
     tours: "الجولات",
     tours_summary: "جولة الترحيب وجولات قصيرة في كل جزء، متى شئت",
+    ai: "وكيل الذكاء الاصطناعي",
+    ai_summary: "النماذج والتأكيدات وMCP والأرشيف",
     mcp: "الوصول عبر MCP",
     mcp_summary: "الرموز التي يتصل بها وكيل ذكاء اصطناعي من خارج DataPlayer",
   },

@@ -19,7 +19,10 @@ defineProps<{ title: string }>()
   align-items: center;
   justify-content: space-between;
   gap: var(--dp-space-3);
-  margin-bottom: var(--dp-space-4);
+  /* The head is divided from the page under it by a line. */
+  border-bottom: 1px solid var(--dp-border);
+  padding-bottom: var(--dp-space-3);
+  margin-bottom: var(--dp-space-5);
 }
 .app-page-header__actions {
   display: flex;

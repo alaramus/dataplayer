@@ -12,9 +12,10 @@ import type { ReasoningEffort } from "./modelOptions"
  * How hard the model works, beside the model it belongs to (D140).
  *
  * One component for the composer's narrow place beside the model and for
- * its own form field in the settings: in a form the field stands alone on
- * its row — a second field inside the model's row collapses there, its
- * label taking the room the value needs.
+ * the settings: in a form whose labels stand beside the fields it stands
+ * alone on its row — a second field inside the model's row collapses
+ * there, its label taking the room the value needs — so beside the model,
+ * and in a settings row, it is drawn compact without a label of its own.
  */
 const props = withDefaults(
   defineProps<{

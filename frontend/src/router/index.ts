@@ -76,13 +76,21 @@ export const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      // MCP access was a section of its own here; it is a part of the AI
+      // agent section now (D141), and a link somebody saved still lands on
+      // the tokens it named.
+      path: "/preferences/mcp",
+      redirect: { name: "preferences", params: { section: "ai", part: "mcp-access" } },
+    },
+    {
       // What this account chose for itself, which every signed-in user has.
       // Its own address rather than a dialog off the menu: a preference is
       // something to come back to and to link somebody to.
       //
       // The section is part of the address so that a link into one of them is
-      // a link; an address that names none opens the first.
-      path: "/preferences/:section?",
+      // a link; an address that names none opens the first. A section split
+      // into parts (the AI agent's) carries its part after its own name.
+      path: "/preferences/:section?/:part?",
       name: "preferences",
       component: () => import("@/features/preferences/PreferencesPage.vue"),
       meta: { requiresAuth: true },

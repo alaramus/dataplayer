@@ -7,7 +7,7 @@ export interface PageSection {
   /** The last part of the address: `/preferences/connections`. */
   id: string
   title: string
-  /** What it is for, under the title in the list. */
+  /** What it is for, under the title at the head of the body it opens. */
   summary: string
   icon: string
   /**
@@ -21,6 +21,9 @@ export interface PageSectionPart {
   /** The part of the address after the section's own. */
   id: string
   title: string
+  /** What it is for, under its title at the head of the body; a part
+      without one shows its title alone there. */
+  summary?: string
 }
 
 /**

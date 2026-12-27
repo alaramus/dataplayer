@@ -4,15 +4,20 @@
  * the right, so a page of settings reads down one column of controls rather
  * than as a stack of forms. The control goes in the default slot.
  */
-defineProps<{
+withDefaults(defineProps<{
   title: string
   /** What the setting does and where it is kept. */
   summary?: string
-}>()
+  /** The line under the row, where rows are divided into groups. */
+  divided?: boolean
+}>(), { summary: undefined, divided: true })
 </script>
 
 <template>
-  <section class="app-setting-row">
+  <section
+    class="app-setting-row"
+    :class="{ 'app-setting-row--divided': divided }"
+  >
     <div class="app-setting-row__what">
       <!-- Something beside the title — a badge — goes in the slot, after it. -->
       <span class="app-setting-row__title">
@@ -41,6 +46,8 @@ defineProps<{
   gap: var(--dp-space-5);
   align-items: start;
   padding: var(--dp-space-4) 0;
+}
+.app-setting-row--divided {
   border-bottom: 1px solid var(--dp-border);
 }
 .app-setting-row__what {

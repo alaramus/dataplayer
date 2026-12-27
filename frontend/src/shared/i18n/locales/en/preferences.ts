@@ -15,6 +15,8 @@ export const preferences = {
     cloud_accounts_summary: "Where this account's connections get passwords and tokens",
     tours: "Tours",
     tours_summary: "The welcome tour and short tours of each part, taken whenever you want",
+    ai: "AI agent",
+    ai_summary: "Models, confirmations, MCP and the archive",
     mcp: "MCP access",
     mcp_summary: "Tokens an AI agent outside DataPlayer connects with",
   },

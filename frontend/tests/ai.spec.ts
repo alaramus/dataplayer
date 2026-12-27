@@ -234,7 +234,7 @@ test("opens, restores and manages the application agent space", async ({ page })
   await expect(active).toHaveAttribute("data-testid", `ai-chat-row-${conversationId}`)
 
   // Collapsed, the rail keeps a head with the plus alone in it, on the strip
-  // the open chat's head stands on; Settings stays at its foot.
+  // the open chat's head stands on.
   await page.getByTestId("app-toggle-first-panel").click()
   await expect(page.getByTestId("ai-history")).toHaveCount(0)
   const railHead = page.getByTestId("ai-rail-head")
@@ -251,10 +251,16 @@ test("opens, restores and manages the application agent space", async ({ page })
     return Math.round((box?.y ?? 0) + (box?.height ?? 0))
   }
   expect(await bottomOf("ai-rail-head")).toBe(await bottomOf("ai-chat-head"))
-  await expect(page.getByTestId("ai-open-settings")).toHaveAttribute("aria-label", "Settings")
-  expect(await bottomOf("ai-rail") - await bottomOf("ai-open-settings")).toBeLessThan(24)
   await page.getByTestId("app-toggle-first-panel").click()
   await expect(page.getByTestId("ai-history")).toBeVisible()
+  // Expanded, the settings gear stands in the head, after the filter and
+  // before the new project.
+  await expect(page.getByTestId("ai-open-settings")).toHaveAttribute("aria-label", "Settings")
+  const gear = (await page.getByTestId("ai-open-settings").boundingBox())!
+  const filter = (await page.getByTestId("ai-filter-open").boundingBox())!
+  const project = (await page.getByTestId("ai-new-project").boundingBox())!
+  expect(gear.x).toBeGreaterThan(filter.x + filter.width)
+  expect(project.x).toBeGreaterThan(gear.x + gear.width)
 
   // The open chat is named above the conversation and renamed from the pencil
   // beside the name, in a window, as a dashboard is.
@@ -375,12 +381,16 @@ test("opens, restores and manages the application agent space", async ({ page })
   await page.getByTestId("space-ai").click()
   await expect(page.getByTestId(`ai-chat-row-${conversationId ?? ""}`)).toHaveAttribute("data-active", "true")
 
+  // The gear opens the agent's section of Preferences, Models first.
   await page.getByTestId("ai-open-settings").click()
+  await page.waitForURL("/preferences/ai/models")
   await expect(page.getByTestId("ai-settings")).toBeVisible()
   await expect(page.getByTestId("ai-model")).toContainText("Claude Sonnet 5.6")
+  await page.getByTestId("preferences-part-ai-confirmations").click()
   await expect(page.getByTestId("ai-allow-all")).toHaveAttribute("aria-checked", "true")
   await page.getByTestId("ai-allow-all").click()
   await expect(page.getByTestId("ai-allow-all")).toHaveAttribute("aria-checked", "false")
+  await page.getByTestId("preferences-part-ai-models").click()
 
   await page.getByTestId("ai-model").click()
   // A heading of the list, not one of its options: the arrows pass over it.
@@ -392,10 +402,9 @@ test("opens, restores and manages the application agent space", async ({ page })
   await expect(page.getByTestId("ai-provider-key")).toBeVisible()
   await page.getByTestId("ai-key-dialog").getByRole("button", { name: "Close" }).click()
 
-  // The entry is a switch: pressing it again comes back to the chat it left.
-  await expect(page.getByTestId("ai-open-settings")).toHaveAttribute("aria-pressed", "true")
-  await page.getByTestId("ai-open-settings").click()
-  await expect(page.getByTestId("ai-settings")).toHaveCount(0)
+  // Back to the workspace comes back to the chat it left.
+  await page.getByTestId("back-to-workspace").click()
+  await page.waitForURL("/")
   await expect(page.getByTestId("ai-messages")).toBeVisible()
   // Read only gave way when every chat was allowed from here.
   await expect(page.getByTestId("ai-chat-policy")).toHaveValue("Ask before changes")
@@ -497,15 +506,21 @@ test("opens, restores and manages the application agent space", async ({ page })
   await expect(row).toHaveCount(0)
 
   await page.getByTestId("ai-open-settings").click()
+  await page.waitForURL("/preferences/ai/models")
+  await page.getByTestId("preferences-part-ai-archive").click()
   const archived = page.getByTestId(`ai-archived-${id}`)
   await expect(archived).toContainText("Playwright agent chat")
   await expect(page.getByTestId(`ai-archived-${madeId}`)).toBeVisible()
   await page.getByTestId(`ai-restore-${id}`).click()
   await expect(archived).toHaveCount(0)
+  await page.getByTestId("back-to-workspace").click()
+  await page.waitForURL("/")
   await expect(row).toBeVisible()
 
   await row.hover()
   await page.getByTestId(`ai-archive-${id}`).click()
+  await page.getByTestId("ai-open-settings").click()
+  await page.getByTestId("preferences-part-ai-archive").click()
   await expect(archived).toBeVisible()
   await page.getByTestId(`ai-delete-${id}`).click()
   await page.getByRole("dialog", { name: "Delete chat?" }).getByRole("button", { name: "Delete" }).click()

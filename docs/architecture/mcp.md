@@ -15,7 +15,7 @@ backend/app/ai/
 ├── mcp_tokens.py     the token table, making, listing, deleting, verifying
 ├── mcp_routes.py     /ai/mcp-tokens: the person's tokens
 └── mcp_server.py     /mcp: the token check, the MCP server, its host
-frontend/src/features/preferences/McpSection.vue   Preferences → MCP access
+frontend/src/features/preferences/McpSection.vue   Preferences → AI agent → MCP access
 ```
 
 A client is configured with the server's address and a token. The window that
@@ -53,7 +53,7 @@ Spec: [DataPlayer as an MCP server](../decisions/2026-11-13-mcp-server-design.md
 
 ## D358. A personal access token, read-only or full
 
-A person makes a token in Preferences → MCP access with a name, an optional
+A person makes a token in Preferences → AI agent → MCP access with a name, an optional
 expiry and a policy. It is shown once; the server keeps its SHA-256 and its
 first characters, records its last use, and deletes it to revoke it. The
 token has no rights of its own: it acts as its owner does today, and a
@@ -77,10 +77,10 @@ backend/app/ai/
 ├── mcp_client.py         the SDK's client: listing tools, calling one
 ├── mcp_tools.py          the tools offered in a run, their listings kept a while
 └── mcp_client_routes.py  /ai/mcp-servers
-frontend/src/features/ai/McpServersSection.vue   the agent's settings, MCP servers
+frontend/src/features/ai/McpServersSection.vue   Preferences → AI agent → MCP servers
 ```
 
-A person adds a server in the AI space's settings with a name, an address, an
+A person adds a server in Preferences' AI agent section with a name, an address, an
 optional bearer token and other headers; **Tools** asks the server what it
 offers, and each tool can be switched off. The composer of a chat switches
 servers on and off for that chat.

@@ -55,11 +55,15 @@ other ways, a pipeline, dashboards, the agent. **Take** starts one, **Again**
 repeats one already taken. A tour makes a practice database for itself and
 takes it away at the end.
 
-## MCP access
+## AI agent
 
-Tokens with which an AI agent outside DataPlayer, such as Claude Code, Cursor or
-Codex, works with your connections. How to make one is on
-[The AI agent](assistant.md) page.
+The agent's own settings, also reached by the **Settings** gear in the AI
+space: **Models** — the model every new chat starts with, its effort and the
+provider keys — **Confirmations**, **MCP access** — tokens with which an AI
+agent outside DataPlayer, such as Claude Code, Cursor or Codex, works with
+your connections; how to make one is on [The AI agent](assistant.md) page —
+**MCP servers**, the outside servers the agent may call, and the **Archive**
+of archived chats.
 
 ## Administration
 

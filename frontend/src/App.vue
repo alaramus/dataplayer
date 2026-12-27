@@ -8,6 +8,7 @@ import QuickChatWindow from "@/features/ai/QuickChatWindow.vue"
 import SelectionTranslateWindow from "@/features/translate/SelectionTranslateWindow.vue"
 import TranslatorWindow from "@/features/translate/TranslatorWindow.vue"
 import AccountPreferences from "@/features/preferences/AccountPreferences.vue"
+import TourHost from "@/features/onboarding/TourHost.vue"
 import { useHelpCenter } from "@/features/guide/helpCenter"
 import { useServerLeaveGuard } from "@/shared/servers/leaving"
 import { confirmInWindow, provideWindows, useWindows, WindowHost } from "@/shared/windows"
@@ -48,5 +49,9 @@ useServerLeaveGuard(async () => {
   <TranslatorWindow v-if="auth.token" />
   <SelectionTranslateWindow v-if="auth.token" />
   <AccountPreferences v-if="auth.token" />
+  <!-- A tour can walk from the workspace into Preferences (the agent's tour
+       ends its settings chapter there, D141), so its host lives here, over
+       every route, as the windows above do. -->
+  <TourHost v-if="auth.token" />
   <WindowHost :context="windows.context" />
 </template>

@@ -1,3 +1,4 @@
+import { AI_SETTINGS_PARTS } from "@/features/ai/settingsSections"
 import { t } from "@/shared/i18n"
 import type { PageSection } from "@/shared/ui"
 import { appIcons } from "@/shared/ui/icons"
@@ -36,10 +37,16 @@ export const PREFERENCE_SECTIONS = [
     icon: appIcons.cloud,
   },
   {
-    id: "mcp",
-    get title() { return t("preferences.sections.mcp") },
-    get summary() { return t("preferences.sections.mcp_summary") },
+    // The agent's settings are one entry with parts under it (D141), the
+    // way Administration's server settings are: models, confirmations,
+    // both kinds of MCP and the archive.
+    id: "ai",
+    get title() { return t("preferences.sections.ai") },
+    get summary() { return t("preferences.sections.ai_summary") },
     icon: appIcons.robot2,
+    get children() {
+      return AI_SETTINGS_PARTS.map((part) => ({ id: part.id, title: part.title, summary: part.summary }))
+    },
   },
   {
     id: "tours",

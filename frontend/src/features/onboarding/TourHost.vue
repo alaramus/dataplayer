@@ -27,8 +27,9 @@ import { chaptersToShow, furthestTarget, offersNext } from "./tour"
 import type { TourChapter } from "./tour"
 
 /**
- * The running tour, drawn over the workspace (D355): a dim with a hole, a
- * ring around the control the chapter is at, and a hint beside it.
+ * The running tour, drawn over whatever page its chapter is on (D355): a
+ * dim with a hole, a ring around the control the chapter is at, and a hint
+ * beside it.
  *
  * Rectangles are read every frame rather than observed, because what moves a
  * control — a window dragged, a panel resized, a list scrolled — has no one

@@ -15,30 +15,37 @@ for (const theme of ["light", "dark"] as const) {
       count: 2,
     } }))
     await page.getByTestId("space-ai").click()
+    const ordinary = await page.getByTestId("ai-new-chat").first().boundingBox()
+    // The gear opens the agent's section of Preferences, Models first; the
+    // other parts are chosen from the list under that section.
     await page.getByTestId("ai-open-settings").click()
+    await page.waitForURL("/preferences/ai/models")
     const settings = page.getByTestId("ai-settings")
     await expect(settings).toBeVisible()
     await expect.poll(() => page.getByTestId("ai-model").evaluate((el) =>
       el.querySelector(".q-field")?.classList.contains("q-field--outlined") ?? false
     )).toBe(true)
-    await expect(settings.locator(".app-form")).toHaveCount(3)
+    await expect(page.getByTestId("ai-effort")).toBeVisible()
+    await page.getByTestId("preferences-part-ai-confirmations").click()
     await expect(page.getByTestId("ai-allow-all")).toBeVisible()
+    await page.getByTestId("preferences-part-ai-archive").click()
     const archived = settings.locator('[data-testid^="ai-archived-"]')
     await expect(archived).toHaveCount(2)
     await expect(archived.nth(1)).toHaveCSS("border-top-width", "1px")
     // A row of the archive has room for the ordinary buttons, not a cell's.
-    const ordinary = await page.getByTestId("ai-new-chat").first().boundingBox()
     for (const button of ["ai-restore-layout-archived-1", "ai-delete-layout-archived-1"]) {
       expect((await page.getByTestId(button).boundingBox())?.height).toBe(ordinary?.height)
     }
     await page.screenshot({ path: `test-results/ai-settings-${theme}.png` })
     await page.setViewportSize({ width: 390, height: 720 })
-    const railToggle = page.getByTestId("app-toggle-first-panel")
-    if (await railToggle.getAttribute("aria-label") === "Hide first panel") await railToggle.click()
+    await page.getByTestId("preferences-part-ai-models").click()
     await expect.poll(() => settings.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await page.getByTestId("ai-model").scrollIntoViewIfNeeded()
     await expect(page.getByTestId("ai-model")).toBeInViewport()
+    await page.getByTestId("preferences-part-ai-confirmations").click()
+    await page.getByTestId("ai-allow-all").scrollIntoViewIfNeeded()
     await expect(page.getByTestId("ai-allow-all")).toBeInViewport()
-    // Below the outside MCP servers, so reached by scrolling the settings.
+    await page.getByTestId("preferences-part-ai-archive").click()
     await page.getByTestId("ai-restore-layout-archived-2").scrollIntoViewIfNeeded()
     await expect(page.getByTestId("ai-restore-layout-archived-2")).toBeInViewport()
     await page.screenshot({ path: `test-results/ai-settings-${theme}-narrow.png` })
