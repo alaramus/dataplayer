@@ -5,7 +5,10 @@
 # is always the newest one. The file names `latest`, as the website's setup
 # does: `docker compose pull` is the update, and nothing else pulls. The
 # repository needs two secrets: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN (an
-# access token, not the password). The same build is copied to
+# access token, not the password). The build attaches an SBOM and provenance
+# (mode=max), and the pushed digest is signed keylessly with Cosign: the
+# signature and its certificate are in Sigstore's public transparency log,
+# and README.md shows how to verify it. The same build is copied to
 # ghcr.io/alaramus/dataplayer with the workflow's own token; the source label
 # is what lists it under the repository's Packages.
 
@@ -18,6 +21,7 @@ on:
 permissions:
   contents: write
   packages: write
+  id-token: write
 
 jobs:
   image:
@@ -43,12 +47,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/build-push-action@v7
+      - id: build
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: backend/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
+          sbom: true
+          provenance: mode=max
           build-args: |
             DATAPLAYER_IMAGE_VERSION=${{ steps.version.outputs.version }}
           tags: |
@@ -60,6 +67,19 @@ jobs:
             org.opencontainers.image.source=https://github.com/alaramus/dataplayer
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: 'v3.1.7'
+
+      # By digest, not by tag: the signature covers exactly what was pushed.
+      # One invocation per registry — a bundle signature is for one artifact.
+      - name: Sign the pushed digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          cosign sign --yes "alaramus/dataplayer@${DIGEST}"
+          cosign sign --yes "ghcr.io/alaramus/dataplayer@${DIGEST}"
 
       - name: Attach the compose file to the release
         env:

@@ -200,6 +200,21 @@ kept in the `dataplayer_keys` volume; back it up with `dataplayer_app-db-data`.
 `docker compose pull && docker compose up -d` updates it.
 [docs/architecture/release.md](docs/architecture/release.md) has the rest.
 
+The image is signed keylessly with [Cosign](https://github.com/sigstore/cosign):
+an SBOM and provenance (`mode=max`) are attached at build time, and the release
+workflow signs the pushed digest with its GitHub OIDC identity, recorded in
+Sigstore's public transparency log. To verify the image you pulled:
+
+```bash
+cosign verify alaramus/dataplayer:latest \
+  --certificate-identity-regexp '^https://github\.com/alaramus/dataplayer/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+The identity is pinned to `release.yml` running on a release tag, because that
+workflow runs only on tags `v*.*.*`. For one release the exact identity is
+`https://github.com/alaramus/dataplayer/.github/workflows/release.yml@refs/tags/v<version>`.
+
 ### From a checkout
 
 All it needs is Docker. From the repository root:

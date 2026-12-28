@@ -34,6 +34,11 @@ Decisions here: D544, D545, D546, D553.
   release file and the website's setup name Docker Hub alone. Pushed by the
   workflow's own token from a public repository, the package was public from
   its first push (1.0.0); nothing was switched by hand.
+- **The build is attested and its digest signed.** An SBOM and provenance at
+  `mode=max` are attached by the build, and the workflow signs the pushed
+  digest in both registries keylessly with Cosign (`id-token: write`). The
+  signature lands in Sigstore's public transparency log; README.md shows the
+  `cosign verify` pinned to `release.yml` on a release tag.
 - **`release/compose.yml` is the template of the file people get.** It pulls
   the image and builds nothing, requires no variable (no `:?`), and starts on
   `docker compose up -d` alone at `http://localhost:8000`. It names `latest`:
