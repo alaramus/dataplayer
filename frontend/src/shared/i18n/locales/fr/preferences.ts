@@ -23,27 +23,24 @@ export const preferences: Messages["preferences"] = {
     mcp_summary: "Les jetons avec lesquels un agent IA extérieur à DataPlayer se connecte",
   },
   animated_background_summary: "Le fond animé dans l'espace de travail tant que rien n'est ouvert",
-  language_summary:
-    "La langue de toute l'interface. Elle est conservée avec le compte et le suit dans chaque navigateur ; tant qu'aucune n'est choisie, celle du navigateur est utilisée.",
+  language_summary: "La langue de toute l’interface.",
   appearance: "Apparence",
-  appearance_summary:
-    "Un thème clair ou sombre pour toute l'application, ou clair et sombre selon les changements du système d'exploitation. Conservé avec le compte, il le suit dans chaque navigateur.",
+  appearance_summary: "Un thème clair ou sombre pour toute l’application.",
   voice: "Voix de lecture",
-  voice_summary:
-    "Chaque texte est lu par une voix de sa propre langue, reconnue d’après le texte. Ici, une langue peut recevoir sa propre voix. Les voix appartiennent à ce navigateur. Conservé dans ce navigateur.",
+  voice_summary: "La voix qui lit les textes dans la langue choisie.",
+  voice_language_summary: "La langue d’un texte lu à voix haute.",
   translation_source: "Langue source de la traduction",
   translation_source_summary:
-    "Détectée automatiquement dans le texte, ou toujours une même langue. Conservée avec le compte, elle suit donc partout. Une langue choisie dans la fenêtre du traducteur ne vaut que pour cette traduction.",
+    "Détectée automatiquement dans le texte, ou toujours une même langue.",
   translation_target: "Langue cible de la traduction",
-  translation_target_summary:
-    "La langue de l’interface jusqu’à ce qu’une autre soit choisie ici, la langue du navigateur, ou toujours la même langue. Conservée avec le compte, elle suit donc partout. Une langue choisie dans la fenêtre du traducteur ne vaut que pour cette traduction.",
+  translation_target_summary: "La langue dans laquelle les textes sont traduits.",
   storage: "Stockage personnel",
   storage_summary: "Vos propres fichiers sur ce serveur et la limite fixée par un administrateur",
   storage_used: "{used} sur {limit} utilisés",
   storage_unlimited: "{used} utilisés, aucune limite",
   checks: "Vérifier que les connexions sont joignables",
   checks_summary:
-    "Chaque connexion est sondée selon ce programme pendant qu'un espace de travail est ouvert, et le point à côté indique la dernière réponse. Une sonde ouvre sa propre connexion, aussi un serveur lent ou distant mérite d'être interrogé moins souvent.",
+    "Fréquence de vérification des connexions pendant qu'un espace de travail est ouvert.",
   checks_label: "Fréquence de vérification des connexions",
   interval: {
     off: "Jamais — uniquement lorsque je clique sur vérifier",
@@ -55,7 +52,7 @@ export const preferences: Messages["preferences"] = {
   },
   mcp: {
     title: "Jetons d’accès MCP",
-    hint: "Un agent IA extérieur à DataPlayer, comme Claude Code, Cursor ou Codex, se connecte à cette adresse avec un jeton et travaille avec vos connexions comme vous le pourriez. Il ne lit que les connexions dont le propriétaire autorise le transfert à des tiers. Un jeton en lecture seule ne peut pas modifier les données ; un jeton à accès complet les modifie sans demander.",
+    hint: "Un jeton permet à un agent IA extérieur de travailler avec vos connexions.",
     address: "Adresse",
     copy_address: "Copier l’adresse",
     new_token: "Nouveau jeton",

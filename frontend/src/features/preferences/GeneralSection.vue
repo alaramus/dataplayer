@@ -73,15 +73,8 @@ const storageShown = computed(() => storage.data.value ? storageWording(storage.
         @update:model-value="theme.setAnimatedBackground"
       />
     </AppSettingRow>
-    <AppSettingRow
-      v-if="speechOk"
-      :title="t('preferences.voice')"
-      :summary="t('preferences.voice_summary')"
-    >
-      <AppForm>
-        <VoiceSelect />
-      </AppForm>
-    </AppSettingRow>
+    <!-- VoiceSelect draws its own two rows: a language, then its voice. -->
+    <VoiceSelect v-if="speechOk" />
     <AppSettingRow
       v-if="storageShown"
       :title="t('preferences.storage')"

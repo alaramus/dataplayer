@@ -18,8 +18,7 @@ export const ssh_keys = {
   unlock_button: "Unlock the key",
   section: {
     title: "SSH keys",
-    hint:
-      "Keys your SSH connections sign in with. A key made here never leaves this server: copy its public key into authorized_keys on the servers it should open. A key that asks for its passphrase is kept locked, and opens for the time you choose when you type it.",
+    hint: "Keys your SSH connections sign in with.",
     new_key: "New key",
     import: "Import",
     empty: "No SSH keys yet",

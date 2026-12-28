@@ -23,27 +23,24 @@ export const preferences: Messages["preferences"] = {
     mcp_summary: "Tokens, mit denen sich ein KI-Agent außerhalb von DataPlayer verbindet",
   },
   animated_background_summary: "Der animierte Hintergrund im Arbeitsbereich, solange nichts geöffnet ist",
-  language_summary:
-    "Die Sprache der gesamten Oberfläche. Sie wird im Konto gespeichert und folgt ihm in jeden Browser; bis eine gewählt ist, wird die des Browsers verwendet.",
+  language_summary: "Die Sprache der gesamten Oberfläche.",
   appearance: "Erscheinungsbild",
-  appearance_summary:
-    "Ein helles oder dunkles Design für die gesamte Anwendung oder Hell und Dunkel, während das Betriebssystem zwischen ihnen wechselt. Wird im Konto gespeichert und folgt ihm in jeden Browser.",
+  appearance_summary: "Ein helles oder dunkles Design für die gesamte Anwendung.",
   voice: "Lesestimme",
-  voice_summary:
-    "Jeder Text wird mit einer Stimme seiner eigenen Sprache gelesen, die am Text selbst erkannt wird. Hier lässt sich einer Sprache eine eigene Stimme geben. Stimmen gehören diesem Browser. Wird in diesem Browser gespeichert.",
+  voice_summary: "Die Stimme, die Texte in der gewählten Sprache liest.",
+  voice_language_summary: "Die Sprache eines vorzulesenden Textes.",
   translation_source: "Ausgangssprache der Übersetzung",
   translation_source_summary:
-    "Automatisch aus dem Text erkannt oder immer eine Sprache. Wird mit dem Konto gespeichert, gilt also in jedem Browser. Eine im Übersetzerfenster gewählte Sprache gilt nur für diese Übersetzung.",
+    "Wird automatisch aus dem Text erkannt oder ist immer eine Sprache.",
   translation_target: "Zielsprache der Übersetzung",
-  translation_target_summary:
-    "Die Sprache der Oberfläche, bis hier eine andere gewählt wird, die Sprache des Browsers oder immer eine Sprache. Wird mit dem Konto gespeichert, gilt also in jedem Browser. Eine im Übersetzerfenster gewählte Sprache gilt nur für diese Übersetzung.",
+  translation_target_summary: "Die Sprache, in die Texte übersetzt werden.",
   storage: "Persönlicher Speicher",
   storage_summary: "Ihre eigenen Dateien auf diesem Server und das vom Administrator gesetzte Limit",
   storage_used: "{used} von {limit} belegt",
   storage_unlimited: "{used} belegt, kein Limit",
   checks: "Prüfen, ob Verbindungen erreichbar sind",
   checks_summary:
-    "Jede Verbindung wird nach diesem Zeitplan geprüft, solange ein Arbeitsbereich geöffnet ist, und der Punkt daneben zeigt die letzte Antwort. Eine Prüfung öffnet eine eigene Verbindung, daher lohnt es sich, einen langsamen oder entfernten Server seltener abzufragen.",
+    "Wie oft Verbindungen geprüft werden, solange ein Arbeitsbereich geöffnet ist.",
   checks_label: "Wie oft Verbindungen geprüft werden",
   interval: {
     off: "Nie — nur wenn ich auf Prüfen drücke",
@@ -55,7 +52,7 @@ export const preferences: Messages["preferences"] = {
   },
   mcp: {
     title: "MCP-Zugriffstokens",
-    hint: "Ein KI-Agent außerhalb von DataPlayer, etwa Claude Code, Cursor oder Codex, verbindet sich mit einem Token mit dieser Adresse und arbeitet mit Ihren Verbindungen, wie Sie es könnten. Er liest nur Verbindungen, deren Eigentümer die Weitergabe an Dritte erlaubt. Ein Token nur zum Lesen kann keine Daten ändern; eines mit vollem Zugriff ändert sie ohne Rückfrage.",
+    hint: "Ein Token lässt einen externen KI-Agenten mit Ihren Verbindungen arbeiten.",
     address: "Adresse",
     copy_address: "Adresse kopieren",
     new_token: "Neues Token",

@@ -20,8 +20,7 @@ export const ssh_keys: Messages["ssh_keys"] = {
   unlock_button: "Den Schlüssel entsperren",
   section: {
     title: "SSH-Schlüssel",
-    hint:
-      "Schlüssel, mit denen sich Ihre SSH-Verbindungen anmelden. Ein hier erstellter Schlüssel verlässt diesen Server nie: Kopieren Sie seinen öffentlichen Schlüssel in authorized_keys auf den Servern, die er öffnen soll. Ein Schlüssel, der nach seiner Passphrase fragt, bleibt gesperrt und öffnet sich für die Zeit, die Sie beim Eingeben wählen.",
+    hint: "Schlüssel, mit denen sich Ihre SSH-Verbindungen anmelden.",
     new_key: "Neuer Schlüssel",
     import: "Importieren",
     empty: "Noch keine SSH-Schlüssel",

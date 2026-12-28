@@ -153,7 +153,7 @@ export const ai: Messages["ai"] = {
   },
   mcp_servers: {
     title: "外部 MCP 服务器",
-    hint: "AI 代理可在对话中调用其工具的服务器：问题跟踪器、wiki、你自己的服务。未声明只读的工具在运行前会先询问，就像修改你的数据一样。只有你能看到此列表。",
+    hint: "AI 代理可在对话中调用其工具的外部服务器。",
     add: "添加服务器",
     empty: "还没有 MCP 服务器",
     new_title: "新建 MCP 服务器",

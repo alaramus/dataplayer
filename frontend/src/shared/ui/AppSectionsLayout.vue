@@ -95,7 +95,12 @@ const subtitle = computed(() =>
           {{ subtitle }}
         </p>
       </div>
-      <slot />
+      <!-- One column in the middle of the body, however wide the window is:
+           a page of settings read down rows stretched across it is a long
+           way from a title to its control. -->
+      <div class="app-sections__content">
+        <slot />
+      </div>
     </section>
   </div>
 </template>
@@ -181,6 +186,11 @@ const subtitle = computed(() =>
 .app-sections__heading {
   font-size: var(--dp-font-size-display);
   font-weight: 600;
+}
+.app-sections__content {
+  max-width: var(--dp-page-max-width);
+  margin-inline: auto;
+  min-width: 0;
 }
 /* A narrow window puts the list above what it opens rather than beside it,
    and the line between them turns with it. */

@@ -20,8 +20,7 @@ export const ssh_keys: Messages["ssh_keys"] = {
   unlock_button: "解锁密钥",
   section: {
     title: "SSH 密钥",
-    hint:
-      "你的 SSH 连接用来登录的密钥。在这里创建的密钥永远不会离开此服务器：把它的公钥复制到它应打开的服务器上的 authorized_keys 中。需要口令的密钥会保持锁定，在你输入口令后按你所选的时间段解锁。",
+    hint: "你的 SSH 连接用来登录的密钥。",
     new_key: "新建密钥",
     import: "导入",
     empty: "还没有 SSH 密钥",

@@ -4,7 +4,7 @@ import type { Messages } from "../en"
 export const cloud_accounts: Messages["cloud_accounts"] = {
   section: {
     title: "Cuentas en la nube",
-    hint: "Cuentas de las que sus conexiones obtienen contraseñas y tokens: Amazon Web Services, Google Cloud, Microsoft Azure y HashiCorp Vault. Se emite un token para cada nueva conexión y nunca se guarda. Los secretos escritos aquí se guardan cifrados y no se vuelven a mostrar.",
+    hint: "Cuentas de las que sus conexiones obtienen contraseñas y tokens.",
     new_account: "Nueva cuenta",
     empty: "Aún no hay cuentas en la nube",
     unused: "Ninguna conexión la usa",

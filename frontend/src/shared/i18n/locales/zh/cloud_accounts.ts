@@ -4,7 +4,7 @@ import type { Messages } from "../en"
 export const cloud_accounts: Messages["cloud_accounts"] = {
   section: {
     title: "云账号",
-    hint: "您的连接从这些账号获取密码和令牌：Amazon Web Services, Google Cloud, Microsoft Azure 和 HashiCorp Vault。每建立一个新连接就签发一个令牌，且从不保存。在此输入的密钥会加密保存，之后不再显示。",
+    hint: "您的连接从这些账号获取密码和令牌。",
     new_account: "新建账号",
     empty: "还没有云账号",
     unused: "没有连接使用它",

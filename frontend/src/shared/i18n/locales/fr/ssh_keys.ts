@@ -20,8 +20,7 @@ export const ssh_keys: Messages["ssh_keys"] = {
   unlock_button: "Déverrouiller la clé",
   section: {
     title: "Clés SSH",
-    hint:
-      "Les clés avec lesquelles vos connexions SSH se connectent. Une clé créée ici ne quitte jamais ce serveur : copiez sa clé publique dans authorized_keys sur les serveurs qu'elle doit ouvrir. Une clé qui demande sa phrase secrète reste verrouillée et s'ouvre pour la durée que vous choisissez lorsque vous la saisissez.",
+    hint: "Les clés avec lesquelles vos connexions SSH se connectent.",
     new_key: "Nouvelle clé",
     import: "Importer",
     empty: "Aucune clé SSH pour l'instant",

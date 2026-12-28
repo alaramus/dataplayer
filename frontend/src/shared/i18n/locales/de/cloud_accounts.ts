@@ -4,7 +4,7 @@ import type { Messages } from "../en"
 export const cloud_accounts: Messages["cloud_accounts"] = {
   section: {
     title: "Cloud-Konten",
-    hint: "Konten, von denen Ihre Verbindungen Passwörter und Tokens bekommen: Amazon Web Services, Google Cloud, Microsoft Azure und HashiCorp Vault. Ein Token wird für jede neue Verbindung ausgestellt und nie gespeichert. Hier eingegebene Geheimnisse werden verschlüsselt aufbewahrt und nie wieder angezeigt.",
+    hint: "Konten, von denen Ihre Verbindungen Passwörter und Tokens bekommen.",
     new_account: "Neues Konto",
     empty: "Noch keine Cloud-Konten",
     unused: "Keine Verbindung verwendet es",

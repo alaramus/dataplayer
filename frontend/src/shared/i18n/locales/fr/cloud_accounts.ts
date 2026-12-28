@@ -4,7 +4,7 @@ import type { Messages } from "../en"
 export const cloud_accounts: Messages["cloud_accounts"] = {
   section: {
     title: "Comptes cloud",
-    hint: "Les comptes dont vos connexions obtiennent mots de passe et jetons : Amazon Web Services, Google Cloud, Microsoft Azure et HashiCorp Vault. Un jeton est émis pour chaque nouvelle connexion et jamais stocké. Les secrets saisis ici sont conservés chiffrés et ne sont plus jamais affichés.",
+    hint: "Les comptes dont vos connexions obtiennent mots de passe et jetons.",
     new_account: "Nouveau compte",
     empty: "Aucun compte cloud pour l'instant",
     unused: "Aucune connexion ne l'utilise",

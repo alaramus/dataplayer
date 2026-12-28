@@ -151,7 +151,7 @@ export const ai = {
   },
   mcp_servers: {
     title: "Outside MCP servers",
-    hint: "Servers whose tools the AI agent may call in a chat: an issue tracker, a wiki, a service of your own. A tool that does not say it only reads asks before it runs, as a change to your data does. Only you see this list.",
+    hint: "Outside servers whose tools the agent may call in a chat.",
     add: "Add server",
     empty: "No MCP servers yet",
     new_title: "New MCP server",

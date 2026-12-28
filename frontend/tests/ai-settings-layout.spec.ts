@@ -14,6 +14,10 @@ for (const theme of ["light", "dark"] as const) {
       ],
       count: 2,
     } }))
+    // Unmocked, the quick archive list brings whatever the database holds
+    // into a count this test owns. That list answers with a bare array,
+    // unlike the conversations' page.
+    await page.route(/\/api\/v1\/ai\/quick-chats\?archived=true/, (route) => route.fulfill({ json: [] }))
     await page.getByTestId("space-ai").click()
     const ordinary = await page.getByTestId("ai-new-chat").first().boundingBox()
     // The gear opens the agent's section of Preferences, Models first; the

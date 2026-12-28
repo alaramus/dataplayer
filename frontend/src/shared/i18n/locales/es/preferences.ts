@@ -23,27 +23,24 @@ export const preferences: Messages["preferences"] = {
     mcp_summary: "Los tokens con los que se conecta un agente de IA externo a DataPlayer",
   },
   animated_background_summary: "El fondo animado en el área de trabajo mientras no hay nada abierto",
-  language_summary:
-    "El idioma de toda la interfaz. Se guarda con la cuenta, así que la acompaña a cualquier navegador; hasta que se elija uno, se usa el del navegador.",
+  language_summary: "El idioma de toda la interfaz.",
   appearance: "Aspecto",
-  appearance_summary:
-    "Un tema claro u oscuro para toda la aplicación, o Claro y Oscuro según cómo cambie el sistema operativo. Se guarda con la cuenta, así que la acompaña a cualquier navegador.",
+  appearance_summary: "Un tema claro u oscuro para toda la aplicación.",
   voice: "Voz de lectura",
-  voice_summary:
-    "Cada texto se lee con una voz de su propio idioma, que se reconoce por el propio texto. Aquí se puede dar a un idioma una voz propia. Las voces son propias de este navegador. Se guarda en este navegador.",
+  voice_summary: "La voz que lee los textos en el idioma elegido.",
+  voice_language_summary: "El idioma de un texto leído en voz alta.",
   translation_source: "Idioma de origen de la traducción",
   translation_source_summary:
-    "Se detecta automáticamente en el texto, o siempre el mismo idioma. Se guarda con la cuenta, así que vale en cualquier navegador. Un idioma elegido en la ventana del traductor vale solo para esa traducción.",
+    "Se detecta automáticamente en el texto, o siempre el mismo idioma.",
   translation_target: "Idioma de destino de la traducción",
-  translation_target_summary:
-    "El idioma de la interfaz hasta elegir otro aquí, el idioma del navegador, o siempre el mismo idioma. Se guarda con la cuenta, así que vale en cualquier navegador. Un idioma elegido en la ventana del traductor vale solo para esa traducción.",
+  translation_target_summary: "El idioma al que se traducen los textos.",
   storage: "Almacenamiento personal",
   storage_summary: "Sus propios archivos en este servidor y el límite que fijó un administrador",
   storage_used: "{used} de {limit} en uso",
   storage_unlimited: "{used} en uso, sin límite",
   checks: "Comprobar que las conexiones son accesibles",
   checks_summary:
-    "Cada conexión se sondea según esta programación mientras hay un espacio de trabajo abierto, y el punto que la acompaña indica cuál fue la última respuesta. Un sondeo abre una conexión propia, así que conviene preguntar con menos frecuencia a un servidor lento o lejano.",
+    "Con qué frecuencia se comprueban las conexiones mientras hay un espacio de trabajo abierto.",
   checks_label: "Con qué frecuencia se comprueban las conexiones",
   interval: {
     off: "Nunca — solo cuando pulso comprobar",
@@ -55,7 +52,7 @@ export const preferences: Messages["preferences"] = {
   },
   mcp: {
     title: "Tokens de acceso MCP",
-    hint: "Un agente de IA externo a DataPlayer, como Claude Code, Cursor o Codex, se conecta a esta dirección con un token y trabaja con sus conexiones como usted podría. Solo lee las conexiones cuyo propietario permite la transferencia a terceros. Un token de solo lectura no puede cambiar datos; uno de acceso completo los cambia sin preguntar.",
+    hint: "Un token permite que un agente de IA externo trabaje con sus conexiones.",
     address: "Dirección",
     copy_address: "Copiar la dirección",
     new_token: "Nuevo token",

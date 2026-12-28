@@ -21,27 +21,24 @@ export const preferences = {
     mcp_summary: "Tokens an AI agent outside DataPlayer connects with",
   },
   animated_background_summary: "The animated background in the work area while nothing is open",
-  language_summary:
-    "The language of the whole interface. Kept with the account, so it follows it to any browser; until one is chosen, the browser's own is used.",
+  language_summary: "The language of the whole interface.",
   appearance: "Appearance",
-  appearance_summary:
-    "A light or dark theme for the whole application, or Light and Dark as the operating system switches between them. Kept with the account, so it follows it to any browser.",
+  appearance_summary: "A light or dark theme for the whole application.",
   voice: "Reading voice",
-  voice_summary:
-    "Each text is read in a voice of its own language, found from the text. Here a language can be given a voice of its own. Voices are this browser's own. Kept in this browser.",
+  voice_summary: "The voice that reads texts in the chosen language.",
+  voice_language_summary: "The language of a text read aloud.",
   translation_source: "Translation source language",
   translation_source_summary:
-    "Detected from the text automatically, or one language always. Kept with the account, so it follows it to any browser. A language chosen in a translator window lasts only for that translation.",
+    "Detected from the text automatically, or one language always.",
   translation_target: "Translation target language",
-  translation_target_summary:
-    "The interface's language until another is chosen here, the browser's language, or one language always. Kept with the account, so it follows it to any browser. A language chosen in a translator window lasts only for that translation.",
+  translation_target_summary: "The language texts are translated into.",
   storage: "Personal storage",
   storage_summary: "Your own files on this server, against the limit an administrator set",
   storage_used: "{used} of {limit} in use",
   storage_unlimited: "{used} in use, no limit",
   checks: "Check that connections are reachable",
   checks_summary:
-    "Every connection is probed on this schedule while a workspace is open, and the dot beside it says what the last answer was. A probe opens a connection of its own, so a slow or distant server is worth asking less often.",
+    "How often connections are checked while a workspace is open.",
   checks_label: "How often connections are checked",
   interval: {
     off: "Never — only when I press check",
@@ -53,7 +50,7 @@ export const preferences = {
   },
   mcp: {
     title: "MCP access tokens",
-    hint: "An AI agent outside DataPlayer, such as Claude Code, Cursor or Codex, connects to this address with a token and works with your connections as you could. It reads only connections whose owner allows third-party transfer. A read-only token cannot change data; a full one changes it without asking.",
+    hint: "A token lets an outside AI agent work with your connections.",
     address: "Address",
     copy_address: "Copy the address",
     new_token: "New token",

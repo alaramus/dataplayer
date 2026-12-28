@@ -2,21 +2,20 @@
 import { computed, ref } from "vue"
 
 import { currentLanguage, t } from "@/shared/i18n"
-import { AppSelect } from "@/shared/ui"
+import { AppForm, AppSelect, AppSettingRow } from "@/shared/ui"
 import { useVoiceStore } from "@/stores/voice"
 
 import { voiceLanguage } from "./languages"
 import { useVoices, voiceLabel, voiceLanguages } from "./voices"
 
 /**
- * The voice reading each language, wherever it is chosen: a language, then
- * a voice of it.
+ * The voice reading each language, as Preferences draws it: one setting row
+ * for the language, one for its voice.
  *
- * One control in Preferences and one in AI settings, both on the same store:
- * a choice in one place is the choice everywhere, in this browser. The list
- * itself is the browser's, arriving after the page, so the control only names
- * what is there. It opens on the interface's language, the one a person is
- * likeliest to want read.
+ * The choice is kept in this browser, on the one store every reader uses.
+ * The list itself is the browser's, arriving after the page, so the control
+ * only names what is there. It opens on the interface's language, the one a
+ * person is likeliest to want read.
  */
 const voice = useVoiceStore()
 const { voices } = useVoices()
@@ -59,18 +58,41 @@ const chosen = computed(() => {
 </script>
 
 <template>
-  <AppSelect
-    :model-value="language"
-    :options="named"
-    :label="t('onboarding.speech.language')"
-    data-testid="voice-language"
-    @update:model-value="picked = $event as string"
-  />
-  <AppSelect
-    :model-value="chosen"
-    :options="voiceOptions"
-    :label="t('onboarding.speech.voice')"
-    data-testid="voice-choice"
-    @update:model-value="voice.setVoice(language, $event as string)"
-  />
+  <!-- Two rows of their own, like every other setting of Preferences: a
+       select the page names only once explains neither of its two fields.
+       The field's label stays hidden and only names it for a reader, the
+       row's title being what stands on the page. No line under the first
+       row: the pair is one setting, and the line under the second closes
+       it, as Appearance and its background do. -->
+  <AppSettingRow
+    :title="t('onboarding.speech.language')"
+    :summary="t('preferences.voice_language_summary')"
+    :divided="false"
+  >
+    <AppForm>
+      <AppSelect
+        :model-value="language"
+        :options="named"
+        :label="t('onboarding.speech.language')"
+        label-hidden
+        data-testid="voice-language"
+        @update:model-value="picked = $event as string"
+      />
+    </AppForm>
+  </AppSettingRow>
+  <AppSettingRow
+    :title="t('preferences.voice')"
+    :summary="t('preferences.voice_summary')"
+  >
+    <AppForm>
+      <AppSelect
+        :model-value="chosen"
+        :options="voiceOptions"
+        :label="t('preferences.voice')"
+        label-hidden
+        data-testid="voice-choice"
+        @update:model-value="voice.setVoice(language, $event as string)"
+      />
+    </AppForm>
+  </AppSettingRow>
 </template>

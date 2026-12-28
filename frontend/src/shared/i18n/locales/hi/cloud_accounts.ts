@@ -4,7 +4,7 @@ import type { Messages } from "../en"
 export const cloud_accounts: Messages["cloud_accounts"] = {
   section: {
     title: "क्लाउड खाते",
-    hint: "वे खाते जिनसे आपके कनेक्शन पासवर्ड और टोकन पाते हैं: Amazon Web Services, Google Cloud, Microsoft Azure और HashiCorp Vault। हर नए कनेक्शन के लिए एक टोकन जारी होता है और कभी संग्रहीत नहीं होता। यहाँ लिखे सीक्रेट एन्क्रिप्ट करके रखे जाते हैं और फिर कभी नहीं दिखाए जाते।",
+    hint: "वे खाते जिनसे आपके कनेक्शन पासवर्ड और टोकन पाते हैं।",
     new_account: "नया खाता",
     empty: "अभी कोई क्लाउड खाता नहीं",
     unused: "कोई कनेक्शन इसका उपयोग नहीं करता",

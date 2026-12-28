@@ -153,7 +153,7 @@ export const ai: Messages["ai"] = {
   },
   mcp_servers: {
     title: "Servidores MCP externos",
-    hint: "Servidores cuyas herramientas el agente de IA puede llamar en un chat: un gestor de incidencias, una wiki, un servicio propio. Una herramienta que no declara que solo lee pregunta antes de ejecutarse, como un cambio en tus datos. Solo tú ves esta lista.",
+    hint: "Servidores externos cuyas herramientas el agente puede llamar en un chat.",
     add: "Añadir servidor",
     empty: "Aún no hay servidores MCP",
     new_title: "Nuevo servidor MCP",

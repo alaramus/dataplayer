@@ -153,7 +153,7 @@ export const ai: Messages["ai"] = {
   },
   mcp_servers: {
     title: "Fremde MCP-Server",
-    hint: "Server, deren Werkzeuge der KI-Agent in einem Chat aufrufen darf: ein Issue-Tracker, ein Wiki, ein eigener Dienst. Ein Werkzeug, das nicht angibt, nur zu lesen, fragt vor dem Ausführen wie eine Änderung an Ihren Daten. Nur Sie sehen diese Liste.",
+    hint: "Externe Server, deren Werkzeuge der Agent in einem Chat aufrufen darf.",
     add: "Server hinzufügen",
     empty: "Noch keine MCP-Server",
     new_title: "Neuer MCP-Server",

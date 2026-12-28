@@ -23,27 +23,22 @@ export const preferences: Messages["preferences"] = {
     mcp_summary: "DataPlayer 之外的 AI 代理用来连接的令牌",
   },
   animated_background_summary: "未打开任何内容时工作区中的动态背景",
-  language_summary:
-    "整个界面的语言。该设置保存在账户中，因此会随账户在任何浏览器中生效；在未选择之前，使用浏览器自身的语言。",
+  language_summary: "整个界面的语言。",
   appearance: "外观",
-  appearance_summary:
-    "为整个应用设置浅色或深色主题，或随操作系统在浅色和深色之间切换。该设置保存在账户中，因此会随账户在任何浏览器中生效。",
+  appearance_summary: "整个应用的浅色或深色主题。",
   voice: "朗读语音",
-  voice_summary:
-    "每段文本都用其自身语言的语音朗读，语言根据文本识别。可在此为某种语言指定语音。语音来自此浏览器本身。该设置保存在此浏览器中。",
+  voice_summary: "朗读所选语言文本的语音。",
+  voice_language_summary: "要朗读的文本的语言。",
   translation_source: "翻译源语言",
-  translation_source_summary:
-    "根据文本自动检测，或始终使用一种语言。随账户保存，因此在任何浏览器中都有效。在翻译窗口中选择的语言仅对该次翻译有效。",
+  translation_source_summary: "根据文本自动检测，或始终使用一种语言。",
   translation_target: "翻译目标语言",
-  translation_target_summary:
-    "在另行选择之前使用界面语言，也可选择浏览器语言，或始终使用一种语言。随账户保存，因此在任何浏览器中都有效。在翻译窗口中选择的语言仅对该次翻译有效。",
+  translation_target_summary: "文本翻译成的语言。",
   storage: "个人存储",
   storage_summary: "您在此服务器上的文件，以及管理员设定的上限",
   storage_used: "已使用 {used}，共 {limit}",
   storage_unlimited: "已使用 {used}，不限",
   checks: "检查连接是否可访问",
-  checks_summary:
-    "工作区打开时，会按此计划探测每个连接，其旁的圆点显示上次的响应。探测会打开自己的连接，因此对于缓慢或远程的服务器，值得降低询问频率。",
+  checks_summary: "工作区打开时检查连接的频率。",
   checks_label: "检查连接的频率",
   interval: {
     off: "从不 — 仅在我点击检查时",
@@ -55,7 +50,7 @@ export const preferences: Messages["preferences"] = {
   },
   mcp: {
     title: "MCP 访问令牌",
-    hint: "DataPlayer 之外的 AI 代理（如 Claude Code、Cursor 或 Codex）使用令牌连接到此地址，并像你一样使用你的连接。它只读取所有者允许向第三方传输的连接。只读令牌不能更改数据；完全访问令牌会直接更改数据而不询问。",
+    hint: "令牌让外部 AI 代理使用你的连接。",
     address: "地址",
     copy_address: "复制地址",
     new_token: "新建令牌",

@@ -304,8 +304,8 @@ async function removeAll() {
 .ai-settings { flex: 1; min-height: 0; overflow: auto; }
 .ai-settings__group { border-bottom: 1px solid var(--dp-border-faint); }
 .ai-settings__banner { margin-top: var(--dp-space-4); }
-/* Centred in the panel, not pressed to its left edge. */
-.ai-settings__archive { display: flex; flex-direction: column; gap: var(--dp-space-3); width: 100%; max-width: var(--dp-width-text); margin-inline: auto; padding: var(--dp-space-4); }
+/* The panel's own column, like every other part: no narrower width of its own. */
+.ai-settings__archive { display: flex; flex-direction: column; gap: var(--dp-space-3); width: 100%; }
 .ai-settings__archive-head { display: flex; align-items: center; gap: var(--dp-space-3); }
 .ai-settings__archive-search { flex: 1; min-width: 0; }
 /* One framed list, its rows divided, rather than lines floating on the page. */

@@ -2,8 +2,7 @@
 export const cloud_accounts = {
   section: {
     title: "Cloud accounts",
-    hint:
-      "Accounts your connections get passwords and tokens from: Amazon Web Services, Google Cloud, Microsoft Azure and HashiCorp Vault. A token is issued for every new connection and never stored. Secrets typed here are kept encrypted and never shown again.",
+    hint: "Accounts your connections get passwords and tokens from.",
     new_account: "New account",
     empty: "No cloud accounts yet",
     unused: "No connection uses it",

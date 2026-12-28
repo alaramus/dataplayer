@@ -4,7 +4,7 @@ import type { Messages } from "../en"
 export const cloud_accounts: Messages["cloud_accounts"] = {
   section: {
     title: "الحسابات السحابية",
-    hint: "حسابات تحصل منها اتصالاتك على كلمات المرور والرموز: Amazon Web Services, Google Cloud, Microsoft Azure وHashiCorp Vault. يُصدر رمز لكل اتصال جديد ولا يُخزَّن أبدًا. الأسرار المكتوبة هنا تُحفظ مشفّرة ولا تُعرض مرة أخرى.",
+    hint: "حسابات تحصل منها اتصالاتك على كلمات المرور والرموز.",
     new_account: "حساب جديد",
     empty: "لا توجد حسابات سحابية بعد",
     unused: "لا يستخدمه أي اتصال",
