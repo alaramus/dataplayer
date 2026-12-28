@@ -301,7 +301,10 @@ async function removeAll() {
 </template>
 
 <style scoped>
-.ai-settings { flex: 1; min-height: 0; overflow: auto; }
+/* No scrollport of its own: the page surface scrolls. Its own made an empty
+   archive show a scrollbar from an icon glyph's ink overflowing its line
+   box by a couple of pixels. */
+.ai-settings { flex: 1; min-height: 0; }
 .ai-settings__group { border-bottom: 1px solid var(--dp-border-faint); }
 .ai-settings__banner { margin-top: var(--dp-space-4); }
 /* The panel's own column, like every other part: no narrower width of its own. */
