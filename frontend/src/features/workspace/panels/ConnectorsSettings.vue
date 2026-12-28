@@ -17,7 +17,7 @@ import { tabNamesKey } from "@/shared/workspace"
  * one Pipelines stands on — are different components sharing this state.
  */
 const workspace = useWorkspaceActions()
-const tabNames = inject(tabNamesKey)
+const tabNames = inject(tabNamesKey, undefined)
 
 function setExpandedTabs(expanded: boolean) {
   if (tabNames && tabNames.expanded.value !== expanded) {
