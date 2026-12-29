@@ -176,6 +176,20 @@ describe("the file content editor", () => {
     reopened.unmount()
   })
 
+  it("keeps Save on one line at its own size, so narrowing the panel cannot grow the head", async () => {
+    vi.spyOn(ConnectorsService, "readEditorContent").mockResolvedValue(editorAnswer())
+
+    const wrapper = mountPanel()
+    await flushPromises()
+
+    // A default button wraps its label under its icon when squeezed, and the
+    // head grew by the button's height as the panel narrowed.
+    const save = wrapper.get('[data-testid="content-save"]')
+    expect(save.classes()).toContain("content-panel__save")
+    expect(save.find(".q-btn__content").classes()).toContain("no-wrap")
+    wrapper.unmount()
+  })
+
   it("offers the text size for a file that cannot be written, and stops at the largest", async () => {
     saveEditorFontSize(MAX_EDITOR_FONT_SIZE)
     vi.spyOn(ConnectorsService, "readEditorContent").mockResolvedValue(

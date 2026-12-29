@@ -212,6 +212,8 @@ watch(
           v-if="writable"
           variant="primary"
           size="sm"
+          layout="toolbar"
+          class="content-panel__save"
           :icon="appIcons.save"
           :label="t('content.editor.save')"
           :loading="updateContent.isPending.value"
@@ -363,6 +365,11 @@ watch(
 .content-panel__kind {
   color: var(--dp-text-muted);
   font-size: var(--dp-font-size-xs);
+}
+/* Save keeps its own size in the row: squeezed, its label wrapped under its
+   icon and grew the head, jumping as the panel narrowed. */
+.content-panel__save {
+  flex: none;
 }
 .content-panel__editor {
   display: flex;
