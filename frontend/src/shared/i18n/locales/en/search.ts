@@ -126,6 +126,5 @@ export const search = {
     kind: "Kind",
     changed: "Changed",
     empty: "Type words and press Enter to search everything",
-    keep_names: "Keep names",
   },
 }

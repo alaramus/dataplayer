@@ -128,6 +128,5 @@ export const search: Messages["search"] = {
     kind: "Tipo",
     changed: "Modificado",
     empty: "Escribe palabras y pulsa Entró para buscar en todo",
-    keep_names: "Conservar los nombres",
   },
 }

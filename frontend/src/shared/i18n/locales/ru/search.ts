@@ -134,6 +134,5 @@ export const search: Messages["search"] = {
     kind: "Вид",
     changed: "Изменено",
     empty: "Введите слова и нажмите Enter, чтобы искать везде",
-    keep_names: "Хранить имена",
   },
 }

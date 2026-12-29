@@ -61,8 +61,9 @@ DELETE /api/v1/search/kept/{connector_id}/contents   stop, ?node_id=
 - **Seen from two more places**: the Search index tool at the foot, opened by
   a block on the tool rails, and a line on the connection window's Options
   page.
-- **Offered where it is needed**: a names cell of the person's own connection,
-  asked live and `stopped` or `late`, offers "Keep names".
+- **Not offered from the Search tab**: a slow cell there offers only asking
+  again. Keeping names is switched on from the catalog's window above, where
+  what it costs is said.
 
 Rejected: a mark after the name in the Connections list. Tried and taken out;
 that list stays an icon, a name and a state dot.

@@ -1,17 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import type { KeepState, Outcome, PlannedCell } from "@/client"
+import type { KeepState } from "@/client"
 
-import {
-  contentsLine,
-  folderName,
-  isBusy,
-  meaningLine,
-  offersKeeping,
-  statusLine,
-  summaryLine,
-  windowName,
-} from "./state"
+import { contentsLine, folderName, isBusy, meaningLine, statusLine, summaryLine, windowName } from "./state"
 
 const NOW = Date.parse("2026-10-11T12:00:00Z")
 
@@ -28,24 +19,6 @@ function state(changed: Partial<KeepState>): KeepState {
     ...changed,
   }
 }
-
-function planned(changed: Partial<PlannedCell> = {}): PlannedCell {
-  return {
-    key: "connection:c1/names",
-    cell: { place: { kind: "connection", connector_id: "c1", node_id: null }, field: "names" },
-    group: { key: "connection:c1", title: "warehouse", rank: 1000 },
-    cost: "costly",
-    way: "live",
-    connector_id: "c1",
-    ...changed,
-  } as PlannedCell
-}
-
-function outcome(changed: Partial<Outcome>): Outcome {
-  return { way: "live", status: "late", ...changed } as Outcome
-}
-
-const MINE = { owned: true, adapterType: "postgres" }
 
 describe("statusLine", () => {
   it("says how many names and how old they are", () => {
@@ -100,36 +73,6 @@ describe("windowName", () => {
     expect(windowName(3600)).toBe("1 hour")
     expect(windowName(604800)).toBe("1 week")
     expect(windowName(undefined)).toBe("1 day")
-  })
-})
-
-describe("offersKeeping", () => {
-  const types = ["postgres", "file"]
-
-  it("offers it on one's own slow connection that keeps nothing yet", () => {
-    expect(offersKeeping(planned(), outcome({}), MINE, types, new Set())).toBe(true)
-    expect(
-      offersKeeping(planned(), outcome({ status: "stopped" }), MINE, types, new Set())
-    ).toBe(true)
-  })
-
-  it("does not offer it where it would not help or is not theirs", () => {
-    const cell = planned()
-    expect(offersKeeping(cell, outcome({ status: "complete" }), MINE, types, new Set())).toBe(false)
-    expect(offersKeeping(cell, outcome({ way: "kept" }), MINE, types, new Set())).toBe(false)
-    expect(offersKeeping(cell, outcome({}), { ...MINE, owned: false }, types, new Set())).toBe(false)
-    expect(offersKeeping(cell, outcome({}), { ...MINE, adapterType: "s3" }, types, new Set())).toBe(false)
-    expect(offersKeeping(cell, outcome({}), MINE, types, new Set(["c1"]))).toBe(false)
-    expect(offersKeeping(cell, null, MINE, types, new Set())).toBe(false)
-    expect(
-      offersKeeping(
-        planned({ cell: { place: { kind: "connection", connector_id: "c1", node_id: null }, field: "columns" } }),
-        outcome({}),
-        MINE,
-        types,
-        new Set()
-      )
-    ).toBe(false)
   })
 })
 

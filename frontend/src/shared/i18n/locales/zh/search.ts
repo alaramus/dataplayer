@@ -128,6 +128,5 @@ export const search: Messages["search"] = {
     kind: "类型",
     changed: "已修改",
     empty: "输入词语并按 Enter 搜索全部",
-    keep_names: "保留名称",
   },
 }

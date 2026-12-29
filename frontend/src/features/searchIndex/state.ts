@@ -1,4 +1,4 @@
-import type { ContentsScopeState, KeepState, Outcome, PlannedCell } from "@/client"
+import type { ContentsScopeState, KeepState } from "@/client"
 import { ageLabel } from "@/shared/freshness/freshness"
 import { t } from "@/shared/i18n"
 import { formatNumber } from "@/shared/i18n/format"
@@ -73,32 +73,6 @@ export function isBusy(state: KeepState): boolean {
 /** Whether a kept list is what answers the search now. */
 export function isKept(state: KeepState): boolean {
   return state.status !== "off"
-}
-
-/**
- * Whether a connection's names cell offers "Keep names" beside its own
- * gesture (D212): it was asked live and stopped short or was late, the person
- * owns the connection, its type can keep a list, and it does not keep one yet.
- */
-export function offersKeeping(
-  planned: PlannedCell,
-  outcome: Outcome | null,
-  connection: { owned: boolean; adapterType: string } | undefined,
-  types: readonly string[],
-  kept: ReadonlySet<string>
-): boolean {
-  const id = planned.connector_id
-  return (
-    id !== null &&
-    id !== undefined &&
-    planned.cell.field === "names" &&
-    outcome !== null &&
-    outcome.way === "live" &&
-    (outcome.status === "stopped" || outcome.status === "late") &&
-    connection?.owned === true &&
-    types.includes(connection.adapterType) &&
-    !kept.has(id)
-  )
 }
 
 /** A folder whose text is kept, by its path; the empty one is everything. */
