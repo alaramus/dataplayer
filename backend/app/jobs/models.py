@@ -21,6 +21,11 @@ from sqlmodel import Field, SQLModel
 
 from app.core.schemas import get_datetime_utc
 
+# Flushing a Job sorts tables by FK, and `user` registers only when its
+# model is loaded: a process importing this module alone — the updater
+# (D553) — died on its first claim without it. Registered beside the FK.
+from app.users.models import User  # noqa: F401
+
 # Every kind of work this application owns. One closed set, here, rather than
 # a string a caller invents: a job whose kind nothing recognises is a job
 # nothing will ever carry out.
