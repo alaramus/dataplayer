@@ -451,7 +451,7 @@ test("every place not searched says why, with its gesture, and a gesture asks th
   const said = (key: string) => tab.getByTestId(`search-group-${key}`).getByTestId("search-outcome")
   await expect(said("connection:off")).toHaveText("Switched off")
   await expect(said("connection:cannot")).toHaveText("Can't be searched by name")
-  await expect(said("connection:down")).toHaveText("Can't be reached since 14:02Search anyway")
+  await expect(said("connection:down")).toHaveText("Can't be reached since 14:02Try again")
   await expect(said("connection:left")).toHaveText("Not searchedSearch these too")
   await expect(said("connection:late")).toHaveText("Didn't answer in 2 sTry again")
   await expect(said("connection:stopped")).toHaveText("Stopped after 100 matchesSearch only this connection")
@@ -464,7 +464,7 @@ test("every place not searched says why, with its gesture, and a gesture asks th
   await expect.poll(async () => (await searchesAsked(page)).length).toBe(2)
   const follow = (await searchesAsked(page))[1]
   expect(follow).toMatchObject({ words: "orders", mode: "search", lane: "follow", only: [late.cell.place], insist: true })
-  await said("connection:down").getByRole("button", { name: "Search anyway" }).click()
+  await said("connection:down").getByRole("button", { name: "Try again" }).click()
   await expect.poll(async () => (await searchesAsked(page)).length).toBe(3)
   expect((await searchesAsked(page))[2]).toMatchObject({ lane: "follow", only: [down.cell.place], insist: true })
 })
@@ -1151,8 +1151,10 @@ test("a word inside a file is found by a job from the results window, kept in Re
   // in the results until the job itself reports.
   await expect(inside).toHaveCount(0)
   await searchTab(page).getByTestId("search-contents-offer").click()
-  await searchTab(page).getByTestId("search-contents-choice").filter({ hasText: name }).click()
-  await searchTab(page).getByTestId("search-contents-start").click()
+  // The popup is a menu: it portals out of the tab, so its controls are
+  // found on the page, not inside the results window.
+  await page.getByTestId("search-contents-choice").filter({ hasText: name }).click()
+  await page.getByTestId("search-contents-start").click()
   await expect(page.getByTestId("confirm-message")).toContainText("opened and read")
   await page.getByTestId("confirm-remember").click()
   await page.getByTestId("confirm-accept").click()
@@ -1190,7 +1192,7 @@ test("a word inside a file is found by a job from the results window, kept in Re
   )
   // The connection chosen last time is still ticked.
   await searchTab(page).getByTestId("search-contents-offer").click()
-  await searchTab(page).getByTestId("search-contents-start").click()
+  await page.getByTestId("search-contents-start").click()
   await expect(page.getByTestId("confirm-message")).toHaveCount(0)
   // Once the server has let the matches go, the tab says so and offers again.
   await expect(inside.getByTestId("search-contents-summary")).toHaveText("These matches are no longer held")
