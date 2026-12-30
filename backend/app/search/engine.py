@@ -527,11 +527,25 @@ class Answer:
         limits = self.engine.limits
         if self.request.mode == "typing":
             return self._started + limits.typing_seconds
-        if planned.cell.cost in ("instant", "cheap"):
+        if not self._long_budget(planned):
             return self._started + limits.cheap_seconds
         return min(
             time.monotonic() + limits.costly_seconds,
             self._started + limits.total_seconds,
+        )
+
+    def _long_budget(self, planned: Planned) -> bool:
+        # "Cheap" names the work on the server, not the distance to it: a
+        # far connection's names cell (Neon waking, Atlas across a network)
+        # outlives the cheap 2 s deterministically, so the first ask failed
+        # and every manual retry failed with it. A connection's cells in an
+        # explicit search, and any follow-up press, spend the costly
+        # seconds from when they are asked instead. Typing is unaffected:
+        # its deadline above is the whole answer's either way.
+        return (
+            self.request.lane == "follow"
+            or planned.cell.cell.place.kind == "connection"
+            or planned.cell.cost not in ("instant", "cheap")
         )
 
     def _late(self, planned: Planned) -> Outcome:
@@ -540,7 +554,7 @@ class Answer:
             limits.typing_seconds
             if self.request.mode == "typing"
             else limits.cheap_seconds
-            if planned.cell.cost in ("instant", "cheap")
+            if not self._long_budget(planned)
             else limits.costly_seconds
         )
         way: Way = "kept" if planned.cell.way == "kept" else "live"

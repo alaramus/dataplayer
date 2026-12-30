@@ -153,7 +153,12 @@ Spec: [Universal search](../decisions/2026-10-02-universal-search-design.md)
   (0.4).
 - **Search** (Enter, the results window): `instant`, `cheap` and `costly`. Cheap
   cells have `SEARCH_CHEAP_SECONDS` (2), costly ones `SEARCH_COSTLY_SECONDS`
-  (10) each from when they are asked and `SEARCH_TOTAL_SECONDS` (20) in all. At
+  (10) each from when they are asked and `SEARCH_TOTAL_SECONDS` (20) in all. A
+  connection's cells and a follow-up on lane `follow` (a press on an outcome)
+  spend the costly seconds even when cheap, from when each is asked: cheap
+  names the work on the server, not the distance to it, and a cold remote
+  connection outlives 2 s deterministically, on the first ask and every retry
+  alike. At
   most `SEARCH_MAX_CONNECTIONS` (20) connections are asked — in context, then
   recently opened, then by name — the rest `not asked`.
 - **`insist`** asks the places named in `only` whatever their health, backoff

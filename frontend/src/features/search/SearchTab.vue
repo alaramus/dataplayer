@@ -251,7 +251,10 @@ const insideOffered = computed(() => insideChoices.value.length > 0 && asked.val
         :aria-label="group.title"
         :data-testid="`search-group-${group.key}`"
       >
-        <h3 class="search-tab__group-title">
+        <h3
+          class="search-tab__group-title"
+          :class="{ 'search-tab__group-title--connection': group.connectorId !== null }"
+        >
           <span class="search-tab__group-name">{{ group.title }}</span>
           <span
             v-if="group.pending"
@@ -346,6 +349,13 @@ const insideOffered = computed(() => insideChoices.value.length > 0 && asked.val
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* A connection's name over its hits, at the weight the connections panel
+   gives a type heading (dp-overline's 600) but a step larger: in the
+   results it was lost among the hit rows it heads. */
+.search-tab__group-title--connection {
+  font-size: var(--dp-font-size);
+  font-weight: 600;
 }
 .search-tab__pending {
   text-transform: none;
