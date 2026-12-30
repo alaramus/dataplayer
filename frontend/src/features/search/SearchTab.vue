@@ -24,6 +24,7 @@ import { useHitActions, useRecentlyOpened } from "./openers"
 import { followOf, nothingFoundSentence, RETRY } from "./outcomes"
 import { hitOption } from "./rows"
 import SearchContents from "./SearchContents.vue"
+import SearchContentsChooser from "./SearchContentsChooser.vue"
 import SearchOutcome from "./SearchOutcome.vue"
 import { NO_FILTERS, tabGroups } from "./tab"
 import type { SaidCell } from "./tab"
@@ -52,6 +53,8 @@ const scope = ref<SearchScope | null>(null)
 const asked = ref("")
 /** The search inside files whose matches are shown (S7). */
 const contentsJob = ref<string | null>(null)
+/** The inside-files chooser popup under the field is open. */
+const choosingContents = ref(false)
 
 const tab = useTabAnswer(undefined, (state, searched) => {
   // Words that found a saved query's text are not kept (D205).
@@ -75,7 +78,10 @@ function around(): Pick<SearchRequest, "context" | "recent" | "browser"> {
 function search() {
   const typed = words.value.trim()
   if (typed.length < MIN_CHARACTERS) return
-  if (typed !== asked.value) contentsJob.value = null
+  if (typed !== asked.value) {
+    contentsJob.value = null
+    choosingContents.value = false
+  }
   asked.value = typed
   const request: SearchRequest = {
     words: typed,
@@ -142,6 +148,8 @@ const groups = computed(() => tabGroups(answer.value, NO_FILTERS, now.value))
 const nothing = computed(() => nothingFound(answer.value))
 const hasAnswer = computed(() => answer.value.mode !== null)
 const insideChoices = computed(() => contentsChoices(answer.value))
+/** Whether the answer holds a connection that can be searched inside its files. */
+const insideOffered = computed(() => insideChoices.value.length > 0 && asked.value !== "")
 </script>
 
 <template>
@@ -161,7 +169,27 @@ const insideChoices = computed(() => contentsChoices(answer.value))
         :prepend-icon="appIcons.search"
         data-testid="search-tab-words"
         @keyup.enter="search"
-      />
+      >
+        <template #append>
+          <span
+            v-if="insideOffered"
+            class="search-tab__contents"
+          >
+            <AppIconButton
+              :icon="appIcons.searchInFiles"
+              :tooltip="t('search.contents.offer')"
+              data-testid="search-contents-offer"
+              @click="choosingContents = !choosingContents"
+            />
+            <SearchContentsChooser
+              v-model="choosingContents"
+              v-model:job-id="contentsJob"
+              :choices="insideChoices"
+              :words="asked"
+            />
+          </span>
+        </template>
+      </AppInput>
       <span
         v-if="scope"
         class="search-tab__scope"
@@ -188,8 +216,6 @@ const insideChoices = computed(() => contentsChoices(answer.value))
       <SearchContents
         v-model:job-id="contentsJob"
         :panel-id="panelId"
-        :choices="insideChoices"
-        :words="asked"
       />
       <AppEmptyState
         v-if="nothing && answer.end"
@@ -257,6 +283,10 @@ const insideChoices = computed(() => contentsChoices(answer.value))
 .search-tab__words {
   flex: 1 1 200px;
   min-width: 0;
+}
+.search-tab__contents {
+  display: inline-flex;
+  align-items: center;
 }
 .search-tab__scope {
   display: inline-flex;

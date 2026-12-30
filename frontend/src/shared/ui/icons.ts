@@ -130,6 +130,7 @@ export const appIcons = {
   robot2: "robot_2",
   save: "save",
   schedule: "schedule",
+  searchInFiles: "find_in_page",
   search: "search",
   selectAll: "select_all",
   send: "send",

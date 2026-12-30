@@ -164,6 +164,14 @@ function report(value: string | number | null) {
     >
       <span>{{ label }}</span>
     </template>
+    <!-- Inside the box, before its clear cross: a field's own action, such as
+         a search's inside-files picker, not a button beside the field. -->
+    <template
+      v-if="$slots.append"
+      #append
+    >
+      <slot name="append" />
+    </template>
     <!-- Quasar marks the input invalid and names the message as what
          describes it; the alert is what announces a new one. -->
     <template #error>
