@@ -158,10 +158,21 @@ const insideOffered = computed(() => insideChoices.value.length > 0 && asked.val
     data-testid="search-tab"
   >
     <div class="search-tab__head">
+      <!-- The Stop button's reserved place, mirrored: the field stands
+           between two equal margins instead of hugging the left edge. -->
+      <AppButton
+        variant="quiet"
+        size="sm"
+        :label="t('search.tab.stop')"
+        disable
+        aria-hidden="true"
+        class="search-tab__stop--idle"
+      />
       <AppInput
         v-model="words"
         class="search-tab__words"
         compact
+        framed
         clearable
         autocomplete="off"
         :placeholder="t('search.tab.placeholder')"
@@ -202,11 +213,16 @@ const insideOffered = computed(() => insideChoices.value.length > 0 && asked.val
           @click="everywhere"
         />
       </span>
+      <!-- Always drawn, invisible while idle: appearing and leaving with the
+           search widened and narrowed the field under the words. -->
       <AppButton
-        v-if="tab.searching.value"
         variant="quiet"
         size="sm"
         :label="t('search.tab.stop')"
+        :disable="!tab.searching.value"
+        :aria-hidden="!tab.searching.value"
+        class="search-tab__stop"
+        :class="{ 'search-tab__stop--idle': !tab.searching.value }"
         data-testid="search-tab-stop"
         @click="tab.stop()"
       />
@@ -287,6 +303,9 @@ const insideOffered = computed(() => insideChoices.value.length > 0 && asked.val
 .search-tab__contents {
   display: inline-flex;
   align-items: center;
+}
+.search-tab__stop--idle {
+  visibility: hidden;
 }
 .search-tab__scope {
   display: inline-flex;
