@@ -13,22 +13,20 @@ import {
   AppInput,
   AppOption,
   AppScrollArea,
-  AppSelect,
   appIcons,
 } from "@/shared/ui"
-import type { SelectOption } from "@/shared/ui"
 import { useRecentSearchesStore } from "@/stores/recentSearches"
 
-import { foundSavedQueryText, nothingFound, pendingOf } from "./answer"
+import { foundSavedQueryText, nothingFound } from "./answer"
 import { contentsChoices, contentsWordsOf } from "./contents"
 import { contextOf, hintsOf, placeOf } from "./context"
 import { useHitActions, useRecentlyOpened } from "./openers"
-import { followOf, nothingFoundSentence, RETRY, stillSearching } from "./outcomes"
+import { followOf, nothingFoundSentence, RETRY } from "./outcomes"
 import { hitOption } from "./rows"
 import SearchContents from "./SearchContents.vue"
 import SearchOutcome from "./SearchOutcome.vue"
-import { CHANGED_OPTIONS, filterChoices, foundCount, NO_FILTERS, tabGroups } from "./tab"
-import type { ChangedWithin, SaidCell, TabFilters } from "./tab"
+import { NO_FILTERS, tabGroups } from "./tab"
+import type { SaidCell } from "./tab"
 import { useTabAnswer } from "./useAnswer"
 import { MIN_CHARACTERS } from "./words"
 
@@ -52,7 +50,6 @@ const words = ref("")
 const scope = ref<SearchScope | null>(null)
 /** The words the answer on screen was asked for: the field may have moved on since. */
 const asked = ref("")
-const filters = ref<TabFilters>({ ...NO_FILTERS })
 /** The search inside files whose matches are shown (S7). */
 const contentsJob = ref<string | null>(null)
 
@@ -80,7 +77,6 @@ function search() {
   if (typed.length < MIN_CHARACTERS) return
   if (typed !== asked.value) contentsJob.value = null
   asked.value = typed
-  filters.value = { ...NO_FILTERS }
   const request: SearchRequest = {
     words: typed,
     mode: "search",
@@ -142,39 +138,10 @@ watch(answer, () => {
   now.value = Date.now()
 })
 
-const groups = computed(() => tabGroups(answer.value, filters.value, now.value))
-const choices = computed(() => filterChoices(answer.value))
-const pending = computed(() => pendingOf(answer.value).length)
+const groups = computed(() => tabGroups(answer.value, NO_FILTERS, now.value))
 const nothing = computed(() => nothingFound(answer.value))
 const hasAnswer = computed(() => answer.value.mode !== null)
 const insideChoices = computed(() => contentsChoices(answer.value))
-
-const summary = computed(() => {
-  if (tab.error.value !== null) return tab.error.value
-  if (!hasAnswer.value) return tab.searching.value ? t("search.tab.searching") : ""
-  if (pending.value > 0) return stillSearching(pending.value)
-  if (nothing.value) return ""
-  const count = foundCount(answer.value)
-  return t("search.tab.found", { n: count })
-})
-
-const ALL = ""
-
-function choicesWith(all: string, options: SelectOption[]): SelectOption[] {
-  return [{ label: all, value: ALL }, ...options]
-}
-
-const groupOptions = computed(() => choicesWith(t("search.tab.any_group"), choices.value.groups))
-const connectionOptions = computed(() => choicesWith(t("search.tab.any_connection"), choices.value.connections))
-const kindOptions = computed(() => choicesWith(t("search.tab.any_kind"), choices.value.kinds))
-
-function setFilter(key: "group" | "connection" | "kind", value: unknown) {
-  filters.value = { ...filters.value, [key]: value === ALL || typeof value !== "string" ? null : value }
-}
-
-function setChanged(value: unknown) {
-  filters.value = { ...filters.value, changed: (typeof value === "string" ? value : "any") as ChangedWithin }
-}
 </script>
 
 <template>
@@ -216,56 +183,6 @@ function setChanged(value: unknown) {
         @click="tab.stop()"
       />
     </div>
-
-    <div
-      v-if="hasAnswer"
-      class="search-tab__filters"
-    >
-      <AppSelect
-        :model-value="filters.group ?? ALL"
-        :options="groupOptions"
-        compact
-        label-hidden
-        :label="t('search.tab.group')"
-        data-testid="search-filter-group"
-        @update:model-value="setFilter('group', $event)"
-      />
-      <AppSelect
-        :model-value="filters.connection ?? ALL"
-        :options="connectionOptions"
-        compact
-        label-hidden
-        :label="t('search.tab.connection')"
-        data-testid="search-filter-connection"
-        @update:model-value="setFilter('connection', $event)"
-      />
-      <AppSelect
-        :model-value="filters.kind ?? ALL"
-        :options="kindOptions"
-        compact
-        label-hidden
-        :label="t('search.tab.kind')"
-        data-testid="search-filter-kind"
-        @update:model-value="setFilter('kind', $event)"
-      />
-      <AppSelect
-        :model-value="filters.changed"
-        :options="CHANGED_OPTIONS"
-        compact
-        label-hidden
-        :label="t('search.tab.changed')"
-        data-testid="search-filter-changed"
-        @update:model-value="setChanged($event)"
-      />
-    </div>
-
-    <p
-      class="search-tab__summary"
-      role="status"
-      data-testid="search-tab-summary"
-    >
-      {{ summary }}
-    </p>
 
     <AppScrollArea class="search-tab__body dp-panel-scroll">
       <SearchContents
@@ -330,8 +247,7 @@ function setChanged(value: unknown) {
   padding: var(--dp-space-1);
   gap: var(--dp-space-1);
 }
-.search-tab__head,
-.search-tab__filters {
+.search-tab__head {
   display: flex;
   flex: none;
   flex-wrap: wrap;
@@ -340,13 +256,6 @@ function setChanged(value: unknown) {
 }
 .search-tab__words {
   flex: 1 1 200px;
-  min-width: 0;
-}
-/* As wide as the value they show, not a share of the row: stretched, "Every
-   kind" stood in a box three times its width and the four rarely fitted on
-   one line. Narrow, a long value ends in an ellipsis. */
-.search-tab__filters > * {
-  flex: 0 1 auto;
   min-width: 0;
 }
 .search-tab__scope {
@@ -363,15 +272,6 @@ function setChanged(value: unknown) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.search-tab__summary {
-  flex: none;
-  margin: 0;
-  min-height: var(--dp-line-height-sm);
-  padding: 0 var(--dp-space-2);
-  color: var(--dp-text-muted);
-  font-size: var(--dp-font-size-sm);
-  line-height: var(--dp-line-height-sm);
 }
 .search-tab__body {
   flex: 1;
