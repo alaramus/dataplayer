@@ -26,7 +26,7 @@ import { hitOption } from "./rows"
 import SearchContents from "./SearchContents.vue"
 import SearchContentsChooser from "./SearchContentsChooser.vue"
 import SearchOutcome from "./SearchOutcome.vue"
-import { NO_FILTERS, tabGroups } from "./tab"
+import { tabGroups } from "./tab"
 import type { SaidCell } from "./tab"
 import { useTabAnswer } from "./useAnswer"
 import { MIN_CHARACTERS } from "./words"
@@ -139,12 +139,7 @@ function take(one: SaidCell) {
   void tab.follow({ ...request, ...around() })
 }
 
-const now = ref(Date.now())
-watch(answer, () => {
-  now.value = Date.now()
-})
-
-const groups = computed(() => tabGroups(answer.value, NO_FILTERS, now.value))
+const groups = computed(() => tabGroups(answer.value))
 const nothing = computed(() => nothingFound(answer.value))
 const hasAnswer = computed(() => answer.value.mode !== null)
 const insideChoices = computed(() => contentsChoices(answer.value))

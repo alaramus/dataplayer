@@ -538,12 +538,9 @@ test("results open in a window from Enter, over every space and with no way back
   await expect(page.getByTestId("search-tab-words")).toHaveValue(name)
   const hit = tab.getByTestId("search-hit").filter({ hasText: name })
   await expect(hit).toBeVisible()
-  await expect(tab.getByTestId("search-filter-group")).toBeVisible()
-  // The filters' choices say what they are; their names are for a reader.
-  for (const name of ["Group", "Connection", "Kind", "Changed"]) {
-    await expect(tab.getByRole("combobox", { name, exact: true })).toBeVisible()
-  }
-  await expect(tab.getByText("Connection", { exact: true }).filter({ visible: true })).toHaveCount(0)
+  // The answer draws unfiltered: no post-filters stand over it.
+  await expect(tab.getByTestId("search-filter-group")).toHaveCount(0)
+  await expect(tab.getByTestId("search-filter-kind")).toHaveCount(0)
   await hit.click()
   await expect(page.locator(`[data-testid^="workspace-tab-catalog:"]`, { hasText: name })).toBeVisible()
   // Opening a hit changes nothing about the window: what it opened is behind
@@ -1150,9 +1147,12 @@ test("a word inside a file is found by a job from the results window, kept in Re
   // q3.csv, in the sample storage, holds the word on one of its lines.
   await searchInTab(page, "quarter")
   const inside = searchTab(page).getByTestId("search-contents")
-  await inside.getByTestId("search-contents-offer").click()
-  await inside.getByTestId("search-contents-choice").filter({ hasText: name }).click()
-  await inside.getByTestId("search-contents-start").click()
+  // The choice is the field icon's popup, not a section: no section stands
+  // in the results until the job itself reports.
+  await expect(inside).toHaveCount(0)
+  await searchTab(page).getByTestId("search-contents-offer").click()
+  await searchTab(page).getByTestId("search-contents-choice").filter({ hasText: name }).click()
+  await searchTab(page).getByTestId("search-contents-start").click()
   await expect(page.getByTestId("confirm-message")).toContainText("opened and read")
   await page.getByTestId("confirm-remember").click()
   await page.getByTestId("confirm-accept").click()
@@ -1189,12 +1189,12 @@ test("a word inside a file is found by a job from the results window, kept in Re
       : route.fallback()
   )
   // The connection chosen last time is still ticked.
-  await inside.getByTestId("search-contents-again").click()
-  await inside.getByTestId("search-contents-start").click()
+  await searchTab(page).getByTestId("search-contents-offer").click()
+  await searchTab(page).getByTestId("search-contents-start").click()
   await expect(page.getByTestId("confirm-message")).toHaveCount(0)
   // Once the server has let the matches go, the tab says so and offers again.
   await expect(inside.getByTestId("search-contents-summary")).toHaveText("These matches are no longer held")
-  await expect(inside.getByTestId("search-contents-again")).toBeVisible()
+  await expect(searchTab(page).getByTestId("search-contents-offer")).toBeVisible()
 
   await page.unrouteAll({ behavior: "ignoreErrors" })
   await searchWindow(page).getByRole("button", { name: "Close window", exact: true }).click()

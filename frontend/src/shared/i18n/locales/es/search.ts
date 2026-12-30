@@ -71,13 +71,6 @@ export const search: Messages["search"] = {
     clear_recent_searches: "Borrar las búsquedas recientes",
     remove_recent_search: "Quitar de las búsquedas recientes",
   },
-  changed: {
-    any: "Cualquier fecha",
-    day: "Último día",
-    week: "Última semana",
-    month: "Último mes",
-    year: "Último año",
-  },
   contents: {
     no_longer_held: "Sus coincidencias ya no se conservan",
     measure: "{searched} de {n} conexión · {found} encontradas | {searched} de {n} conexiones · {found} encontradas",
@@ -119,14 +112,6 @@ export const search: Messages["search"] = {
     everywhere: "Buscar en todas partes",
     stop: "Detener",
     searching: "Buscando…",
-    found: "{n} encontrados",
-    any_group: "Cualquier grupo",
-    any_connection: "Cualquier conexión",
-    any_kind: "Cualquier tipo",
-    group: "Grupo",
-    connection: "Conexión",
-    kind: "Tipo",
-    changed: "Modificado",
     empty: "Escribe palabras y pulsa Entró para buscar en todo",
   },
 }

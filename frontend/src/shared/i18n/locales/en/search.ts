@@ -69,13 +69,6 @@ export const search = {
     clear_recent_searches: "Clear recent searches",
     remove_recent_search: "Remove from recent searches",
   },
-  changed: {
-    any: "Any date",
-    day: "Past day",
-    week: "Past week",
-    month: "Past month",
-    year: "Past year",
-  },
   contents: {
     no_longer_held: "Its matches are no longer held",
     measure: "{searched} of {n} connection · {found} found | {searched} of {n} connections · {found} found",
@@ -117,14 +110,6 @@ export const search = {
     everywhere: "Search everywhere",
     stop: "Stop",
     searching: "Searching…",
-    found: "{n} found",
-    any_group: "Any group",
-    any_connection: "Any connection",
-    any_kind: "Any kind",
-    group: "Group",
-    connection: "Connection",
-    kind: "Kind",
-    changed: "Changed",
     empty: "Type words and press Enter to search everything",
   },
 }

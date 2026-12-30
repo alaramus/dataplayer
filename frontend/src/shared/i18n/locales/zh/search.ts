@@ -71,13 +71,6 @@ export const search: Messages["search"] = {
     clear_recent_searches: "清除最近搜索",
     remove_recent_search: "从最近搜索中移除",
   },
-  changed: {
-    any: "任意日期",
-    day: "过去一天",
-    week: "过去一周",
-    month: "过去一月",
-    year: "过去一年",
-  },
   contents: {
     no_longer_held: "其匹配结果不再保留",
     measure: "已搜索 {n} 个连接中的 {searched} 个 · 找到 {found} 条",
@@ -119,14 +112,6 @@ export const search: Messages["search"] = {
     everywhere: "搜索所有位置",
     stop: "停止",
     searching: "正在搜索……",
-    found: "找到 {n} 个",
-    any_group: "任意组",
-    any_connection: "任意连接",
-    any_kind: "任意类型",
-    group: "组",
-    connection: "连接",
-    kind: "类型",
-    changed: "已修改",
     empty: "输入词语并按 Enter 搜索全部",
   },
 }

@@ -74,13 +74,6 @@ export const search: Messages["search"] = {
     clear_recent_searches: "Очистить недавние запросы поиска",
     remove_recent_search: "Убрать из недавних запросов поиска",
   },
-  changed: {
-    any: "Любая дата",
-    day: "За сутки",
-    week: "За неделю",
-    month: "За месяц",
-    year: "За год",
-  },
   contents: {
     no_longer_held: "Совпадения больше не хранятся",
     measure:
@@ -125,14 +118,6 @@ export const search: Messages["search"] = {
     everywhere: "Искать везде",
     stop: "Остановить",
     searching: "Поиск…",
-    found: "Найдено: {n}",
-    any_group: "Любая группа",
-    any_connection: "Любое подключение",
-    any_kind: "Любой вид",
-    group: "Группа",
-    connection: "Подключение",
-    kind: "Вид",
-    changed: "Изменено",
     empty: "Введите слова и нажмите Enter, чтобы искать везде",
   },
 }

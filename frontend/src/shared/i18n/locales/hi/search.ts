@@ -71,13 +71,6 @@ export const search: Messages["search"] = {
     clear_recent_searches: "हाल की खोजें साफ़ करें",
     remove_recent_search: "हाल की खोजों से हटाएँ",
   },
-  changed: {
-    any: "कोई भी तिथि",
-    day: "पिछला दिन",
-    week: "पिछला सप्ताह",
-    month: "पिछला महीना",
-    year: "पिछला वर्ष",
-  },
   contents: {
     no_longer_held: "इसके मिलान अब नहीं रखे गए हैं",
     measure: "{n} में से {searched} कनेक्शन · {found} मिले | {n} में से {searched} कनेक्शन · {found} मिले",
@@ -119,14 +112,6 @@ export const search: Messages["search"] = {
     everywhere: "हर जगह खोजें",
     stop: "रोकें",
     searching: "खोज हो रही है…",
-    found: "{n} मिले",
-    any_group: "कोई भी समूह",
-    any_connection: "कोई भी कनेक्शन",
-    any_kind: "कोई भी प्रकार",
-    group: "समूह",
-    connection: "कनेक्शन",
-    kind: "प्रकार",
-    changed: "बदला गया",
     empty: "शब्द लिखें और सब कुछ खोजने के लिए Enter दबाएँ",
   },
 }

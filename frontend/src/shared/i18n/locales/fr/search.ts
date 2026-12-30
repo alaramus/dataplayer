@@ -71,13 +71,6 @@ export const search: Messages["search"] = {
     clear_recent_searches: "Effacer les recherches récentes",
     remove_recent_search: "Retirer des recherches récentes",
   },
-  changed: {
-    any: "Toute date",
-    day: "Dernier jour",
-    week: "Dernière semaine",
-    month: "Dernier mois",
-    year: "Dernière année",
-  },
   contents: {
     no_longer_held: "Ses correspondances ne sont plus conservées",
     measure: "{searched} sur {n} connexion · {found} trouvée | {searched} sur {n} connexions · {found} trouvées",
@@ -119,14 +112,6 @@ export const search: Messages["search"] = {
     everywhere: "Rechercher partout",
     stop: "Arrêter",
     searching: "Recherche…",
-    found: "{n} trouvé",
-    any_group: "Tout groupe",
-    any_connection: "Toute connexion",
-    any_kind: "Tout type",
-    group: "Groupe",
-    connection: "Connexion",
-    kind: "Type",
-    changed: "Modifié",
     empty: "Saisissez des mots et appuyez sur Entrée pour tout rechercher",
   },
 }

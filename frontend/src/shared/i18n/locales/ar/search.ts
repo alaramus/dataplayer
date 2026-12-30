@@ -74,13 +74,6 @@ export const search: Messages["search"] = {
     clear_recent_searches: "مسح عمليات البحث الأخيرة",
     remove_recent_search: "إزالة من عمليات البحث الأخيرة",
   },
-  changed: {
-    any: "أي تاريخ",
-    day: "آخر يوم",
-    week: "آخر أسبوع",
-    month: "آخر شهر",
-    year: "آخر سنة",
-  },
   contents: {
     no_longer_held: "لم يعد يُحتفظ بتطابقاته",
     measure: "{searched} من {n} اتصال · {found} نتيجة | {searched} من {n} اتصالات · {found} نتيجة",
@@ -124,14 +117,6 @@ export const search: Messages["search"] = {
     everywhere: "البحث في كل مكان",
     stop: "إيقاف",
     searching: "جارٍ البحث…",
-    found: "عُثر على {n}",
-    any_group: "أي مجموعة",
-    any_connection: "أي اتصال",
-    any_kind: "أي نوع",
-    group: "المجموعة",
-    connection: "الاتصال",
-    kind: "النوع",
-    changed: "تاريخ التغيير",
     empty: "اكتب كلمات واضغط Enter للبحث في كل شيء",
   },
 }

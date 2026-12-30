@@ -633,7 +633,9 @@ async def test_a_server_that_does_not_answer_is_late_and_then_left_alone(
 
     late = _cells(first, connector_id)["names"]
     assert late["outcome"]["status"] == "late"
-    assert late["outcome"]["deadline_seconds"] == 0.3
+    # A connection's cells spend the costly seconds (0.5 here) even when
+    # cheap: cheap names the work on the server, not the distance to it.
+    assert late["outcome"]["deadline_seconds"] == 0.5
     columns = _cells(first, connector_id)["columns"]
     assert columns["outcome"]["status"] == "skipped"
     assert columns["outcome"]["reason"] == "unreachable"
