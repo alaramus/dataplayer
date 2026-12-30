@@ -64,13 +64,16 @@ if (windows !== undefined && targets !== undefined) {
         manager.open({
           id: windowId, look: entry.look, component,
           // The way back sits with the other things this frame can do to
-          // itself, rather than inside the panel it holds (D112).
-          actions: [{
-            icon: appIcons.tab,
-            get tooltip() { return t("layout.return_to_panel") },
-            testid: "dock-panel",
-            run: () => { props.context.dock(panelId.value) },
-          }],
+          // itself, rather than inside the panel it holds (D112) — unless the
+          // panel's look says it has no column to return to.
+          ...(entry.look.dockable === false ? {} : {
+            actions: [{
+              icon: appIcons.tab,
+              get tooltip() { return t("layout.return_to_panel") },
+              testid: "dock-panel",
+              run: () => { props.context.dock(panelId.value) },
+            }],
+          }),
           size: { width: 960, height: 640 }, minSize: { width: 360, height: 240 }, autoFit: false,
           beforeClose: async () => {
             await props.context.requestClose(panelId.value)

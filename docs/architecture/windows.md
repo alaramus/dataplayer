@@ -165,7 +165,10 @@ Hidden panels stay cached but deactivated, minimized detached panels included.
 Closing removes the instance through the panel's close guard.
 
 A floating panel offers Return to panel beside its reload and icon actions.
-Return restores its original section and position when it can, otherwise a
+The search results panel is the exception (D205): its look refuses docking,
+so its window offers no way back, and a stored layout or tab group drops it
+rather than restoring it docked — the results are a window, not a tab to
+bring back. Return restores its original section and position when it can, otherwise a
 section accepting the same role; if that role has no section left, one is added.
 Reopening a detached panel raises its existing window, and catalog focus follows
 a floating catalog as well as a docked one.

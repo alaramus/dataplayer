@@ -656,8 +656,8 @@ describe("a workspace", () => {
   })
 
   it("moves a panel already open in the source's strip beside it rather than over it", () => {
-    // The Search tab shares its strip with a catalog; opening that catalog
-    // from the tab must leave the tab in sight (D205).
+    // A panel shares its strip with a catalog; opening that catalog from it
+    // beside it must leave the source in sight.
     const workspace = build()
     workspace.open({ id: "search", kind: "catalog" })
     workspace.context.activate("search")

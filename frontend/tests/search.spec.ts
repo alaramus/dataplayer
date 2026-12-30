@@ -14,6 +14,7 @@ import {
   searchList,
   searchOption,
   searchTab,
+  searchWindow,
   signedApi,
 } from "./utils/search"
 import type { ScriptedLine } from "./utils/search"
@@ -23,7 +24,7 @@ import { connectorRow, deleteConnector, openConnector } from "./utils/workspace"
 
 test.describe.configure({ timeout: 60_000 })
 
-// The search on screen (D205, S2) and the Search tab (S3). Against the
+// The search on screen (D205, S2) and the results window (S3). Against the
 // running backend where its providers can answer — connection rows, the
 // guide, source types — and against a scripted stream where the scenario is
 // about a place that is slow, failed or was not asked, which no development
@@ -468,7 +469,7 @@ test("every place not searched says why, with its gesture, and a gesture asks th
   expect((await searchesAsked(page))[2]).toMatchObject({ lane: "follow", only: [down.cell.place], insist: true })
 })
 
-test("long excerpts are cut inside the Search tab, and a node's Show in catalog stays in sight", async ({ page }) => {
+test("long excerpts are cut inside the results window, and nothing scrolls sideways in it", async ({ page }) => {
   const long = "What you can see · What you can change · The catalog · Reading rows · ".repeat(12)
   const byText = (hit: ReturnType<typeof guideHit>) => ({
     ...hit,
@@ -524,11 +525,15 @@ test("Nothing found is said only when every place asked looked everywhere", asyn
   await expect(searchTab(page).getByTestId("search-nothing")).toContainText("Nothing found in all 2 places")
 })
 
-test("the Search tab opens from Enter, stays in sight as its hits open, and comes back empty", async ({ page }) => {
+test("results open in a window from Enter, over every space and with no way back to a column", async ({ page }) => {
   await login(page)
   const name = await fileConnection(page, "e2e-search-tab")
 
   await searchInTab(page, name)
+  const frame = searchWindow(page)
+  await expect(frame).toBeVisible()
+  // The results are a window and stay one: no Return to panel (D205).
+  await expect(frame.getByRole("button", { name: "Return to panel", exact: true })).toHaveCount(0)
   const tab = searchTab(page)
   await expect(page.getByTestId("search-tab-words")).toHaveValue(name)
   const hit = tab.getByTestId("search-hit").filter({ hasText: name })
@@ -541,31 +546,34 @@ test("the Search tab opens from Enter, stays in sight as its hits open, and come
   await expect(tab.getByText("Connection", { exact: true }).filter({ visible: true })).toHaveCount(0)
   await hit.click()
   await expect(page.locator(`[data-testid^="workspace-tab-catalog:"]`, { hasText: name })).toBeVisible()
+  // Opening a hit changes nothing about the window: what it opened is behind
+  // it, and the person moves or minimizes the window herself (D205).
+  await expect(frame).toBeVisible()
   await expect(tab).toBeVisible()
 
   // The words were kept for this browser tab, and the empty field offers them.
+  await frame.getByRole("button", { name: "Minimize", exact: true }).click()
   await openSearch(page)
   await searchField(page).fill("")
   await expect(searchList(page).getByRole("group", { name: "Recent searches" })).toContainText(name)
   await page.keyboard.press("Escape")
   await page.keyboard.press("Escape")
 
-  // Restored from the layout, the tab holds no words.
+  // Reload: windows are not restored (D14), and the retired kind drops what
+  // a saved layout holds for the panel (D205) — no empty docked tab returns.
   await page.reload()
-  await expect(searchTab(page)).toBeVisible()
-  await expect(page.getByTestId("search-tab-words")).toHaveValue("")
-  await expect(searchTab(page).getByTestId("search-hit")).toHaveCount(0)
+  await expect(searchTab(page)).toHaveCount(0)
+  await expect(searchWindow(page)).toHaveCount(0)
 
-  await page.getByRole("button", { name: "Close Search", exact: true }).click()
   await deleteConnector(page, name)
 })
 
-test("Enter while Dashboards is shown opens the Search tab in a window over it", async ({ page }) => {
+test("Enter while Dashboards is shown opens the results in the same window, over that space too", async ({ page }) => {
   await login(page)
   await page.getByTestId("space-dashboards").click()
   await searchInTab(page, "connections")
   await expect(page.getByTestId("space-dashboards")).toHaveAttribute("aria-pressed", "true")
-  await expect(page.locator('[data-testid^="window-"]').filter({ has: searchTab(page) }).first()).toBeVisible()
+  await expect(searchWindow(page)).toBeVisible()
 })
 
 test("a catalog with the focus is offered as the scope, and the scope names it and its level", async ({ page }) => {
@@ -955,8 +963,8 @@ test("Show in catalog keeps a catalog's contents search on screen", async ({ pag
   await expect(page.getByTestId("catalog-panel")).toHaveCount(2)
   await expect(summary).toContainText("quarter")
 
-  // And from the Search tab, where the row offers it as a button of its own,
-  // the tab staying in sight.
+  // And from the results window, where the row offers it as a button of its
+  // own; the window stays up front over the catalog it names.
   await expect(copy.getByTestId("catalog-node-q3.csv")).not.toHaveAttribute("data-revealed", "true", { timeout: 10_000 })
   await openSearch(page)
   await field.fill("q3.csv")
@@ -967,7 +975,7 @@ test("Show in catalog keeps a catalog's contents search on screen", async ({ pag
   await expect(searchTab(page)).toBeVisible()
   await expect(page.getByTestId("catalog-panel")).toHaveCount(2)
   await expect(summary).toContainText("quarter")
-  await page.getByRole("button", { name: "Close Search", exact: true }).click()
+  await searchWindow(page).getByRole("button", { name: "Close window", exact: true }).click()
 
   await page.unrouteAll({ behavior: "ignoreErrors" })
   await deleteConnector(page, name)
@@ -1133,7 +1141,7 @@ test("what was opened from the search comes back first in the empty field, and g
   await deleteConnector(page, first)
 })
 
-test("a word inside a file is found by a job from the Search tab, kept in Recent, and its expiry said", async ({ page }) => {
+test("a word inside a file is found by a job from the results window, kept in Recent, and its expiry said", async ({ page }) => {
   await login(page)
   // The warning is asked once and remembered: start from a browser never told.
   await page.evaluate(() => localStorage.removeItem("dataplayer-content-search-ask"))
@@ -1165,7 +1173,7 @@ test("a word inside a file is found by a job from the Search tab, kept in Recent
   expect(await jobs.text()).toContain("search.contents")
   expect(await jobs.text()).not.toContain("quarter")
 
-  // Opening the hit opens the file, the tab staying in sight.
+  // Opening the hit opens the file behind the window, which stays up front.
   await hit.click()
   await expect(page.locator('[data-testid^="workspace-tab-"]', { hasText: "q3.csv" }).first()).toBeVisible()
   await expect(searchTab(page)).toBeVisible()
@@ -1189,7 +1197,7 @@ test("a word inside a file is found by a job from the Search tab, kept in Recent
   await expect(inside.getByTestId("search-contents-again")).toBeVisible()
 
   await page.unrouteAll({ behavior: "ignoreErrors" })
-  await page.getByRole("button", { name: "Close Search", exact: true }).click()
+  await searchWindow(page).getByRole("button", { name: "Close window", exact: true }).click()
   await deleteConnector(page, name)
 })
 

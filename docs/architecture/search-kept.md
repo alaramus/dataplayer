@@ -61,7 +61,7 @@ DELETE /api/v1/search/kept/{connector_id}/contents   stop, ?node_id=
 - **Seen from two more places**: the Search index tool at the foot, opened by
   a block on the tool rails, and a line on the connection window's Options
   page.
-- **Not offered from the Search tab**: a slow cell there offers only asking
+- **Not offered from the results window**: a slow cell there offers only asking
   again. Keeping names is switched on from the catalog's window above, where
   what it costs is said.
 

@@ -151,7 +151,7 @@ Spec: [Universal search](../decisions/2026-10-02-universal-search-design.md)
   cells everywhere, `cheap` cells of the connections in context only (open
   catalogs, current first, at most eight). One deadline, `SEARCH_TYPING_SECONDS`
   (0.4).
-- **Search** (Enter, the Search tab): `instant`, `cheap` and `costly`. Cheap
+- **Search** (Enter, the results window): `instant`, `cheap` and `costly`. Cheap
   cells have `SEARCH_CHEAP_SECONDS` (2), costly ones `SEARCH_COSTLY_SECONDS`
   (10) each from when they are asked and `SEARCH_TOTAL_SECONDS` (20) in all. At
   most `SEARCH_MAX_CONNECTIONS` (20) connections are asked — in context, then
@@ -160,8 +160,9 @@ Spec: [Universal search](../decisions/2026-10-02-universal-search-design.md)
   or the ceiling say. It never overrides the mode: typing still skips costly
   cells.
 - **One answer in flight per person and lane.** A newer one cancels the
-  older's tasks. The lanes are the field, the Search tab, a gesture in the tab
-  and the type catalog, so typing never ends a search the tab is running.
+  older's tasks. The lanes are the field, the results window (lane `tab` on the
+  wire), a gesture in it and the type catalog, so typing never ends a search
+  the window is running.
 - **Identical cells in flight share one task** when asked in the same mode
   with a deadline at most 0.25 s later than the running task's, and nobody has
   asked it to stop; a later answer gets a task of its own rather than inherit
@@ -190,7 +191,7 @@ Spec: [Universal search](../decisions/2026-10-02-universal-search-design.md)
 - **Nothing is cached, and the words are neither stored nor logged.** They
   travel in a POST body; a failed provider is logged as private (D184).
 - **Contents are a job (S7)**, `search.contents`, never a cell: started from
-  the Search tab over the connections of the answer whose type has
+  the results window over the connections of the answer whose type has
   `SearchesContents` (the plan marks them `contents`), ticked by the person,
   behind D76's warning and its remembered answer. One at a time per person
   (`admit_within`, 409); the connections one after another, each under D76's
@@ -312,7 +313,7 @@ Spec: [Universal search](../decisions/2026-10-02-universal-search-design.md)
   opens the Help Center (D183).
 - **`AppCombobox`**, on `AppPopup` with `no-focus`, `no-refocus`,
   `no-parent-event`, `fit`: focus stays in the input, `aria-activedescendant`,
-  no row active until an arrow, Enter opens the active row or the Search tab,
+  no row active until an arrow, Enter opens the active row or the results window,
   "Show all results" and then "Ask the agent" last (`trailing`), a polite
   status line, the first Escape closes the list and keeps the words, the next
   returns focus. Ask the agent opens the AI space on a new chat with the words
@@ -325,11 +326,18 @@ Spec: [Universal search](../decisions/2026-10-02-universal-search-design.md)
   then to the catalog being looked at, so closing the last table does not lose
   the scope; a work tab scopes to the top of its connection, under the
   connection's current name.
-- **The Search tab**, panel kind `search`, role `navigate`, stores nothing but
-  its id, so a restored layout or tab group (D94) brings it back empty. It holds
-  the whole answer in the plan's order, filters by group, connection, kind and
-  time changed, and draws every outcome with its gesture on lane `follow`.
-  Enter while another space is shown opens it in a window over that space.
+- **The results window**, panel kind `search`, role `navigate`, stores nothing
+  but its id and is lifted into a detached window (D93) the moment it opens —
+  over Data and every other space alike, with no way back into a column: the
+  panel's look refuses docking, and its kind is retired for restore, so a
+  saved layout or tab group (D94) drops it rather than bringing back an empty
+  docked tab. It holds the whole answer in the plan's order, filters by group,
+  connection, kind and time changed, and draws every outcome with its gesture
+  on lane `follow`. Opening a hit changes nothing about the window: what the
+  hit opens lands behind it — in Data, or floated over the space being shown —
+  and the person moves or minimizes the window herself. Escape does not close
+  it, as no form window (D14); its cross closes and loses the answer, which
+  asking again re-runs to the ceilings above.
   "Search inside files" (S7) offers the answer's connections that can be
   read inside, none ticked; its matches are rows like any node hit, a line
   with its number, read every second until the job ends. Its progress is the
@@ -349,7 +357,7 @@ Spec: [Universal search](../decisions/2026-10-02-universal-search-design.md)
   is opened down the hit's `ancestors`.
 - **What the browser keeps**: the last ten searches in session storage, per
   server, never words that found a saved query's body, emptied on sign-out;
-  and the last 50 targets opened from the field or the tab (S6), the target
+  and the last 50 targets opened from the field or the window (S6), the target
   only, in local storage per person and server (`shared/search/opened.ts`),
   sent as `recent` with every request and emptied on sign-out. An empty field
   shows the recent searches, then what the server still names of those
@@ -358,7 +366,7 @@ Spec: [Universal search](../decisions/2026-10-02-universal-search-design.md)
   open, nothing is opened, the focus stays in the field.
 - **What the browser tells**: every request, the empty field's included, sends
   as `browser` each open tab and window — the title on its tab, its connection
-  or else its kind as the detail, the Search tab and the Connections column
+  or else its kind as the detail, the search results panel and the Connections column
   left out — then each saved tab group by name, at most 200
   (`features/search/browser.ts`). A tab opens by its panel id, a group after
   D94's warning.

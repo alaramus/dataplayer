@@ -33,12 +33,13 @@ import { useTabAnswer } from "./useAnswer"
 import { MIN_CHARACTERS } from "./words"
 
 /**
- * The Search tab: the whole answer, drawn as each place answers (D205).
+ * The search results: the whole answer, drawn as each place answers (D205).
  *
- * Groups stand in the plan's fixed order from its first line, so a place that
- * answers late fills its own place and moves nothing already drawn. It keeps
- * no words of its own anywhere but here: they arrive with the request that
- * opened it, and a tab restored from a layout or a tab group is empty.
+ * They live in a window and are never docked. Groups stand in the plan's
+ * fixed order from its first line, so a place that answers late fills its
+ * own place and moves nothing already drawn. It keeps no words of its own
+ * anywhere but here: they arrive with the request that opened it, and no
+ * saved layout or tab group restores it — the kind is retired for restore.
  */
 const props = defineProps<{ panelId: string }>()
 
@@ -90,8 +91,8 @@ function search() {
   void tab.search(request)
 }
 
-// Taken rather than read, so a tab brought forward later does not search the
-// same words again by itself.
+// Taken rather than read, so the window brought forward later does not search
+// the same words again by itself.
 watch(
   actions.searchTarget,
   (target) => {

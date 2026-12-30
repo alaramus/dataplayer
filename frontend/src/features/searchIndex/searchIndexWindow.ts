@@ -4,7 +4,7 @@ import { ref } from "vue"
  * Which connection's Search index window is open (D212).
  *
  * Opened from four places — the catalog's Actions menu, the tool at the foot,
- * the connection window and a cell of the Search tab — and drawn once by the
+ * the connection window and a cell of the search results — and drawn once by the
  * workspace, so none of them mounts a window of its own.
  */
 export interface IndexedConnection {

@@ -29,7 +29,7 @@ function detailOf(panel: Panel): string | undefined {
  * tab and window by the title on its tab, then every saved tab group by its
  * name, at most 200.
  *
- * Not the Search tab, which is where the person already is, nor the
+ * Not the search results, which is where the person already is, nor the
  * Connections column, which has no tab and cannot be closed: both would be
  * found by every word they share with a connection.
  */

@@ -2,10 +2,11 @@ import { expect } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
 /**
- * The search in the header and the Search tab (D205).
+ * The search in the header and the results window (D205).
  *
- * The field is a combobox over a listbox; the tab is a workspace panel. Both
- * are reached the way a reader reaches them: by role and name.
+ * The field is a combobox over a listbox; the results are a workspace panel
+ * in a window. Both are reached the way a reader reaches them: by role and
+ * name.
  */
 export function searchField(page: Page): Locator {
   return page.getByRole("combobox", { name: "Search everything" })
@@ -30,6 +31,11 @@ export function searchOption(page: Page, name: string | RegExp): Locator {
 
 export function searchTab(page: Page): Locator {
   return page.getByTestId("search-tab")
+}
+
+/** The window the results live in: the frame that holds them. */
+export function searchWindow(page: Page): Locator {
+  return page.locator('[data-testid^="window-"]').filter({ has: searchTab(page) }).first()
 }
 
 /** A line of an answer, as the server writes it, and how long after the last one it comes. */

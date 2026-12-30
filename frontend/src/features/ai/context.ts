@@ -39,7 +39,7 @@ const UNATTACHABLE: ReadonlySet<ScreenContext["kind"]> = new Set([
 /** Open workspace tabs which can be explicitly attached to one message. */
 export function screenContexts(panels: readonly Panel[]): ScreenContext[] {
   return panels.flatMap((panel) => {
-    // The Search tab names nothing of its own: what it found is opened from it.
+    // The search results name nothing of their own: what they found is opened from them.
     if (
       panel.kind === "connectors" ||
       panel.kind === "widget" ||

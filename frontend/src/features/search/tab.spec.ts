@@ -58,7 +58,7 @@ function play(lines: SearchLine[]): AnswerState {
   return lines.reduce(reduceAnswer, EMPTY_ANSWER)
 }
 
-describe("the Search tab's groups", () => {
+describe("the results window's groups", () => {
   it("keeps a place still being asked in its place, and drops one that looked and found nothing", () => {
     const state = play([
       PLAN,

@@ -45,7 +45,7 @@ const emit = defineEmits<{
   /** Show the connection's permissions page, where a request is answered. */
   answerAccess: [connectorId: string]
   openConnection: [connectorId: string]
-  /** The Search tab: a search inside files shown, or asked again (S7). */
+  /** The results window: a search inside files shown, or asked again (S7). */
   openSearch: [target: SearchTarget]
 }>()
 

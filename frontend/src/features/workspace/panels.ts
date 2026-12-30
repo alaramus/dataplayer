@@ -291,9 +291,10 @@ export const panelSchema = z.discriminatedUnion("kind", [
     // A Gmail mailbox wears Gmail's logo (D373).
     face: z.string().optional(),
   }),
-  // The Search tab (D205). Nothing but its id: the words are handed to it when
-  // it is opened and never written into a layout or a tab group, so a tab
-  // restored from either comes back empty.
+  // The search results (D205). Nothing but its id: the words are handed to it
+  // when it is opened and never written into a layout or a tab group, and the
+  // kind is retired for restore — the results live in a window, so a layout
+  // or group saved with one open drops it rather than restoring it docked.
   z.object({ id: z.string(), kind: z.literal("search") }),
   // A reference being followed: the tab stands from the press until the source
   // says which rows the key leads to, and the rows open in its place (D537).
@@ -312,12 +313,13 @@ export type PanelKind = Panel["kind"]
 
 /**
  * Kinds a stored layout may hold that are not to come back: the query library
- * moved to the panel at the foot of the screen (D143), and a reference being
- * followed waited for an answer that is gone with the page that asked (D537).
+ * moved to the panel at the foot of the screen (D143), a reference being
+ * followed waited for an answer that is gone with the page that asked (D537),
+ * and search results are a window holding no words to restore (D205).
  * A layout or tab group saved with one open drops that tab rather than being
  * refused whole.
  */
-const RETIRED_KINDS: ReadonlySet<unknown> = new Set(["queries", "following"])
+const RETIRED_KINDS: ReadonlySet<unknown> = new Set(["queries", "following", "search"])
 
 export function isRetiredPanel(panel: unknown): boolean {
   return typeof panel === "object" && panel !== null && RETIRED_KINDS.has((panel as { kind?: unknown }).kind)
@@ -362,7 +364,7 @@ export const widgetPanelId = (dashboardId: string, widgetId: string, uid: string
   `widget-tab:${dashboardId}:${widgetId}:${uid}`
 export const serviceLogsPanelId = (serviceId: string) => `service-logs:${serviceId}`
 export const mailPanelId = (connectorId: string) => `mail:${connectorId}`
-/** One Search tab: searching again brings it forward with the new words. */
+/** One search results window: searching again brings it forward with the new words. */
 export const SEARCH_PANEL_ID = "search"
 export const followingPanelId = (uid: string) => `following:${uid}`
 
@@ -517,8 +519,8 @@ export function roleOf(panel: Panel): PanelRole {
   switch (panel.kind) {
     case "connectors":
       return "sources"
-    // The Search tab beside the catalogs: what is opened from it goes to the
-    // work column, and the list it was opened from stays in sight (D205).
+    // Beside the catalogs: a catalog's column, and the section the search
+    // panel lands in before it is lifted into its window (D205).
     case "catalog":
     case "search":
       return "navigate"
@@ -759,6 +761,8 @@ function baseLookOf(panel: Panel): PanelLook {
       return {
         title: t("workspace.look.search"),
         icon: appIcons.search,
+        // The results are a window and stay one: no way back into a column.
+        dockable: false,
         reloadTooltip: t("workspace.look.search_again"),
       }
     case "following":

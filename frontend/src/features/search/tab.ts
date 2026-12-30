@@ -9,7 +9,7 @@ import { saidOf } from "./outcomes"
 import type { Said } from "./outcomes"
 
 /**
- * What the Search tab draws of an answer, and how its filters narrow it
+ * What the results window draws of an answer, and how its filters narrow it
  * (D205). Pure, so what is on screen at each line of a stream is tested
  * without one.
  */

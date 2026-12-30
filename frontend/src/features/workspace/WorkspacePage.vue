@@ -276,9 +276,9 @@ const tabNames = createTabNamesControl(storedExpandedTabs(), rememberExpandedTab
 provide(tabNamesKey, tabNames)
 /**
  * Where what is being opened goes, when it is opened from elsewhere: what the
- * agent or the search opens while another space is shown floats over that
- * space in a window of its own (D93, D141, D205) instead of calling Data
- * forward, and what the Search tab opens goes beside it. Set only for the
+ * agent opens while another space is shown floats over that space in a
+ * window of its own (D93, D141, D205) instead of calling Data forward, and
+ * what a panel of a column opens goes beside it. Set only for the
  * length of one `openWith` call, which opens synchronously.
  */
 let routing: OpenHow | null = null
@@ -927,14 +927,16 @@ async function openIntent(intent: OpenIntent, how: OpenHow) {
 }
 
 /**
- * The Search tab, asked to search (D205). The words are left where the tab
- * picks them up, as every `…Target` here is: the tab may not be mounted yet.
+ * The search results, asked to search (D205). Always a window, over Data
+ * and every other space alike — never a docked tab. The words are left
+ * where the panel picks them up, as every `…Target` here is: the panel may
+ * not be mounted yet.
  */
 const searchTarget = ref<SearchTarget | null>(null)
 
-function openSearch(target: SearchTarget, how: OpenHow) {
+function openSearch(target: SearchTarget) {
   searchTarget.value = target
-  openWith(how, () => {
+  openWith({ float: true }, () => {
     openPanel({ id: SEARCH_PANEL_ID, kind: "search" })
   })
 }
@@ -1531,7 +1533,7 @@ for (const choice of spaceShortcuts) {
         <ActivityIndicator
           @answer-access="answerRequestsFor"
           @open-connection="editConnector"
-          @open-search="openSearch($event, { float: space.current !== 'data' })"
+          @open-search="openSearch($event)"
         />
       </span>
     </template>

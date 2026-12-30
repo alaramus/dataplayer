@@ -191,11 +191,11 @@ export interface WorkspaceActions {
   /** Whatever `open` opens on this tick, opened the way `how` says. */
   openWith: (how: OpenHow, open: () => void) => void
   /**
-   * The Search tab, asked to search (D205). One tab: opening it again brings
-   * it forward with the new words.
+   * The search results, asked to search (D205). One window, over every
+   * space: opening it again brings it forward with the new words.
    */
-  openSearch: (target: SearchTarget, how: OpenHow) => void
-  /** What the Search tab has just been asked to search, or nothing. */
+  openSearch: (target: SearchTarget) => void
+  /** What the results window has just been asked to search, or nothing. */
   searchTarget: Readonly<Ref<SearchTarget | null>>
   takeSearch: () => SearchTarget | null
   /** An open tab or window, brought forward: what the search found it as. */
@@ -237,14 +237,14 @@ export interface NodeAncestor {
 export interface OpenHow {
   /**
    * Over the space being shown, in a window, rather than bringing Data
-   * forward: what the agent and the search open while another space is shown
-   * floats (D205).
+   * forward: what the agent opens while another space is shown floats (D205).
    */
   float: boolean
   /**
    * A panel to keep in sight. A panel of its column opens in a section beside
-   * it rather than as a tab over it: what the Search tab opens leaves the tab
-   * on screen, as a catalog's does.
+   * it rather than as a tab over it, as a catalog's openings do. The search
+   * results window is detached, so beside it no section is found and what a
+   * hit opens simply activates in its own column, behind the window (D205).
    */
   beside?: string
 }
@@ -259,13 +259,14 @@ export interface SearchScope {
 }
 
 /**
- * What the Search tab is asked to search. Handed over once and never stored:
- * the tab keeps no words in the saved layout or a tab group (D205).
+ * What the results window is asked to search. Handed over once and never
+ * stored: the kind is retired for restore, so no saved layout or tab group
+ * holds the words (D205).
  */
 export interface SearchTarget {
   words: string
   scope: SearchScope | null
-  /** A search inside files whose matches the tab shows (S7). */
+  /** A search inside files whose matches the window shows (S7). */
   contentsJob?: string | null
 }
 

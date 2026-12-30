@@ -14,6 +14,8 @@ export interface PanelLook {
   subtitle?: string
   /** Whether the tab offers a cross. Defaults to true. */
   closable?: boolean
+  /** Whether a floating window offers the way back into a column. Defaults to true. */
+  dockable?: boolean
   /** Hover text for the icon. Says nothing about whether it can be pressed. */
   iconTooltip?: string
   /** What the panel's own reload button says. Absent: it offers none (D112). */

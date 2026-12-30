@@ -135,7 +135,7 @@ export function useFieldAnswer(
 }
 
 /**
- * The Search tab's answer: one search on the tab's lane, and the follow-ups
+ * The results window's answer: one search on the tab lane, and the follow-ups
  * its gestures ask on theirs, folded into it (D200, D201).
  *
  * A new search ends everything the last one was still asking. A follow-up is

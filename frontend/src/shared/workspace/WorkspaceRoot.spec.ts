@@ -55,7 +55,8 @@ async function fixture(cover: Cover = plainCover) {
           ],
         }),
         kindOf: (panel) => panel.kind,
-        look: (panel) => ({ title: panel.title, icon: "table_chart", closable: panel.id !== "p1" }),
+        // p3's look refuses the way back, as the search results' does (D205).
+        look: (panel) => ({ title: panel.title, icon: "table_chart", closable: panel.id !== "p1", dockable: panel.id !== "p3" }),
         beforeClose: mayClose,
         // Kept under the engine's key rather than the panel's id, exactly as
         // the application does: a renamed panel is the same panel.
@@ -237,6 +238,17 @@ describe("moving a live panel between the workspace and a window", () => {
     expect((input.element as HTMLInputElement).value).toBe("unsaved editor state")
     expect(mounted.mock.calls.filter(([id]) => id === "p2")).toHaveLength(1)
     expect(disposed).not.toHaveBeenCalledWith("p2")
+  })
+
+  it("offers no way back for a panel whose look refuses docking", async () => {
+    const { workspace, body } = await fixture()
+    workspace.context.detach("p3")
+    await flushPromises()
+    const floating = body.get('[role="dialog"][aria-label="Customers"]')
+    expect(floating.find('[data-testid="dock-panel"]').exists()).toBe(false)
+    // Still a window: it can be put aside and closed, it just has no column.
+    expect(floating.get('[aria-label="Minimize"]')).toBeTruthy()
+    expect(workspace.context.detached.value.map((entry) => entry.panelId)).toEqual(["p3"])
   })
 
   it("follows a panel title and replacement id and still asks before closing", async () => {

@@ -226,13 +226,10 @@ function remove(value: string | number) {
   field.refresh()
 }
 
-/** Enter with no row chosen: everything, in the Search tab. */
+/** Enter with no row chosen: everything, in the results window (D205). */
 function submit() {
   if (!asking.value) return
-  actions.openSearch(
-    { words: typed.value, scope: scope.value },
-    { float: space.current !== "data" }
-  )
+  actions.openSearch({ words: typed.value, scope: scope.value })
   close()
 }
 

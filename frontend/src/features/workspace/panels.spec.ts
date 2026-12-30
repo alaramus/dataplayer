@@ -308,13 +308,13 @@ describe("the panel registry", () => {
     expect(panelSchema.safeParse(samples[kind]).success).toBe(true)
   })
 
-  it("keeps no words in a stored Search tab, so one restored comes back empty (D205)", () => {
+  it("keeps no words in a stored search panel (D205)", () => {
     const parsed = panelSchema.safeParse({ ...samples.search, words: "orders" })
     expect(parsed.success).toBe(true)
     expect(parsed.data).toEqual({ id: SEARCH_PANEL_ID, kind: "search" })
   })
 
-  it("puts the Search tab beside the catalogs, so what it opens leaves it in sight", () => {
+  it("lands the search panel beside the catalogs, before it is lifted into its window", () => {
     expect(roleOf(samples.search)).toBe(roleOf(samples.catalog))
   })
 
@@ -454,15 +454,26 @@ describe("the panel registry", () => {
     }
   )
 
-  it("takes the query library and a reference being followed for retired kinds, and nothing else", () => {
+  it("takes the query library, search results and a reference being followed for retired kinds, and nothing else", () => {
     // It moved to the panel at the foot (D143); a stored layout drops its tab.
     expect(isRetiredPanel({ id: "queries", kind: "queries" })).toBe(true)
     // What it waited for went with the page that asked (D537).
     expect(isRetiredPanel(samples.following)).toBe(true)
+    // The results are a window holding no words: a restored layout drops the
+    // panel rather than bringing back an empty docked tab (D205).
+    expect(isRetiredPanel(samples.search)).toBe(true)
     for (const kind of KINDS) {
-      if (kind !== "following") expect(isRetiredPanel(samples[kind])).toBe(false)
+      if (kind !== "following" && kind !== "search") expect(isRetiredPanel(samples[kind])).toBe(false)
     }
     expect(isRetiredPanel(null)).toBe(false)
+  })
+
+  it("lets every panel but the search results return from a window to a column", () => {
+    // The results live in their window and stay there (D205).
+    expect(lookOf(samples.search).dockable).toBe(false)
+    for (const kind of KINDS) {
+      if (kind !== "search") expect(lookOf(samples[kind]).dockable).not.toBe(false)
+    }
   })
 
   it("names the connections that have a catalog open", () => {

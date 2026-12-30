@@ -16,7 +16,7 @@ import { useHitActions } from "./openers"
 import { hitOption } from "./rows"
 
 /**
- * "Search inside files" in the Search tab (S7): the connections of the answer
+ * "Search inside files" in the results window (S7): the connections of the answer
  * that can be read inside, chosen; D76's warning, asked once; then a job whose
  * progress is in the footer (D95) and whose matches are read here while the
  * server holds them.
