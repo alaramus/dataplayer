@@ -617,7 +617,6 @@ function moveColumn(by: number): void {
         <div class="designer__toolbar">
           <strong>{{ t('table_design.designer.review_title', { schema: schemaLabel, name: draft.name }) }}</strong>
           <AppButton
-            variant="quiet"
             :label="t('table_design.designer.back')"
             data-testid="design-back"
             @click="step = 'definition'"
