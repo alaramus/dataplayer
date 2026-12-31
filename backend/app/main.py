@@ -1,5 +1,7 @@
+import asyncio
+import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from functools import partial
 from pathlib import Path
 
@@ -54,8 +56,14 @@ from app.search.open_tabs import OpenTabs
 from app.search.source_types import SourceTypes
 from app.search.ssh_keys import SshKeys
 from app.services.backups import handlers as backup_handlers
+from app.services.crud import user_networks
 from app.services.docker import DockerEngine
-from app.services.engine import SWITCHED_OFF_MESSAGE, NoEngine, ServiceEngine
+from app.services.engine import (
+    SWITCHED_OFF_MESSAGE,
+    NetworkJoins,
+    NoEngine,
+    ServiceEngine,
+)
 from app.services.jobs import handlers as service_handlers
 from app.services.restore_files import remove_stranded_snapshots
 from app.services.search import ServiceNames, startable
@@ -70,6 +78,25 @@ FRONTEND_DIR = Path(__file__).parent / "frontend"
 # Every driver now, so the first request for a type does not pay for its SDK
 # and nothing the server lists of types depends on what was asked first.
 registry.load_all()
+
+logger = logging.getLogger(__name__)
+
+
+async def _join_user_networks(engine: ServiceEngine) -> None:
+    """Join the networks of services already running (D86).
+
+    A container recreated by a deployment loses the endpoints joining gave
+    it, and this process could no longer reach those services by name
+    until it asks again. Asked once, in the background: a daemon that is
+    away must not hold the start up, and a service started later joins
+    through its own job.
+    """
+    try:
+        async with async_session_maker() as session:
+            networks = await user_networks(session)
+        await NetworkJoins(engine).sync(networks)
+    except Exception as failure:
+        logs.record_failure(logger, "The services' networks could not be joined", failure)
 
 
 def custom_generate_unique_id(route: APIRoute) -> str:
@@ -119,6 +146,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         else NoEngine(SWITCHED_OFF_MESSAGE)
     )
     application.state.service_engine = engine
+    application.state.network_joins = asyncio.create_task(_join_user_networks(engine))
     # The same runtime runs a source's client program as a terminal (D286).
     application.state.console_runner = engine
     transfers = RunTransfer(
@@ -214,6 +242,9 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
 
 async def _close_the_rest(application: FastAPI) -> None:
+    application.state.network_joins.cancel()
+    with suppress(asyncio.CancelledError):
+        await application.state.network_joins
     await application.state.query_sessions.aclose()
     await application.state.metrics_stores.aclose()
     await application.state.job_runner.aclose()

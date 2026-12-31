@@ -78,10 +78,13 @@ the power belongs to the socket. So the question is what this application will
 and will not ask for, and who may ask.
 
 - **The set of calls is fixed and small.** Version, image pull, volume create,
-  container create, start, stop, restart, inspect, list, logs, remove. Nothing here
-  needs `exec`, `commit`, `build`, `Privileged` or `Binds`, which is what lets a
-  deployment put a filtering proxy in front of the socket and know exactly what to
-  allow. The list is in the spec, and it is the useful half of the threat model.
+  container create, start, stop, restart, inspect, list, logs, remove, and
+  network create, inspect, connect, disconnect and remove — the last five so
+  each process that reaches a service can join its owner's network, below.
+  Nothing here needs `exec`, `commit`, `build`, `Privileged` or `Binds`, which
+  is what lets a deployment put a filtering proxy in front of the socket and
+  know exactly what to allow. The list is in the spec, and it is the useful
+  half of the threat model.
 - **It stays off by default.** `SERVICES_ENABLED` is false and the socket is
   mounted only in the development override. Enabling it anywhere else is a
   deliberate decision to give one process that power, and this decision does not
@@ -94,11 +97,17 @@ and will not ask for, and who may ask.
   ceiling, from settings, with modest defaults. Beside the restart policy rather
   than in a template, because a template that could choose its own limits could
   choose none.
-- **Nothing is published to the network.** A service joins the configured network
-  and is reached by container name; a port published on the host is bound to
-  `127.0.0.1`, so it is reachable from the machine this server runs on and from
-  nowhere else. A server with no network configured offers nothing rather than
-  starting something unreachable.
+- **One network per person, and nothing is published to the network.** A
+  service joins its owner's network — named from the configured one,
+  labelled with its owner, made when their first service needs it and taken
+  away when their last one goes — and is reached by container name, which
+  resolves only there; one person's containers cannot reach another's. The
+  processes that reach services join each network through the runtime: the
+  backend when a service starts and once at its own start, the pipeline
+  runner and the metrics collector on their rounds. A port published on the
+  host is bound to `127.0.0.1`, so it is reachable from the machine this
+  server runs on and from nowhere else. A server with no network configured
+  offers nothing rather than starting something unreachable.
 - **One person may hold only so many services.** A ceiling from settings, counting
   everything including failed ones, refused with the number and what to do about
   it. Not a quota system: a number that turns a loop somebody left running into a
@@ -110,8 +119,14 @@ Known deviations:
   person; nothing bounds everybody together, and nothing prices a service.
 - **No image is verified.** Tags are pinned, digests are not, and no signature is
   checked.
-- **Services of different people share a network**, so one person's container can
-  reach another's. Per-user networks are the obvious next step.
+- **Reaching a service needs the socket in three processes.** The backend,
+  the pipeline runner and the metrics collector each join a person's network
+  through it. A deployment that mounts it only in the backend — as the
+  services file did until per-person networks — gets services the backend
+  serves but pipelines and dashboards cannot reach.
+- **An empty network can be left standing.** Taking one away is best-effort
+  at the last service's removal: a failure is logged, and the next service
+  of that person reuses what is there.
 - **The socket is not proxied for you.** The endpoint list says what a proxy must
   allow; setting one up is a deployment's work.
 - **Nothing is audited.** Who started what, and when, is not recorded beyond the

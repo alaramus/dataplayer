@@ -47,7 +47,9 @@ async def unix_connection(path: str) -> tuple[asyncio.StreamReader, asyncio.Stre
     return await asyncio.open_unix_connection(path)
 
 
-def console_body(program: ConsoleProgram, labels: Mapping[str, str]) -> dict[str, Any]:
+def console_body(
+    program: ConsoleProgram, labels: Mapping[str, str], network: str | None = None
+) -> dict[str, Any]:
     """The container, as the Engine API wants it written.
 
     The limits a service is held to (D86), no restart, and removed by the
@@ -75,8 +77,8 @@ def console_body(program: ConsoleProgram, labels: Mapping[str, str]) -> dict[str
     }
     if program.entrypoint is not None:
         body["Entrypoint"] = list(program.entrypoint)
-    if settings.SERVICE_NETWORK:
-        body["NetworkingConfig"] = {"EndpointsConfig": {settings.SERVICE_NETWORK: {}}}
+    if network:
+        body["NetworkingConfig"] = {"EndpointsConfig": {network: {}}}
     return body
 
 
@@ -181,6 +183,7 @@ async def open_console(
     has_image: Callable[[str], Awaitable[bool]],
     pull: Callable[[str], Awaitable[None]],
     connect: Connect,
+    network: str | None = None,
 ) -> DockerConsole:
     """Make, attach and start the container; remove it if any step fails."""
     if not await has_image(program.image):
@@ -191,7 +194,7 @@ async def open_console(
         "POST",
         "/containers/create",
         params={"name": container},
-        json=console_body(program, labels),
+        json=console_body(program, labels, network),
         expected=(201,),
     )
     writer: asyncio.StreamWriter | None = None

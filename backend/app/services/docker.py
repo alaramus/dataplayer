@@ -11,6 +11,7 @@ that were decided elsewhere (D80), and it does what it is told.
 
 import json
 import logging
+import socket
 import uuid
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
@@ -30,14 +31,22 @@ from app.core.config import settings
 from app.core.translation import N_, say
 from app.services.consoles import DockerConsole, open_console, unix_connection
 from app.services.engine import (
+    NO_NETWORK_MESSAGE,
     Availability,
     ContainerState,
     ContainerStatus,
     EngineError,
     EngineUnavailable,
     LogLines,
+    user_network_name,
 )
-from app.services.plan import SERVICE_LABEL, ContainerSpec
+from app.services.plan import (
+    NETWORK_LABEL,
+    NETWORK_VALUE,
+    OWNER_LABEL,
+    SERVICE_LABEL,
+    ContainerSpec,
+)
 from app.services.tools import ToolResult, ToolRun
 from app.terminals.consoles import ConsoleRefused
 
@@ -105,6 +114,10 @@ class DockerEngine:
             lambda: transport or httpx.AsyncHTTPTransport(uds=socket_path),
             base_url="http://docker",
         )
+        # This process's own container, asked once: a process that joins
+        # networks (D86) is asked about each of them, and its name here is
+        # itself rather than anything a request carried.
+        self._container_id: str | None = None
 
     @asynccontextmanager
     async def _client(self, seconds: float) -> AsyncIterator[httpx.AsyncClient]:
@@ -268,6 +281,126 @@ class DockerEngine:
             )
         return found
 
+    async def ensure_user_network(self, owner_id: uuid.UUID) -> str:
+        """The owner's network: made labelled, or verified as ours.
+
+        Made when the first of a person's services needs it and kept while
+        any of them does. A network of that name without this application's
+        owner label on it is somebody else's, and is refused rather than
+        joined or taken over (D86).
+        """
+        name = user_network_name(owner_id)
+        if name is None:
+            raise EngineError(say(NO_NETWORK_MESSAGE))
+        found = await self._network(name)
+        if found is not None:
+            self._check_network_owner(found, owner_id)
+            return name
+        answer = await self._request(
+            "POST",
+            "/networks/create",
+            json={
+                "Name": name,
+                "Driver": "bridge",
+                "Labels": {NETWORK_LABEL: NETWORK_VALUE, OWNER_LABEL: str(owner_id)},
+            },
+            expected=(201, 409),
+        )
+        if answer.status == 409:
+            # Made between the asking and the making, by another process of
+            # this same server: ours only if it carries the same owner.
+            found = await self._network(name)
+            if found is None:
+                raise EngineError(say(_REFUSALS[409]))
+            self._check_network_owner(found, owner_id)
+        return name
+
+    async def join_network(self, network: str) -> None:
+        """Put this process's own container on the network, once.
+
+        Asked by asking first: a container already connected is the goal,
+        not an error to be translated.
+        """
+        found = await self._network(network)
+        if found is None:
+            raise EngineError(say(_REFUSALS[404]))
+        own = await self._own_container()
+        if own in (found.get("Containers") or {}):
+            return
+        await self._request(
+            "POST",
+            f"/networks/{network}/connect",
+            json={"Container": own},
+            expected=(200,),
+        )
+
+    async def remove_user_network(self, owner_id: uuid.UUID) -> None:
+        """Take the owner's network away once nothing of theirs is left on it.
+
+        Every endpoint still attached goes first — this server's own
+        processes joined it to reach the services, and the daemon will not
+        remove a network with containers still on it. A network this
+        application did not make is refused rather than touched, as with
+        removal of a container (D86).
+        """
+        name = user_network_name(owner_id)
+        if name is None:
+            return
+        found = await self._network(name)
+        if found is None:
+            return
+        self._check_network_owner(found, owner_id)
+        for container in list(found.get("Containers") or {}):
+            await self._request(
+                "POST",
+                f"/networks/{name}/disconnect",
+                json={"Container": container, "Force": True},
+                expected=(200, 404),
+            )
+        await self._request("DELETE", f"/networks/{name}", expected=(204, 404))
+
+    def _check_network_owner(
+        self, found: Mapping[str, Any], owner_id: uuid.UUID
+    ) -> None:
+        labels = found.get("Labels") or {}
+        ours = labels.get(NETWORK_LABEL) == NETWORK_VALUE
+        theirs = labels.get(OWNER_LABEL) == str(owner_id)
+        if not (ours and theirs):
+            raise EngineError(say("That network was not made by this application"))
+
+    async def _network(self, name: str) -> dict[str, Any] | None:
+        answer = await self._request(
+            "GET", f"/networks/{name}", expected=(200, 404)
+        )
+        if answer.status == 404:
+            return None
+        body = answer.json()
+        return body if isinstance(body, dict) else None
+
+    async def _own_container(self) -> str:
+        """This process's container, by the name the daemon gave the machine.
+
+        A container's hostname is its short id unless a deployment renamed
+        it, so the machine is asked about by that name and the full id read
+        back. A process that is not in a container has no container to
+        join anything with, and says so in this repository's words.
+        """
+        if self._container_id is not None:
+            return self._container_id
+        answer = await self._request(
+            "GET",
+            f"/containers/{socket.gethostname()}/json",
+            expected=(200, 404),
+        )
+        body = answer.json() or {}
+        found = body.get("Id") if answer.status == 200 else None
+        if not found:
+            raise EngineError(
+                say("This server is not running as a container, so it cannot join a network")
+            )
+        self._container_id = str(found)
+        return self._container_id
+
     async def logs(self, container: str, *, tail: int) -> LogLines:
         """The last lines a container printed, on both of its streams.
 
@@ -323,8 +456,18 @@ class DockerEngine:
     async def open_console(
         self, program: ConsoleProgram, size: TerminalSize, *, owner: uuid.UUID
     ) -> DockerConsole:
-        """A client program in a container of its own, as a terminal (D286)."""
+        """A client program in a container of its own, as a terminal (D286).
+
+        On the owner's network, so the program reaches their services by
+        container name and no one else's (D86) — made here if their first
+        service has not made it yet.
+        """
         try:
+            network = (
+                await self.ensure_user_network(owner)
+                if settings.SERVICE_NETWORK
+                else None
+            )
             return await open_console(
                 program,
                 size,
@@ -333,6 +476,7 @@ class DockerEngine:
                 has_image=self._has_image,
                 pull=self.pull,
                 connect=lambda: unix_connection(self._socket_path),
+                network=network,
             )
         except EngineError as failure:
             raise ConsoleRefused(str(failure)) from None

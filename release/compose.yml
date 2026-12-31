@@ -208,6 +208,10 @@ services:
     volumes:
       - keys:/keys:ro
       - app-logs:/app/logs
+      # Polling a managed service reaches it by container name on its owner's
+      # network, which this process joins through the socket (D86). Commented
+      # out unless managed services are wanted, as on the backend above.
+      # - /var/run/docker.sock:/var/run/docker.sock
     logging: *default-logging
 
   search-keeper:
@@ -241,6 +245,10 @@ services:
       - keys:/keys:ro
       - user-storage:/data/users
       - app-logs:/app/logs
+      # A pipeline reaches a managed service by container name on its owner's
+      # network, which this process joins through the socket (D86). Commented
+      # out unless managed services are wanted, as on the backend above.
+      # - /var/run/docker.sock:/var/run/docker.sock
     stop_grace_period: 20s
     logging: *default-logging
 

@@ -11,7 +11,6 @@ from app.adapters.features import SupportsSourceFeatures
 from app.adapters.protocol import AdapterError
 from app.connectors.access import context_for
 from app.connectors.service import build_adapter, split_options
-from app.core.config import settings
 from app.core.translation import N_, say
 from app.jobs import crud as job_crud
 from app.jobs.models import JobKind
@@ -33,7 +32,7 @@ from app.metrics.store import MetricsStore, StoreUnavailable, store_url
 from app.realtime.topics import TopicSet
 from app.services import crud as service_crud
 from app.services import templates
-from app.services.engine import ServiceEngine, service_offer
+from app.services.engine import ServiceEngine, service_offer, user_network_name
 from app.services.models import ManagedService
 from app.services.plan import Placement
 from app.users.models import User
@@ -197,7 +196,7 @@ async def start(
             template=templates.template_for(STORE_TEMPLATE_KEY),
             connector_name=STORE_SERVICE_NAME,
             placement=Placement(
-                network=settings.SERVICE_NETWORK or None, publish=False, host_port=None
+                network=user_network_name(user.id), publish=False, host_port=None
             ),
             purpose="metrics_store",
         )

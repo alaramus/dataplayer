@@ -5,8 +5,22 @@
 # A process that can reach this socket can do to the host whatever the runtime
 # can, so no preset includes this file. Development mounts the socket in
 # compose.override.yml and needs nothing here.
+#
+# The socket goes to three processes, not one: each of them joins a person's
+# network through the runtime to reach that person's services by container
+# name (D86) — the backend to serve them, the runner to move rows to and from
+# them, the collector to poll them. A deployment that mounts it only in the
+# backend leaves pipelines and dashboards blind to services.
 
 services:
   backend:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  pipeline-runner:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  metrics:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock

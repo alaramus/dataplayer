@@ -8,6 +8,7 @@ from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.connectors.models import Connector
+from app.core.config import settings
 from app.services.models import ManagedService, ServicePurpose
 from app.services.plan import Placement, container_name, volume_name
 from app.services.templates import ServiceTemplate
@@ -64,6 +65,35 @@ async def create(
     await session.commit()
     await session.refresh(service)
     return service
+
+
+async def user_networks(session: AsyncSession) -> list[str]:
+    """The per-person networks some service of this installation uses.
+
+    The shared network this server's own containers are on is not among
+    them: every process is already there. Services made before per-person
+    networks carry that shared name on their row, and keep working on it.
+    """
+    statement = (
+        select(col(ManagedService.network))
+        .distinct()
+        .where(col(ManagedService.network).is_not(None))
+        .where(col(ManagedService.network) != settings.SERVICE_NETWORK)
+    )
+    return [str(name) for name in (await session.exec(statement)).all() if name]
+
+
+async def owner_has_network(
+    session: AsyncSession, owner_id: uuid.UUID, network: str
+) -> bool:
+    """Whether the owner still has a service living on this network."""
+    statement = (
+        select(ManagedService.id)
+        .where(ManagedService.owner_id == owner_id)
+        .where(ManagedService.network == network)
+        .limit(1)
+    )
+    return (await session.exec(statement)).first() is not None
 
 
 async def get_for_owner(

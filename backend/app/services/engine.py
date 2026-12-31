@@ -12,10 +12,11 @@ repository's words instead, which is the same rule the adapters follow for
 driver text.
 """
 
+import logging
 import uuid
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from typing import Annotated, Literal, Protocol, runtime_checkable
+from typing import Annotated, Literal, Protocol, TypeGuard, runtime_checkable
 
 from fastapi import Depends, Request
 
@@ -26,6 +27,8 @@ from app.jobs.runner import JobFailed
 from app.services.plan import ContainerSpec
 from app.services.tools import ToolResult, ToolRun
 from app.terminals.consoles import ConsoleRefused
+
+logger = logging.getLogger(__name__)
 
 
 class EngineError(JobFailed):
@@ -95,6 +98,25 @@ class LogLines:
     lines: list[str]
 
 
+def user_network_name(owner_id: uuid.UUID) -> str | None:
+    """The network one person's services live on, derived from the shared one.
+
+    `SERVICE_NETWORK` names the network this server's own containers are on;
+    a person's services get a sibling of it under their short id, so two
+    people's containers cannot reach each other even though both can be
+    reached by this server, which joins each network it serves (D86). None
+    when no network is configured, which is also when nothing is offered.
+    """
+    if not settings.SERVICE_NETWORK:
+        return None
+    return f"{settings.SERVICE_NETWORK}-u{owner_id.hex[:12]}"
+
+
+def is_owner_network(network: str | None, owner_id: uuid.UUID) -> TypeGuard[str]:
+    """Whether a service row's network is its owner's own network."""
+    return network is not None and network == user_network_name(owner_id)
+
+
 @runtime_checkable
 class ServiceEngine(Protocol):
     """What a container runtime must do, from this application's side.
@@ -125,6 +147,23 @@ class ServiceEngine(Protocol):
     async def logs(self, container: str, *, tail: int) -> LogLines: ...
 
     async def run_once(self, run: ToolRun) -> ToolResult: ...
+
+    async def ensure_user_network(self, owner_id: uuid.UUID) -> str:
+        """The owner's network, made if this server has not made it yet.
+
+        Labelled with its owner, and checked before it is used: a network
+        of that name this application did not make is refused rather than
+        adopted, the same rule removal follows for containers (D86).
+        """
+        ...
+
+    async def join_network(self, network: str) -> None:
+        """Put this process's own container on a network it must reach."""
+        ...
+
+    async def remove_user_network(self, owner_id: uuid.UUID) -> None:
+        """Take the owner's network away, endpoints and all, if it is ours."""
+        ...
 
 
 # Chosen at assembly, where no request is: English, worded where it is said.
@@ -182,10 +221,50 @@ class NoEngine:
     async def run_once(self, run: ToolRun) -> ToolResult:
         raise EngineUnavailable(say(self._reason))
 
+    async def ensure_user_network(self, owner_id: uuid.UUID) -> str:
+        raise EngineUnavailable(say(self._reason))
+
+    async def join_network(self, network: str) -> None:
+        raise EngineUnavailable(say(self._reason))
+
+    async def remove_user_network(self, owner_id: uuid.UUID) -> None:
+        raise EngineUnavailable(say(self._reason))
+
     async def open_console(
         self, program: ConsoleProgram, size: TerminalSize, *, owner: uuid.UUID
     ) -> Terminal:
         raise ConsoleRefused(say(self._reason))
+
+
+class NetworkJoins:
+    """This process's own presence on the networks its people's services use.
+
+    A server reaches a service by container name, which resolves only on a
+    network they share — and with one network per person, this process has
+    to join each of them through the runtime, once, and remember that it
+    has. Remembering is per-process state, so a restarted process asks
+    again; forgetting a network whose services are gone is enough, because
+    the endpoint itself is the daemon's to keep or drop. A runtime that is
+    not there is the ordinary case in a deployment with services off, and
+    stays quiet.
+    """
+
+    def __init__(self, engine: ServiceEngine) -> None:
+        self._engine = engine
+        self._joined: set[str] = set()
+
+    async def sync(self, networks: Iterable[str]) -> None:
+        wanted = set(networks)
+        for network in sorted(wanted - self._joined):
+            try:
+                await self._engine.join_network(network)
+            except EngineUnavailable:
+                return
+            except EngineError as failure:
+                logger.warning("This server could not join %s: %s", network, failure)
+                continue
+            self._joined.add(network)
+        self._joined.intersection_update(wanted)
 
 
 def get_engine(request: Request) -> ServiceEngine:

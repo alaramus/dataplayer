@@ -15,10 +15,17 @@ import pytest
 
 from app.core.config import settings
 from app.services.docker import RESTART_POLICY, DockerEngine
-from app.services.engine import EngineError, EngineUnavailable
+from app.services.engine import (
+    EngineError,
+    EngineUnavailable,
+    NetworkJoins,
+    NoEngine,
+    user_network_name,
+)
 from app.services.plan import Placement, build_plan
 from app.services.templates import template_for
 from app.services.tools import ToolRun
+from tests.utils.service_engine import FakeEngine
 
 
 def _spec(publish: bool = False, network: str | None = None) -> Any:
@@ -439,3 +446,163 @@ async def test_each_published_port_is_read_back_by_its_container_port() -> None:
     status = await _engine(handler).status("dataplayer-svc-rabbitmq-abc")
 
     assert status.published_ports == {5672: 49300, 15672: 49301}
+
+
+def _ours_network(owner: Any, containers: dict[str, Any] | None = None) -> Any:
+    """A daemon holding one person's network, labelled as ours."""
+    return {
+        "Labels": {
+            "dataplayer.network": "services",
+            "dataplayer.owner": str(owner),
+        },
+        "Containers": containers or {},
+    }
+
+
+async def test_an_owner_network_is_made_labelled_when_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "SERVICE_NETWORK", "dataplayer_default")
+    owner = uuid4()
+    name = user_network_name(owner)
+    assert name is not None
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.method == "GET":
+            return httpx.Response(404, json={"message": "network not found"})
+        return httpx.Response(201, json={"Id": "net1"})
+
+    made = await _engine(handler).ensure_user_network(owner)
+
+    assert made == name
+    assert [(r.method, r.url.path) for r in seen] == [
+        ("GET", f"/networks/{name}"),
+        ("POST", "/networks/create"),
+    ]
+    body = json.loads(seen[1].content)
+    assert body["Name"] == name
+    assert body["Labels"] == {
+        "dataplayer.network": "services",
+        "dataplayer.owner": str(owner),
+    }
+
+
+async def test_an_owner_network_ours_already_is_reused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "SERVICE_NETWORK", "dataplayer_default")
+    owner = uuid4()
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=_ours_network(owner))
+
+    name = await _engine(handler).ensure_user_network(owner)
+
+    assert name == user_network_name(owner)
+
+
+async def test_a_network_this_application_did_not_make_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A network of the predicted name without our label is somebody
+    else's, and is neither adopted nor taken over (D86)."""
+    monkeypatch.setattr(settings, "SERVICE_NETWORK", "dataplayer_default")
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={"Labels": {}, "Containers": {}})
+
+    with pytest.raises(EngineError, match="not made by this application"):
+        await _engine(handler).ensure_user_network(uuid4())
+
+    assert [request.method for request in seen] == ["GET"]
+
+
+async def test_joining_connects_this_server_when_it_is_not_there(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "SERVICE_NETWORK", "dataplayer_default")
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.url.path.startswith("/networks/") and request.method == "GET":
+            return httpx.Response(200, json={"Labels": {}, "Containers": {}})
+        if request.url.path.startswith("/containers/"):
+            return httpx.Response(200, json={"Id": "self42"})
+        return httpx.Response(200, json={})
+
+    await _engine(handler).join_network("someones-network")
+
+    connect = seen[-1]
+    assert connect.method == "POST"
+    assert connect.url.path == "/networks/someones-network/connect"
+    assert json.loads(connect.content) == {"Container": "self42"}
+
+
+async def test_joining_twice_is_asking_once() -> None:
+    """Already connected is the goal, not an error to translate."""
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.url.path.startswith("/networks/"):
+            return httpx.Response(
+                200, json={"Labels": {}, "Containers": {"self42": {}}}
+            )
+        return httpx.Response(200, json={"Id": "self42"})
+
+    await _engine(handler).join_network("someones-network")
+
+    assert [request.method for request in seen] == ["GET", "GET"]
+
+
+async def test_removing_a_network_disconnects_everyone_then_removes_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "SERVICE_NETWORK", "dataplayer_default")
+    owner = uuid4()
+    name = user_network_name(owner)
+    assert name is not None
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.method == "GET":
+            return httpx.Response(
+                200, json=_ours_network(owner, {"aaa": {}, "bbb": {}})
+            )
+        if request.method == "DELETE":
+            return httpx.Response(204)
+        return httpx.Response(200, json={})
+
+    await _engine(handler).remove_user_network(owner)
+
+    assert [(r.method, r.url.path) for r in seen] == [
+        ("GET", f"/networks/{name}"),
+        ("POST", f"/networks/{name}/disconnect"),
+        ("POST", f"/networks/{name}/disconnect"),
+        ("DELETE", f"/networks/{name}"),
+    ]
+    disconnected = {
+        json.loads(request.content)["Container"] for request in seen[1:3]
+    }
+    assert disconnected == {"aaa", "bbb"}
+
+
+async def test_network_joins_remember_what_they_joined() -> None:
+    """Each process joins a network once and forgets it when the services
+    on it are gone; a runtime that is not there stays quiet (D86)."""
+    engine = FakeEngine()
+    joins = NetworkJoins(engine)
+
+    await joins.sync(["net-a", "net-b"])
+    await joins.sync(["net-a", "net-b"])
+    await joins.sync(["net-a"])
+
+    assert engine.joined_networks == ["net-a", "net-b"]
+
+    await NetworkJoins(NoEngine()).sync(["net-a"])

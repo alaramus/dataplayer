@@ -50,6 +50,11 @@ PASSWORD_LENGTH = 32
 SERVICE_LABEL = "dataplayer.service"
 TEMPLATE_LABEL = "dataplayer.template"
 OWNER_LABEL = "dataplayer.owner"
+# What marks a network as one this application made for one person's
+# services. The owner label beside it is the same one a container carries,
+# and it is what removal checks before it touches anything (D86).
+NETWORK_LABEL = "dataplayer.network"
+NETWORK_VALUE = "services"
 # What a container that is a program rather than a service is marked
 # with. It lives and dies inside one job, so it never appears in a sweep
 # for orphans — but a person reading `docker ps` mid-backup should still
@@ -78,7 +83,7 @@ class Placement:
     """
 
     # The Docker network the container joins, when there is one to join. The
-    # application reaches a service by container name on a shared network;
+    # application reaches a service by container name on its owner's network;
     # without one, only a published port is left.
     network: str | None = None
     # Whether the service is also reachable from the machine this server runs

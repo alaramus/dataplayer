@@ -22,6 +22,8 @@ from app.core.db import async_session_maker
 from app.metrics import crud
 from app.metrics.counters import RateState
 from app.metrics.store import MetricsStore, PointRow, SeriesKey, Source
+from app.services.crud import user_networks
+from app.services.engine import NetworkJoins
 
 logger = logging.getLogger(__name__)
 
@@ -64,10 +66,12 @@ class ConnectionPoller:
         *,
         sampler: Sampler = read_samples,
         clock: Callable[[], float] = time.time,
+        joins: NetworkJoins | None = None,
     ) -> None:
         self._store = store
         self._sampler = sampler
         self._clock = clock
+        self._joins = joins
         self._rates = RateState()
         self._due: dict[uuid.UUID, _Due] = {}
         self.counts = PollCounts()
@@ -75,6 +79,14 @@ class ConnectionPoller:
     async def round(self) -> None:
         async with async_session_maker() as session:
             reporting = await crud.reporting_connectors(session)
+            networks = (
+                await user_networks(session) if self._joins is not None else []
+            )
+        # A service is reached by container name only on its owner's
+        # network, and this process joins each of them as it finds them
+        # (D86). None when this process has no runtime to ask.
+        if self._joins is not None:
+            await self._joins.sync(networks)
         now = self._clock()
         live = {connector.id for connector, _ in reporting}
         for gone in set(self._due) - live:

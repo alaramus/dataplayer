@@ -39,6 +39,7 @@ from app.services.engine import (
     ServiceEngine,
     ServiceEngineDep,
     service_offer,
+    user_network_name,
 )
 from app.services.models import (
     BUSY_STATES,
@@ -231,7 +232,7 @@ async def request_service(
         owner_id=current_user.id,
         template=template,
         connector_name=await _name_for(session, current_user.id, template, body.start),
-        placement=_placement(body.start),
+        placement=_placement(body.start, current_user.id),
         request_id=body.request_id,
         chosen_credentials=chosen,
         sample_data=_wants_sample_data(template, body.start),
@@ -615,13 +616,16 @@ async def _own_or_404(
     return service
 
 
-def _placement(start: StartRequest) -> Placement:
-    """Where a service goes: the configured network, and a port on the machine.
+def _placement(start: StartRequest, owner_id: uuid.UUID) -> Placement:
+    """Where a service goes: its owner's network, and a port on the machine.
 
     The network is how this server reaches it — by container name, which
-    resolves only on a network they share. A port on the host is a second
-    thing and a different audience: it is what lets the person who started it
-    open it in their own tools, and it is bound to the loopback address (D86).
+    resolves only on a network they share, and this server joins the
+    owner's network to share it (D86). One network per person, so one
+    person's containers cannot reach another's. A port on the host is a
+    second thing and a different audience: it is what lets the person who
+    started it open it in their own tools, and it is bound to the loopback
+    address (D86).
 
     Every service published, in both modes, because a database nobody can
     open in their own tools was a choice that only ever produced a service
@@ -630,7 +634,7 @@ def _placement(start: StartRequest) -> Placement:
     container a request may carry.
     """
     return Placement(
-        network=settings.SERVICE_NETWORK or None,
+        network=user_network_name(owner_id),
         publish=True,
         host_port=start.port or None if isinstance(start, ChosenStart) else None,
     )

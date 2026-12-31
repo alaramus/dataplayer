@@ -75,6 +75,17 @@ services:
       # written where its owner will find it.
       SERVICE_STORAGE_VOLUME: "dataplayer_user-storage"
 
+  # The runner and the collector join a person's network through the runtime
+  # to reach their services (D86), in development as in production. The same
+  # warning as the backend's socket above applies to each of them.
+  pipeline-runner:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  metrics:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
   # A Redis for the backend suite to read and write, and for a person to point
   # a connection at while working on that source type. Behind the `tools`
   # profile: a bare `up` never starts it, `--profile tools` (or naming `redis`

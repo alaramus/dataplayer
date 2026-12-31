@@ -28,7 +28,7 @@ from app.core.config import settings
 from app.core.translation import N_, say
 from app.jobs.models import Job, JobKind
 from app.jobs.runner import JobFailed, JobHandler, Progress
-from app.services.engine import ServiceEngine
+from app.services.engine import ServiceEngine, user_network_name
 from app.services.plan import OWNER_LABEL, TOOL_LABEL
 from app.services.restore_files import snapshot
 from app.services.tools import Mount, ToolResult, ToolRun
@@ -132,10 +132,20 @@ class _BackupJob:
         writes: bool,
         inventory: bool = False,
     ) -> ToolResult:
-        """Run the program the source named, in a container of its own."""
+        """Run the program the source named, in a container of its own.
+
+        On the owner's network, so a backup of one of their services
+        reaches it by container name — made here if a backup is taken
+        before any service of theirs needed it (D86).
+        """
         reason = storage_volume_reason()
         if reason is not None:
             raise BackupUnavailable(reason)
+        network = (
+            await self._engine.ensure_user_network(owner_id)
+            if user_network_name(owner_id) is not None
+            else None
+        )
         run = ToolRun(
             name=f"dataplayer-{what}-{uuid.uuid4().hex[:12]}",
             image=program.image,
@@ -151,7 +161,7 @@ class _BackupJob:
                     read_only=not writes,
                 ),
             ),
-            network=settings.SERVICE_NETWORK or None,
+            network=network,
             labels={TOOL_LABEL: what, OWNER_LABEL: str(owner_id)},
             full_output=inventory,
             timeout_seconds=30.0 if inventory else 3600.0,

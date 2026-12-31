@@ -35,6 +35,8 @@ from app.metrics.store import (
     StoreUnavailable,
     store_url,
 )
+from app.services.docker import DockerEngine
+from app.services.engine import NetworkJoins, ServiceEngine
 
 logger = logging.getLogger("app.metrics.collector")
 
@@ -364,7 +366,14 @@ async def serve() -> None:
                 logger.exception("Agent keys or hosts could not be read; trying again")
                 await asyncio.sleep(SETTING_POLL_SECONDS)
                 continue
-            poller = ConnectionPoller(store)
+            engine: ServiceEngine | None = (
+                DockerEngine(settings.DOCKER_SOCKET)
+                if settings.SERVICES_ENABLED
+                else None
+            )
+            poller = ConnectionPoller(
+                store, joins=NetworkJoins(engine) if engine is not None else None
+            )
             tasks = [
                 asyncio.create_task(_work(queue, collector, counts)),
                 asyncio.create_task(_refresh(agent_keys, collector)),

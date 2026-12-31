@@ -8,6 +8,7 @@ dies between the two leaves a service whose state is the last thing anybody
 actually observed.
 """
 
+import logging
 import uuid
 from contextlib import suppress
 from datetime import UTC, datetime
@@ -27,7 +28,8 @@ from app.core import crypto
 from app.core.translation import N_, say
 from app.jobs.models import Job, JobKind
 from app.jobs.runner import JobFailed, JobHandler, Progress
-from app.services.engine import ServiceEngine
+from app.services import crud
+from app.services.engine import EngineError, ServiceEngine, is_owner_network
 from app.services.models import ManagedService
 from app.services.plan import (
     Endpoint,
@@ -55,6 +57,8 @@ from app.services.templates import (
     template_for,
 )
 from app.users import storage
+
+logger = logging.getLogger(__name__)
 
 
 class _ServiceJob:
@@ -87,6 +91,25 @@ class _ServiceJob:
         service.updated_at = datetime.now(UTC)
         session.add(service)
         await session.commit()
+
+    async def _ensure_network(self, service: ManagedService) -> None:
+        """Make the owner's network, for the first service that needs it.
+
+        A service made before per-person networks carries the shared
+        network's name on its row and is not asked about: it already lives
+        somewhere this server is.
+        """
+        if is_owner_network(service.network, service.owner_id):
+            await self._engine.ensure_user_network(service.owner_id)
+
+    async def _join_network(self, service: ManagedService) -> None:
+        """Put this server on the service's network, to reach it by name.
+
+        Asked at every start rather than only at creation: the endpoint is
+        the daemon's to keep, and asking costs one look when it is there.
+        """
+        if is_owner_network(service.network, service.owner_id):
+            await self._engine.join_network(service.network)
 
 
 class CreateService(_ServiceJob):
@@ -148,9 +171,11 @@ class CreateService(_ServiceJob):
             await progress.reached("pulling the image")
             await self._engine.pull(plan.container.image)
             await progress.reached("creating the container")
+            await self._ensure_network(service)
             await self._engine.create(plan.container)
             await progress.reached("starting the container")
             await self._start_it(service, plan.container.name)
+            await self._join_network(service)
             await record_published_ports(self._engine, session, service)
             await progress.reached("waiting for it to answer")
             # What it answered to, which is what the connector keeps: a server
@@ -453,6 +478,7 @@ class StartService(_ServiceJob):
         await progress.reached("starting the container")
         try:
             await self._engine.start(service.container_name)
+            await self._join_network(service)
         except JobFailed:
             await self._settle(session, service, "failed")
             raise
@@ -489,6 +515,7 @@ class RestartService(_ServiceJob):
         await progress.reached("restarting the container")
         try:
             await self._engine.restart(service.container_name)
+            await self._join_network(service)
         except JobFailed:
             await self._settle(session, service, "failed")
             raise
@@ -534,9 +561,30 @@ class DeleteService(_ServiceJob):
         except JobFailed:
             await self._settle(session, service, "failed")
             raise
+        owner_id, network = service.owner_id, service.network
         await session.delete(service)
         await session.commit()
+        await self._forget_network(session, owner_id, network)
         return say("{service} was removed", service=title)
+
+    async def _forget_network(
+        self, session: AsyncSession, owner_id: uuid.UUID, network: str | None
+    ) -> None:
+        """Take the owner's network away when their last service on it goes.
+
+        Best-effort on purpose: the service is gone either way, and a
+        network left behind is reused by the next service this person
+        starts. Said in the log rather than silently, because it is
+        somebody's network left standing.
+        """
+        if not is_owner_network(network, owner_id):
+            return
+        if await crud.owner_has_network(session, owner_id, network):
+            return
+        try:
+            await self._engine.remove_user_network(owner_id)
+        except EngineError as failure:
+            logger.warning("The network %s was left standing: %s", network, failure)
 
 
 def _template_of(service: ManagedService) -> ServiceTemplate:

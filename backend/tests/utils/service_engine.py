@@ -6,6 +6,7 @@ verb so that a failure is a thing a test arranges rather than waits for.
 """
 
 import asyncio
+import uuid
 from collections.abc import AsyncIterator, Iterator, Mapping
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
@@ -29,6 +30,7 @@ from app.services.engine import (
     EngineError,
     LogLines,
     ServiceEngine,
+    user_network_name,
 )
 from app.services.jobs import handlers
 from app.services.models import ManagedService
@@ -67,6 +69,10 @@ class FakeEngine:
         self.ran: list[ToolRun] = []
         self.exit_code = 0
         self.writes: str | None = None
+        # The per-person networks (D86): made, joined and taken away, by name.
+        self.networks: dict[str, uuid.UUID] = {}
+        self.joined_networks: list[str] = []
+        self.removed_networks: list[uuid.UUID] = []
 
     async def availability(self) -> Availability:
         if self.available:
@@ -138,6 +144,24 @@ class FakeEngine:
     async def logs(self, container: str, *, tail: int) -> LogLines:
         self._maybe_refuse("logs")
         return LogLines(lines=self.printed[-tail:])
+
+    async def ensure_user_network(self, owner_id: uuid.UUID) -> str:
+        self._maybe_refuse("ensure_user_network")
+        name = user_network_name(owner_id)
+        assert name is not None
+        self.networks.setdefault(name, owner_id)
+        return name
+
+    async def join_network(self, network: str) -> None:
+        self._maybe_refuse("join_network")
+        self.joined_networks.append(network)
+
+    async def remove_user_network(self, owner_id: uuid.UUID) -> None:
+        self._maybe_refuse("remove_user_network")
+        self.removed_networks.append(owner_id)
+        name = user_network_name(owner_id)
+        if name is not None:
+            self.networks.pop(name, None)
 
     async def run_once(self, run: ToolRun) -> ToolResult:
         self._maybe_refuse("run_once")

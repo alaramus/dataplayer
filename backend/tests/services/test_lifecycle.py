@@ -17,7 +17,11 @@ from app.core.config import settings
 from app.core.db import async_session_maker
 from app.jobs.runner import JobRunner
 from app.main import app
-from app.services.engine import NO_NETWORK_MESSAGE, SWITCHED_OFF_MESSAGE
+from app.services.engine import (
+    NO_NETWORK_MESSAGE,
+    SWITCHED_OFF_MESSAGE,
+    user_network_name,
+)
 from app.services.models import ManagedService
 from tests.utils.service_engine import FakeEngine, engine_of, forget_services
 
@@ -161,6 +165,73 @@ async def test_deleting_takes_the_container_and_its_volume(
     container = accepted["service"]["container_name"]
     assert engine.removed == [(container, f"{container}-data")]
     assert gone.status_code == 404
+
+
+async def test_a_service_lives_on_its_owners_network(
+    client: AsyncClient, normal_user_token_headers: dict[str, str], engine: FakeEngine
+) -> None:
+    """One network per person (D86): made for the service, joined by this
+    server to reach it, and named from the configured network."""
+    accepted = await _ask_for_one(client, normal_user_token_headers)
+    await _wait(accepted["job"]["id"])
+
+    async with async_session_maker() as session:
+        row = await session.get(
+            ManagedService, uuid.UUID(accepted["service"]["id"])
+        )
+        assert row is not None
+        expected = user_network_name(row.owner_id)
+        assert row.network == expected
+    assert engine.created[0].network == expected
+    assert engine.networks == {expected: row.owner_id}
+    assert engine.joined_networks == [expected]
+
+
+async def test_two_people_get_two_networks(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    superuser_token_headers: dict[str, str],
+    engine: FakeEngine,
+) -> None:
+    """One person's containers cannot reach another's (D86)."""
+    mine = await _ask_for_one(client, normal_user_token_headers)
+    theirs = await _ask_for_one(client, superuser_token_headers)
+    await _wait(mine["job"]["id"])
+    await _wait(theirs["job"]["id"])
+
+    assert engine.created[0].network != engine.created[1].network
+    assert set(engine.networks) == {
+        engine.created[0].network,
+        engine.created[1].network,
+    }
+
+
+async def test_the_network_goes_with_the_last_service(
+    client: AsyncClient, normal_user_token_headers: dict[str, str], engine: FakeEngine
+) -> None:
+    first = await _ask_for_one(client, normal_user_token_headers)
+    await _wait(first["job"]["id"])
+    second = await _ask_for_one(client, normal_user_token_headers, key="redis")
+    await _wait(second["job"]["id"])
+    async with async_session_maker() as session:
+        row = await session.get(
+            ManagedService, uuid.UUID(first["service"]["id"])
+        )
+        assert row is not None
+        owner_id = row.owner_id
+
+    removal = await client.delete(
+        f"{BASE}/{first['service']['id']}", headers=normal_user_token_headers
+    )
+    await _wait(removal.json()["job"]["id"])
+    assert engine.removed_networks == []
+
+    removal = await client.delete(
+        f"{BASE}/{second['service']['id']}", headers=normal_user_token_headers
+    )
+    await _wait(removal.json()["job"]["id"])
+    assert engine.removed_networks == [owner_id]
+    assert engine.networks == {}
 
 
 async def test_a_failure_leaves_the_service_visible_and_says_why(

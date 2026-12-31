@@ -21,6 +21,14 @@ from app.jobs.worker import WAKE, Worker, tell_moved
 from app.pipelines.runner import PipelineRunner, TellingCache, pipeline_handlers
 from app.pipelines.runs import PROCESS
 from app.pipelines.scheduler import DATABASE_LOST, LATE, Scheduler
+from app.services.crud import user_networks
+from app.services.docker import DockerEngine
+from app.services.engine import (
+    SWITCHED_OFF_MESSAGE,
+    NetworkJoins,
+    NoEngine,
+    ServiceEngine,
+)
 
 logger = logging.getLogger("app.pipeline_runner")
 
@@ -37,6 +45,13 @@ async def _read_settings(*, starting: bool) -> None:
         await installation.load(session, starting=starting)
 
 
+async def _join_networks(joins: NetworkJoins) -> None:
+    """Put this process on the networks of services now running (D86)."""
+    async with async_session_maker() as session:
+        networks = await user_networks(session)
+    await joins.sync(networks)
+
+
 async def serve() -> None:
     try:
         await _read_settings(starting=True)
@@ -50,6 +65,16 @@ async def serve() -> None:
     )
     jobs = JobRunner(pipeline_handlers(cache, resources), tell=tell_moved)
     runner = PipelineRunner(jobs, Worker(PROCESS, jobs), Scheduler())
+    # A pipeline reaches a service by container name only on its owner's
+    # network, and this process is not on it until it asks (D86). Asked on
+    # the same tick the settings are read, so a service started a moment
+    # ago is reachable without waiting for a restart.
+    engine: ServiceEngine = (
+        DockerEngine(settings.DOCKER_SOCKET)
+        if settings.SERVICES_ENABLED
+        else NoEngine(SWITCHED_OFF_MESSAGE)
+    )
+    joins = NetworkJoins(engine)
     logger.info("Pipeline runner started as worker %s", runner.worker.id)
     started = False
     lost_at: float | None = None
@@ -73,6 +98,7 @@ async def serve() -> None:
                         schedule = time.monotonic() >= next_tick
                         if schedule:
                             await _read_settings(starting=False)
+                            await _join_networks(joins)
                         await runner.look(schedule=schedule, missed_because=missed_because)
                         if schedule:
                             next_tick = time.monotonic() + settings.SCHEDULE_TICK_SECONDS

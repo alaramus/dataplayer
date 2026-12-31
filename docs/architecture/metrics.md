@@ -137,7 +137,10 @@ The web process reads the store and never writes points.
   be one more thing scaling the web process out has to answer.
 - It reads the store setting from the application database and waits while there
   is none.
-- It publishes `METRICS_UDP_PORT` (9999/udp) and joins `SERVICE_NETWORK`.
+- It publishes `METRICS_UDP_PORT` (9999/udp), joins `SERVICE_NETWORK` like
+  every other container of this deployment, and joins each person's service
+  network through the runtime to poll their services by container name (D127,
+  D86).
 - The receive loop never awaits; a bounded queue drops and counts. Points are
   written in batches.
 - A datagram is checked before anything is written, and each refusal counted
