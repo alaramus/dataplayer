@@ -226,6 +226,7 @@ from app.adapters.update import (
 )
 from app.connectors import (
     action_downloads,
+    check_hosts,
     cloud_accounts,
     content_tickets,
     crud,
@@ -854,7 +855,7 @@ class ConnectionCheckRequest(BaseModel):
 
 async def _draft_adapter(
     session: AsyncSession, current_user: User, body: ConnectionCheckRequest
-) -> DataAdapter:
+) -> tuple[DataAdapter, dict[str, Any]]:
     """Build an adapter from form values, filling in secrets not retyped.
 
     Shared by the two routes that read a draft: checking it and describing it
@@ -876,8 +877,11 @@ async def _draft_adapter(
         options = service.fill_missing_secrets(adapter_type, options, connector.secrets)
 
     try:
-        return service.build_adapter(
-            adapter_type, options, context_for(current_user.id)
+        return (
+            service.build_adapter(
+                adapter_type, options, context_for(current_user.id)
+            ),
+            options,
         )
     except ValidationError as exc:
         raise HTTPException(
@@ -924,6 +928,23 @@ async def _reported(
     return report
 
 
+async def _refused_check(
+    adapter_type: AdapterType, options: dict[str, Any]
+) -> ConnectionCheckReport | None:
+    """The check refused by the installation's host list, before it dials (D2)."""
+    refused = await check_hosts.refused_host(adapter_type, options)
+    if refused is None:
+        return None
+    return ConnectionCheckReport(
+        ok=False,
+        message=(
+            "This installation may check connections only to the hosts it "
+            f"lists; {refused} is not one of them"
+        ),
+        error_kind="config",
+    )
+
+
 @router.post("/check-draft", response_model=ConnectionCheckReport)
 async def check_draft(
     session: SessionDep, current_user: CurrentUser, body: ConnectionCheckRequest
@@ -935,7 +956,10 @@ async def check_draft(
     from the stored connector: the owner edits the port without retyping the
     password. Only the owner: anyone else is refused with 403.
     """
-    adapter = await _draft_adapter(session, current_user, body)
+    adapter, options = await _draft_adapter(session, current_user, body)
+    refused = await _refused_check(adapter_type_or_422(body.adapter_type), options)
+    if refused is not None:
+        return refused
     return await _reported(adapter, await adapter.check_connection())
 
 
@@ -967,7 +991,7 @@ async def describe_draft(
     if not issubclass(driver, SupportsConnectionString):
         raise Problem(501, "connectors.no_connection_string", error_kind="config")
     try:
-        adapter = await _draft_adapter(session, current_user, body)
+        adapter, _options = await _draft_adapter(session, current_user, body)
     except HTTPException as exc:
         # Not filled in yet is not the same as wrong: the driver is asked what
         # it can write from what there is, and answers None while that is
@@ -1152,6 +1176,15 @@ async def check_connector(
     adapter = await adapter_for(
         session, connector_id, current_user, requires="read"
     )
+    connector = await get_or_404(
+        session, connector_id, current_user, requires="read"
+    )
+    refused = await _refused_check(
+        adapter_type_or_422(connector.adapter_type),
+        service.merge_options(connector.config, connector.secrets),
+    )
+    if refused is not None:
+        return refused
     result = await adapter.check_connection()
     # Told to whoever is watching, so that pressing the button and the dot on
     # the same connection cannot end up saying different things. The dot is

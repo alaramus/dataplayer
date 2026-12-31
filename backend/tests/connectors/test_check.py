@@ -1,5 +1,6 @@
 import uuid
 
+import pytest
 from httpx import AsyncClient
 
 from app.core.config import settings
@@ -171,3 +172,73 @@ async def test_a_check_that_failed_says_nothing_about_the_server(
 
     assert response.json()["ok"] is False
     assert response.json()["features"] is None
+
+
+async def test_check_draft_refuses_a_host_the_installation_does_not_list(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The allow-list refuses before anything dials (D2)."""
+    monkeypatch.setattr(settings, "CONNECTOR_CHECK_ALLOWED_HOSTS", "listed.invalid")
+
+    response = await client.post(
+        f"{BASE}/check-draft",
+        headers=normal_user_token_headers,
+        json={"adapter_type": "postgres", "options": working_postgres_options()},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ok"] is False
+    assert body["error_kind"] == "config"
+    assert working_postgres_options()["host"] in body["message"]
+
+
+async def test_check_draft_reaches_a_listed_host(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        settings,
+        "CONNECTOR_CHECK_ALLOWED_HOSTS",
+        str(working_postgres_options()["host"]),
+    )
+
+    response = await client.post(
+        f"{BASE}/check-draft",
+        headers=normal_user_token_headers,
+        json={"adapter_type": "postgres", "options": working_postgres_options()},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["ok"] is True
+
+
+async def test_check_saved_refuses_a_host_the_installation_does_not_list(
+    client: AsyncClient,
+    normal_user_token_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The saved connector's button is guarded the same way as the draft's."""
+    created = await client.post(
+        f"{BASE}/",
+        headers=normal_user_token_headers,
+        json={
+            "name": "saved check refused",
+            "adapter_type": "postgres",
+            "options": working_postgres_options(),
+        },
+    )
+    connector_id = created.json()["id"]
+    monkeypatch.setattr(settings, "CONNECTOR_CHECK_ALLOWED_HOSTS", "listed.invalid")
+
+    response = await client.post(
+        f"{BASE}/{connector_id}/check", headers=normal_user_token_headers
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ok"] is False
+    assert body["error_kind"] == "config"

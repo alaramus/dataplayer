@@ -355,6 +355,12 @@ class Settings(BaseSettings):
     # database or the containers beside the backend.
     MCP_CLIENT_ALLOW_PRIVATE: bool = False
 
+    # Hosts a connection check may reach (D2): a comma-separated list of host
+    # names, IP addresses and CIDR networks. Empty allows every address,
+    # which is what checking a connection ordinarily means; listed, a check
+    # to any other host is refused before anything dials.
+    CONNECTOR_CHECK_ALLOWED_HOSTS: str = ""
+
     # Whether a cloud account may sign in as this server itself — the default
     # credential chain, Application Default Credentials, a managed identity
     # (D452). Off, nobody can; on, only a superuser may make such an account.

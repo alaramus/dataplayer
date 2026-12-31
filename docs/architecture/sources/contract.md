@@ -264,10 +264,19 @@ everything would force meaningless implementations.
 
 Known deviations:
 
-- **SSRF in `check-draft`.** The endpoint opens a TCP connection to an address
-  supplied by the client, which lets an authenticated user map the internal
-  network by response timing and error kind. Mitigated by a hard timeout and
-  uniform error messages; a host allow-list is the remaining fix.
+- **SSRF in `check-draft`, guarded only when the installation lists hosts.**
+  The endpoint opens a TCP connection to an address supplied by the client,
+  which lets an authenticated user map the internal network by response
+  timing and error kind. Mitigated by a hard timeout and uniform error
+  messages, and by the host allow-list `CONNECTOR_CHECK_ALLOWED_HOSTS`:
+  host names, IP addresses and CIDR networks, comma-separated. Empty allows
+  every address, which is what checking a connection ordinarily means.
+  Listed, both check routes — the draft's and a saved connector's — refuse
+  a host the list does not name before anything dials, and a name is
+  allowed only when every address it resolves to is listed. The monitor's
+  rounds and the data paths still dial what a saved connection says, and a
+  driver re-resolves a name after the check, so the rebinding window D360
+  names stands.
 - **A source that has no catalog has not been seen.** Both types implement every
   capability, so nothing has yet had to say "this one has nothing to browse".
   The mechanism does not stand in the way, but the branch is untested and there
