@@ -184,6 +184,7 @@ function copyTables(copy: { choice: TablesChoice; place: string }) {
     :title="t('catalog.catalog_actions.paste')"
     :subtitle="t('catalog.cross_paste.becomes', { source: intent.sourceLabel })"
     size="compact-form"
+    sizing="stable"
     data-testid="cross-paste-choose"
     @update:model-value="closeFrom('choose')"
   >
@@ -211,6 +212,7 @@ function copyTables(copy: { choice: TablesChoice; place: string }) {
     :title="offer.title"
     :subtitle="t('catalog.cross_paste.into', { source: intent.sourceLabel, destination: intent.destinationLabel })"
     size="compact-form"
+    sizing="stable"
     data-testid="cross-paste-name"
     @update:model-value="closeFrom('file-name')"
   >
@@ -286,6 +288,7 @@ function copyTables(copy: { choice: TablesChoice; place: string }) {
     :model-value="true"
     :title="t('catalog.cross_paste.conflict_title')"
     size="compact-form"
+    sizing="stable"
     data-testid="cross-paste-conflict"
     @update:model-value="closeFrom('conflict')"
   >

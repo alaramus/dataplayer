@@ -15,6 +15,13 @@ for (const theme of ["light", "dark"] as const) {
       const json = await response.json() as { keys: { provider: string; set: boolean }[] }
       await route.fulfill({ response, json: { ...json, keys: json.keys.map((key) => ({ ...key, set: true })) } })
     })
+    await page.route("**/api/v1/ai/keys/*/check", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        json: { ok: false, message: "This key was refused" },
+      })
+    })
     await page.getByTestId("space-ai").click()
     await page.getByTestId("ai-open-settings").click()
     await page.getByTestId("ai-model").click()
@@ -63,6 +70,22 @@ for (const theme of ["light", "dark"] as const) {
     for (const name of ["Clear", "Check", "Close", "Save"]) {
       await expect(frame.getByRole("button", { name, exact: true })).toBeVisible()
     }
+
+    // The check's answer stands in the form, and the window is stable under
+    // the answer, under editing it away and under the other way in (an AWS
+    // account, whose fields arrive after the window opens).
+    await frame.getByRole("button", { name: "Check", exact: true }).click()
+    await expect(page.getByTestId("ai-key-check-result")).toContainText("This key was refused")
+    expect(await frame.boundingBox()).toEqual(before)
+    await key.fill("another-key")
+    await expect(page.getByTestId("ai-key-check-result")).toHaveCount(0)
+    await page.getByTestId("ai-key-way").getByText("AWS account (Bedrock)", { exact: true }).click()
+    await expect(page.getByTestId("ai-key-location")).toBeVisible()
+    expect(await frame.boundingBox()).toEqual(before)
+    await page.getByTestId("ai-key-way").getByText("API key", { exact: true }).click()
+    await expect(key).toBeVisible()
+    expect(await frame.boundingBox()).toEqual(before)
+
     const body = content.locator(".window-dialog__content")
     expect(await body.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true)
     await frame.screenshot({ path: `test-results/ai-key-form-${theme}.png` })

@@ -204,11 +204,6 @@ The connection editor is the first stable participant, keeping its preferred
 preset, 560 by 580, stable, with a scrolling body above footer actions, while
 unlocking stays content-sized.
 
-Known deviations:
-
-- **Other variable-content forms still use their existing policy.** The saved
-  example demonstrates appearance, not stable geometry.
-
 Spec: [Neutral window design and stable sizing](../decisions/2026-09-13-window-design-and-sizing.md)
 
 ## D155. A window whose contents can live as a workspace tab says so in its bar

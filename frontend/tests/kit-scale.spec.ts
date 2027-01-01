@@ -75,6 +75,18 @@ for (const theme of ["light", "dark"] as const) {
     expect(grounds.off).not.toBe(grounds.on)
     expect(grounds.opacity).toBe("1")
 
+    // A chosen button is filled like the main action, so it is found on the
+    // chrome, and carries a chosen row's edge, so it is read as a state being
+    // shown rather than as the action to press (D186).
+    const chosen = page.getByRole("button", { name: "chosen", exact: true })
+    const chosenLook = await chosen.evaluate((node) => {
+      const style = getComputedStyle(node)
+      return { ground: style.backgroundColor, edge: style.boxShadow }
+    })
+    expect(chosenLook.ground).toBe(grounds.on)
+    expect(chosenLook.edge).toContain("inset")
+    expect(chosenLook.edge).toContain("2px 0px 0px")
+
     // A toggle's track starts where its row starts, is the switch's pill
     // (32x18, D187) and, the first switch being on, is marked in the muted
     // text colour a ticked checkbox is marked with.

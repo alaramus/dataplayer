@@ -9,8 +9,8 @@ import { useAwsRegions, useCloudAccounts, useVertexLocations } from "@/features/
 import { t } from "@/shared/i18n"
 import { DEFAULT_GROUP } from "@/shared/SchemaForm/jsonSchema"
 import type { FieldSpec } from "@/shared/SchemaForm/jsonSchema"
-import { AppButton, AppForm, AppIconButton, AppInput, AppRadioGroup, AppSelect, useToast } from "@/shared/ui"
-import type { RadioOption, SelectOption } from "@/shared/ui"
+import { AppBanner, AppButton, AppForm, AppIconButton, AppInput, AppRadioGroup, AppSelect, useToast } from "@/shared/ui"
+import type { RadioOption, SelectOption, Tone } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 import { messageOf } from "@/shared/api/errors"
 
@@ -36,6 +36,10 @@ const emit = defineEmits<{ "update:modelValue": [value: boolean] }>()
 const draft = ref("")
 const revealed = ref(false)
 const checking = ref(false)
+// The check's answer stands in the form it was asked of, not in a toast over
+// it: the window is stable, so the banner costs no geometry, and editing what
+// was checked takes the answer away with the thing it was about.
+const checkResult = ref<{ tone: Tone; message: string } | null>(null)
 const writeKey = useWriteAiKey()
 const writeAccount = useWriteAiAccount()
 const removeKey = useRemoveAiKey()
@@ -104,6 +108,10 @@ const chosenAccount = computed(() =>
     : null
 )
 
+watch([draft, way, accountId, location, project], () => {
+  checkResult.value = null
+})
+
 watch(() => props.modelValue, (open) => {
   if (!open) return
   draft.value = ""
@@ -155,9 +163,10 @@ async function check() {
     const result = way.value === "account" && account
       ? await checkAiAccount(props.provider, account)
       : await checkAiKey(props.provider, draft.value.trim() || null)
-    if (result.ok) toast.success(result.message)
-    else toast.error(result.message)
-  } catch (cause) { toast.error(messageOf(cause, t("ai.key.check_failed"))) }
+    checkResult.value = { tone: result.ok ? "success" : "error", message: result.message }
+  } catch (cause) {
+    checkResult.value = { tone: "error", message: messageOf(cause, t("ai.key.check_failed")) }
+  }
   finally { checking.value = false }
 }
 async function clear() {
@@ -175,8 +184,8 @@ async function clear() {
     :model-value="modelValue"
     :title="takesAccount ? t('ai.key.title_ways', { provider: providerLabel }) : t('ai.key.title', { provider: providerLabel })"
     :subtitle="subtitle"
-    size="md"
-    sizing="content"
+    size="medium-form"
+    sizing="stable"
     data-testid="ai-key-dialog"
     @update:model-value="emit('update:modelValue', $event)"
   >
@@ -261,6 +270,13 @@ async function clear() {
           data-testid="ai-key-location"
         />
       </template>
+      <AppBanner
+        v-if="checkResult"
+        :tone="checkResult.tone"
+        data-testid="ai-key-check-result"
+      >
+        {{ checkResult.message }}
+      </AppBanner>
     </AppForm>
     <template #actions>
       <AppButton

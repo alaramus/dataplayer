@@ -87,7 +87,13 @@ vi.mock("@/shared/windows", () => ({
   // Like the real one, it says it was closed when it is taken away.
   WindowDialog: defineComponent({
     name: "WindowDialog",
-    props: { modelValue: Boolean, title: { type: String, default: "" }, subtitle: { type: String, default: "" } },
+    props: {
+      modelValue: Boolean,
+      title: { type: String, default: "" },
+      subtitle: { type: String, default: "" },
+      size: { type: String, default: "" },
+      sizing: { type: String, default: "" },
+    },
     emits: ["update:modelValue"],
     beforeUnmount() {
       this.$emit("update:modelValue", false)
@@ -350,6 +356,26 @@ describe("a paste from another connection", () => {
 
     expect(wrapper.find(".error").text()).toBe("A name must be a single plain name, without separators")
     expect(wrapper.emitted("close")).toBeUndefined()
+  })
+
+  // Every step of the paste is a window of its own, and the steps differ in
+  // what they hold: the rectangle one step opens at is the one the next keeps.
+  it("holds every step's window at the one stable size", async () => {
+    const stable = { size: "compact-form", sizing: "stable" }
+
+    const choosing = mount(CrossPaste, { props: { intent: intent([creating, adding]) } })
+    await flushPromises()
+    expect(choosing.findComponent({ name: "WindowDialog" }).props()).toMatchObject(stable)
+
+    const naming = mount(CrossPaste, { props: { intent: intent(saving) } })
+    await flushPromises()
+    expect(naming.findComponent({ name: "WindowDialog" }).props()).toMatchObject(stable)
+
+    const conflicting = mount(CrossPaste, {
+      props: { intent: intent({ ...copying, available: false, name_conflict: true, reason: "report.csv is already there" }) },
+    })
+    await flushPromises()
+    expect(conflicting.findComponent({ name: "WindowDialog" }).props()).toMatchObject(stable)
   })
 
   it("lists several offers, and goes on with the one chosen", async () => {

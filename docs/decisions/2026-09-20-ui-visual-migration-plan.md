@@ -673,6 +673,20 @@ development stack already has a store.
 
 Next: the service output window.
 
+## Slice 25: adapter windows, server switcher, tab group
+
+Implemented: the source-type catalog is a stable `wide-form` window whose
+three columns fill the body and scroll inside it rather than the window
+growing, with the sidebar taking the squeezed room; the adapter detail panel
+takes the kit's compact search; the server switcher's add/edit form sits in
+the inset panel in the shared form look; naming a tab group uses
+`AppForm layout="section"` in a stable `sm` window. Behaviour, routes and
+profile storage are unchanged.
+
+Coverage: the entry-windows browser scene in both themes opens the catalog
+and the switcher and checks stable frames, outlined fields and narrow reflow
+with the footer in view.
+
 ## Slice 26: service output window
 
 Implemented: the service logs window opts into stable `wide-form` sizing
@@ -943,3 +957,37 @@ Validation: all 1,923 frontend unit tests, type-check, lint, build and the
 documentation check passed. Lint retains 20 unrelated warnings; build reports
 large chunks. The two new themed Chromium scenes and the existing AI
 behaviour scenario passed. The full E2E suite was not run.
+
+## Slice 39: closing the rollout
+
+The last windows the families had not reached, and the two visual decisions
+the plan had deferred, are closed here. Every step of a cross-connection
+paste is a stable `compact-form` window, so choosing an offer, naming a file
+and answering a conflict hold one rectangle. The AI provider-key window grew
+a second way in (a cloud account, D502/D509) after slice 11 sized it for one
+field: it is a stable `medium-form` now, and the check's answer is a form
+banner in the window it was asked of — cleared by editing what was checked —
+where save and clear keep their toasts. `chosen` has its own look: the main
+action's fill with a chosen row's edge (`dp-chosen`), so the space you are in
+is found on the chrome and read as a state, not as the next action. The AI
+and quick-chat composers lose their decorative shadow; popovers keep theirs.
+Sequence 5's heads, tabs, toolbars, trees, menus and bottom tools and
+Sequence 6's surroundings and standalone pages were audited against the kit
+they already spend — menus and trees through `AppMenu`/`AppTree`, panels
+through `AppCardFrame`/`WorkspaceLeaf` tokens, standalone forms through
+`AppForm` — and the deviations that `frontend.md`, `windows.md` and
+`workspace.md` carried for the unfinished rollout are removed. Slice 25, done
+in `94bc7bd8` but missing from this plan, is recorded above between
+slices 24 and 26.
+
+Coverage: a unit test holds every CrossPaste step at the stable compact
+preset and the token test holds `chosen` apart from `primary`; Chromium
+scenes check the AI key window's unchanged frame under its check answer,
+editing it away and switching ways in both themes, paint `chosen` with its
+fill and edge on the kit showcase, and run the real cross-paste scenarios.
+
+Validation: the five targeted unit files (98 tests, 2 skipped as before),
+type-check, lint and the documentation check passed; the eight targeted
+Chromium scenarios passed (the two SSH cross-paste scenarios skipped, sshd
+not running). The full frontend unit suite, production build and full E2E
+suite were not run.

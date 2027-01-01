@@ -41,9 +41,12 @@ describe("buttonLook", () => {
 
   it("fills the chosen one of a row, so it is the one that stands out", () => {
     // Written as secondary it was a grey dimmer than the quiet buttons beside
-    // it in the dark theme: the space you were in stood out least.
+    // it in the dark theme: the space you were in stood out least. Its fill is
+    // its own colour, not the main action's: same ground, plus a chosen row's
+    // edge in theme.css, so a state is not read as the action to press.
     expect(buttonLook("chosen").flat).toBe(false)
-    expect(buttonLook("chosen").color).toBe("dp-action-primary")
+    expect(buttonLook("chosen").color).toBe("dp-chosen")
+    expect(buttonLook("chosen").color).not.toBe(buttonLook("primary").color)
     expect(buttonLook("chosen").textColor).toBe("dp-on-action-primary")
   })
 

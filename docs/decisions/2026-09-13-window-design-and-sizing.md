@@ -2,12 +2,10 @@
 
 Date: 2026-09-13. Decisions: D131, D132.
 
-Status: agreed design direction; stable sizing is implemented for the connection
-editor, which also uses the shared compact field layout and neutral tabs. Shared
-buttons and chrome use neutral styling; connection check results use an inline,
-bounded strip above the footer. The application-wide composition
-migration remains pending.
-See the [visual migration plan](2026-09-20-ui-visual-migration-plan.md).
+Status: implemented and migrated across the application. The connection editor
+was the pilot; the [visual migration plan](2026-09-20-ui-visual-migration-plan.md)
+records the migration of the remaining window families and workspace surfaces
+slice by slice, and closes it.
 
 ## Visual reference
 

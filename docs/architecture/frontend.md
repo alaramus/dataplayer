@@ -120,11 +120,6 @@ accepted visual example and the rejected directions.
   never changes; long details scroll within the shared operation-result
   height, and copy, dismiss and recovery stay available.
 
-Known deviations:
-
-- **The rollout is unfinished.** Windows the migration plan has not reached keep
-  their earlier presentation, and workspace surfaces are still to come.
-
 Spec: [Neutral window design and stable sizing](../decisions/2026-09-13-window-design-and-sizing.md)
 
 ## D99. A browser tab belongs to one backend context

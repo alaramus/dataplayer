@@ -29,7 +29,7 @@ The workspace sits inside one inset frame between a compact application toolbar
 and a status line. Its panels spend the same surface, border, tab height,
 spacing and radius tokens, and separators keep a pointer target wider than
 what is drawn, so the chrome reads as one tool rather than a row of unrelated
-cards. The tokens are the stable part; the final polish is not settled.
+cards. The tokens are the stable part.
 
 A tab is carried the way a browser carries one: it leaves its strip and follows
 the pointer, joins the tabs of another column by being dropped on their head,

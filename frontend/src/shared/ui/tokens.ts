@@ -53,7 +53,9 @@ export const SCROLL_MAX_HEIGHT = "60vh"
  * to be found at a glance among icons on the chrome's own grey. It used to be
  * written as secondary, which in the dark theme is a grey dimmer than the
  * quiet buttons beside it, so the one you were in was the one that stood out
- * least.
+ * least. It keeps the main action's fill (`dp-chosen` in theme.css) and adds
+ * the selected row's edge, so it is found on the chrome and read as a state
+ * being shown rather than as the action to press next.
  *
  * `current` is the view a panel or a window shows among its neighbours — a
  * dialect, a plan's view, 2D or 3D — or a toggle that is on. It is drawn the
@@ -84,7 +86,7 @@ export interface ButtonLook {
 const BUTTON_LOOKS: Record<ButtonVariant, ButtonLook> = {
   primary: { color: "dp-action-primary", textColor: "dp-on-action-primary", unelevated: true, flat: false },
   secondary: { color: "dp-action-secondary", flat: true },
-  chosen: { color: "dp-action-primary", textColor: "dp-on-action-primary", unelevated: true, flat: false },
+  chosen: { color: "dp-chosen", textColor: "dp-on-action-primary", unelevated: true, flat: false },
   current: { color: "dp-tab-current", textColor: "dp-action-secondary", unelevated: true, flat: false },
   danger: { color: "negative", unelevated: true, flat: false },
   "danger-quiet": { color: "dp-action-danger", flat: true },

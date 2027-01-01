@@ -25,6 +25,12 @@
 .bg-dp-action-primary {
   background: var(--dp-action-primary) !important;
 }
+/* A chosen rail button: the main action's fill, so it is found on the chrome,
+   with a chosen row's edge, so it reads as a state and not as the next action. */
+.bg-dp-chosen {
+  background: var(--dp-action-primary) !important;
+  box-shadow: var(--dp-selected-edge) !important;
+}
 .text-dp-on-action-primary {
   color: var(--dp-on-action-primary) !important;
 }
