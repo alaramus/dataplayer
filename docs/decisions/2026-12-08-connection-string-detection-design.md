@@ -51,10 +51,9 @@ corrected, and never while a person types character by character: every
 prefix of an address looks like some other address, which is the same
 reason the form's URL box is never rewritten under the cursor (D17). The
 button is always drawn, greyed while the box is empty: arriving only with
-text made the box jump under the pointer. A refusal is not written under
-the box either —
-it opens under it in a popup holding the sentence alone, so nothing grows
-or jumps when a string is refused.
+text made the box jump under the pointer. A refusal is not written into
+the page either — it opens above the box in a popup holding the sentence
+alone, so nothing grows or jumps when a string is refused.
 
 One parser had to tighten for "exactly one" to mean something. ZooKeeper's
 read every authority without `@` or `,` as a host, so the PostgreSQL keyword

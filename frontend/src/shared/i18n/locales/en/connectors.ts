@@ -45,7 +45,7 @@ export const connectors = {
     all: "All",
     search: "Search by name or by what it can do",
     no_match: "No source type matches that.",
-    connection_string: "Pick a source type to connect to, or enter a connection string",
+    connection_string: "Not sure which adapter to choose? Paste your connection string — we’ll try to identify the right one automatically.",
     connection_string_unreadable: "No source type reads that connection string",
     connection_string_detect: "Detect the connection type",
   },

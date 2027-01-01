@@ -141,8 +141,8 @@ Spec: [Ways of connecting](../../decisions/2026-08-23-connection-variants-design
 
 ## D550. A pasted string names its own type before one is chosen
 
-The catalog of types carries a box at its head, where its subtitle stood,
-where a connection string can be entered before any type is picked. The
+The catalog of types carries a box in its footer, beside Cancel, where a
+connection string can be entered before any type is picked. The
 server is asked which kind of source the string belongs to, and the form
 opens under that type with the string's fields already in it.
 
@@ -159,7 +159,7 @@ opens under that type with the string's fields already in it.
   interface and an S3 endpoint; a bare `host:port` is a broker list and a
   ZooKeeper server of one. First-in-registry-order would open a form the
   string may not belong to. Either refusal leaves the catalog open with the
-  text kept and the sentence alone in a popup under the box — no heading,
+  text kept and the sentence alone in a popup above the box — no heading,
   no copy button; the tile is one click away.
   A driver's own refusal is never passed on — it says "not mine" about
   another source — and the string, which may carry a password, is quoted in

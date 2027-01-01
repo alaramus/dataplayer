@@ -47,7 +47,7 @@ export const connectors: Messages["connectors"] = {
     all: "Alle",
     search: "Nach Name oder Fähigkeit suchen",
     no_match: "Keine Quellenart passt dazu.",
-    connection_string: "Wählen Sie einen Quellentyp zum Verbinden, oder geben Sie eine Verbindungszeichenfolge ein",
+    connection_string: "Sie wissen nicht, welchen Adapter Sie auswählen sollen? Fügen Sie Ihre Verbindungszeichenfolge ein – wir versuchen, den passenden Adapter automatisch zu erkennen.",
     connection_string_unreadable: "Kein Quellentyp liest diese Verbindungszeichenfolge",
     connection_string_detect: "Verbindungstyp erkennen",
   },

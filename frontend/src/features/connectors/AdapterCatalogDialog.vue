@@ -138,7 +138,7 @@ function start(template: ServiceTemplateInfo) {
  * asks every driver that reads a string and answers only when exactly one
  * does; the form then opens under that type with the parsed fields as its
  * draft, through the same `pick` a tile uses. Nothing answering — or two
- * drivers answering — stays here with the refusal alone in a popup under
+ * drivers answering — stays here with the refusal alone in a popup above
  * the box and the text kept, because the tile is one click away.
  */
 async function detectConnectionString(text: string) {
@@ -192,52 +192,6 @@ function editPastedUrl() {
     @update:model-value="emit('update:modelValue', $event)"
   >
     <div class="adapter-catalog-shell">
-      <!-- The connection-string box stands where the subtitle stood: the
-           window's first line says both ways in, picking a tile or entering
-           a string. A form field like every other, with no name beside it —
-           the explanation is the placeholder inside it, named by aria-label. -->
-      <AppForm class="adapter-catalog__top">
-        <span
-          class="adapter-catalog__paste"
-          @keydown.enter="enterConnectionString"
-        >
-          <AppInput
-            v-model="pastedUrl"
-            class="adapter-catalog__paste-field"
-            :aria-label="t('connectors.catalog_dialog.connection_string')"
-            :placeholder="t('connectors.catalog_dialog.connection_string')"
-            :disable="detect.isPending.value"
-            data-testid="adapter-connection-string"
-            @update:model-value="editPastedUrl"
-          />
-          <!-- Enter's second shape, beside the box at its right edge:
-               always drawn, greyed while the box is empty, so nothing
-               arrives and shifts the box when text does. -->
-          <AppIconButton
-            :icon="appIcons.arrowForward"
-            :tooltip="t('connectors.catalog_dialog.connection_string_detect')"
-            :disable="!hasPastedText || detect.isPending.value"
-            data-testid="detect-connection-string"
-            @click="detectConnectionString(pastedUrl)"
-          />
-          <!-- A refusal alone in its popup, under the box: no heading, no
-               copy button — there is nothing here but the sentence. -->
-          <AppPopup
-            v-model="pastePopupOpen"
-            no-focus
-            no-parent-event
-          >
-            <div
-              class="adapter-catalog__error"
-              data-testid="connection-string-error"
-              role="alert"
-            >
-              {{ pasteError }}
-            </div>
-          </AppPopup>
-        </span>
-      </AppForm>
-
       <div class="adapter-catalog">
         <!-- Plain rows and not AppMenu: a menu is a list of commands that
            closes when one is chosen, and this is a filter that stays. -->
@@ -315,29 +269,75 @@ function editPastedUrl() {
     </div>
 
     <template #actions>
-      <AppButton
-        variant="quiet"
-        :label="t('catalog.common.cancel')"
-        @click="emit('update:modelValue', false)"
-      />
+      <div class="adapter-catalog__footer">
+        <AppForm class="adapter-catalog__footer-form">
+          <span
+            class="adapter-catalog__paste"
+            @keydown.enter="enterConnectionString"
+          >
+            <AppInput
+              v-model="pastedUrl"
+              class="adapter-catalog__paste-field"
+              :aria-label="t('connectors.catalog_dialog.connection_string')"
+              :placeholder="t('connectors.catalog_dialog.connection_string')"
+              :disable="detect.isPending.value"
+              data-testid="adapter-connection-string"
+              @update:model-value="editPastedUrl"
+            />
+            <AppIconButton
+              :icon="appIcons.arrowForward"
+              :tooltip="t('connectors.catalog_dialog.connection_string_detect')"
+              :disable="!hasPastedText || detect.isPending.value"
+              data-testid="detect-connection-string"
+              @click="detectConnectionString(pastedUrl)"
+            />
+            <AppPopup
+              v-model="pastePopupOpen"
+              anchor="top left"
+              self="bottom left"
+              no-focus
+              no-parent-event
+            >
+              <div
+                class="adapter-catalog__error"
+                data-testid="connection-string-error"
+                role="alert"
+              >
+                {{ pasteError }}
+              </div>
+            </AppPopup>
+          </span>
+        </AppForm>
+        <AppButton
+          variant="quiet"
+          :label="t('catalog.common.cancel')"
+          @click="emit('update:modelValue', false)"
+        />
+      </div>
     </template>
   </WindowDialog>
 </template>
 
 <style scoped>
-/* The connection-string row on top, then the three columns filling what
-   is left of the stable body and scrolling inside it, rather than the
-   window growing with the number of source types. */
+/* The catalog fills the dialog body; the connection-string field lives in
+   the footer beside Cancel. The grid scrolls inside the stable body. */
 .adapter-catalog-shell {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
 }
-.adapter-catalog__top {
-  flex: none;
-  padding: var(--dp-space-2) var(--dp-space-4);
-  border-bottom: 1px solid var(--dp-border);
+.adapter-catalog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dp-space-3);
+  width: 100%;
+  min-width: 0;
+}
+.adapter-catalog__footer-form {
+  flex: 1;
+  min-width: 0;
 }
 .adapter-catalog {
   display: flex;

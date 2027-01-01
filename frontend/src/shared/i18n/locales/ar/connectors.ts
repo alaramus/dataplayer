@@ -47,7 +47,7 @@ export const connectors: Messages["connectors"] = {
     all: "الكل",
     search: "البحث بالاسم أو بما يمكنه فعله",
     no_match: "لا يطابق ذلك أي نوع من المصادر.",
-    connection_string: "اختر نوع المصدر الذي تريد الاتصال به، أو أدخل سلسلة الاتصال",
+    connection_string: "لست متأكدًا من المحوّل الذي يجب اختياره؟ الصق سلسلة الاتصال — وسنحاول تحديد المحوّل المناسب تلقائيًا.",
     connection_string_unreadable: "لا يقرأ أي نوع مصدر سلسلة الاتصال هذه",
     connection_string_detect: "تحديد نوع الاتصال",
   },

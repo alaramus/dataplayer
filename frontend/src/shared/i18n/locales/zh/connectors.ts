@@ -47,7 +47,7 @@ export const connectors: Messages["connectors"] = {
     all: "全部",
     search: "按名称或功能搜索",
     no_match: "没有匹配的数据源类型。",
-    connection_string: "请选择要连接的数据源类型，或输入连接字符串",
+    connection_string: "不确定该选择哪个适配器？粘贴连接字符串，我们将尝试自动识别合适的适配器。",
     connection_string_unreadable: "没有数据源类型能读取该连接字符串",
     connection_string_detect: "检测连接类型",
   },

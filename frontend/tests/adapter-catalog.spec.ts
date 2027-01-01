@@ -139,7 +139,7 @@ test("a string no type reads, or two read, stays in the catalog saying so", asyn
   // ZooKeeper host: its connect string makes the port optional.)
   await box.fill("postgresql://ann:pw@db:nope/app")
   await box.press("Enter")
-  // The refusal is not written under the box: it opens under it in a popup
+  // The refusal is not written under the box: it opens above it in a popup
   // holding nothing but the sentence.
   await expect(page.getByTestId("connection-string-error")).toContainText("No source type reads that connection string")
   await expect(box).toHaveValue("postgresql://ann:pw@db:nope/app")
