@@ -94,7 +94,7 @@ test("quick chat lives in its own window's history, not the agent's", async ({ p
   const archived = page.getByTestId(`ai-archived-${id}`)
   await expect(archived).toBeVisible()
   // Marked by its kind: the quick chat's bubble, where an agent chat wears the robot.
-  await expect(page.getByTestId(`ai-archived-kind-${id}`)).toContainText("add_comment")
+  await expect(page.getByTestId(`ai-kind-${id}`)).toContainText("add_comment")
   await page.getByTestId(`ai-restore-${id}`).click()
   await page.getByTestId("back-to-workspace").click()
   await page.waitForURL("/")

@@ -272,7 +272,7 @@ async function removeAll() {
               <span
                 class="ai-archived__kind"
                 aria-hidden="true"
-                :data-testid="`ai-archived-kind-${entry.chat.id}`"
+                :data-testid="`ai-kind-${entry.chat.id}`"
               >
                 <q-icon
                   :name="entry.kind === 'agent' ? appIcons.robot2 : appIcons.quickChat"
