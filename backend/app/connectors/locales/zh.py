@@ -9,6 +9,7 @@ MESSAGES: dict[str, str] = {
     "The source did not answer in time": "数据源未及时响应",
     "This source type is no longer available": "此数据源类型已不可用",
     "The check could not be made": "无法进行检查",
+    "This installation may check connections only to the hosts it lists; {refused} is not one of them": "本实例只能检查其列出的主机的连接；{refused}不在其中",
     "Connector deleted successfully": "连接已删除",
     "Access revoked": "访问权限已撤销",
     "You have read-only access to this connection": "对此连接只有只读访问权限",

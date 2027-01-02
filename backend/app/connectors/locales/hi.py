@@ -10,6 +10,7 @@ MESSAGES: dict[str, str] = {
     "The source did not answer in time": "स्रोत ने समय पर उत्तर नहीं दिया",
     "This source type is no longer available": "यह स्रोत प्रकार अब उपलब्ध नहीं है",
     "The check could not be made": "जाँच नहीं की जा सकी",
+    "This installation may check connections only to the hosts it lists; {refused} is not one of them": "यह स्थापना केवल अपने द्वारा सूचीबद्ध होस्टों से कनेक्शन की जाँच कर सकती है; {refused} उनमें से एक नहीं है",
     "Connector deleted successfully": "कनेक्टर सफलतापूर्वक हटाया गया",
     "Access revoked": "पहुँच रद्द की गई",
     "You have read-only access to this connection": "आपके पास इस कनेक्शन तक केवल-पढ़ने की पहुँच है",

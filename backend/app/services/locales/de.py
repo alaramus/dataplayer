@@ -26,6 +26,8 @@ MESSAGES: dict[str, str] = {
     "The container runtime failed while doing it": "Die Container-Laufzeit ist dabei fehlgeschlagen",
     "The container runtime refused": "Die Container-Laufzeit hat abgelehnt",
     "That container was not made by this application": "Dieser Container wurde nicht von dieser Anwendung erstellt",
+    "That network was not made by this application": "Dieses Netzwerk wurde nicht von dieser Anwendung erstellt",
+    "This server is not running as a container, so it cannot join a network": "Dieser Server läuft nicht als Container und kann sich daher keinem Netzwerk anschließen",
     "The image could not be fetched": "Das Image konnte nicht geladen werden",
     # Die Aufträge eines Dienstes.
     "clearing an earlier attempt": "einen früheren Versuch aufräumen",

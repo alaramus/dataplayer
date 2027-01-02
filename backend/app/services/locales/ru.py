@@ -26,6 +26,8 @@ MESSAGES: dict[str, str] = {
     "The container runtime failed while doing it": "Среда контейнеров дала сбой при выполнении",
     "The container runtime refused": "Среда контейнеров отказала",
     "That container was not made by this application": "Этот контейнер создан не этим приложением",
+    "That network was not made by this application": "Эта сеть создана не этим приложением",
+    "This server is not running as a container, so it cannot join a network": "Этот сервер запущен не в контейнере, поэтому не может подключиться к сети",
     "The image could not be fetched": "Не удалось загрузить образ",
     # A service's jobs.
     "clearing an earlier attempt": "очистка предыдущей попытки",

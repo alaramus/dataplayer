@@ -26,6 +26,8 @@ MESSAGES: dict[str, str] = {
     "The container runtime failed while doing it": "容器运行时在执行时失败",
     "The container runtime refused": "容器运行时拒绝",
     "That container was not made by this application": "该容器并非由本应用创建",
+    "That network was not made by this application": "该网络并非由本应用创建",
+    "This server is not running as a container, so it cannot join a network": "此服务器不是以容器方式运行的，因此无法加入网络",
     "The image could not be fetched": "无法获取镜像",
     # 服务的任务。
     "clearing an earlier attempt": "清理先前的尝试",

@@ -11,6 +11,7 @@ MESSAGES: dict[str, str] = {
     "The source did not answer in time": "Die Quelle hat nicht rechtzeitig geantwortet",
     "This source type is no longer available": "Dieser Quellentyp ist nicht mehr verfügbar",
     "The check could not be made": "Die Prüfung konnte nicht durchgeführt werden",
+    "This installation may check connections only to the hosts it lists; {refused} is not one of them": "Diese Installation darf Verbindungen nur zu den von ihr aufgeführten Hosts prüfen; {refused} gehört nicht dazu",
     "Connector deleted successfully": "Verbindung gelöscht",
     "Access revoked": "Zugriff entzogen",
     "You have read-only access to this connection": "Sie haben nur lesenden Zugriff auf diese Verbindung",

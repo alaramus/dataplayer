@@ -6,6 +6,7 @@ MESSAGES: dict[str, str] = {
     "The source did not answer in time": "لم يجب المصدر في الوقت المحدد",
     "This source type is no longer available": "نوع المصدر هذا لم يعد متاحًا",
     "The check could not be made": "تعذّر إجراء الفحص",
+    "This installation may check connections only to the hosts it lists; {refused} is not one of them": "لا يمكن لهذا التثبيت فحص الاتصالات إلا بالمضيفين الذين يدرجهم؛ {refused} ليس منهم",
     "Connector deleted successfully": "حُذف الاتصال",
     "Access revoked": "سُحب الوصول",
     "You have read-only access to this connection": "لديك وصول للقراءة فقط إلى هذا الاتصال",

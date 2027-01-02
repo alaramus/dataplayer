@@ -10,6 +10,7 @@ MESSAGES: dict[str, str] = {
     "The source did not answer in time": "Источник не ответил вовремя",
     "This source type is no longer available": "Этот тип источника больше не доступен",
     "The check could not be made": "Не удалось выполнить проверку",
+    "This installation may check connections only to the hosts it lists; {refused} is not one of them": "Эта установка может проверять подключения только к хостам из её списка; {refused} в нём нет",
     "Connector deleted successfully": "Подключение удалено",
     "Access revoked": "Доступ закрыт",
     "You have read-only access to this connection": "У вас доступ к этому подключению только на чтение",

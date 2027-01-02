@@ -26,6 +26,8 @@ MESSAGES: dict[str, str] = {
     "The container runtime failed while doing it": "فشلت بيئة تشغيل الحاويات أثناء تنفيذ ذلك",
     "The container runtime refused": "رفضت بيئة تشغيل الحاويات",
     "That container was not made by this application": "هذه الحاوية لم ينشئها هذا التطبيق",
+    "That network was not made by this application": "هذه الشبكة لم ينشئها هذا التطبيق",
+    "This server is not running as a container, so it cannot join a network": "هذا الخادم لا يعمل داخل حاوية، لذا لا يمكنه الانضمام إلى شبكة",
     "The image could not be fetched": "تعذّر جلب الصورة",
     # مهام الخدمة.
     "clearing an earlier attempt": "تنظيف محاولة سابقة",

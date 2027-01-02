@@ -937,9 +937,10 @@ async def _refused_check(
         return None
     return ConnectionCheckReport(
         ok=False,
-        message=(
-            "This installation may check connections only to the hosts it "
-            f"lists; {refused} is not one of them"
+        message=say(
+            "This installation may check connections only to the hosts it lists; "
+            "{refused} is not one of them",
+            refused=refused,
         ),
         error_kind="config",
     )
