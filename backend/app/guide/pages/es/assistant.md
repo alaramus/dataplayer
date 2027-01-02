@@ -63,7 +63,7 @@ En lugar de un modelo, **Elegir con Jev** deja que Jev elija uno para cada respu
 
 ## Chat rápido
 
-**Chat rápido**, arriba a la izquierda, abre una ventana para una conversación sencilla con un modelo desde cualquier espacio. No tiene herramientas y no puede leer nada de DataPlayer. En Chrome, en un ordenador de escritorio, puede responderlo Gemini Nano, que funciona en su propio ordenador una vez que Chrome lo ha descargado, así que nada sale del equipo. Los chats rápidos aparecen en el mismo historial que los chats del agente.
+**Chat rápido**, arriba a la izquierda, abre una ventana para una conversación sencilla con un modelo desde cualquier espacio. No tiene herramientas y no puede leer nada de DataPlayer. En Chrome, en un ordenador de escritorio, puede responderlo Gemini Nano, que funciona en su propio ordenador una vez que Chrome lo ha descargado, así que nada sale del equipo. Los chats rápidos anteriores están en el **Historial** propio de la ventana, junto al cuadro de texto: ábralo o archívelo allí; no aparecen en el historial del agente. Un chat rápido guardado también puede continuar con el agente: sus últimos turnos llegan como primer mensaje sin enviar de un nuevo chat del agente, salvo cuando el modelo elegido es Gemini Nano, que no tiene agente.
 
 ## Herramientas de servidores MCP externos
 

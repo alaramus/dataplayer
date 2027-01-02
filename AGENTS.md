@@ -173,7 +173,7 @@ file; `D247–D262` is every number between, all in that file.
 | [dashboards](docs/architecture/dashboards.md) | D125, D129 |
 | [metrics](docs/architecture/metrics.md) | D126–D128, D130, D554 |
 | [ai](docs/architecture/ai.md) | D133–D139, D141, D142, D359 |
-| [quick-chat](docs/architecture/quick-chat.md) | D158, D159, D223 |
+| [quick-chat](docs/architecture/quick-chat.md) | D158, D159, D223, D557 |
 | [ai-models](docs/architecture/ai-models.md) | D140, D156, D157, D502, D509 |
 | [sources/ssh](docs/architecture/sources/ssh.md) | D144–D147, D153, D154, D266, D282, D479 |
 | [terminals](docs/architecture/terminals.md) | D148, D149, D286 |

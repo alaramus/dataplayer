@@ -7,15 +7,16 @@ import type { QuickChatPublic } from "@/client"
 import { messageOf } from "@/shared/api/errors"
 import { t } from "@/shared/i18n"
 import { realtime } from "@/shared/realtime/client"
-import { AppBanner, AppButton, AppInput, AppProgress, AppSpinner, appIcons, useToast } from "@/shared/ui"
+import { AppBanner, AppButton, AppEmptyState, AppIconButton, AppInput, AppProgress, AppSpinner, AppTooltip, appIcons, useToast } from "@/shared/ui"
 import { WindowDialog } from "@/shared/windows"
 import DictateButton from "@/features/speech/DictateButton.vue"
 import { useDictation } from "@/features/speech/dictation"
+import { useSpaceStore } from "@/stores/space"
 
 import AiMessageActions from "./AiMessageActions.vue"
 import AiModelSelect from "./AiModelSelect.vue"
 import ChatMarkdown from "./ChatMarkdown.vue"
-import { aiSettingsKey, quickChatsKey, useAiSettings, useUpdateAiSettings } from "./api"
+import { aiSettingsKey, quickChatsKey, useAiSettings, useQuickChats, useUpdateAiSettings, useUpdateQuickChat } from "./api"
 import {
   BROWSER_MODEL_KEY,
   answerInBrowser,
@@ -23,7 +24,8 @@ import {
   rememberBrowserModel,
   useBrowserModel,
 } from "./browserModel"
-import { deletedQuickChat, explainRequest, explainTitle, quickChatIntent } from "./quickChatLauncher"
+import { agentHandoffText, deletedQuickChat, explainRequest, explainTitle, filterQuickChats, quickChatIntent } from "./quickChatLauncher"
+import { askTheAgent } from "./state"
 
 const toast = useToast()
 const cache = useQueryClient()
@@ -52,12 +54,76 @@ const chat = useQuery({
   queryFn: async () => (await AiService.readQuickChat({ path: { chat_id: selected.value as string } })).data,
   enabled: computed(() => open.value && selected.value !== null),
 })
+// The window's own history (D557): asked for only while its panel is open, so
+// a window nobody has opened a list in costs no request at all.
+const space = useSpaceStore()
+const historyOpen = ref(false)
+const historyQuery = ref("")
+const history = useQuickChats(() => historyOpen.value)
+const updateQuickChat = useUpdateQuickChat()
+const shownChats = computed(() => filterQuickChats(history.data.value ?? [], historyQuery.value))
 const modelKey = ref<string | null>(browserModelRemembered() ? BROWSER_MODEL_KEY : null)
 const updateSettings = useUpdateAiSettings()
 const browser = useBrowserModel()
 const inBrowser = computed(() => modelKey.value === BROWSER_MODEL_KEY)
 /** What stands between the browser's model and an answer, or nothing. */
 const browserBlocked = computed(() => inBrowser.value && browser.state.value !== "available")
+/**
+ * The saved conversation open here, its messages as read for it — a chat read
+ * for the previous selection is still cached while the next one loads.
+ */
+const openMessages = computed(() =>
+  chat.data.value?.id === selected.value ? chat.data.value.messages : [])
+/** A hand-off to the agent needs a saved conversation the browser model is not answering (D557). */
+const agentBlocked = computed(() => inBrowser.value || busy.value || openMessages.value.length === 0)
+
+function newQuickChat() {
+  if (busy.value) return
+  dictation.stop()
+  selected.value = null
+  draft.value = ""
+  historyOpen.value = false
+}
+
+function openSavedChat(id: string) {
+  if (busy.value) return
+  dictation.stop()
+  selected.value = id
+  draft.value = ""
+  historyOpen.value = false
+}
+
+// Archiving is not deleting, as in the agent's history: the archive in the
+// settings restores or permanently deletes (D141, D557).
+async function archiveChat(id: string) {
+  try {
+    await updateQuickChat.mutateAsync({ id, archived: true })
+    if (selected.value === id) {
+      selected.value = null
+      draft.value = ""
+    }
+    toast.offer(t("ai.space.archived"), { label: t("ai.space.undo"), onClick: () => { void restoreChat(id) } })
+  }
+  catch (cause) { toast.error(messageOf(cause, t("ai.space.archive_failed"))) }
+}
+
+async function restoreChat(id: string) {
+  try { await updateQuickChat.mutateAsync({ id, archived: false }) }
+  catch (cause) { toast.error(messageOf(cause, t("ai.common.restore_failed"))) }
+}
+
+/**
+ * The conversation continues in a new agent chat, its recent turns arriving
+ * as the unsent first message — edited or sent by the person, never sent
+ * from here. The browser model has no agent (D223), so the hand-off is
+ * refused under it here too, not only on the button.
+ */
+function continueWithAgent() {
+  if (agentBlocked.value) return
+  askTheAgent(agentHandoffText(openMessages.value))
+  open.value = false
+  space.show("ai")
+}
 /**
  * An explicit pick is the person's choice everywhere (D140), not only for
  * this window: the settings keep it, so a reload still opens on it. The
@@ -123,6 +189,7 @@ watch(() => quickChatIntent.value?.id, async () => {
   const intent = quickChatIntent.value?.request
   if (!intent) return
   dictation.stop()
+  historyOpen.value = false
   open.value = true
   if (intent.kind === "chat") {
     selected.value = intent.id
@@ -286,13 +353,90 @@ function editorKeydown(event: KeyboardEvent) {
     sizing="stable"
     data-testid="quick-chat-window"
   >
-    <div class="quick-chat">
+    <div
+      class="quick-chat"
+      :class="{ 'quick-chat--history': historyOpen }"
+    >
+      <div
+        v-if="historyOpen"
+        class="quick-chat__history"
+        data-testid="quick-chat-history"
+      >
+        <div class="quick-chat__history-head">
+          <AppInput
+            v-model="historyQuery"
+            compact
+            clearable
+            autocomplete="off"
+            :prepend-icon="appIcons.search"
+            :placeholder="t('ai.quick.history_search')"
+            :aria-label="t('ai.quick.history_search')"
+            data-testid="quick-chat-history-search"
+          />
+          <AppButton
+            :icon="appIcons.add"
+            icon-only
+            :label="t('ai.common.new_chat')"
+            :disable="busy"
+            data-testid="quick-chat-history-new"
+            @click="newQuickChat"
+          >
+            <AppTooltip>{{ t('ai.common.new_chat') }}</AppTooltip>
+          </AppButton>
+        </div>
+        <AppSpinner
+          v-if="history.isPending.value"
+          class="quick-chat__history-state"
+        />
+        <AppBanner
+          v-else-if="history.isError.value"
+          tone="error"
+        >
+          {{ t('ai.quick.history_failed') }}
+        </AppBanner>
+        <AppEmptyState
+          v-else-if="!shownChats.length"
+          :icon="appIcons.history"
+          :text="historyQuery.trim() ? t('ai.quick.no_matches') : t('ai.quick.no_chats')"
+        />
+        <div
+          v-else
+          class="quick-chat__history-list"
+        >
+          <div
+            v-for="item in shownChats"
+            :key="item.id"
+            class="quick-chat__history-row"
+            :class="{ 'quick-chat__history-row--active': item.id === selected }"
+          >
+            <AppButton
+              variant="quiet"
+              layout="navigation"
+              class="quick-chat__history-title"
+              :label="item.title"
+              :disable="busy"
+              :data-testid="`quick-chat-history-open-${item.id}`"
+              @click="openSavedChat(item.id)"
+            />
+            <AppIconButton
+              :icon="appIcons.archive"
+              :tooltip="t('ai.row.archive')"
+              :disable="busy"
+              :data-testid="`quick-chat-history-archive-${item.id}`"
+              @click="archiveChat(item.id)"
+            />
+          </div>
+        </div>
+      </div>
       <div
         ref="scroller"
         class="quick-chat__messages"
         data-testid="quick-chat-messages"
       >
-        <div class="quick-chat__transcript">
+        <div
+          class="quick-chat__transcript"
+          data-testid="quick-chat-transcript"
+        >
           <AppSpinner v-if="chat.isPending.value && selected" />
           <AppBanner
             v-else-if="chat.isError.value"
@@ -419,6 +563,20 @@ function editorKeydown(event: KeyboardEvent) {
                 @update:model-value="chooseModel"
               />
               <span class="quick-chat__gap" />
+              <AppIconButton
+                :icon="appIcons.history"
+                :tooltip="t('ai.quick.history')"
+                :class="{ 'quick-chat__history-toggle--active': historyOpen }"
+                data-testid="quick-chat-history-toggle"
+                @click="historyOpen = !historyOpen"
+              />
+              <AppIconButton
+                :icon="appIcons.robot2"
+                :tooltip="inBrowser ? t('ai.quick.agent_browser_model') : t('ai.quick.continue_agent')"
+                :disable="agentBlocked"
+                data-testid="quick-chat-to-agent"
+                @click="continueWithAgent"
+              />
               <DictateButton
                 :dictation="dictation"
                 :label="t('ai.composer.dictate')"
@@ -459,6 +617,31 @@ function editorKeydown(event: KeyboardEvent) {
 .quick-chat__messages { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
 .quick-chat__transcript { flex: 1 0 auto; padding: var(--dp-space-5) var(--dp-space-4) 0; isolation: isolate; }
 .quick-chat__empty { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--dp-space-2); color: var(--dp-text-muted); }
+/* The window's own history (D557): while open it stands in the transcript's
+   place — the chat is not shown behind it — never a second list living in the
+   agent's space. The composer stays below it, so the button that opened the
+   panel stays in reach to close it. */
+.quick-chat__history { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--dp-space-2); padding: var(--dp-space-2) var(--dp-space-3); background: var(--dp-surface-raised); }
+.quick-chat--history .quick-chat__messages { flex: none; }
+.quick-chat--history .quick-chat__transcript { display: none; }
+.quick-chat__history-head { display: flex; align-items: center; gap: var(--dp-space-2); }
+.quick-chat__history-head > :first-child { flex: 1; min-width: 0; }
+.quick-chat__history-state { align-self: center; padding: var(--dp-space-3); }
+.quick-chat__history-list { overflow: auto; min-height: 0; }
+.quick-chat__history-row { display: flex; align-items: center; gap: var(--dp-space-1); min-height: var(--dp-row-height); padding-inline: var(--dp-space-1); border-radius: var(--dp-radius-panel); }
+/* The whole row is washed, archive button included, as an agent chat's row is
+   (AiChatRow): the button inside it carries no wash of its own. */
+.quick-chat__history-row:hover,
+.quick-chat__history-row:has(:focus-visible) { background: var(--dp-hover); }
+.quick-chat__history-row--active { background: var(--dp-tab-current); }
+.quick-chat__history-row--active .quick-chat__history-title { font-weight: 500; }
+.quick-chat__history-title { flex: 1; min-width: 0; }
+/* Quasar's focus helper shades the title button separately from its row. */
+.quick-chat__history-title :deep(.q-focus-helper) { display: none; }
+/* Open, the History button is the link blue of a pinned agent chat
+   (AiChatRow), not AppIconButton's green active. */
+.quick-chat__tools :deep(.q-btn.quick-chat__history-toggle--active),
+.quick-chat__history-toggle--active { color: var(--dp-link); }
 .quick-chat__message { max-width: var(--dp-page-max-width); margin: 0 auto var(--dp-space-4); }
 .quick-chat__message--user { display: flex; flex-direction: column; align-items: flex-end; }
 /* Shown under the message the pointer is on, as in the agent's chat. */

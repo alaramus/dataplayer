@@ -26,10 +26,11 @@ export const aiProjectsKey = ["ai", "projects"] as const
 export const quickChatsKey = ["ai", "quick-chats"] as const
 export const quickArchivedChatsKey = ["ai", "quick-chats-archived"] as const
 
-export function useQuickChats() {
+export function useQuickChats(enabled: MaybeRefOrGetter<boolean> = true) {
   return useQuery({
     queryKey: quickChatsKey,
     queryFn: async () => (await AiService.listQuickChats()).data,
+    enabled: computed(() => toValue(enabled)),
   })
 }
 

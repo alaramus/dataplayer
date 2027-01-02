@@ -2,7 +2,7 @@
 import { appIcons } from "@/shared/ui"
 import { computed, ref } from "vue"
 
-import type { ChatProjectPublic, ConversationSummary, QuickChatSummary } from "@/client"
+import type { ChatProjectPublic, ConversationSummary } from "@/client"
 import { t } from "@/shared/i18n"
 import { AppButton, AppIconButton, AppMenu, AppTooltip, forward, toneFill, useTrackedWork } from "@/shared/ui"
 import type { MenuItem } from "@/shared/ui"
@@ -11,7 +11,7 @@ import { chatStateOf, chatStateWords } from "./chatState"
 import type { ChatState } from "./chatState"
 
 const props = defineProps<{
-  chat: ConversationSummary | QuickChatSummary
+  chat: ConversationSummary
   active: boolean
   projects: ChatProjectPublic[]
   /* Declared, not emitted: the pressed button waits for what they return (D537). */

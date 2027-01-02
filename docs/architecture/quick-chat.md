@@ -1,11 +1,11 @@
 # Quick chat
 
 The chat that answers without agent tools, opened from the global rail,
-sharing the AI history list, and answered by the model Chrome runs where
-there is one. The agent with tools is [ai.md](ai.md); models and keys are
-[ai-models.md](ai-models.md).
+with a history of its own in its window, and answered by the model Chrome
+runs where there is one. The agent with tools is [ai.md](ai.md); models and
+keys are [ai-models.md](ai-models.md).
 
-Decisions here: D158, D159, D223.
+Decisions here: D158, D159, D223, D557.
 
 ## D158. A separate quick chat answers without agent tools
 
@@ -59,6 +59,9 @@ The window starts at 540 × 650 pixels, can be resized, and uses the same browse
 speech recognition control as the agent composer. Dictation appends to the
 current draft and stops when the window closes or a message is sent.
 
+Superseded in part by D557: the shared history above moved into the quick
+window itself, and the agent's history lists agent chats only.
+
 Spec: [Quick chat navigation](../decisions/2026-09-24-quick-chat-navigation.md)
 
 ## D223. The quick chat may be answered by the model Chrome runs here
@@ -82,3 +85,41 @@ remembered there (D140); the browser remembers that the quick chat was last on
 it.
 
 Spec: [Quick chat with the browser's model](../decisions/2026-10-11-quick-chat-browser-model.md)
+
+## D557. The quick chat's history lives in its window, and may continue with the agent
+
+The shared history of D159 is split by surface. The AI space's history lists
+agent conversations only — its pinned folder and projects are the agent's
+(D141) — and a quick conversation is found in the quick window itself: a
+History button beside the composer opens a panel holding a title filter and
+every unarchived quick chat, pinned first as the list is already ordered, each
+opening in the window with an archive button of its own, standing in the
+transcript's place while it is open — the chat is not shown behind it, and the
+composer stays below it. The panel draws no pin
+button: a quick chat is a short question rarely returned to, so there is nothing
+to pin there — the pin stays on the server, where the list is ordered by it, for
+a surface that may draw it again. A quick chat that stood
+in a project keeps its project on the server, but no surface draws it there
+now. The settings archive is unchanged and still the only place either kind
+is permanently deleted; global search still finds quick chats by title
+(D204), which is the way back when a title is forgotten but a word is
+remembered.
+
+From a saved quick conversation, Continue with the agent hands it over: the
+newest twenty turns, bounded to 16,000 characters by dropping the oldest
+first, arrive as the unsent first message of a new agent chat — the person's
+to edit or send, never sent from the quick window — as the words handed over
+from search arrive. It is refused while the browser model is the chosen one
+(D223): Gemini Nano runs in this browser and has no agent to hand to, and the
+button says so instead of going quiet. Choosing a server model in the window
+lifts the refusal; the agent chat itself starts on the settings' model either
+way, as every new agent chat does (D140).
+
+Rejected: the settings archive as the quick chats' home — a place for
+restoring and deleting is not a place for resuming a conversation; tabs or a
+filter in the shared history — the quick chat is opened from every space, and
+its way back should be where it is opened; converting a quick conversation
+into an agent one in place — the stores and the execution are separate
+(D158), and the handed-over text is the person's to trim.
+
+Spec: [Quick chat history and the hand-off to the agent](../decisions/2027-01-01-quick-chat-history.md)

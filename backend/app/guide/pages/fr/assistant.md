@@ -92,8 +92,10 @@ clé Jev, à définir dans les paramètres.
 **Discussion rapide**, en haut de la barre de gauche, ouvre une fenêtre pour une conversation simple avec un modèle, depuis
 n'importe quel espace. Elle n'a pas d'outils et ne peut rien lire dans DataPlayer. Dans Chrome sur un ordinateur de
 bureau, elle peut être servie par Gemini Nano, qui fonctionne sur votre ordinateur une fois que Chrome l'a téléchargé,
-si bien que rien ne sort de la machine. Les discussions rapides apparaissent dans le même historique que les chats de
-l'agent.
+si bien que rien ne sort de la machine. Les discussions rapides passées sont dans l'**Historique** propre de la fenêtre,
+près de la zone de saisie : ouvrez-les ou archivez-les là ; elles n'apparaissent pas dans l'historique de l'agent.
+Une discussion rapide enregistrée peut aussi continuer avec l'agent : ses derniers échanges arrivent comme premier
+message non envoyé d'un nouveau chat de l'agent — sauf lorsque Gemini Nano est le modèle choisi, car il n'a pas d'agent.
 
 ## Outils des serveurs MCP externes
 

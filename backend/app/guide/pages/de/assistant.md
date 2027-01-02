@@ -98,8 +98,10 @@ hinterlegt wird.
 **Schnellchat** oben in der linken Leiste öffnet ein Fenster für ein einfaches Gespräch mit einem Modell
 aus jedem Bereich. Es hat keine Werkzeuge und kann nichts in DataPlayer lesen. In Chrome auf einem
 Desktop-Rechner kann Gemini Nano antworten, das auf Ihrem eigenen Rechner läuft, sobald Chrome es
-geladen hat; so verlässt nichts den Rechner. Schnell-Chats erscheinen im selben Verlauf wie die Chats
-des Agenten.
+geladen hat; so verlässt nichts den Rechner. Frühere Schnell-Chats liegen im eigenen **Verlauf** des Fensters,
+neben dem Eingabefeld: öffnen oder archivieren Sie sie dort; im Verlauf des Agenten erscheinen
+sie nicht. Ein gespeicherter Schnell-Chat kann mit dem Agenten fortgeführt werden — seine letzten Beiträge
+landen als ungesendete erste Nachricht in einem neuen Agenten-Chat — außer, Gemini Nano ist gewählt: Sie hat keinen Agenten.
 
 ## Werkzeuge externer MCP-Server
 

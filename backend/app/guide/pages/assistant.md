@@ -101,7 +101,12 @@ provider, to make the choice. It needs a Jev key, set in Settings.
 conversation with a model from any space. It has no tools and cannot read
 anything in DataPlayer. In Chrome on a desktop computer it can be answered by
 Gemini Nano, which runs on your own computer once Chrome has downloaded it, so
-nothing leaves it. Quick chats appear in the same history as the agent's chats.
+nothing leaves it. Past quick chats are in the window's own **History**, beside
+the composer: open one there or archive it. They do not appear in the
+agent's history. A saved quick chat can also continue with the agent: its
+recent turns arrive as the unsent first message of a new agent chat, for you
+to edit and send there — except while Gemini Nano is the chosen model, which
+has no agent.
 
 ## Tools of outside MCP servers
 

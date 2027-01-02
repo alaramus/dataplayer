@@ -70,7 +70,8 @@ test("the quick chat downloads the browser's model and keeps its answer in the h
   await chooseBrowserModel(page, chat)
   const offer = page.getByTestId("quick-chat-browser-model")
   await expect(offer).toContainText("Chrome downloads it once")
-  await page.getByTestId("quick-chat-input").fill("Is it local?")
+  const question = `Is it local? ${Date.now()}`
+  await page.getByTestId("quick-chat-input").fill(question)
   await expect(page.getByTestId("quick-chat-send")).toBeDisabled()
   await chat.screenshot({ path: "test-results/quick-chat-browser-model.png" })
 
@@ -79,16 +80,20 @@ test("the quick chat downloads the browser's model and keeps its answer in the h
   await watchQuestions(page)
   await page.getByTestId("quick-chat-send").click()
   const messages = page.getByTestId("quick-chat-messages")
-  await expect(messages).toContainText("Nano says: Is it local?")
+  await expect(messages).toContainText(`Nano says: ${question}`)
   await expect(page.getByTestId("quick-chat-answering")).toHaveCount(0)
   expect(await mostQuestionsSeen(page)).toBe(1)
 
-  // The question and the answer are the server's, in the history every quick
-  // chat shares, and the browser's model was given the server's instructions.
+  // The browser's model cannot be handed to the agent (D557).
+  await expect(page.getByTestId("quick-chat-to-agent")).toBeDisabled()
+
+  // The question and the answer are the server's, in the quick window's own
+  // history, and the browser's model was given the server's instructions.
   await page.getByRole("button", { name: "Close window" }).click()
-  await page.getByTestId("space-ai").click()
-  await page.getByText("Is it local?", { exact: true }).first().click()
-  await expect(page.getByTestId("quick-chat-messages")).toContainText("Nano says: Is it local?")
+  await page.getByTestId("quick-chat-rail").click()
+  await page.getByTestId("quick-chat-history-toggle").click()
+  await page.getByTestId("quick-chat-history").getByRole("button", { name: question }).click()
+  await expect(page.getByTestId("quick-chat-messages")).toContainText(`Nano says: ${question}`)
   const prompts = await page.evaluate(() => (window as unknown as { __nanoAsked: { role: string }[][] }).__nanoAsked)
   expect(prompts.at(-1)?.[0]?.role).toBe("system")
 })
@@ -128,8 +133,9 @@ test("an answer the browser's model is writing can be stopped, and what it wrote
   await expect(messages).toContainText("Written before the stop")
 
   await page.getByRole("button", { name: "Close window" }).click()
-  await page.getByTestId("space-ai").click()
-  await page.getByText(question, { exact: true }).first().click()
+  await page.getByTestId("quick-chat-rail").click()
+  await page.getByTestId("quick-chat-history-toggle").click()
+  await page.getByTestId("quick-chat-history").getByRole("button", { name: question }).click()
   await expect(page.getByTestId("quick-chat-messages")).toContainText("Written before the stop")
 })
 

@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/vue-query"
 import { computed, nextTick, onScopeDispose, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 
-import type { AgentRunPublic, AgentStepPublic, ConversationPublic, ConversationsPublic, ConversationSummary, QuickChatSummary } from "@/client"
+import type { AgentRunPublic, AgentStepPublic, ConversationPublic, ConversationsPublic, ConversationSummary } from "@/client"
 import {
   AppButton,
   AppCardFrame,
@@ -32,16 +32,13 @@ import {
   aiConversationsKey,
   useAiConversations,
   useAiProjects,
-  useQuickChats,
   useCreateAiProject,
   useDeleteAiProject,
   useRenameAiProject,
   useUpdateAiConversation,
-  useUpdateQuickChat,
 } from "./api"
 import { freshProjectName } from "./projectName"
 import { hasAiDraft, setAiDraft } from "./draft"
-import { openQuickChat } from "./quickChatLauncher"
 import {
   rememberAiConversation,
   rememberedAiConversation,
@@ -63,10 +60,8 @@ type AiEvent =
   | { kind: "open"; conversation_id: string; intent: AiOpenIntent }
 
 const list = useAiConversations()
-const quickList = useQuickChats()
 const projectList = useAiProjects()
 const updateConversation = useUpdateAiConversation()
-const updateQuickChat = useUpdateQuickChat()
 const createProject = useCreateAiProject()
 const renameProject = useRenameAiProject()
 const deleteProject = useDeleteAiProject()
@@ -114,12 +109,7 @@ function closeChatFilter() {
 }
 
 const conversations = computed(() => list.data.value?.data ?? [])
-// The history is one list merged from two queries. Drawn before both arrive,
-// it reorders when the second one lands, under a row about to be clicked.
-const historyLoading = computed(() => list.isPending.value || quickList.isPending.value)
-type HistoryChat = { kind: "agent"; chat: ConversationSummary } | { kind: "quick"; chat: QuickChatSummary }
-const byRecent = (a: HistoryChat, b: HistoryChat) =>
-  (b.chat.updated_at ?? "").localeCompare(a.chat.updated_at ?? "")
+const historyLoading = computed(() => list.isPending.value)
 /** The pinned chats' folder, folded like a project's under this key. */
 const PINNED = "pinned"
 interface HistoryGroup {
@@ -127,7 +117,7 @@ interface HistoryGroup {
   /** What folds it: a project's id, `PINNED`, or null for the loose chats. */
   id: string | null
   name: string
-  chats: HistoryChat[]
+  chats: ConversationSummary[]
 }
 const selectedChat = computed(() => conversations.value.find((chat) => chat.id === selected.value) ?? null)
 const projects = computed(() => projectList.data.value?.data ?? [])
@@ -137,7 +127,7 @@ const projectDraft = ref("")
 // Which project the dialog is renaming, or the chat a new one is being made
 // for — the two things the one dialog is opened for.
 const renamingProject = ref<string | null>(null)
-const projectFor = ref<HistoryChat | null>(null)
+const projectFor = ref<ConversationSummary | null>(null)
 
 /**
  * The history as it is drawn: the pinned chats, every project in turn, then
@@ -149,21 +139,17 @@ const projectFor = ref<HistoryChat | null>(null)
  * pinned folder goes with its last chat: nobody makes it.
  */
 const grouped = computed<HistoryGroup[]>(() => {
-  const chats = [
-    ...conversations.value.map((chat): HistoryChat => ({ kind: "agent", chat })),
-    ...(quickList.data.value ?? []).map((chat): HistoryChat => ({ kind: "quick", chat })),
-  ].sort(byRecent)
-  const pinned = chats.filter((entry) => entry.chat.pinned === true)
-  const unpinned = chats.filter((entry) => entry.chat.pinned !== true)
+  const pinned = conversations.value.filter((chat) => chat.pinned === true)
+  const unpinned = conversations.value.filter((chat) => chat.pinned !== true)
   return [
     ...(pinned.length > 0 ? [{ kind: "pinned" as const, id: PINNED, name: t("ai.space.pinned"), chats: pinned }] : []),
     ...projects.value.map((project) => ({
       kind: "project" as const,
       id: project.id,
       name: project.name,
-      chats: unpinned.filter((entry) => entry.chat.project_id === project.id),
+      chats: unpinned.filter((chat) => chat.project_id === project.id),
     })),
-    { kind: "loose" as const, id: null, name: "", chats: unpinned.filter((entry) => !entry.chat.project_id) },
+    { kind: "loose" as const, id: null, name: "", chats: unpinned.filter((chat) => !chat.project_id) },
   ].filter((group) => group.kind === "project" || group.chats.length > 0)
 })
 const visibleGroups = computed(() => {
@@ -174,7 +160,7 @@ const visibleGroups = computed(() => {
       ...group,
       chats: group.name.toLocaleLowerCase().includes(query)
         ? group.chats
-        : group.chats.filter((entry) => entry.chat.title.toLocaleLowerCase().includes(query)),
+        : group.chats.filter((chat) => chat.title.toLocaleLowerCase().includes(query)),
     }))
     .filter((group) => group.name.toLocaleLowerCase().includes(query) || group.chats.length > 0)
 })
@@ -189,9 +175,9 @@ function toggleProject(id: string) {
 function projectIsClosed(id: string) {
   return chatNameFilter.value.trim() ? filterClosedProjects.value.has(id) : closedProjects.value.has(id)
 }
-function beginProjectFor(entry: HistoryChat | null) {
+function beginProjectFor(chat: ConversationSummary | null) {
   renamingProject.value = null
-  projectFor.value = entry
+  projectFor.value = chat
   projectDraft.value = freshProjectName(projects.value.map((project) => project.name))
   projectDialogShown.value = true
 }
@@ -258,10 +244,9 @@ async function removeProject(id: string, name: string) {
   try { await deleteProject.mutateAsync({ id, chats }) }
   catch (cause) { toast.error(messageOf(cause, t("ai.space.project_delete_failed"))) }
 }
-async function moveChat(entry: HistoryChat, projectId: string | null) {
+async function moveChat(chat: ConversationSummary, projectId: string | null) {
   try {
-    if (entry.kind === "agent") await updateConversation.mutateAsync({ id: entry.chat.id, project_id: projectId })
-    else await updateQuickChat.mutateAsync({ id: entry.chat.id, project_id: projectId })
+    await updateConversation.mutateAsync({ id: chat.id, project_id: projectId })
   }
   catch (cause) { toast.error(messageOf(cause, t("ai.space.move_failed"))) }
 }
@@ -362,16 +347,6 @@ function startedConversation(id: string) {
   newDraftOpen.value = false
   selected.value = id
 }
-function selectHistory(entry: HistoryChat) {
-  if (entry.kind === "agent") select(entry.chat.id)
-  else openQuickChat({ kind: "chat", id: entry.chat.id })
-}
-function pinHistory(entry: HistoryChat, pinned: boolean): Promise<void> {
-  return entry.kind === "agent" ? setPinned(entry.chat.id, pinned) : setQuickPinned(entry.chat.id, pinned)
-}
-function archiveHistory(entry: HistoryChat): Promise<void> {
-  return entry.kind === "agent" ? archive(entry.chat.id) : archiveQuick(entry.chat.id)
-}
 function beginRename(id: string, title: string) {
   renaming.value = id
   titleDraft.value = title
@@ -388,10 +363,6 @@ async function setPinned(id: string, pinned: boolean) {
   try { await updateConversation.mutateAsync({ id, pinned }) }
   catch (cause) { toast.error(messageOf(cause, pinned ? t("ai.space.pin_failed") : t("ai.space.unpin_failed"))) }
 }
-async function setQuickPinned(id: string, pinned: boolean) {
-  try { await updateQuickChat.mutateAsync({ id, pinned }) }
-  catch (cause) { toast.error(messageOf(cause, pinned ? t("ai.space.pin_failed") : t("ai.space.unpin_failed"))) }
-}
 // Archiving is not deleting: it is offered without a confirmation and taken
 // back from the message it leaves. What is in the archive is deleted in the
 // settings, which is the only place that can (D141).
@@ -401,17 +372,6 @@ async function archive(id: string) {
     toast.offer(t("ai.space.archived"), { label: t("ai.space.undo"), onClick: () => { void restore(id) } })
   }
   catch (cause) { toast.error(messageOf(cause, t("ai.space.archive_failed"))) }
-}
-async function archiveQuick(id: string) {
-  try {
-    await updateQuickChat.mutateAsync({ id, archived: true })
-    toast.offer(t("ai.space.archived"), { label: t("ai.space.undo"), onClick: () => { void restoreQuick(id) } })
-  }
-  catch (cause) { toast.error(messageOf(cause, t("ai.space.archive_failed"))) }
-}
-async function restoreQuick(id: string) {
-  try { await updateQuickChat.mutateAsync({ id, archived: false }) }
-  catch (cause) { toast.error(messageOf(cause, t("ai.common.restore_failed"))) }
 }
 async function restore(id: string) {
   try { await updateConversation.mutateAsync({ id, archived: false }); selected.value = id }
@@ -615,16 +575,16 @@ onScopeDispose(stop)
             </div>
             <div v-if="group.id === null || !projectIsClosed(group.id)">
               <AiChatRow
-                v-for="entry in group.chats"
-                :key="`${entry.kind}-${entry.chat.id}`"
-                :chat="entry.chat"
-                :active="entry.kind === 'agent' && selected === entry.chat.id"
+                v-for="chat in group.chats"
+                :key="chat.id"
+                :chat="chat"
+                :active="selected === chat.id"
                 :projects="projects"
-                @select="selectHistory(entry)"
-                @pin="pinHistory(entry, $event)"
-                @archive="archiveHistory(entry)"
-                @move="moveChat(entry, $event)"
-                @new-project="beginProjectFor(entry)"
+                @select="select(chat.id)"
+                @pin="setPinned(chat.id, $event)"
+                @archive="archive(chat.id)"
+                @move="moveChat(chat, $event)"
+                @new-project="beginProjectFor(chat)"
               />
             </div>
           </div>
