@@ -269,9 +269,19 @@ async function removeAll() {
               class="ai-archived"
               :data-testid="`ai-archived-${entry.chat.id}`"
             >
+              <span
+                class="ai-archived__kind"
+                aria-hidden="true"
+                :data-testid="`ai-archived-kind-${entry.chat.id}`"
+              >
+                <q-icon
+                  :name="entry.kind === 'agent' ? appIcons.robot2 : appIcons.quickChat"
+                  size="var(--dp-icon-sm)"
+                />
+                <AppTooltip>{{ entry.kind === "agent" ? t("ai.settings.archive_agent") : t("ai.settings.archive_quick") }}</AppTooltip>
+              </span>
               <span class="ai-archived__title">
                 {{ entry.chat.title }}
-                <AppTooltip>{{ entry.chat.title }}</AppTooltip>
               </span>
               <AppIconButton
                 :icon="appIcons.unarchive"
@@ -315,5 +325,6 @@ async function removeAll() {
 .ai-settings__archived-list { display: flex; flex-direction: column; border: 1px solid var(--dp-border-faint); border-radius: var(--dp-radius-panel); overflow: hidden; }
 .ai-archived { display: flex; align-items: center; gap: var(--dp-space-1); min-width: 0; padding: var(--dp-space-2) var(--dp-space-3); }
 .ai-archived + .ai-archived { border-top: 1px solid var(--dp-border-faint); }
+.ai-archived__kind { flex: none; display: inline-flex; color: var(--dp-text-muted); }
 .ai-archived__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

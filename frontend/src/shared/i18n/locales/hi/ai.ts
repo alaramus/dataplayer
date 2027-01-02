@@ -209,6 +209,8 @@ export const ai: Messages["ai"] = {
     archive_empty: "आप जिन चैट को संग्रहित करते हैं, वे हटाने तक यहाँ रहती हैं।",
     archive_search_placeholder: "संग्रहित चैट खोजें",
     archive_no_match: "कोई संग्रहीत चैट खोज से मेल नहीं खाती",
+    archive_agent: "एजेंट चैट",
+    archive_quick: "त्वरित चैट",
     restore: "चैट बहाल करें",
     restored: "चैट बहाल की गई",
     delete_chat: "चैट हटाएँ",

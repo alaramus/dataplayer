@@ -209,6 +209,8 @@ export const ai: Messages["ai"] = {
     archive_empty: "Архивированные чаты хранятся здесь, пока вы их не удалите.",
     archive_search_placeholder: "Поиск по архивным чатам",
     archive_no_match: "По архивным чатам ничего не найдено",
+    archive_agent: "Чат агента",
+    archive_quick: "Быстрый чат",
     restore: "Восстановить чат",
     restored: "Чат восстановлен",
     delete_chat: "Удалить чат",

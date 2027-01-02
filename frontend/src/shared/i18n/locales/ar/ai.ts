@@ -210,6 +210,8 @@ export const ai: Messages["ai"] = {
     archive_empty: "تُحفظ الدردشات التي تؤرشفها هنا حتى تحذفها.",
     archive_search_placeholder: "البحث في المحادثات المؤرشفة",
     archive_no_match: "لا توجد محادثات مؤرشفة تطابق البحث",
+    archive_agent: "محادثة الوكيل",
+    archive_quick: "محادثة سريعة",
     restore: "استعادة الدردشة",
     restored: "تمت استعادة الدردشة",
     delete_chat: "حذف الدردشة",

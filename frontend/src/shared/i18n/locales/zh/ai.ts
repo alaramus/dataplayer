@@ -209,6 +209,8 @@ export const ai: Messages["ai"] = {
     archive_empty: "归档的对话会保留在这里，直到删除。",
     archive_search_placeholder: "搜索归档对话",
     archive_no_match: "没有归档对话与搜索匹配",
+    archive_agent: "智能体聊天",
+    archive_quick: "快速聊天",
     restore: "恢复对话",
     restored: "对话已恢复",
     delete_chat: "删除对话",

@@ -209,6 +209,8 @@ export const ai: Messages["ai"] = {
     archive_empty: "Les discussions que vous archivez sont conservées ici jusqu'à ce que vous les supprimiez.",
     archive_search_placeholder: "Rechercher dans les discussions archivées",
     archive_no_match: "Aucune discussion archivée ne correspond à la recherche",
+    archive_agent: "Chat de l'agent",
+    archive_quick: "Discussion rapide",
     restore: "Restaurer la discussion",
     restored: "Discussion restaurée",
     delete_chat: "Supprimer la discussion",
